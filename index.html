@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>墨锋斩潮 v0.0.3</title>
+<title>墨锋斩潮 v0.0.3.1</title>
 <style>
   :root {
     --bg: #0b0d12;
@@ -836,7 +836,7 @@
   <div class="modal-card">
     <div class="title-seal" id="titleSeal">我</div>
     <h1 class="modal-title" style="margin-bottom:2px;">墨锋斩潮</h1>
-    <div class="version-pill" id="versionPill">v0.0.3</div>
+    <div class="version-pill" id="versionPill">v0.0.3.1</div>
     <p class="modal-sub">
       极简水墨动作肉鸽。举盾招架反击、蓄力二连旋斩，杀敌积经验加点，轮番迎战「将」与「王」进阶神兵！
     </p>
@@ -1014,7 +1014,7 @@
     </div>
     <div class="menu-stack">
       <div class="btn-row">
-        <button class="secondary-btn" id="cheatMaxSkills" style="border-color:rgba(77,226,255,0.45);color:#4de2ff;">全技神兵满级</button>
+        <button class="secondary-btn" id="cheatMaxSkills" style="border-color:rgba(77,226,255,0.45);color:#4de2ff;">全技99级·神兵满阶</button>
         <button class="secondary-btn" id="cheatSkipWaves" style="border-color:rgba(245,196,81,0.45);color:#f5c451;">跳 +5 波</button>
       </div>
       <button class="primary-btn" id="btnCloseCheat" style="font-size:15px;padding:10px 16px;">收 起</button>
@@ -1026,7 +1026,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.0.3';
+  const GAME_VERSION = '0.0.3.1';
   const PX_PER_UNIT = 37.7952755906 / 10; // 1 cm = 10 单位 ≈ 37.8 px
   const SAVE_KEY = 'mofeng_zhanchao_save_v9';
   const SETTINGS_KEY = 'mozi_survivor_settings_v4';
@@ -1145,187 +1145,187 @@
   const SKILLS = {
     // Warrior — 【防御流】 (5 Reworked Shield/Parry Skills)
     wDefArc: {
-      id: 'wDefArc', char: '广', name: '广域铁壁', color: '#38bdf8', maxLv: 8, branch: '防御流',
+      id: 'wDefArc', char: '广', name: '广域铁壁', color: '#38bdf8', maxLv: Infinity, branch: '防御流',
       desc: (lv) => lv <= 5
         ? `扩大正面防御范围至 ${120 + lv * 12}°（5级满180°）`
         : `正面防御已满180°，完美格挡判定时间增至 ${(0.2 + (lv - 5) * 0.2).toFixed(1)} 秒`
     },
     wParrySpin: {
-      id: 'wParrySpin', char: '返', name: '招架反劈', color: '#f5c451', maxLv: 8, branch: '防御流',
+      id: 'wParrySpin', char: '返', name: '招架反劈', color: '#f5c451', maxLv: Infinity, branch: '防御流',
       desc: (lv) => lv <= 5
         ? `完美格挡时有 ${lv * 20}% 概率自动向正前方释放一次无需蓄力的 180° 蓄力劈砍`
         : `完美格挡必触发 1 次 180° 蓄力劈砍，并有 ${(lv - 5) * 20}% 概率追加第 2 次`
     },
     wDefCd: {
-      id: 'wDefCd', char: '固', name: '坚壁持久', color: '#60a5fa', maxLv: 8, branch: '防御流',
+      id: 'wDefCd', char: '固', name: '坚壁持久', color: '#60a5fa', maxLv: Infinity, branch: '防御流',
       desc: (lv) => lv <= 3
         ? `防御冷却减少 ${(lv * 0.1).toFixed(1)} 秒（当前冷却 ${(0.5 - lv * 0.1).toFixed(1)} 秒）`
         : `防御冷却已减至 0.2 秒，最大举盾时长增至 ${(3.0 + (lv - 3) * 0.5).toFixed(1)} 秒`
     },
     wShieldAtk: {
-      id: 'wShieldAtk', char: '突', name: '盾击连刺', color: '#a78bfa', maxLv: 8, branch: '防御流',
+      id: 'wShieldAtk', char: '突', name: '盾击连刺', color: '#a78bfa', maxLv: Infinity, branch: '防御流',
       desc: (lv) => `举盾时可使用普攻（固定0.5秒间隔、不可蓄力），有 ${lv * 10}% 概率触发第二次普攻`
     },
     wAegis: {
-      id: 'wAegis', char: '护', name: '玄甲灵盾', color: '#34d399', maxLv: 8, branch: '防御流',
+      id: 'wAegis', char: '护', name: '玄甲灵盾', color: '#34d399', maxLv: Infinity, branch: '防御流',
       desc: (lv) => `每 10 秒获得可抵挡 ${(15 + (lv - 1) * 2.5).toFixed(1).replace(/\.0$/, '')} 点伤害的护盾`
     },
     wShock: {
-      id: 'wShock', char: '震', name: '震岳反冲', color: '#38bdf8', maxLv: 8, branch: '防御流',
+      id: 'wShock', char: '震', name: '震岳反冲', color: '#38bdf8', maxLv: Infinity, branch: '防御流',
       desc: (lv) => `完美格挡时爆发震荡波击退并眩晕周身敌怪 ${(1.0 + (lv - 1) * 0.2).toFixed(1)} 秒，范围 ${120 + lv * 18}`
     },
     wParryHeal: {
-      id: 'wParryHeal', char: '回', name: '盾反回气', color: '#4ade80', maxLv: 8, branch: '防御流',
+      id: 'wParryHeal', char: '回', name: '盾反回气', color: '#4ade80', maxLv: Infinity, branch: '防御流',
       desc: (lv) => `仅触发完美格挡时回复 ${8 + (lv - 1) * 4} 点生命值`
     },
     wShieldDash: {
-      id: 'wShieldDash', char: '冲', name: '铁壁冲锋', color: '#818cf8', maxLv: 8, branch: '防御流',
+      id: 'wShieldDash', char: '冲', name: '铁壁冲锋', color: '#818cf8', maxLv: Infinity, branch: '防御流',
       desc: (lv) => `松开防御键瞬间顶盾向前猛撞 ${68 + (lv - 1) * 14} 像素，撞飞并重创路径敌怪`
     },
     wUnmovable: {
-      id: 'wUnmovable', char: '山', name: '不动如山', color: '#94a3b8', maxLv: 8, branch: '防御流',
+      id: 'wUnmovable', char: '山', name: '不动如山', color: '#94a3b8', maxLv: Infinity, branch: '防御流',
       desc: (lv) => `举盾移速惩罚减轻 ${lv * 7}%，且拥有护盾时额外获得 ${lv * 4}% 伤害减免`
     },
 
     // Warrior — 【攻击流】 (5 Reworked Greatsword/Spin Skills)
     wWave: {
-      id: 'wWave', char: '气', name: '裂空剑气', color: '#fb923c', maxLv: 8, branch: '攻击流',
+      id: 'wWave', char: '气', name: '裂空剑气', color: '#fb923c', maxLv: Infinity, branch: '攻击流',
       desc: (lv) => `每次 180° 蓄力劈砍向瞄准方向额外释放剑气，剑气伤害系数 ${Math.round((0.45 + lv * 0.10) * 100)}%`
     },
     wMomentum: {
-      id: 'wMomentum', char: '疾', name: '越战越勇', color: '#38bdf8', maxLv: 8, branch: '攻击流',
+      id: 'wMomentum', char: '疾', name: '越战越勇', color: '#38bdf8', maxLv: Infinity, branch: '攻击流',
       desc: (lv) => `普攻每次命中敌怪 +5% 攻速，${(0.6 + (lv - 1) * 0.2).toFixed(1)} 秒内未命中则清空层数`
     },
     wSpinRange: {
-      id: 'wSpinRange', char: '阔', name: '霸王阔斩', color: '#fbbf24', maxLv: 8, branch: '攻击流',
+      id: 'wSpinRange', char: '阔', name: '霸王阔斩', color: '#fbbf24', maxLv: Infinity, branch: '攻击流',
       desc: (lv) => `蓄力劈砍攻击范围扩大 +${lv * 5} 单位（每级 +5 单位）`
     },
     wRetaliate: {
-      id: 'wRetaliate', char: '怒', name: '血怒反劈', color: '#fb7185', maxLv: 8, branch: '攻击流',
+      id: 'wRetaliate', char: '怒', name: '血怒反劈', color: '#fb7185', maxLv: Infinity, branch: '攻击流',
       desc: (lv) => `受到攻击有 40% 概率向敌方释放 180° 蓄力劈砍（可联动剑气等技能），反击伤害 +${(lv - 1) * 22}%`
     },
     wMusou: {
-      id: 'wMusou', char: '双', name: '国士无双', color: '#fde047', maxLv: 8, branch: '攻击流',
+      id: 'wMusou', char: '双', name: '国士无双', color: '#fde047', maxLv: Infinity, branch: '攻击流',
       desc: (lv) => `每击杀 30 名敌怪进入 ${5 + (lv - 1)} 秒无双状态：攻速+50%、移速+20%、伤害+15%`
     },
     wRend: {
-      id: 'wRend', char: '破', name: '重刃碎甲', color: '#fb7185', maxLv: 8, branch: '攻击流',
+      id: 'wRend', char: '破', name: '重刃碎甲', color: '#fb7185', maxLv: Infinity, branch: '攻击流',
       desc: (lv) => `普攻与蓄力劈砍叠加「破甲」（最高 ${3 + Math.floor(lv / 2)} 层），每层使目标易伤 +${5 + lv * 2}%`
     },
     wChargeLunge: {
-      id: 'wChargeLunge', char: '进', name: '蓄势突进', color: '#f97316', maxLv: 8, branch: '攻击流',
+      id: 'wChargeLunge', char: '进', name: '蓄势突进', color: '#f97316', maxLv: Infinity, branch: '攻击流',
       desc: (lv) => `释放 180° 蓄力劈砍前向瞄准方向突进 ${10 + (lv - 1) * 3} 单位，且本次暴击率 +${10 + lv * 4}%`
     },
     wSpinLeech: {
-      id: 'wSpinLeech', char: '嗜', name: '嗜血狂斩', color: '#f43f5e', maxLv: 8, branch: '攻击流',
+      id: 'wSpinLeech', char: '嗜', name: '嗜血狂斩', color: '#f43f5e', maxLv: Infinity, branch: '攻击流',
       desc: (lv) => `180° 蓄力劈砍每命中一名敌怪回复 ${2 + Math.floor(lv / 2)} 血（单次上限 ${6 + (lv - 1) * 3} 点）`
     },
     wAftershock: {
-      id: 'wAftershock', char: '余', name: '斩潮余震', color: '#eab308', maxLv: 8, branch: '攻击流',
+      id: 'wAftershock', char: '余', name: '斩潮余震', color: '#eab308', maxLv: Infinity, branch: '攻击流',
       desc: (lv) => `180° 蓄力劈砍收尾在前方留下延迟震地扇域，造成 ${Math.round((0.75 + lv * 0.20) * 100)}% 伤害并减速敌怪`
     },
 
     // Mage
     thunder: {
-      id: 'thunder', char: '雷', name: '九霄天雷', color: '#7dd3fc', maxLv: 8,
+      id: 'thunder', char: '雷', name: '九霄天雷', color: '#7dd3fc', maxLv: Infinity,
       desc: (lv) => lv === 1 ? '天降神「雷」轰击敌群并触发 4 段连锁电弧' : `天雷连锁增至 ${3 + lv} 段，落雷更密且范围伤害大增`
     },
     fire: {
-      id: 'fire', char: '焰', name: '焚天陨火', color: '#ff922b', maxLv: 8,
+      id: 'fire', char: '焰', name: '焚天陨火', color: '#ff922b', maxLv: Infinity,
       desc: (lv) => lv === 1 ? '召唤巨型「焰」陨石轰炸敌群，留下灼烧火海' : `每次陨落 ${Math.min(6, 1 + Math.floor(lv / 2))} 颗陨火，范围与灼烧伤害提升`
     },
     ice: {
-      id: 'ice', char: '冰', name: '寒霜领域', color: '#67e8f9', maxLv: 8,
+      id: 'ice', char: '冰', name: '寒霜领域', color: '#67e8f9', maxLv: Infinity,
       desc: (lv) => lv === 1 ? '扩散超大「冰」环冻结敌群，冻杀时爆裂寒片' : `冰环半径增至 ${165 + lv * 24}，冻结更久且寒片伤害飙升`
     },
     array: {
-      id: 'array', char: '阵', name: '太极八卦', color: '#f5c451', maxLv: 8,
+      id: 'array', char: '阵', name: '太极八卦', color: '#f5c451', maxLv: Infinity,
       desc: (lv) => lv === 1 ? '布下旋转「阵」法强力聚怪，终结爆裂「破」敌' : `八卦阵引力与范围大增，终结「破」阵伤害毁天灭地`
     },
     meteorRain: {
-      id: 'meteorRain', char: '陨', name: '星河坠落', color: '#c084fc', maxLv: 8,
+      id: 'meteorRain', char: '陨', name: '星河坠落', color: '#c084fc', maxLv: Infinity,
       desc: (lv) => lv === 1 ? '周期召唤密集紫金星陨法阵，轰击多处敌群' : `每次召唤 ${3 + lv} 道星陨光柱，范围覆盖全场`
     },
     cyclone: {
-      id: 'cyclone', char: '风', name: '墨卷飓风', color: '#5eead4', maxLv: 8,
+      id: 'cyclone', char: '风', name: '墨卷飓风', color: '#5eead4', maxLv: Infinity,
       desc: (lv) => lv === 1 ? '放出游走龙卷「风」，沿途卷起并高频撕裂敌怪' : `同时召唤 ${Math.min(5, 1 + Math.floor(lv / 2))} 道巨型飓风，移速与伤害大增`
     },
 
     // Archer
     aim: {
-      id: 'aim', char: '瞳', name: '心眼追踪', color: '#fde047', maxLv: 8,
+      id: 'aim', char: '瞳', name: '心眼追踪', color: '#fde047', maxLv: Infinity,
       desc: (lv) => lv === 1 ? '【射手独占】开启自动瞄准锁敌，箭矢获得拐弯追踪' : `追踪更敏锐，索敌范围增至 ${480 + lv * 55}，暴击率 +${lv * 4}%`
     },
     spread: {
-      id: 'spread', char: '散', name: '万箭齐发', color: '#4ade80', maxLv: 8,
+      id: 'spread', char: '散', name: '万箭齐发', color: '#4ade80', maxLv: Infinity,
       desc: (lv) => lv === 1 ? '每次射箭额外增加 +1 支扇形箭矢' : `扇形箭矢总数增至 ${1 + lv} 支，火力覆盖前方`
     },
     pierceShot: {
-      id: 'pierceShot', char: '穿', name: '贯日穿云', color: '#38bdf8', maxLv: 8,
+      id: 'pierceShot', char: '穿', name: '贯日穿云', color: '#38bdf8', maxLv: Infinity,
       desc: (lv) => lv === 1 ? '箭矢穿透 +2 且飞行速度大增' : `箭矢穿透增至 +${lv + 1}，每穿透一怪伤害递增`
     },
     rapid: {
-      id: 'rapid', char: '连', name: '疾风连射', color: '#a3e635', maxLv: 8,
+      id: 'rapid', char: '连', name: '疾风连射', color: '#a3e635', maxLv: Infinity,
       desc: (lv) => lv === 1 ? '周期进入 2.5 秒疾风连射状态，攻速翻倍' : `连射持续更久且冷却缩短，箭矢附带疾风增伤`
     },
     split: {
-      id: 'split', char: '裂', name: '星芒裂矢', color: '#f472b6', maxLv: 8,
+      id: 'split', char: '裂', name: '星芒裂矢', color: '#f472b6', maxLv: Infinity,
       desc: (lv) => lv === 1 ? '箭矢命中爆裂出 3 枚次级「碎」矢溅射四周' : `命中分裂 ${2 + lv} 枚「碎」矢，清群能力飙升`
     },
     snipe: {
-      id: 'snipe', char: '狙', name: '破军神狙', color: '#fbbf24', maxLv: 8,
+      id: 'snipe', char: '狙', name: '破军神狙', color: '#fbbf24', maxLv: Infinity,
       desc: (lv) => lv === 1 ? '每射 4 箭射出一发贯穿全屏的高伤破军重箭' : `重箭伤害倍率飙升至 ${(2.8 + lv * 0.55).toFixed(1)}x，附带贯穿光束`
     },
 
     // Assassin — 【普攻流】 (5 Reworked Skills)
     aReach: {
-      id: 'aReach', char: '延', name: '寸芒延锋', color: '#ff7eb6', maxLv: 8, branch: '普攻流',
+      id: 'aReach', char: '延', name: '寸芒延锋', color: '#ff7eb6', maxLv: Infinity, branch: '普攻流',
       desc: (lv) => lv <= 5
         ? `普攻距离 +${lv * 8} 单位（当前 ${40 + lv * 8} 单位，5级后每级转增10%攻击伤害）`
         : `普攻距离 +40 单位，攻击伤害 +${(lv - 5) * 10}%`
     },
     aDouble: {
-      id: 'aDouble', char: '影', name: '影刃连击', color: '#c084fc', maxLv: 8, branch: '普攻流',
+      id: 'aDouble', char: '影', name: '影刃连击', color: '#c084fc', maxLv: Infinity, branch: '普攻流',
       desc: (lv) => `普攻有 ${15 + (lv - 1) * 10}% 概率再次触发普攻（可触发其他技能）`
     },
     aKillSpd: {
-      id: 'aKillSpd', char: '疾', name: '斩风疾影', color: '#38bdf8', maxLv: 8, branch: '普攻流',
+      id: 'aKillSpd', char: '疾', name: '斩风疾影', color: '#38bdf8', maxLv: Infinity, branch: '普攻流',
       desc: (lv) => `普攻每击杀1敌+10%攻速，上限 ${100 + (lv - 1) * 10}%（0.8秒未击杀清零）`
     },
     aPeach: {
-      id: 'aPeach', char: '桃', name: '桃花爆裂', color: '#fb7185', maxLv: 8, branch: '普攻流',
+      id: 'aPeach', char: '桃', name: '桃花爆裂', color: '#fb7185', maxLv: Infinity, branch: '普攻流',
       desc: (lv) => lv <= 7
         ? `普攻击杀有 ${Math.min(100, 40 + (lv - 1) * 10)}% 概率爆尸射出4朵无限穿透桃花（${50}%基础伤害）`
         : `普攻击杀100%爆尸射出4朵无限穿透桃花（${50 + (lv - 7) * 10}%基础伤害）`
     },
     aSakuraMine: {
-      id: 'aSakuraMine', char: '樱', name: '落樱埋雷', color: '#fda4af', maxLv: 8, branch: '普攻流',
+      id: 'aSakuraMine', char: '樱', name: '落樱埋雷', color: '#fda4af', maxLv: Infinity, branch: '普攻流',
       desc: (lv) => `普攻击杀50%概率原地留樱花陷阱，敌触即爆造成 ${40 + (lv - 1) * 10}% 基础伤害`
     },
 
     // Assassin — 【一闪流】 (6 Reworked Skills)
     fChain5: {
-      id: 'fChain5', char: '连', name: '五斩瞬闪', color: '#fde047', maxLv: 8, branch: '一闪流',
+      id: 'fChain5', char: '连', name: '五斩瞬闪', color: '#fde047', maxLv: Infinity, branch: '一闪流',
       desc: (lv) => `一闪命中≥5敌后可直接瞬发拔刀一闪，造成 ${50 + (lv - 1) * 10}% 基础一闪伤害`
     },
     fTrail: {
-      id: 'fTrail', char: '痕', name: '樱轨残痕', color: '#f472b6', maxLv: 8, branch: '一闪流',
+      id: 'fTrail', char: '痕', name: '樱轨残痕', color: '#f472b6', maxLv: Infinity, branch: '一闪流',
       desc: (lv) => `一闪轨迹留下樱花陷阱带，敌触即爆造成 ${20 + (lv - 1) * 10}% 基础伤害`
     },
     fKillFlash: {
-      id: 'fKillFlash', char: '绝', name: '绝影连闪', color: '#a855f7', maxLv: 8, branch: '一闪流',
-      desc: (lv) => `一闪击杀敌人后 ${20 + (lv - 1) * 10}% 概率自动再斩一次一闪（触发所有一闪技能）`
+      id: 'fKillFlash', char: '绝', name: '绝影连闪', color: '#a855f7', maxLv: Infinity, branch: '一闪流',
+      desc: (lv) => `一闪击杀敌人后 ${Math.min(100, 20 + (lv - 1) * 10)}% 概率自动追踪再斩一次一闪（可触发所有一闪技能）`
     },
     fDuel: {
-      id: 'fDuel', char: '孤', name: '孤影绝杀', color: '#fb923c', maxLv: 8, branch: '一闪流',
+      id: 'fDuel', char: '孤', name: '孤影绝杀', color: '#fb923c', maxLv: Infinity, branch: '一闪流',
       desc: (lv) => `一闪仅命中单个敌人时，本次伤害提高 ${50 + (lv - 1) * 10}%`
     },
     fArmor: {
-      id: 'fArmor', char: '静', name: '静心御刃', color: '#34d399', maxLv: 8, branch: '一闪流',
+      id: 'fArmor', char: '静', name: '静心御刃', color: '#34d399', maxLv: Infinity, branch: '一闪流',
       desc: (lv) => `一闪收鞘蓄力期间获得 ${30 + (lv - 1) * 5}% 伤害减免`
     },
     fSlow: {
-      id: 'fSlow', char: '寒', name: '霜域凝势', color: '#67e8f9', maxLv: 8, branch: '一闪流',
+      id: 'fSlow', char: '寒', name: '霜域凝势', color: '#67e8f9', maxLv: Infinity, branch: '一闪流',
       desc: (lv) => `一闪蓄力时周身 40 单位内敌人持续减速 ${30 + (lv - 1) * 5}%`
     }
   };
@@ -2346,7 +2346,7 @@
     const extraSec = Math.max(0, chargeSec - 2.0);
     // 2.0s -> 15 dmg, every +0.1s -> +1.6 dmg (i.e. +16 dmg/s)
     const baseFlashDmg = (15 + extraSec * 16) * dmgScale;
-    const rawDist = 195 + extraSec * 115;
+    const rawDist = opts.trackDist ? Math.max(195 + extraSec * 115, opts.trackDist) : (195 + extraSec * 115);
     const ox = player.x, oy = player.y;
     const nx = Math.max(-ARENA_HALF + 24, Math.min(ARENA_HALF - 24, ox + Math.cos(angle) * rawDist));
     const ny = Math.max(-ARENA_HALF + 24, Math.min(ARENA_HALF - 24, oy + Math.sin(angle) * rawDist));
@@ -2416,12 +2416,12 @@
       }
     }
 
-    // 【绝影连闪】: 一闪击杀敌方单位后 20%+(lv-1)*10% 概率自动再释放一次一闪（可触发所有一闪技能）
-    if (killedCount > 0 && player.skills.fKillFlash > 0 && chain < 5) {
+    // 【绝影连闪】: 一闪击杀敌方单位后 20%+(lv-1)*10% 概率自动追踪并再释放一次一闪（可触发所有一闪技能）
+    if (killedCount > 0 && player.skills.fKillFlash > 0 && chain < 12) {
       const klv = player.skills.fKillFlash;
-      const chance = Math.min(0.95, 0.20 + (klv - 1) * 0.10);
-      if (Math.random() < chance) {
-        player.pendingAutoFlash = 0.18;
+      const chance = Math.min(1.0, 0.20 + (klv - 1) * 0.10);
+      if (Math.random() < chance && enemies.some(e => e.hp > 0)) {
+        player.pendingAutoFlash = 0.16;
         player.autoFlashChain = chain + 1;
       }
     }
@@ -2897,11 +2897,14 @@
         if (player.pendingAutoFlash <= 0) {
           player.pendingAutoFlash = 0;
           const ch = player.autoFlashChain || 1;
-          const target = findNearestEnemy(player.x, player.y, 460);
-          const autoAng = target ? Math.atan2(target.y - player.y, target.x - player.x) : player.aimAngle;
-          player.aimAngle = autoAng;
-          executeAssassinIaidoFlash(autoAng, 2.0, { isAutoChain: true, dmgScale: 1, chain: ch });
-          if (state === 'execute') return;
+          const target = findNearestEnemy(player.x, player.y, 9999);
+          if (target) {
+            const autoAng = Math.atan2(target.y - player.y, target.x - player.x);
+            const trackDist = Math.hypot(target.x - player.x, target.y - player.y) + 65;
+            player.aimAngle = autoAng;
+            executeAssassinIaidoFlash(autoAng, 2.0, { isAutoChain: true, dmgScale: 1, chain: ch, trackDist });
+            if (state === 'execute') return;
+          }
         }
       }
     }
@@ -4556,9 +4559,9 @@
   cheatMaxSkillsBtn.addEventListener('click', () => {
     if (!player) resetGame('warrior');
     const cls = CLASSES[player.classId];
-    cls.skillIds.forEach((id) => { player.skills[id] = SKILLS[id].maxLv; });
+    cls.skillIds.forEach((id) => { player.skills[id] = 99; });
     player.weaponTier = cls.weapons.length - 1; player.hp = player.maxHp;
-    saveCurrentRun(); updateHUD(); SFX.upgrade(); showBanner('全技神兵圆满');
+    saveCurrentRun(); updateHUD(); SFX.upgrade(); showBanner('全技99级 · 神兵圆满');
   });
   cheatSkipWavesBtn.addEventListener('click', () => {
     if (!player) resetGame('warrior');
