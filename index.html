@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.0.3.2</title>
+<title>墨锋斩潮 v0.3.3</title>
 <style>
   :root {
     --bg: #0b0d12;
@@ -850,7 +850,7 @@
   <div class="modal-card">
     <div class="title-seal" id="titleSeal">我</div>
     <h1 class="modal-title" style="margin-bottom:2px;">墨锋斩潮</h1>
-    <div class="version-pill" id="versionPill">v0.0.3.2</div>
+    <div class="version-pill" id="versionPill">v0.3.3</div>
     <p class="modal-sub">
       极简水墨动作肉鸽。举盾招架反击、蓄力二连旋斩，杀敌积经验加点，轮番迎战「将」与「王」进阶神兵！
     </p>
@@ -948,7 +948,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本自动更新</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.0.3.2 · 联网自动检测</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.3.3 · 联网自动检测</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:7px 12px;">检查更新</button>
       </div>
@@ -1049,7 +1049,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.0.3.2';
+  const GAME_VERSION = '0.3.3';
   const PX_PER_UNIT = 37.7952755906 / 10; // 1 cm = 10 单位 ≈ 37.8 px
   const SAVE_KEY = 'mofeng_zhanchao_save_v10';
   const SETTINGS_KEY = 'mozi_survivor_settings_v4';
@@ -1134,7 +1134,7 @@
   const CLASSES = {
     warrior: {
       id: 'warrior', char: '战', name: '重剑战士', color: '#f59e0b',
-      hp: 80, moveSpeed: 200, dmgBase: 5, fireRate: 1.08, critChance: 0, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
+      hp: 80, moveSpeed: 180, dmgBase: 5, fireRate: 1.08, critChance: 0, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
       weaponType: 'greatsword',
       weapons: ['玄铁重剑', '赤炎巨刃', '镇岳圣剑', '开天诛神'],
       starterSkill: null,
@@ -1142,7 +1142,7 @@
     },
     mage: {
       id: 'mage', char: '法', name: '元素法师', color: '#38bdf8',
-      hp: 80, moveSpeed: 210, dmgBase: 5, fireRate: 1.38, critChance: 0, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
+      hp: 80, moveSpeed: 189, dmgBase: 5, fireRate: 1.38, critChance: 0, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
       weaponType: 'staff',
       weapons: ['青木灵杖', '星穹法杖', '太极天杖', '万象神杖'],
       starterSkill: 'thunder',
@@ -1150,7 +1150,7 @@
     },
     archer: {
       id: 'archer', char: '射', name: '神矢射手', color: '#4ade80',
-      hp: 80, moveSpeed: 228, dmgBase: 5, fireRate: 2.35, critChance: 0, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
+      hp: 80, moveSpeed: 205, dmgBase: 5, fireRate: 2.35, critChance: 0, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
       weaponType: 'bow',
       weapons: ['墨竹长弓', '流光猎弓', '逐日金弓', '星陨神弓'],
       starterSkill: null,
@@ -1158,7 +1158,7 @@
     },
     assassin: {
       id: 'assassin', char: '刺', name: '居合刺客', color: '#ff7eb6',
-      hp: 45, moveSpeed: 256, dmgBase: 10, fireRate: 3.3, critChance: 0, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
+      hp: 45, moveSpeed: 230, dmgBase: 10, fireRate: 3.3, critChance: 0, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
       weaponType: 'katana',
       weapons: ['夜樱太刀', '紫电妖刀', '绯樱绝影', '天照·阎魔'],
       starterSkill: null,
@@ -1357,9 +1357,29 @@
 
   const STATS = [
     {
-      id: 'dmg', char: '伤', name: '攻击', gainText: '+10%', color: '#f5c451',
+      id: 'dmg', char: '伤', name: '伤害', gainText: '+10%', color: '#f5c451',
       getVal: (p) => `+${p.bonusStats.dmg}%`,
       apply: (p) => { p.bonusStats.dmg += 10; p.dmgMult = +(p.dmgMult + 0.10).toFixed(4); }
+    },
+    {
+      id: 'hp', char: '命', name: '生命', gainText: '+5', color: '#f43f5e',
+      getVal: (p) => `+${p.bonusStats.hp}`,
+      apply: (p) => { p.bonusStats.hp += 5; p.maxHp += 5; p.hp = Math.min(p.maxHp, p.hp + 5); }
+    },
+    {
+      id: 'atkSpd', char: '速', name: '攻速', gainText: '+15%', color: '#38bdf8', assassinBlocked: true,
+      getVal: (p) => p.classId === 'assassin' ? '刺客不吃攻速' : `+${p.bonusStats.atkSpd}%`,
+      apply: (p) => { if (p.classId !== 'assassin') { p.bonusStats.atkSpd += 15; p.atkSpdMult = Math.min(4.0, +(p.atkSpdMult + 0.15).toFixed(4)); } }
+    },
+    {
+      id: 'regen', char: '回', name: '每秒回复', gainText: '+2/秒', color: '#4ade80', maxVal: 10,
+      getVal: (p) => `+${Math.round(p.bonusStats.regen)}/10秒`,
+      apply: (p) => {
+        const cur = Math.round(p.bonusStats.regen);
+        const add = Math.max(0, Math.min(2, 10 - cur));
+        p.bonusStats.regen = cur + add;
+        p.hpRegen = Math.min(10, p.hpRegen + add);
+      }
     },
     {
       id: 'critRate', char: '暴', name: '暴击率', gainText: '+5%', color: '#fb7185',
@@ -1370,31 +1390,6 @@
       id: 'critDmg', char: '爆', name: '暴击伤害', gainText: '+10%', color: '#f97316',
       getVal: (p) => `+${p.bonusStats.critDmg}%`,
       apply: (p) => { p.bonusStats.critDmg += 10; p.critMult = +(p.critMult + 0.10).toFixed(4); }
-    },
-    {
-      id: 'hp', char: '命', name: '生命', gainText: '+16', color: '#f43f5e',
-      getVal: (p) => `+${p.bonusStats.hp}`,
-      apply: (p) => { p.bonusStats.hp += 16; p.maxHp += 16; p.hp = Math.min(p.maxHp, p.hp + 16); }
-    },
-    {
-      id: 'def', char: '防', name: '防御', gainText: '+2', color: '#94a3b8',
-      getVal: (p) => `+${p.bonusStats.def}`,
-      apply: (p) => { p.bonusStats.def += 2; p.defense += 2; }
-    },
-    {
-      id: 'atkSpd', char: '速', name: '攻速', gainText: '+15%', color: '#38bdf8', assassinBlocked: true,
-      getVal: (p) => p.classId === 'assassin' ? '刺客不吃攻速' : `+${p.bonusStats.atkSpd}%`,
-      apply: (p) => { if (p.classId !== 'assassin') { p.bonusStats.atkSpd += 15; p.atkSpdMult = Math.min(4.0, +(p.atkSpdMult + 0.15).toFixed(4)); } }
-    },
-    {
-      id: 'regen', char: '回', name: '每秒生命回复', gainText: '+2/秒', color: '#4ade80', maxVal: 10,
-      getVal: (p) => `+${Math.round(p.bonusStats.regen)}/10秒`,
-      apply: (p) => {
-        const cur = Math.round(p.bonusStats.regen);
-        const add = Math.max(0, Math.min(2, 10 - cur));
-        p.bonusStats.regen = cur + add;
-        p.hpRegen = Math.min(10, p.hpRegen + add);
-      }
     }
   ];
 
@@ -1876,7 +1871,7 @@
   }
 
   function getWaveKind(w) {
-    if (w % 18 === 0) return 'demon';
+    if (w % 12 === 0) return 'demon';
     const c = w % 6;
     if (c === 0) return 'boss';
     if (c === 3) return 'miniboss';
@@ -1984,16 +1979,18 @@
     }
     let type = forceType;
     if (!type) {
-      if (getWaveKind(wave) === 'elite_normal') {
+      if (wave <= 3) {
+        type = Math.random() < 0.45 ? 'fast' : 'basic';
+      } else if (getWaveKind(wave) === 'elite_normal') {
         const elites = ['fast', 'archer', 'bomber', 'tank', 'caster'];
         type = elites[Math.floor(Math.random() * elites.length)];
       } else {
         const r = Math.random();
-        if (wave >= 3 && r < 0.13) type = 'caster';
-        else if (wave >= 2 && r < 0.24) type = 'bomber';
-        else if (wave >= 2 && r < 0.36) type = 'archer';
-        else if (wave >= 3 && r < 0.49) type = 'tank';
-        else if (wave >= 1 && r < 0.68) type = 'fast';
+        if (r < 0.13) type = 'caster';
+        else if (r < 0.24) type = 'bomber';
+        else if (r < 0.36) type = 'archer';
+        else if (r < 0.49) type = 'tank';
+        else if (r < 0.68) type = 'fast';
         else type = 'basic';
       }
     }
@@ -2002,9 +1999,9 @@
 
   function materializeEnemy(ex, ey, type) {
     const diffHp = runDifficulty === 'easy' ? 0.85 : (runDifficulty === 'hard' ? 1.25 : 1);
-    const waveHpScale = (1 + (wave - 1) * 0.24) * diffHp;
-    const waveDmgScale = 1 + (wave - 1) * 0.14;
-    const speedBonus = Math.min(60, (wave - 1) * 3.2);
+    const waveHpScale = (1 + (wave - 1) * 0.36) * diffHp;
+    const waveDmgScale = 1 + (wave - 1) * 0.26;
+    const speedBonus = 0;
     const defs = {
       basic:    { char: '怪', r: 15, hp: 12 * waveHpScale, spd: 84 + speedBonus,        dmg: 5,  color: '#ff5263', kb: 0.90, xp: 14 },
       fast:     { char: '疾', r: 12, hp: 10 * waveHpScale, spd: 124 + speedBonus * 1.1, dmg: 6,  color: '#ff9f43', kb: 1.10, xp: 16, specialCd: 2.5 },
@@ -2243,6 +2240,7 @@
 
   function onEnemyDeath(e) {
     kills++;
+    if (waveToSpawn > 0) waveSpawnTimer = Math.min(waveSpawnTimer, 0.08);
     lastKillPos = { x: e.x, y: e.y, color: e.color || '#f5c451', char: e.char || '怪' };
     grantXP(e.xp || 14);
     SFX.kill();
@@ -3266,11 +3264,12 @@
     }
     if (waveToSpawn > 0) {
       waveSpawnTimer -= dt;
-      const maxAlive = Math.min(40, 14 + wave * 3 + Math.floor(elapsedTime / 60) * 2);
-      if (waveSpawnTimer <= 0 && (enemies.length + spawnTelegraphs.length) < maxAlive) {
-        const batch = Math.min(waveToSpawn, wave >= 5 ? 3 : 2);
-        for (let i = 0; i < batch; i++) { queueSpawnEnemy(); waveToSpawn--; }
-        waveSpawnTimer = Math.max(0.55, 1.38 - wave * 0.045 - Math.min(0.35, elapsedTime / 500));
+      const maxAlive = 6;
+      const aliveCount = enemies.length + spawnTelegraphs.length;
+      if (waveSpawnTimer <= 0 && aliveCount < maxAlive) {
+        const need = Math.min(waveToSpawn, maxAlive - aliveCount);
+        for (let i = 0; i < need; i++) { queueSpawnEnemy(); waveToSpawn--; }
+        waveSpawnTimer = 0.22;
       }
     }
     for (let i = spawnTelegraphs.length - 1; i >= 0; i--) {
@@ -3448,9 +3447,12 @@
             }
           } else {
             SFX.array();
-            if (enemies.length < 7) {
+            const freeSlots = 6 - (enemies.length + spawnTelegraphs.length);
+            if (freeSlots >= 2) {
               queueSpawnEnemy('fast');
               queueSpawnEnemy('caster');
+            } else if (freeSlots === 1) {
+              queueSpawnEnemy('fast');
             }
             const bDmg = Math.max(1, Math.round(e.dmg * 0.60));
             for (let p = -2; p <= 2; p++) {
@@ -3710,7 +3712,10 @@
       }
     }
 
-    const focusDr = (player.classId === 'assassin' && player.isSheathed && player.skills.fArmor > 0) ? Math.max(0.25, 1 - (0.30 + (player.skills.fArmor - 1) * 0.05)) : 1;
+    const sheathDrPct = (player.classId === 'assassin' && player.isSheathed)
+      ? Math.min(0.85, 0.10 + (player.skills.fArmor > 0 ? (0.30 + (player.skills.fArmor - 1) * 0.05) : 0))
+      : 0;
+    const focusDr = 1 - sheathDrPct;
     const totalDef = player.defense || 0;
     const defMit = 100 / (100 + totalDef * 5.0);
     const flatDef = Math.floor(totalDef * 0.5);
@@ -4095,7 +4100,7 @@
     const bs = player.bonusStats;
     const items = [
       { k: '伤害/暴击加成', v: `+${bs.dmg}% · +${bs.critRate}%` },
-      { k: '暴伤/防御加成', v: `+${bs.critDmg}% · +${bs.def}` },
+      { k: '暴伤/生命加成', v: `+${bs.critDmg}% · +${bs.hp}` },
       { k: '攻速/回复加成', v: `${player.classId === 'assassin' ? '无效' : '+' + bs.atkSpd + '%'} · +${Math.round(bs.regen)}/s` },
       { k: '职业/神兵', v: `${cls.char} · Lv.${player.weaponTier + 1}/50` },
       { k: '波次/时间', v: `第${wave}波 ${formatTime(elapsedTime)}` },
