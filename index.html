@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>墨锋斩潮 v0.0.3.2</title>
 <style>
   :root {
@@ -941,6 +944,13 @@
           <button class="seg-btn" data-val="std">标准</button>
           <button class="seg-btn" data-val="low">极简</button>
         </div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">版本自动更新</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.0.3.2 · 联网自动检测</div>
+        </div>
+        <button class="seg-btn active" id="btnCheckUpdate" style="padding:7px 12px;">检查更新</button>
       </div>
     </div>
     <button class="primary-btn" id="btnCloseSettings" style="font-size:15px;padding:11px 16px;">返 回</button>
@@ -4993,6 +5003,68 @@
 
   window.addEventListener('resize', resize);
 
+  // --- GitHub Pages Auto-Update Check (HTTPS only, safe offline & in local preview) ---
+  const btnCheckUpdate = document.getElementById('btnCheckUpdate');
+  const updateStatusText = document.getElementById('updateStatusText');
+  let lastUpdateCheckAt = 0;
+
+  async function checkForUpdates(manual = false) {
+    const loc = window.location;
+    const isHostedHttps = loc && loc.protocol === 'https:' && loc.hostname && loc.hostname !== 'localhost' && loc.hostname !== '127.0.0.1';
+    if (!isHostedHttps) {
+      if (manual && updateStatusText) updateStatusText.textContent = `当前 v${GAME_VERSION} · 部署到线上后支持检测`;
+      return;
+    }
+    const now = Date.now();
+    if (!manual && now - lastUpdateCheckAt < 30000) return;
+    lastUpdateCheckAt = now;
+    if (manual && updateStatusText) updateStatusText.textContent = '正在检查最新版本…';
+    if (manual && btnCheckUpdate) btnCheckUpdate.disabled = true;
+    try {
+      const checkUrl = `${loc.origin}${loc.pathname}?_chk=${now}`;
+      const res = await fetch(checkUrl, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const html = await res.text();
+      const match = html.match(/const\s+GAME_VERSION\s*=\s*['"]([^'"]+)['"]/);
+      const remoteVer = match ? match[1] : null;
+      if (remoteVer && remoteVer !== GAME_VERSION) {
+        let alreadyReloaded = false;
+        try {
+          const prev = sessionStorage.getItem('mf_auto_upd_ver');
+          const prevTs = Number(sessionStorage.getItem('mf_auto_upd_ts') || '0');
+          if (prev === remoteVer && (now - prevTs) < 15000) alreadyReloaded = true;
+          else {
+            sessionStorage.setItem('mf_auto_upd_ver', remoteVer);
+            sessionStorage.setItem('mf_auto_upd_ts', String(now));
+          }
+        } catch (_) {}
+        if (updateStatusText) updateStatusText.textContent = `发现新版本 v${remoteVer}，正在更新…`;
+        if (!alreadyReloaded || manual) {
+          if (player && player.hp > 0 && state === 'playing') saveCurrentRun();
+          showBanner(`发现新版本 v${remoteVer}，正在自动更新…`, 2.0);
+          const nextUrl = new URL(loc.href);
+          nextUrl.searchParams.set('v', remoteVer);
+          nextUrl.searchParams.set('_t', String(now));
+          setTimeout(() => { loc.replace(nextUrl.toString()); }, 650);
+          return;
+        }
+      } else if (manual && updateStatusText) {
+        updateStatusText.textContent = `已是最新版本 v${GAME_VERSION}`;
+      }
+    } catch (_) {
+      if (manual && updateStatusText) updateStatusText.textContent = `检测失败，当前 v${GAME_VERSION}（离线或网络受限）`;
+    } finally {
+      if (manual && btnCheckUpdate) btnCheckUpdate.disabled = false;
+    }
+  }
+
+  if (btnCheckUpdate) {
+    btnCheckUpdate.addEventListener('click', () => { initAudio(); checkForUpdates(true); });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkForUpdates(false);
+  });
+
   window.onload = () => {
     initWeaponSprites();
     buildClassSelectUI();
@@ -5005,6 +5077,7 @@
     lastTime = performance.now();
     if (animId) cancelAnimationFrame(animId);
     animId = requestAnimationFrame(loop);
+    setTimeout(() => checkForUpdates(false), 600);
   };
 })();
 </script>
