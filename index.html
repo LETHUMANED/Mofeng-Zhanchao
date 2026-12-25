@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.0.4.1</title>
+<title>墨锋斩潮 v0.0.4.2</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <style>
   :root {
@@ -459,6 +459,7 @@
     z-index: 30;
   }
 
+  .hidden { display: none !important; }
   .overlay.hidden { display: none; }
 
   .modal-card {
@@ -953,7 +954,7 @@
   <div class="modal-card">
     <div class="title-seal" id="titleSeal">我</div>
     <h1 class="modal-title" style="margin-bottom:2px;">墨锋斩潮</h1>
-    <div class="version-pill" id="versionPill">v0.0.4.1</div>
+    <div class="version-pill" id="versionPill">v0.0.4.2</div>
     <p class="modal-sub">
       极简水墨动作肉鸽。举盾招架反击、蓄力二连旋斩，杀敌积经验加点，轮番迎战「将」与「王」进阶神兵！
     </p>
@@ -1052,7 +1053,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本自动更新</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.0.4.1 · 联网自动检测</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.0.4.2 · 联网自动检测</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:7px 12px;">检查更新</button>
       </div>
@@ -1213,7 +1214,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.0.4.1';
+  const GAME_VERSION = '0.0.4.2';
   const PX_PER_UNIT = 37.7952755906 / 10; // 1 cm = 10 单位 ≈ 37.8 px
   const SAVE_KEY = 'mofeng_zhanchao_save_v10';
   const SETTINGS_KEY = 'mozi_survivor_settings_v4';
@@ -1339,7 +1340,7 @@
     },
     assassin: {
       id: 'assassin', char: '刺', name: '居合刺客', color: '#ff7eb6',
-      hp: 45, moveSpeed: 230, dmgBase: 10, fireRate: 3.3, critChance: 0, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
+      hp: 45, moveSpeed: 230, dmgBase: 10, fireRate: 0.8, critChance: 0, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
       weaponType: 'katana',
       weapons: ['夜樱太刀', '紫电妖刀', '绯樱绝影', '天照·阎魔'],
       starterSkill: null,
@@ -2223,14 +2224,14 @@
       if (t >= charTimes[i]) {
         z.charsShown = i + 1;
         SFX.sheathClick();
-        vfx.push({ type: 'ring', x: player.x, y: player.y, r: 95 - i * 16, maxR: 12, color: i < 2 ? '#fda4af' : '#fde047', life: 0.32, maxLife: 0.32, lineW: 3 });
-        addParticles(player.x, player.y, '#ff7eb6', 10, 170, '樱');
+        vfx.push({ type: 'ring', x: focusX, y: focusY, r: 95 - i * 16, maxR: 12, color: i < 2 ? '#fda4af' : '#fde047', life: 0.32, maxLife: 0.32, lineW: 3 });
+        addParticles(focusX, focusY, '#ff7eb6', 10, 170, '樱');
       }
     }
     if (t < 1.60 && Math.random() < 0.65) {
       const a = Math.random() * Math.PI * 2, dist = 55 + Math.random() * 80;
       particles.push({
-        x: player.x + Math.cos(a) * dist, y: player.y + Math.sin(a) * dist,
+        x: focusX + Math.cos(a) * dist, y: focusY + Math.sin(a) * dist,
         vx: -Math.cos(a) * 190, vy: -Math.sin(a) * 190,
         size: 3 + Math.random() * 2.5, color: Math.random() < 0.5 ? '#fde047' : '#ff7eb6',
         char: Math.random() < 0.25 ? '樱' : null, life: 0.34, maxLife: 0.34
@@ -2254,7 +2255,7 @@
       addShake(24);
       vfx.push({ type: 'ring', x: 0, y: 0, r: 24, maxR: ARENA_HALF * 1.35, color: '#e11d48', life: 0.72, maxLife: 0.72, lineW: 8 });
       vfx.push({ type: 'ring', x: 0, y: 0, r: 30, maxR: ARENA_HALF * 1.05, color: '#fde047', life: 0.62, maxLife: 0.62, lineW: 6 });
-      addParticles(player.x, player.y, '#e11d48', 36, 380, '绝');
+      addParticles(focusX, focusY, '#e11d48', 36, 380, '绝');
       addParticles(0, 0, '#fda4af', 42, 420, '樱');
 
       const isGuestClient = coop.active && coop.role === 'guest';
@@ -2437,7 +2438,7 @@
   }
   function getWeaponDmgScale() { return 1 + player.weaponTier * 0.30; }
 
-  function dealDamage(enemy, rawDmg, kbX = 0, kbY = 0, allowCrit = true, tagColor = null) {
+  function dealDamage(enemy, rawDmg, kbX = 0, kbY = 0, allowCrit = true, tagColor = null, byAlly = false) {
     if (enemy.hp <= 0) return false;
     const cheatMult = 1;
     const aimCritBonus = (player.skills.aim || 0) * 0.04;
@@ -2461,7 +2462,7 @@
     addFloatText(enemy.x, enemy.y - enemy.r * 0.5, isCrit ? `暴${dmg}` : `${dmg}`, isCrit ? '#f5c451' : (tagColor || '#f5f2ea'), isCrit ? 16 : 12);
 
     if (enemy.hp <= 0) {
-      if (enemy.type === 'boss' || enemy.type === 'demon') startBossExecution(enemy);
+      if (enemy.type === 'boss' || enemy.type === 'demon') startBossExecution(enemy, byAlly, false);
       else onEnemyDeath(enemy);
       return true;
     }
@@ -2470,7 +2471,7 @@
   }
 
   // --- ALL 4 CLASSES CINEMATIC BOSS EXECUTION ANIMATIONS! ---
-  function startBossExecution(boss) {
+  function startBossExecution(boss, killerIsAlly = false, fromNet = false) {
     boss.hp = 0;
     state = 'execute';
     resetAssassinHold();
@@ -2486,17 +2487,33 @@
       assassin:'无 间 · 樱 雷 一 闪'
     };
 
+    const actor = (killerIsAlly && ally) ? ally : player;
+    const cid = actor ? actor.classId : player.classId;
+    if (coop.active && coop.role === 'host' && !fromNet) {
+      coopSend({
+        type: 'boss_exec',
+        killerRole: killerIsAlly ? 'guest' : 'host',
+        classId: cid,
+        bossX: Math.round(boss.x),
+        bossY: Math.round(boss.y),
+        bossR: boss.r || 36
+      });
+    }
+
     executionState = {
-      bossX: boss.x, bossY: boss.y, bossR: boss.r,
+      bossX: boss.x, bossY: boss.y, bossR: boss.r || 36,
       timer: 0, duration: 2.05, stage: 0,
-      title: titles[player.classId] || '绝 杀 · 处 决',
-      classId: player.classId,
+      title: titles[cid] || '绝 杀 · 处 决',
+      classId: cid,
+      killerIsAlly: !!killerIsAlly,
       stars: []
     };
   }
 
   function updateBossExecution(dt) {
     const ex = executionState;
+    if (!ex) { state = 'playing'; return; }
+    const actor = (ex.killerIsAlly && ally) ? ally : player;
     ex.timer += dt;
     const p = ex.timer / ex.duration;
     camera.x += (ex.bossX - camera.x) * Math.min(1, dt * 9);
@@ -2511,13 +2528,13 @@
       if (cid === 'warrior') {
         if (beat <= 2) {
           // Rise & charge golden greatsword above boss
-          player.x = ex.bossX; player.y = ex.bossY - 95 - beat * 18;
-          player.aimAngle = Math.PI * 0.5;
-          vfx.push({ type: 'ring', x: player.x, y: player.y, r: 60, maxR: 12, color: '#f5c451', life: 0.28, maxLife: 0.28, lineW: 3 });
+          actor.x = ex.bossX; actor.y = ex.bossY - 95 - beat * 18;
+          actor.aimAngle = Math.PI * 0.5;
+          vfx.push({ type: 'ring', x: actor.x, y: actor.y, r: 60, maxR: 12, color: '#f5c451', life: 0.28, maxLife: 0.28, lineW: 3 });
         } else if (beat === 3 || beat === 4) {
           // Colossal vertical earth-splitting cleave!
-          player.x = ex.bossX; player.y = ex.bossY + 65;
-          player.aimAngle = Math.PI * 0.5;
+          actor.x = ex.bossX; actor.y = ex.bossY + 65;
+          actor.aimAngle = Math.PI * 0.5;
           SFX.heavySwing(); addShake(12);
           vfx.push({ type: 'dimLine', x: ex.bossX, y: ex.bossY, angle: Math.PI * 0.5, len: 420, color: '#f59e0b', life: 0.85, maxLife: 0.85 });
           vfx.push({ type: 'slash', x: ex.bossX, y: ex.bossY, angle: Math.PI * 0.5, radius: 165, arc: 2.3, life: 0.42, maxLife: 0.42, color: '#f5c451', glyph: '断' });
@@ -2525,8 +2542,8 @@
           addParticles(ex.bossX, ex.bossY, '#f5c451', 18, 260, '裂');
         }
       } else if (cid === 'mage') {
-        player.x = ex.bossX - 110; player.y = ex.bossY;
-        player.aimAngle = 0;
+        actor.x = ex.bossX - 110; actor.y = ex.bossY;
+        actor.aimAngle = 0;
         if (beat === 1) {
           SFX.array();
           vfx.push({ type: 'arrayZone', x: ex.bossX, y: ex.bossY, radius: 135, lv: 5, tickTimer: 99, rot: 0, life: 1.5, maxLife: 1.5 });
@@ -2543,17 +2560,17 @@
         if (beat <= 4) {
           // Rapidly orbit boss placing 5 pentagram lock-on stars
           const ang = (beat * Math.PI * 2) / 5 - Math.PI / 2;
-          player.x = ex.bossX + Math.cos(ang) * 145;
-          player.y = ex.bossY + Math.sin(ang) * 145;
-          player.aimAngle = Math.atan2(ex.bossY - player.y, ex.bossX - player.x);
+          actor.x = ex.bossX + Math.cos(ang) * 145;
+          actor.y = ex.bossY + Math.sin(ang) * 145;
+          actor.aimAngle = Math.atan2(ex.bossY - actor.y, ex.bossX - actor.x);
           SFX.shoot();
-          ex.stars.push({ x: player.x, y: player.y });
-          vfx.push({ type: 'dimLine', x: (player.x + ex.bossX) / 2, y: (player.y + ex.bossY) / 2, angle: player.aimAngle, len: 165, color: '#4ade80', life: 0.9, maxLife: 0.9 });
+          ex.stars.push({ x: actor.x, y: actor.y });
+          vfx.push({ type: 'dimLine', x: (actor.x + ex.bossX) / 2, y: (actor.y + ex.bossY) / 2, angle: actor.aimAngle, len: 165, color: '#4ade80', life: 0.9, maxLife: 0.9 });
           addParticles(ex.bossX, ex.bossY, '#fde047', 6, 160, '锁');
         } else if (beat === 5) {
           // Blinding full-screen golden sunbeam rail-arrow!
           SFX.slash(); addShake(12);
-          vfx.push({ type: 'dimLine', x: ex.bossX, y: ex.bossY, angle: player.aimAngle, len: 520, color: '#fde047', life: 0.7, maxLife: 0.7 });
+          vfx.push({ type: 'dimLine', x: ex.bossX, y: ex.bossY, angle: actor.aimAngle, len: 520, color: '#fde047', life: 0.7, maxLife: 0.7 });
           vfx.push({ type: 'ring', x: ex.bossX, y: ex.bossY, r: 12, maxR: 220, color: '#4ade80', life: 0.48, maxLife: 0.48, lineW: 5 });
           addParticles(ex.bossX, ex.bossY, '#fde047', 22, 280, '贯');
         }
@@ -2561,19 +2578,19 @@
         // Assassin: 4 ultra-fast criss-cross dimensional cuts -> calm back-turned sheath click!
         if (beat <= 4) {
           const ang = beat * 1.38 + 0.3;
-          player.x = ex.bossX + Math.cos(ang) * 115;
-          player.y = ex.bossY + Math.sin(ang) * 115;
-          player.aimAngle = ang + Math.PI;
+          actor.x = ex.bossX + Math.cos(ang) * 115;
+          actor.y = ex.bossY + Math.sin(ang) * 115;
+          actor.aimAngle = ang + Math.PI;
           SFX.katanaDraw(); addShake(8);
           vfx.push({ type: 'dimLine', x: ex.bossX, y: ex.bossY, angle: ang, len: 340, color: beat % 2 ? '#ff7eb6' : '#fde047', life: 0.85, maxLife: 0.85 });
           addParticles(ex.bossX, ex.bossY, '#ff7eb6', 14, 240, '樱');
         } else if (beat === 5) {
           // Back-turned calm sheath click ('收'!)
-          player.x = ex.bossX + 125; player.y = ex.bossY + 12;
-          player.aimAngle = 0; player.isSheathed = true;
+          actor.x = ex.bossX + 125; actor.y = ex.bossY + 12;
+          actor.aimAngle = 0; actor.isSheathed = true;
           SFX.sheathFull();
-          vfx.push({ type: 'ring', x: player.x, y: player.y, r: 52, maxR: 8, color: '#fde047', life: 0.35, maxLife: 0.35, lineW: 3 });
-          addFloatText(player.x, player.y - 26, '收 · 终', '#fde047', 22);
+          vfx.push({ type: 'ring', x: actor.x, y: actor.y, r: 52, maxR: 8, color: '#fde047', life: 0.35, maxLife: 0.35, lineW: 3 });
+          addFloatText(actor.x, actor.y - 26, '收 · 终', '#fde047', 22);
         }
       }
     }
@@ -2593,17 +2610,24 @@
 
     if (p >= 1) {
       SFX.slash(); addShake(13);
-      player.isSheathed = false;
+      if (actor) actor.isSheathed = false;
       addParticles(ex.bossX, ex.bossY, '#f5c451', 36, 300);
       addParticles(ex.bossX, ex.bossY, '#ff4d5a', 8, 170, '诛');
       vfx.push({ type: 'ring', x: ex.bossX, y: ex.bossY, r: 15, maxR: 250, color: '#f5c451', life: 0.45, maxLife: 0.45, lineW: 5 });
 
+      const isGuestClient = coop.active && coop.role === 'guest';
+      const bx = ex.bossX, by = ex.bossY;
+      executionState = null;
+      if (isGuestClient) {
+        state = 'playing';
+        syncAssassinControls();
+        updateHUD();
+        return;
+      }
       for (let i = enemies.length - 1; i >= 0; i--) {
         if ((enemies[i].type === 'boss' || enemies[i].type === 'demon') && enemies[i].hp <= 0) { onEnemyDeath(enemies[i]); enemies.splice(i, 1); }
       }
       SFX.upgrade();
-      const bx = ex.bossX, by = ex.bossY;
-      executionState = null;
       saveCurrentRun();
       updateHUD();
       if (waveToSpawn <= 0 && spawnTelegraphs.length === 0 && enemies.length === 0) {
@@ -2729,7 +2753,16 @@
       if (wasSheathed && chargeSec >= 9.1) {
         coopSend({ type: 'zhanjue_req' });
       } else {
-        coopSend({ type: 'input', aimAngle: +player.aimAngle.toFixed(2), atkTap: !wasSheathed, chargeRelease: wasSheathed, chargeSec: +chargeSec.toFixed(2) });
+        let sendAng = player.aimAngle;
+        if (!wasSheathed) {
+          const autoTarget = findNearestEnemy(player.x, player.y, 420);
+          if (autoTarget) {
+            sendAng = Math.atan2(autoTarget.y - player.y, autoTarget.x - player.x);
+            player.aimAngle = sendAng;
+          }
+          player.weaponSwingAnim = 0.22;
+        }
+        coopSend({ type: 'input', aimAngle: +sendAng.toFixed(2), atkTap: !wasSheathed, chargeRelease: wasSheathed, chargeSec: +chargeSec.toFixed(2) });
       }
       return;
     }
@@ -2782,7 +2815,7 @@
     const radius = reachUnits * PX_PER_UNIT;
     const arc = player.comboStep === 2 ? 2.05 : 1.65;
     const cols = ['#ff7eb6', '#c084fc', '#fde047'];
-    vfx.push({ type: 'slash', x: player.x, y: player.y, angle, radius, arc, life: 0.22, maxLife: 0.22, color: cols[player.comboStep], glyph: extraChain > 0 ? '影' : (player.comboStep === 2 ? '斩' : '闪') });
+    const _aSlash = { type: 'slash', x: player.x, y: player.y, angle, radius, arc, life: 0.22, maxLife: 0.22, color: cols[player.comboStep], glyph: extraChain > 0 ? '影' : (player.comboStep === 2 ? '斩' : '闪') }; vfx.push(_aSlash); coopBroadcastVfx(_aSlash);
 
     const baseDmg = player.dmgBase;
     for (let j = enemies.length - 1; j >= 0; j--) {
@@ -3011,9 +3044,18 @@
     if (coop.active && coop.role === 'guest') {
       if (player.downed) return;
       const isChargedSpin = wasCharging && chargeSec >= 1.0;
+      let sendAng = angle;
+      if (!isChargedSpin) {
+        const autoTarget = findNearestEnemy(player.x, player.y, 420);
+        if (autoTarget) {
+          sendAng = Math.atan2(autoTarget.y - player.y, autoTarget.x - player.x);
+          player.aimAngle = sendAng;
+        }
+        player.weaponSwingAnim = 0.24;
+      }
       coopSend({
         type: 'input',
-        aimAngle: +angle.toFixed(2),
+        aimAngle: +sendAng.toFixed(2),
         moveAngle: moveInputAngle !== null ? +moveInputAngle.toFixed(2) : null,
         atkTap: !isChargedSpin,
         chargeRelease: isChargedSpin,
@@ -3057,7 +3099,7 @@
     const arc = 2.05 + vTier * 0.1;
     const tierColors = ['#e2e8f0', '#ff6b4a', '#fde047', '#ff4d5a'];
     const col = fromShield ? '#a78bfa' : (isBonusHit ? '#fde047' : tierColors[vTier]);
-    vfx.push({ type: 'slash', x: player.x, y: player.y, angle, radius, arc, life: 0.24, maxLife: 0.24, color: col, glyph: fromShield ? '突' : (empowered ? '重' : '劈') });
+    const _wSlash = { type: 'slash', x: player.x, y: player.y, angle, radius, arc, life: 0.24, maxLife: 0.24, color: col, glyph: fromShield ? '突' : (empowered ? '重' : '劈') }; vfx.push(_wSlash); coopBroadcastVfx(_wSlash);
 
     const dmgMult = empowered ? 1.35 : 1.0;
     let hitCount = 0;
@@ -3073,7 +3115,7 @@
             e.rendStacks = Math.min(maxStk, (e.rendStacks || 0) + 1);
             e.rendTimer = 4.5;
           }
-          dealDamage(e, player.dmgBase * dmgMult, Math.cos(angle) * 240, Math.sin(angle) * 240, true, col);
+          dealDamage(e, (player.dmgBase + 2) * dmgMult, Math.cos(angle) * 240, Math.sin(angle) * 240, true, col);
           if (state === 'execute') return;
         }
       }
@@ -3114,7 +3156,7 @@
     player.fireCd = Math.max(player.fireCd, 0.46);
     SFX.heavySwing(); SFX.slash(); addShake(6);
     const rad = getWarriorSpinRadius();
-    vfx.push({ type: 'whirlwind', radius: rad, angle, lv: player.skills.wSpinRange || 0, tick: 99, rot: angle, life: 0.48, maxLife: 0.48 });
+    const _ww = { type: 'whirlwind', x: player.x, y: player.y, radius: rad, angle, lv: player.skills.wSpinRange || 0, tick: 99, rot: angle, life: 0.48, maxLife: 0.48 }; vfx.push(_ww); coopBroadcastVfx(_ww);
     addFloatText(player.x, player.y - 28, label, '#fde047', 16);
 
     // 【裂空剑气】: every 180° Charge Cleave fires a forward sword wave (~250px travel)
@@ -3136,7 +3178,7 @@
     const baseMult = 1.55 * (player.warriorSpinDmgMult || 1.0);
     SFX.heavySwing();
     addShake(5);
-    vfx.push({ type: 'innerPulse', x: player.x, y: player.y, radius: rad, angle: aimAng, halfArc: Math.PI * 0.5, color: hitIndex === 1 ? '#fb923c' : '#fde047', life: 0.24, maxLife: 0.24 });
+    const _wPulse = { type: 'innerPulse', x: player.x, y: player.y, radius: rad, angle: aimAng, halfArc: Math.PI * 0.5, color: hitIndex === 1 ? '#fb923c' : '#fde047', life: 0.24, maxLife: 0.24 }; vfx.push(_wPulse); coopBroadcastVfx(_wPulse);
     addParticles(player.x + Math.cos(aimAng) * rad * 0.45, player.y + Math.sin(aimAng) * rad * 0.45, '#fde047', 8, 175, '劈');
 
     const lungeLv = player.skills.wChargeLunge || 0;
@@ -3159,7 +3201,7 @@
             e.rendTimer = 4.5;
           }
           const ang = Math.atan2(dy, dx);
-          dealDamage(e, player.dmgBase * baseMult, Math.cos(ang) * 230, Math.sin(ang) * 230, true, '#fde047');
+          dealDamage(e, player.dmgBase * baseMult + 2, Math.cos(ang) * 230, Math.sin(ang) * 230, true, '#fde047');
           if (state === 'execute') { player.critChance = origCrit; return; }
         }
       }
@@ -3834,7 +3876,7 @@
           if (e.fuse <= 0) {
             addShake(4); SFX.fire(); addParticles(e.x, e.y, '#fb7185', 12, 180);
             vfx.push({ type: 'ring', x: e.x, y: e.y, r: 10, maxR: 82, color: '#fb7185', life: 0.28, maxLife: 0.28, lineW: 3 });
-            if (dist2(e.x, e.y, player.x, player.y) <= (80 + player.r) ** 2) hurtPlayer(e.dmg, e.x, e.y, null);
+            if (dist2(e.x, e.y, player.x, player.y) <= (80 + player.r) ** 2) hurtPlayer(e.dmg, e.x, e.y, e);
             enemies.splice(i, 1); continue;
           }
         } else { e.x += (dx / d) * e.speed * slowFactor * dt; e.y += (dy / d) * e.speed * slowFactor * dt; if (d < 68) e.fuse = 0.68; }
@@ -4125,16 +4167,25 @@
         player.blockFlashTimer = 0.22;
 
         if (player.blockTime <= parryWin) {
+          // Immediately transition into normal defense mode after 1 perfect parry
+          player.blockTime = Math.max(player.blockTime, parryWin + 0.01);
           SFX.parry();
           addShake(6);
           player.invuln = 0.42;
-          vfx.push({ type: 'ring', x: player.x, y: player.y, r: 12, maxR: 110, color: '#fde047', life: 0.3, maxLife: 0.3, lineW: 4.5 });
+          const _pRing = { type: 'ring', x: player.x, y: player.y, r: 12, maxR: 110, color: '#fde047', life: 0.3, maxLife: 0.3, lineW: 4.5 };
+          vfx.push(_pRing); coopBroadcastVfx(_pRing);
           addParticles(player.x + Math.cos(player.aimAngle) * 24, player.y + Math.sin(player.aimAngle) * 24, '#fde047', 14, 220, '格');
-          addFloatText(player.x, player.y - 30, '完美格挡 · 0伤', '#fde047', 17);
+          addFloatText(player.x, player.y - 30, '完美格挡 · 击飞25单位', '#fde047', 17);
           if (attacker && attacker.hp > 0) {
             const pushAng = Math.atan2(attacker.y - player.y, attacker.x - player.x);
-            attacker.vx += Math.cos(pushAng) * 340 * attacker.kb;
-            attacker.vy += Math.sin(pushAng) * 340 * attacker.kb;
+            const kbDist = 25 * PX_PER_UNIT;
+            const ox = attacker.x, oy = attacker.y;
+            attacker.x = Math.max(-ARENA_HALF + attacker.r, Math.min(ARENA_HALF - attacker.r, attacker.x + Math.cos(pushAng) * kbDist));
+            attacker.y = Math.max(-ARENA_HALF + attacker.r, Math.min(ARENA_HALF - attacker.r, attacker.y + Math.sin(pushAng) * kbDist));
+            const _kbLine = { type: 'dimLine', x: (ox + attacker.x) * 0.5, y: (oy + attacker.y) * 0.5, angle: pushAng, len: Math.max(40, Math.hypot(attacker.x - ox, attacker.y - oy)), color: '#fde047', life: 0.25, maxLife: 0.25 };
+            vfx.push(_kbLine); coopBroadcastVfx(_kbLine);
+            attacker.vx += Math.cos(pushAng) * 240 * attacker.kb;
+            attacker.vy += Math.sin(pushAng) * 240 * attacker.kb;
             attacker.freezeTimer = Math.max(attacker.freezeTimer, 0.9);
           }
           // 【盾反回气】: ONLY triggers on Perfect Parry!
@@ -4706,6 +4757,7 @@
   }
 
   function closeCheatSkillModal() {
+    if (!cheatModalMode) return;
     SFX.upgrade();
     cheatModalMode = false;
     upgradeOverlay.classList.add('hidden');
@@ -4837,7 +4889,7 @@
         ctx.globalAlpha = alpha; ctx.strokeStyle = v.color; ctx.lineWidth = v.lineW || 2;
         ctx.beginPath(); ctx.arc(v.x, v.y, curR, 0, Math.PI * 2); ctx.stroke();
       } else if (v.type === 'whirlwind') {
-        ctx.translate(player.x, player.y);
+        ctx.translate(v.x !== undefined ? v.x : player.x, v.y !== undefined ? v.y : player.y);
         ctx.rotate(v.angle || 0);
         const vis = Math.min(0.92, alpha * 2.1);
         const grad = ctx.createRadialGradient(0, 0, v.radius * 0.12, 0, 0, v.radius);
@@ -5290,29 +5342,6 @@
         drawCharEntity(player.x, player.y, player.r, '我', cheats.god ? '#4de2ff' : (player.frenzyTimer > 0 ? '#fef08a' : '#f5f2ea'), cheats.god ? '#4de2ff' : clsColor, 14, 1.18);
       }
 
-      // Draw Co-op Teammate ('友') with cyan halo + HP bar
-      if (coop.active && ally) {
-        ctx.save();
-        if (ally.downed) {
-          ctx.globalAlpha = 0.45;
-          drawCharEntity(ally.x, ally.y, ally.r, '倒', '#fb7185', '#fb7185', 10, 1.0);
-        } else {
-          if (ally.isBlocking) {
-            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 12;
-            ctx.beginPath(); ctx.arc(ally.x, ally.y, ally.r + 11, ally.aimAngle - 1.15, ally.aimAngle + 1.15); ctx.stroke();
-          }
-          if (ally.isSheathed) {
-            ctx.strokeStyle = '#ff7eb6'; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.arc(ally.x, ally.y, ally.r + 8, 0, Math.PI * 2); ctx.stroke();
-          }
-          drawCharEntity(ally.x, ally.y, ally.r, '友', '#e0f2fe', '#4de2ff', 14, 1.15);
-          const abw = 40, abh = 5, abx = ally.x - abw / 2, aby = ally.y - ally.r - 13;
-          ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(abx - 1, aby - 1, abw + 2, abh + 2);
-          ctx.fillStyle = '#4ade80'; ctx.fillRect(abx, aby, abw * Math.max(0, Math.min(1, ally.hp / Math.max(1, ally.maxHp))), abh);
-        }
-        ctx.restore();
-      }
-
       // Warrior Overhead Charge Bar (0->1.0s) or Shield Duration Bar (3.0s max)
       if (player.classId === 'warrior' && (player.isWarriorCharging || player.isBlocking)) {
         const bw = 50, bh = 6, bx = player.x - bw / 2, by = player.y - player.r - 17;
@@ -5355,6 +5384,29 @@
         }
         ctx.restore();
       }
+    }
+
+    // Draw Co-op Teammate ('友') outside player blink block so teammate never disappears during player invuln
+    if (coop.active && ally) {
+      ctx.save();
+      if (ally.downed) {
+        ctx.globalAlpha = 0.45;
+        drawCharEntity(ally.x, ally.y, ally.r, '倒', '#fb7185', '#fb7185', 10, 1.0);
+      } else {
+        if (ally.isBlocking) {
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 12;
+          ctx.beginPath(); ctx.arc(ally.x, ally.y, ally.r + 11, ally.aimAngle - 1.15, ally.aimAngle + 1.15); ctx.stroke();
+        }
+        if (ally.isSheathed) {
+          ctx.strokeStyle = '#ff7eb6'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(ally.x, ally.y, ally.r + 8, 0, Math.PI * 2); ctx.stroke();
+        }
+        drawCharEntity(ally.x, ally.y, ally.r, '友', '#e0f2fe', '#4de2ff', 14, 1.15);
+        const abw = 40, abh = 5, abx = ally.x - abw / 2, aby = ally.y - ally.r - 13;
+        ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(abx - 1, aby - 1, abw + 2, abh + 2);
+        ctx.fillStyle = '#4ade80'; ctx.fillRect(abx, aby, abw * Math.max(0, Math.min(1, ally.hp / Math.max(1, ally.maxHp))), abh);
+      }
+      ctx.restore();
     }
 
     for (let i = 0; i < particles.length; i++) {
@@ -5951,6 +6003,12 @@
     }
   }
 
+  function coopBroadcastVfx(v) {
+    if (coop.active && coop.role === 'host' && v) {
+      coop.pendingEvents.push({ kind: 'vfx', v: { ...v } });
+    }
+  }
+
   function teardownCoop(showMsg = false) {
     coop.active = false;
     coop.connected = false;
@@ -5990,9 +6048,10 @@
 
   function performAllyAttack(mode, chargeSec) {
     if (!ally || ally.downed) return;
-    const wScale = 1 + (ally.weaponTier || 0) * 0.25;
-    const baseDmg = ally.dmgBase * ally.dmgMult * wScale;
-    const ang = ally.aimAngle || 0;
+    const wScale = 1 + (ally.weaponTier || 0) * 0.30;
+    const rawBase = ally.classId === 'warrior' ? (ally.dmgBase + 2) : ally.dmgBase;
+    const baseDmg = rawBase * ally.dmgMult * wScale;
+    let ang = ally.aimAngle || 0;
     ally.weaponSwingAnim = 0.24;
 
     if (ally.classId === 'assassin' && mode === 'flash') {
@@ -6004,14 +6063,16 @@
       ally.x = Math.max(-ARENA_HALF + 24, Math.min(ARENA_HALF - 24, ox + Math.cos(ang) * dist));
       ally.y = Math.max(-ARENA_HALF + 24, Math.min(ARENA_HALF - 24, oy + Math.sin(ang) * dist));
       ally.invuln = Math.max(ally.invuln, 0.5);
-      vfx.push({ type: 'dimLine', x: (ox + ally.x) / 2, y: (oy + ally.y) / 2, angle: ang, len: Math.hypot(ally.x - ox, ally.y - oy) + 50, color: '#4de2ff', life: 0.42, maxLife: 0.42 });
+      const _fLine = { type: 'dimLine', x: (ox + ally.x) / 2, y: (oy + ally.y) / 2, angle: ang, len: Math.hypot(ally.x - ox, ally.y - oy) + 50, color: '#4de2ff', life: 0.42, maxLife: 0.42 };
+      vfx.push(_fLine); coopBroadcastVfx(_fLine);
       const segDx = ally.x - ox, segDy = ally.y - oy, segLen2 = segDx * segDx + segDy * segDy || 1;
       for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
         const t = Math.max(0, Math.min(1, ((e.x - ox) * segDx + (e.y - oy) * segDy) / segLen2));
         const px = ox + segDx * t, py = oy + segDy * t;
         if (dist2(e.x, e.y, px, py) <= (58 + e.r) ** 2) {
-          dealDamage(e, flashDmg, Math.cos(ang) * 180, Math.sin(ang) * 180, true, '#4de2ff');
+          dealDamage(e, flashDmg, Math.cos(ang) * 180, Math.sin(ang) * 180, true, '#4de2ff', true);
+          if (state === 'execute') return;
         }
       }
       coop.pendingEvents.push({ kind: 'sfx', name: 'katanaDraw' });
@@ -6026,26 +6087,37 @@
         const ox = ally.x, oy = ally.y;
         ally.x = Math.max(-ARENA_HALF + ally.r, Math.min(ARENA_HALF - ally.r, ally.x + Math.cos(lungeAng) * ldist));
         ally.y = Math.max(-ARENA_HALF + ally.r, Math.min(ARENA_HALF - ally.r, ally.y + Math.sin(lungeAng) * ldist));
-        vfx.push({ type: 'dimLine', x: (ox + ally.x) * 0.5, y: (oy + ally.y) * 0.5, angle: lungeAng, len: Math.hypot(ally.x - ox, ally.y - oy), color: '#f97316', life: 0.22, maxLife: 0.22 });
+        const _lLine = { type: 'dimLine', x: (ox + ally.x) * 0.5, y: (oy + ally.y) * 0.5, angle: lungeAng, len: Math.hypot(ally.x - ox, ally.y - oy), color: '#f97316', life: 0.22, maxLife: 0.22 };
+        vfx.push(_lLine); coopBroadcastVfx(_lLine);
       }
       const rad = 115 + (ally.skills.wSpinRange || 0) * 5 * PX_PER_UNIT;
-      const spinDmg = baseDmg * 2.2;
-      vfx.push({ type: 'ring', x: ally.x, y: ally.y, r: 16, maxR: rad, color: '#4de2ff', life: 0.34, maxLife: 0.34, lineW: 5 });
+      const spinDmg = (ally.dmgBase * 2.2 + 2) * ally.dmgMult * wScale;
+      const _sRing = { type: 'ring', x: ally.x, y: ally.y, r: 16, maxR: rad, color: '#4de2ff', life: 0.34, maxLife: 0.34, lineW: 5 };
+      vfx.push(_sRing); coopBroadcastVfx(_sRing);
+      const _sPulse = { type: 'innerPulse', x: ally.x, y: ally.y, radius: rad, angle: ang, halfArc: Math.PI * 0.5, color: '#fde047', life: 0.28, maxLife: 0.28 };
+      vfx.push(_sPulse); coopBroadcastVfx(_sPulse);
       for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
         if (dist2(e.x, e.y, ally.x, ally.y) <= (rad + e.r) ** 2) {
           const ka = Math.atan2(e.y - ally.y, e.x - ally.x);
-          dealDamage(e, spinDmg, Math.cos(ka) * 200, Math.sin(ka) * 200, true, '#4de2ff');
+          dealDamage(e, spinDmg, Math.cos(ka) * 200, Math.sin(ka) * 200, true, '#4de2ff', true);
+          if (state === 'execute') return;
         }
       }
       coop.pendingEvents.push({ kind: 'sfx', name: 'slash' });
       return;
     }
 
-    // Standard melee cleave for Warrior or Assassin
+    // Standard melee cleave for Warrior or Assassin (auto-aim nearest enemy within 420px!)
+    const autoTarget = findNearestEnemy(ally.x, ally.y, 420);
+    if (autoTarget) {
+      ang = Math.atan2(autoTarget.y - ally.y, autoTarget.x - ally.x);
+      ally.aimAngle = ang;
+    }
     const reach = ally.classId === 'assassin' ? (40 * PX_PER_UNIT * (1 + (ally.skills.aReach || 0) * 0.1)) : (102 + (ally.weaponTier > 0 ? 12 : 0));
     const arc = ally.classId === 'assassin' ? 2.1 : 1.9;
-    vfx.push({ type: 'slash', x: ally.x, y: ally.y, angle: ang, radius: reach, arc, life: 0.22, maxLife: 0.22, color: '#4de2ff', glyph: ally.classId === 'assassin' ? '闪' : '斩' });
+    const _bSlash = { type: 'slash', x: ally.x, y: ally.y, angle: ang, radius: reach, arc, life: 0.22, maxLife: 0.22, color: '#4de2ff', glyph: ally.classId === 'assassin' ? '闪' : '斩' };
+    vfx.push(_bSlash); coopBroadcastVfx(_bSlash);
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i];
       const d2 = dist2(e.x, e.y, ally.x, ally.y);
@@ -6053,7 +6125,8 @@
         const ea = Math.atan2(e.y - ally.y, e.x - ally.x);
         const diff = Math.abs(Math.atan2(Math.sin(ea - ang), Math.cos(ea - ang)));
         if (diff <= arc * 0.65 || d2 <= (ally.r + e.r + 18) ** 2) {
-          dealDamage(e, baseDmg, Math.cos(ea) * 140, Math.sin(ea) * 140, false, '#4de2ff');
+          dealDamage(e, baseDmg, Math.cos(ea) * 140, Math.sin(ea) * 140, false, '#4de2ff', true);
+          if (state === 'execute') return;
         }
       }
     }
@@ -6072,7 +6145,7 @@
       ally.hp = Math.min(ally.maxHp, ally.hp + ally.hpRegen * dt);
     }
     const gi = coop.guestInput;
-    ally.aimAngle = gi.aimAngle || ally.aimAngle;
+    if (gi.aimAngle !== undefined && gi.aimAngle !== null) ally.aimAngle = gi.aimAngle;
     ally.isBlocking = ally.classId === 'warrior' && !!gi.blockDown;
     ally.isSheathed = ally.classId === 'assassin' && !!gi.chargeHold;
     if (ally.isSheathed) ally.sheathTime = (ally.sheathTime || 0) + dt;
@@ -6110,24 +6183,29 @@
       p1: {
         x: Math.round(player.x), y: Math.round(player.y), hp: Math.round(player.hp), maxHp: Math.round(player.maxHp),
         regen: Math.round(player.hpRegen || 0), cid: player.classId, ang: +player.aimAngle.toFixed(2),
-        blk: !!player.isBlocking, sth: !!player.isSheathed, dwn: !!player.downed
+        blk: !!player.isBlocking, sth: !!player.isSheathed, dwn: !!player.downed, sw: +(player.weaponSwingAnim || 0).toFixed(2)
       },
       p2: {
         x: Math.round(ally.x), y: Math.round(ally.y), hp: Math.round(ally.hp), maxHp: Math.round(ally.maxHp),
         regen: Math.round(ally.hpRegen || 0), cid: ally.classId, ang: +ally.aimAngle.toFixed(2),
         xp: Math.round(ally.xp), xpNext: Math.round(ally.xpToNext), lv: ally.level,
-        blk: !!ally.isBlocking, sth: !!ally.isSheathed, dwn: !!ally.downed
+        blk: !!ally.isBlocking, sth: !!ally.isSheathed, dwn: !!ally.downed, sw: +(ally.weaponSwingAnim || 0).toFixed(2)
       },
       en: enemies.map(e => [Math.round(e.x), Math.round(e.y), e.r, Math.round(e.hp), Math.round(e.maxHp), e.type, e.char, e.color, e.hitFlash > 0 ? 1 : 0]),
       eb: enemyBullets.map(b => [Math.round(b.x), Math.round(b.y), b.r, b.color, b.char || '']),
       st: spawnTelegraphs.map(s => [Math.round(s.x), Math.round(s.y), s.type, +s.life.toFixed(2), +s.maxLife.toFixed(2)]),
       dr: drops.map(d => [Math.round(d.x), Math.round(d.y), d.type]),
-      ev: coop.pendingEvents.splice(0, 12)
+      ev: coop.pendingEvents.splice(0, 28)
     });
   }
 
   function updateCoopGuestClient(dt) {
     if (!player) return;
+    if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
+    if (player.noHealTimer > 0) player.noHealTimer = Math.max(0, player.noHealTimer - dt);
+    if (player.weaponSwingAnim > 0) player.weaponSwingAnim = Math.max(0, player.weaponSwingAnim - dt);
+    if (player.blockFlashTimer > 0) player.blockFlashTimer = Math.max(0, player.blockFlashTimer - dt);
+    if (ally && ally.weaponSwingAnim > 0) ally.weaponSwingAnim = Math.max(0, ally.weaponSwingAnim - dt);
 
     // Spectate teammate when downed (cannot trigger any action)
     if (player.downed) {
@@ -6288,19 +6366,24 @@
           player.hp = msg.p2.hp; player.maxHp = msg.p2.maxHp; player.hpRegen = msg.p2.regen;
           player.xp = msg.p2.xp; player.xpToNext = msg.p2.xpNext; player.level = msg.p2.lv;
           player.isBlocking = msg.p2.blk; player.isSheathed = msg.p2.sth; player.downed = msg.p2.dwn;
+          if (msg.p2.sw > 0) player.weaponSwingAnim = Math.max(player.weaponSwingAnim || 0, msg.p2.sw);
         }
         if (ally && msg.p1) {
           ally.x += (msg.p1.x - ally.x) * 0.45;
           ally.y += (msg.p1.y - ally.y) * 0.45;
           ally.hp = msg.p1.hp; ally.maxHp = msg.p1.maxHp; ally.hpRegen = msg.p1.regen;
           ally.aimAngle = msg.p1.ang; ally.isBlocking = msg.p1.blk; ally.isSheathed = msg.p1.sth; ally.downed = msg.p1.dwn;
+          if (msg.p1.sw > 0) ally.weaponSwingAnim = Math.max(ally.weaponSwingAnim || 0, msg.p1.sw);
         }
         enemies = (msg.en || []).map(a => ({ x: a[0], y: a[1], r: a[2], hp: a[3], maxHp: a[4], type: a[5], char: a[6], color: a[7], hitFlash: a[8] ? 0.1 : 0, vx: 0, vy: 0, freezeTimer: 0 }));
         enemyBullets = (msg.eb || []).map(b => ({ x: b[0], y: b[1], r: b[2], color: b[3], char: b[4] }));
         spawnTelegraphs = (msg.st || []).map(s => ({ x: s[0], y: s[1], type: s[2], life: s[3], maxLife: s[4] }));
         drops = (msg.dr || []).map(d => ({ x: d[0], y: d[1], type: d[2], life: 5 }));
         if (msg.ev) {
-          msg.ev.forEach(ev => { if (ev.kind === 'sfx' && SFX[ev.name]) SFX[ev.name](); });
+          msg.ev.forEach(ev => {
+            if (ev.kind === 'sfx' && SFX[ev.name]) SFX[ev.name]();
+            else if (ev.kind === 'vfx' && ev.v) vfx.push({ ...ev.v });
+          });
         }
         updateHUD();
         waveTitle.textContent = `联机 第 ${wave} 波 · ${formatTime(elapsedTime)}`;
@@ -6327,6 +6410,9 @@
       } else if (msg.type === 'zhanjue_start') {
         const casterIsAlly = (msg.casterRole === 'host');
         startZhanjueEasterEgg(casterIsAlly, true, msg.x, msg.y);
+      } else if (msg.type === 'boss_exec') {
+        const killerIsAlly = (msg.killerRole === 'host');
+        startBossExecution({ x: msg.bossX, y: msg.bossY, r: msg.bossR || 36, hp: 0 }, killerIsAlly, true);
       } else if (msg.type === 'gameover') {
         wave = msg.wave; kills = msg.kills; elapsedTime = msg.elapsedTime;
         coopWaitOverlay.classList.add('hidden');
