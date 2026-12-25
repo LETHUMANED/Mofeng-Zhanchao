@@ -6,8 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.0.4.4</title>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+<title>墨锋斩潮 v0.0.3.6</title>
 <style>
   :root {
     --bg: #0b0d12;
@@ -100,73 +99,6 @@
   .hud-cheat-btn:active {
     transform: scale(0.95);
     background: rgba(245, 196, 81, 0.22);
-  }
-
-  .coop-btn {
-    width: 100%;
-    padding: 13px 18px;
-    border-radius: 13px;
-    border: 1px solid rgba(77, 226, 255, 0.55);
-    background: linear-gradient(135deg, rgba(14, 116, 144, 0.35), rgba(30, 58, 138, 0.45));
-    color: #7dd3fc;
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    cursor: pointer;
-    box-shadow: 0 4px 16px rgba(56, 189, 248, 0.16);
-    transition: transform 0.12s ease, filter 0.15s ease;
-  }
-
-  .coop-btn:active { transform: scale(0.97); }
-
-  .coop-box {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
-    padding: 11px 12px;
-    margin-bottom: 10px;
-    text-align: left;
-  }
-
-  .coop-room-code {
-    font-size: 28px;
-    font-weight: 900;
-    letter-spacing: 6px;
-    color: #f5c451;
-    text-align: center;
-    padding: 6px 0;
-    text-shadow: 0 0 14px rgba(245, 196, 81, 0.45);
-  }
-
-  .coop-input-row {
-    display: flex;
-    gap: 8px;
-    margin-top: 6px;
-  }
-
-  .coop-input {
-    flex: 1;
-    min-width: 0;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(8, 10, 16, 0.85);
-    color: #f5f2ea;
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: 4px;
-    text-align: center;
-    outline: none;
-  }
-
-  .coop-input:focus { border-color: #4de2ff; }
-
-  .coop-status {
-    font-size: 12px;
-    color: #9aa3b2;
-    margin-top: 6px;
-    text-align: center;
-    line-height: 1.5;
   }
 
   .bar-row {
@@ -459,7 +391,6 @@
     z-index: 30;
   }
 
-  .hidden { display: none !important; }
   .overlay.hidden { display: none; }
 
   .modal-card {
@@ -954,7 +885,7 @@
   <div class="modal-card">
     <div class="title-seal" id="titleSeal">我</div>
     <h1 class="modal-title" style="margin-bottom:2px;">墨锋斩潮</h1>
-    <div class="version-pill" id="versionPill">v0.0.4.4</div>
+    <div class="version-pill" id="versionPill">v0.0.3.6</div>
     <p class="modal-sub">
       极简水墨动作肉鸽。举盾招架反击、蓄力二连旋斩，杀敌积经验加点，轮番迎战「将」与「王」进阶神兵！
     </p>
@@ -964,7 +895,6 @@
         <span class="c-sub" id="continueMeta">第 1 波 · 斩 0 怪</span>
       </button>
       <button class="primary-btn" id="btnStart">新 建 游 戏</button>
-      <button class="coop-btn" id="btnCoop">双 人 联 机</button>
       <button class="secondary-btn" id="btnSettings">设 置</button>
     </div>
     <div class="record-line" id="recordLine"></div>
@@ -1053,7 +983,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本自动更新</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.0.4.4 · 联网自动检测</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.0.3.6 · 联网自动检测</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:7px 12px;">检查更新</button>
       </div>
@@ -1153,68 +1083,11 @@
   </div>
 </div>
 
-<!-- Co-op Multiplayer Lobby Overlay (WebRTC P2P) -->
-<div class="overlay hidden" id="coopOverlay">
-  <div class="modal-card" style="max-width:440px;border-color:rgba(77,226,255,0.45);">
-    <div class="title-seal" style="width:52px;height:52px;font-size:24px;border-color:#4de2ff;color:#4de2ff;">联</div>
-    <h2 class="modal-title" style="font-size:20px;color:#7dd3fc;">双 人 联 机 · P2P 房间</h2>
-    <p class="modal-sub" style="margin-bottom:10px;">同屏出怪量 ×2 · 关底「将/王/魔」血量 ×2 · 双方选完技能同步进下一波</p>
-
-    <div class="coop-box">
-      <div class="setting-row" style="margin-bottom:8px;">
-        <div class="setting-label">我的职业</div>
-        <div class="seg-group" id="coopClassGroup">
-          <button class="seg-btn active" data-coopclass="warrior">战士「战」</button>
-          <button class="seg-btn" data-coopclass="assassin">刺客「刺」</button>
-        </div>
-      </div>
-      <div class="setting-row">
-        <div class="setting-label">房间难度（房主）</div>
-        <div class="seg-group" id="coopDiffGroup">
-          <button class="seg-btn" data-coopdiff="easy">轻松</button>
-          <button class="seg-btn active" data-coopdiff="normal">标准</button>
-          <button class="seg-btn" data-coopdiff="hard">狂潮</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="coop-box" id="coopHostBox">
-      <div class="setting-label" style="margin-bottom:4px;">房主开房</div>
-      <div class="coop-room-code hidden" id="coopRoomCode">----</div>
-      <div class="btn-row" style="margin-top:6px;">
-        <button class="secondary-btn" id="btnCoopCreate" style="border-color:rgba(245,196,81,0.5);color:#f5c451;">创 建 房 间</button>
-        <button class="secondary-btn hidden" id="btnCoopCopy">复制房间号</button>
-      </div>
-      <button class="primary-btn hidden" id="btnCoopStart" style="margin-top:8px;font-size:15px;padding:10px 16px;" disabled>等 待 队 友 加 入</button>
-    </div>
-
-    <div class="coop-box" id="coopJoinBox">
-      <div class="setting-label">输入 4 位房间号加入好友</div>
-      <div class="coop-input-row">
-        <input class="coop-input" id="coopJoinInput" type="text" maxlength="6" placeholder="如 4829" inputmode="numeric">
-        <button class="secondary-btn" id="btnCoopJoin" style="width:auto;padding:10px 16px;border-color:rgba(77,226,255,0.55);color:#4de2ff;">加 入</button>
-      </div>
-    </div>
-
-    <div class="coop-status" id="coopStatusText">支持手机/电脑浏览器直连，无需服务器</div>
-    <button class="secondary-btn" id="btnCoopBack" style="margin-top:10px;">返 回 主 菜 单</button>
-  </div>
-</div>
-
-<!-- Co-op Wave-End Waiting Overlay -->
-<div class="overlay hidden" id="coopWaitOverlay">
-  <div class="modal-card" style="max-width:360px;border-color:rgba(77,226,255,0.5);">
-    <div class="title-seal" style="width:52px;height:52px;font-size:24px;border-color:#4de2ff;color:#4de2ff;">待</div>
-    <h2 class="modal-title" style="font-size:19px;color:#7dd3fc;">等待队友选择</h2>
-    <p class="modal-sub" id="coopWaitText" style="margin-bottom:6px;">你已完成本波奖励选择，等待队友确认后同步进入下一波...</p>
-  </div>
-</div>
-
 <script>
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.0.4.4';
+  const GAME_VERSION = '0.0.3.6';
   const PX_PER_UNIT = 37.7952755906 / 10; // 1 cm = 10 单位 ≈ 37.8 px
   const SAVE_KEY = 'mofeng_zhanchao_save_v10';
   const SETTINGS_KEY = 'mozi_survivor_settings_v4';
@@ -1279,20 +1152,6 @@
   const btnWarriorAtk = document.getElementById('btnWarriorAtk');
 
   const btnStart = document.getElementById('btnStart');
-  const btnCoop = document.getElementById('btnCoop');
-  const coopOverlay = document.getElementById('coopOverlay');
-  const coopWaitOverlay = document.getElementById('coopWaitOverlay');
-  const coopWaitText = document.getElementById('coopWaitText');
-  const coopClassGroup = document.getElementById('coopClassGroup');
-  const coopDiffGroup = document.getElementById('coopDiffGroup');
-  const coopRoomCodeEl = document.getElementById('coopRoomCode');
-  const btnCoopCreate = document.getElementById('btnCoopCreate');
-  const btnCoopCopy = document.getElementById('btnCoopCopy');
-  const btnCoopStart = document.getElementById('btnCoopStart');
-  const coopJoinInput = document.getElementById('coopJoinInput');
-  const btnCoopJoin = document.getElementById('btnCoopJoin');
-  const coopStatusText = document.getElementById('coopStatusText');
-  const btnCoopBack = document.getElementById('btnCoopBack');
   const btnBackFromClass = document.getElementById('btnBackFromClass');
   const btnSettings = document.getElementById('btnSettings');
   const btnPauseSettings = document.getElementById('btnPauseSettings');
@@ -1340,7 +1199,7 @@
     },
     assassin: {
       id: 'assassin', char: '刺', name: '居合刺客', color: '#ff7eb6',
-      hp: 45, moveSpeed: 230, dmgBase: 10, fireRate: 0.8, critChance: 0, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
+      hp: 45, moveSpeed: 230, dmgBase: 10, fireRate: 3.3, critChance: 0, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
       weaponType: 'katana',
       weapons: ['夜樱太刀', '紫电妖刀', '绯樱绝影', '天照·阎魔'],
       starterSkill: null,
@@ -1401,7 +1260,7 @@
     },
     wMomentum: {
       id: 'wMomentum', char: '疾', name: '越战越勇', color: '#38bdf8', maxLv: Infinity, branch: '攻击流',
-      desc: (lv) => `普攻每次命中敌怪 +5% 攻速，${(1.0 + (lv - 1) * 0.2).toFixed(1)} 秒内未命中则清空层数`
+      desc: (lv) => `普攻每次命中敌怪 +5% 攻速，${(0.6 + (lv - 1) * 0.2).toFixed(1)} 秒内未命中则清空层数`
     },
     wSpinRange: {
       id: 'wSpinRange', char: '阔', name: '霸王阔斩', color: '#fbbf24', maxLv: Infinity, branch: '攻击流',
@@ -1421,7 +1280,7 @@
     },
     wChargeLunge: {
       id: 'wChargeLunge', char: '进', name: '蓄势突进', color: '#f97316', maxLv: Infinity, branch: '攻击流',
-      desc: (lv) => `释放 180° 蓄力劈砍前向移动方向突进 ${10 + (lv - 1) * 3} 单位（劈砍仍朝瞄准方向），且本次暴击率 +${10 + lv * 4}%`
+      desc: (lv) => `释放 180° 蓄力劈砍前向瞄准方向突进 ${10 + (lv - 1) * 3} 单位，且本次暴击率 +${10 + lv * 4}%`
     },
     wSpinLeech: {
       id: 'wSpinLeech', char: '嗜', name: '嗜血狂斩', color: '#f43f5e', maxLv: Infinity, branch: '攻击流',
@@ -1721,7 +1580,6 @@
     btnMute.classList.toggle('active', muted);
     btnSpeed.textContent = `${gameSpeed}x`;
     btnSpeed.classList.toggle('speed-fast', gameSpeed > 1);
-    btnSpeed.classList.toggle('hidden', !!coop.active);
   }
 
   function formatTime(sec) {
@@ -1833,34 +1691,9 @@
   let kills = 0, rerollsLeft = 1, bannerTimer = 0, autoSaveTimer = 0;
   let lockedTarget = null, executionState = null;
   let selectedRunDifficulty = 'normal', runDifficulty = 'normal';
-  let demonIntroState = null, waveClearState = null, zhanjueState = null, berserkRageState = null;
-  let pendingWaveBoss = null;
-  let nextEnemyUid = 1;
+  let demonIntroState = null, waveClearState = null, zhanjueState = null;
   let demonKills = 0, lastDealtDmg = 0;
-  const COOP_PREFIX = 'mofeng-zhanchao-v4-';
-  const coop = {
-    active: false,
-    role: null, // 'host' | 'guest'
-    peer: null,
-    conn: null,
-    roomCode: '',
-    myClassId: 'warrior',
-    guestClassId: 'warrior',
-    hostClassId: 'warrior',
-    diff: 'normal',
-    connected: false,
-    hostReady: false,
-    guestReady: false,
-    syncTimer: 0,
-    inputTimer: 0,
-    pendingEvents: [],
-    pendingFloats: [],
-    guestInput: { mx: 0, my: 0, aimAngle: 0, atkDown: false, atkTap: false, blockDown: false, chargeHold: false, chargeRelease: false, chargeSec: 0 },
-    guestTapQueue: false,
-    guestReleaseQueue: null
-  };
-  let ally = null;
-  function getMaxAliveCap() { return Math.min(9, 6 + demonKills) * (coop.active ? 2 : 1); }
+  function getMaxAliveCap() { return Math.min(9, 6 + demonKills); }
   let rewardQueue = [], lastKillPos = { x: 0, y: 0, color: '#f5c451', char: '怪' };
   const MAX_WEAPON_LEVEL = 50;
   function getWeaponVisualTier(tier = (player ? player.weaponTier : 0)) {
@@ -1880,8 +1713,6 @@
   let warriorDefHold = false;
   const warriorDefDrag = { pointerId: null, originX: 0, originY: 0, active: false };
   const warriorAtkDrag = { pointerId: null, originX: 0, originY: 0, active: false };
-  const assassinAtkDrag = { pointerId: null, originX: 0, originY: 0, active: false };
-  let moveInputAngle = null;
 
   const keys = {};
   const mouse = { x: 0, y: 0, down: false };
@@ -1947,7 +1778,6 @@
     player.bonusStats = { dmg: 0, critRate: 0, critDmg: 0, hp: 0, def: 0, atkSpd: 0, regen: 0, ...(saved.player.bonusStats || {}) };
     player.skills = { ...(saved.player.skills || {}) };
     player.invuln = 0.8;
-    player.hitInvulnByEnemy = {};
     camera = { x: player.x, y: player.y, shake: 0 };
     runDifficulty = saved.runDifficulty || 'normal';
     demonKills = Math.min(3, saved.demonKills || 0);
@@ -1989,7 +1819,7 @@
       warriorSpinDmgMult: 1, queuedSpins: 0, pendingShieldExtraAtk: 0,
       isBlocking: false, blockTime: 0, blockCd: 0, blockFlashTimer: 0,
       aegisTimer: 10.0, momentumStacks: 0, momentumTimer: 0, musouKillCount: 0, musouTimer: 0,
-      invuln: 0, hitInvulnByEnemy: {}, frenzyTimer: 0, rapidTimer: 0,
+      invuln: 0, frenzyTimer: 0, rapidTimer: 0,
       skills: {},
       skillTimers: {
         thunder: 1.0, fire: 1.8, ice: 2.2, array: 2.6, meteorRain: 3.0, cyclone: 2.4,
@@ -2011,9 +1841,6 @@
     btnWarriorDef.classList.remove('dragging');
     btnWarriorDef.style.transform = '';
     btnWarriorAtk.style.transform = '';
-    assassinAtkDrag.pointerId = null;
-    assassinAtkDrag.active = false;
-    btnAssassinAtk.style.transform = '';
     if (player) {
       player.isWarriorCharging = false;
       player.warriorChargeTime = 0;
@@ -2053,7 +1880,7 @@
 
   function calcWaveCount(w) {
     const diffMult = runDifficulty === 'easy' ? 0.85 : (runDifficulty === 'hard' ? 1.25 : 1);
-    return Math.max(4, Math.round((12 + w * 4.2 + Math.floor(elapsedTime / 60) * 2) * diffMult * 0.5));
+    return Math.round((12 + w * 4.2 + Math.floor(elapsedTime / 60) * 2) * diffMult);
   }
 
   function resetGame(classId = 'warrior') {
@@ -2062,7 +1889,7 @@
     wave = 1; elapsedTime = 0; kills = 0;
     enemies = []; spawnTelegraphs = []; bullets = []; enemyBullets = [];
     drops = []; particles = []; floatTexts = []; vfx = []; cyclones = []; sakuraMines = [];
-    lockedTarget = null; executionState = null; demonIntroState = null; waveClearState = null; zhanjueState = null; berserkRageState = null; pendingWaveBoss = null; rewardQueue = []; demonKills = 0;
+    lockedTarget = null; executionState = null; demonIntroState = null; waveClearState = null; zhanjueState = null; rewardQueue = []; demonKills = 0;
     fadeCurtain.classList.remove('show');
     joyMove.active = false; joyMove.id = null; joyMove.vx = 0; joyMove.vy = 0;
     joyAim.active = false; joyAim.id = null; joyAim.vx = 0; joyAim.vy = 0;
@@ -2087,54 +1914,44 @@
     return 'normal';
   }
 
-  function startDemonIntro(dx, dy, kind = 'demon', fromNet = false) {
+  function startDemonIntro(dx, dy) {
     state = 'demon_intro';
     resetAssassinHold();
     syncAssassinControls();
     enemyBullets = [];
-    const cfgMap = {
-      miniboss: { title: '悍 将 破 阵 · 将', banner: '悍将破阵', c1: '#fb923c', c2: '#fde047', glyph: '将', dur: 1.55 },
-      boss:     { title: '妖 王 降 临 · 王', banner: '妖王降临', c1: '#f5c451', c2: '#fb923c', glyph: '王', dur: 1.65 },
-      demon:    { title: '渊 魔 降 世 · 魔', banner: '渊魔降世', c1: '#e11d48', c2: '#c084fc', glyph: '魔', dur: 1.75 }
-    };
-    const cfg = cfgMap[kind] || cfgMap.demon;
-    demonIntroState = { x: dx, y: dy, kind, cfg, timer: 0, duration: cfg.dur, spawned: false, stage: 0, fromNet };
-    if (coop.active && coop.role === 'host' && !fromNet) {
-      coopSend({ type: 'boss_intro', x: Math.round(dx), y: Math.round(dy), kind });
-    }
+    demonIntroState = { x: dx, y: dy, timer: 0, duration: 1.75, spawned: false, stage: 0 };
     SFX.thunder();
-    addShake(kind === 'demon' ? 10 : 8);
+    addShake(10);
   }
 
   function updateDemonIntro(dt) {
     const di = demonIntroState;
     if (!di) { state = 'playing'; return; }
-    const cfg = di.cfg;
     di.timer += dt;
     camera.x += (di.x - camera.x) * Math.min(1, dt * 6.5);
     camera.y += (di.y - camera.y) * Math.min(1, dt * 6.5);
     if (camera.shake > 0) camera.shake = Math.max(0, camera.shake - dt * 18);
 
-    if (di.stage === 0 && di.timer >= 0.22) {
+    if (di.stage === 0 && di.timer >= 0.25) {
       di.stage = 1;
       SFX.array();
-      vfx.push({ type: 'ring', x: di.x, y: di.y, r: 160, maxR: 18, color: cfg.c1, life: 0.65, maxLife: 0.65, lineW: 5 });
-      vfx.push({ type: 'ring', x: di.x, y: di.y, r: 120, maxR: 12, color: cfg.c2, life: 0.55, maxLife: 0.55, lineW: 3.5 });
-      addParticles(di.x, di.y, cfg.c1, 18, 220, cfg.glyph);
+      vfx.push({ type: 'ring', x: di.x, y: di.y, r: 160, maxR: 18, color: '#e11d48', life: 0.65, maxLife: 0.65, lineW: 5 });
+      vfx.push({ type: 'ring', x: di.x, y: di.y, r: 120, maxR: 12, color: '#c084fc', life: 0.55, maxLife: 0.55, lineW: 3.5 });
+      addParticles(di.x, di.y, '#e11d48', 18, 220, '煞');
     }
-    if (di.stage === 1 && di.timer >= 0.68) {
+    if (di.stage === 1 && di.timer >= 0.75) {
       di.stage = 2;
-      SFX.thunder(); addShake(11);
+      SFX.thunder(); addShake(12);
       vfx.push({ type: 'skyBolt', x: di.x, y: di.y, life: 0.5, maxLife: 0.5 });
-      vfx.push({ type: 'dimLine', x: di.x, y: di.y, angle: Math.PI * 0.25, len: 280, color: cfg.c1, life: 0.5, maxLife: 0.5 });
-      vfx.push({ type: 'dimLine', x: di.x, y: di.y, angle: -Math.PI * 0.25, len: 280, color: cfg.c2, life: 0.5, maxLife: 0.5 });
+      vfx.push({ type: 'dimLine', x: di.x, y: di.y, angle: Math.PI * 0.25, len: 280, color: '#e11d48', life: 0.5, maxLife: 0.5 });
+      vfx.push({ type: 'dimLine', x: di.x, y: di.y, angle: -Math.PI * 0.25, len: 280, color: '#c084fc', life: 0.5, maxLife: 0.5 });
     }
-    if (!di.spawned && di.timer >= 0.92) {
+    if (!di.spawned && di.timer >= 1.0) {
       di.spawned = true;
-      if (!di.fromNet) materializeEnemy(di.x, di.y, di.kind);
-      SFX.execute(); addShake(14);
-      vfx.push({ type: 'ring', x: di.x, y: di.y, r: 14, maxR: 220, color: cfg.c1, life: 0.5, maxLife: 0.5, lineW: 6 });
-      addParticles(di.x, di.y, cfg.c1, 28, 280, cfg.glyph);
+      materializeEnemy(di.x, di.y, 'demon');
+      SFX.execute(); addShake(15);
+      vfx.push({ type: 'ring', x: di.x, y: di.y, r: 14, maxR: 220, color: '#e11d48', life: 0.5, maxLife: 0.5, lineW: 6 });
+      addParticles(di.x, di.y, '#e11d48', 28, 280, '魔');
     }
 
     for (let i = vfx.length - 1; i >= 0; i--) {
@@ -2149,86 +1966,17 @@
       demonIntroState = null;
       state = 'playing';
       syncAssassinControls();
-      showBanner(`第 ${wave} 波 · ${cfg.banner}`, 2.0);
-      lastTime = performance.now();
-    }
-  }
-
-  // --- Warrior Low-HP (<5) Perfect Parry Easter Egg: 【狂战士之怒】 ---
-  function startBerserkRageEasterEgg(casterIsAlly = false, fromNet = false, netX = null, netY = null) {
-    state = 'berserk_rage';
-    resetAssassinHold();
-    syncAssassinControls();
-    const actor = (casterIsAlly && ally) ? ally : player;
-    const ax = netX !== null ? netX : (actor ? actor.x : 0);
-    const ay = netY !== null ? netY : (actor ? actor.y : 0);
-    if (actor) {
-      actor.berserkTimer = 5.0;
-      actor.invuln = Math.max(actor.invuln || 0, 5.0);
-    }
-    if (coop.active && coop.role === 'host' && !fromNet) {
-      coopSend({ type: 'berserk_start', casterRole: casterIsAlly ? 'guest' : 'host', x: Math.round(ax), y: Math.round(ay) });
-    }
-    berserkRageState = { x: ax, y: ay, timer: 0, duration: 1.55, casterIsAlly, stage: 0 };
-    SFX.thunder();
-    SFX.execute();
-    addShake(14);
-    vfx.push({ type: 'ring', x: ax, y: ay, r: 14, maxR: 210, color: '#ef4444', life: 0.55, maxLife: 0.55, lineW: 6 });
-    vfx.push({ type: 'ring', x: ax, y: ay, r: 10, maxR: 150, color: '#fde047', life: 0.45, maxLife: 0.45, lineW: 4 });
-    addParticles(ax, ay, '#ef4444', 28, 280, '狂');
-    addParticles(ax, ay, '#fde047', 18, 240, '怒');
-  }
-
-  function updateBerserkRageEasterEgg(dt) {
-    const br = berserkRageState;
-    if (!br) { state = 'playing'; return; }
-    br.timer += dt;
-    camera.x += (br.x - camera.x) * Math.min(1, dt * 9);
-    camera.y += (br.y - camera.y) * Math.min(1, dt * 9);
-    if (camera.shake > 0) camera.shake = Math.max(0, camera.shake - dt * 16);
-
-    if (br.stage === 0 && br.timer >= 0.45) {
-      br.stage = 1;
-      SFX.heavySwing();
-      addShake(12);
-      vfx.push({ type: 'ring', x: br.x, y: br.y, r: 18, maxR: 260, color: '#fb923c', life: 0.5, maxLife: 0.5, lineW: 6 });
-      addParticles(br.x, br.y, '#ef4444', 24, 300, '焰');
-    }
-    if (Math.random() < 0.75) {
-      const a = Math.random() * Math.PI * 2, d = 14 + Math.random() * 44;
-      particles.push({
-        x: br.x + Math.cos(a) * d, y: br.y + Math.sin(a) * d,
-        vx: Math.cos(a) * 60, vy: -90 - Math.random() * 90,
-        size: 3.6, color: Math.random() < 0.5 ? '#ef4444' : '#fde047',
-        char: Math.random() < 0.25 ? '狂' : null, life: 0.4, maxLife: 0.4
-      });
-    }
-    for (let i = vfx.length - 1; i >= 0; i--) { vfx[i].life -= dt; if (vfx[i].life <= 0) vfx.splice(i, 1); }
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
-      if (pt.life <= 0) particles.splice(i, 1);
-    }
-    if (br.timer >= br.duration) {
-      berserkRageState = null;
-      state = 'playing';
-      syncAssassinControls();
-      showBanner('狂战士之怒 · 5秒无敌觉醒', 1.8);
+      showBanner(`第 ${wave} 波 · 渊魔降世`, 2.0);
       lastTime = performance.now();
     }
   }
 
   // --- Assassin 9.1s-Charge Easter Egg: 特写【拔刀……】 -> 全图全景 -> 【斩绝】全图清零 ---
-  function startZhanjueEasterEgg(casterIsAlly = false, fromNet = false, netX = null, netY = null) {
+  function startZhanjueEasterEgg() {
     state = 'zhanjue';
     resetAssassinHold();
     syncAssassinControls();
     enemyBullets = [];
-    const caster = (casterIsAlly && ally) ? ally : player;
-    const cx = (netX !== null && netX !== undefined) ? netX : (caster ? caster.x : 0);
-    const cy = (netY !== null && netY !== undefined) ? netY : (caster ? caster.y : 0);
-    if (coop.active && coop.role === 'host' && !fromNet) {
-      coopSend({ type: 'zhanjue_start', casterRole: casterIsAlly ? 'guest' : 'host', x: Math.round(cx), y: Math.round(cy) });
-    }
     const slashes = [];
     for (let i = 0; i < 18; i++) {
       slashes.push({
@@ -2248,11 +1996,8 @@
       panStarted: false,
       unleashed: false,
       flashAlpha: 0,
-      casterIsAlly: !!casterIsAlly,
-      casterX: cx,
-      casterY: cy,
-      startCamX: cx,
-      startCamY: cy,
+      startCamX: player.x,
+      startCamY: player.y,
       slashes
     };
     SFX.sheathClick();
@@ -2270,12 +2015,9 @@
     // 1.65-2.35s: smooth pan to map center (0, 0) while zooming out to full map
     // 2.35-3.55s: hold full-map panorama during 「斩绝」
     // 3.55-4.35s: smooth return back to player
-    const focusX = (z.casterX !== undefined) ? z.casterX : player.x;
-    const focusY = (z.casterY !== undefined) ? z.casterY : player.y;
-    const retTarget = (coop.active && player.downed && ally && !ally.downed) ? ally : player;
     if (t < 1.65) {
-      camera.x += (focusX - camera.x) * Math.min(1, dt * 11);
-      camera.y += (focusY - camera.y) * Math.min(1, dt * 11);
+      camera.x += (player.x - camera.x) * Math.min(1, dt * 11);
+      camera.y += (player.y - camera.y) * Math.min(1, dt * 11);
       z.startCamX = camera.x;
       z.startCamY = camera.y;
     } else if (t < 2.35) {
@@ -2289,8 +2031,8 @@
     } else {
       const u = Math.min(1, (t - 3.55) / 0.80);
       const ease = 1 - Math.pow(1 - u, 3);
-      camera.x = retTarget.x * ease;
-      camera.y = retTarget.y * ease;
+      camera.x = player.x * ease;
+      camera.y = player.y * ease;
     }
 
     if (camera.shake > 0) camera.shake = Math.max(0, camera.shake - dt * 16);
@@ -2302,14 +2044,14 @@
       if (t >= charTimes[i]) {
         z.charsShown = i + 1;
         SFX.sheathClick();
-        vfx.push({ type: 'ring', x: focusX, y: focusY, r: 95 - i * 16, maxR: 12, color: i < 2 ? '#fda4af' : '#fde047', life: 0.32, maxLife: 0.32, lineW: 3 });
-        addParticles(focusX, focusY, '#ff7eb6', 10, 170, '樱');
+        vfx.push({ type: 'ring', x: player.x, y: player.y, r: 95 - i * 16, maxR: 12, color: i < 2 ? '#fda4af' : '#fde047', life: 0.32, maxLife: 0.32, lineW: 3 });
+        addParticles(player.x, player.y, '#ff7eb6', 10, 170, '樱');
       }
     }
     if (t < 1.60 && Math.random() < 0.65) {
       const a = Math.random() * Math.PI * 2, dist = 55 + Math.random() * 80;
       particles.push({
-        x: focusX + Math.cos(a) * dist, y: focusY + Math.sin(a) * dist,
+        x: player.x + Math.cos(a) * dist, y: player.y + Math.sin(a) * dist,
         vx: -Math.cos(a) * 190, vy: -Math.sin(a) * 190,
         size: 3 + Math.random() * 2.5, color: Math.random() < 0.5 ? '#fde047' : '#ff7eb6',
         char: Math.random() < 0.25 ? '樱' : null, life: 0.34, maxLife: 0.34
@@ -2333,29 +2075,25 @@
       addShake(24);
       vfx.push({ type: 'ring', x: 0, y: 0, r: 24, maxR: ARENA_HALF * 1.35, color: '#e11d48', life: 0.72, maxLife: 0.72, lineW: 8 });
       vfx.push({ type: 'ring', x: 0, y: 0, r: 30, maxR: ARENA_HALF * 1.05, color: '#fde047', life: 0.62, maxLife: 0.62, lineW: 6 });
-      addParticles(focusX, focusY, '#e11d48', 36, 380, '绝');
+      addParticles(player.x, player.y, '#e11d48', 36, 380, '绝');
       addParticles(0, 0, '#fda4af', 42, 420, '樱');
 
-      const isGuestClient = coop.active && coop.role === 'guest';
-      // Force ALL enemy units on the map to 0 HP (Host/solo authoritative; Guest plays visual wipe)
+      // Force ALL enemy units on the map to 0 HP (including bosses, minibosses, demons)
       for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
         if (e.hp <= 0) continue;
         e.hp = 0;
         addFloatText(e.x, e.y - 18, '斩绝 · 归零!', '#e11d48', 20);
         vfx.push({ type: 'dimLine', x: e.x, y: e.y, angle: (Math.random() - 0.5) * Math.PI, len: 220, color: '#e11d48', life: 0.55, maxLife: 0.55 });
-        if (!isGuestClient) onEnemyDeath(e);
+        onEnemyDeath(e);
         enemies.splice(i, 1);
       }
 
-      // Drop the caster's HP to 1 and block all healing for 3 seconds
-      const caster = (z.casterIsAlly && ally) ? ally : player;
-      if (caster) {
-        caster.hp = 1;
-        caster.noHealTimer = 3.0;
-        caster.invuln = Math.max(caster.invuln || 0, 1.6);
-        addFloatText(caster.x, caster.y - 42, '血祭 · 生命归 1 (禁疗3秒)', '#fb7185', 16);
-      }
+      // Drop player HP to 1 and block all healing for 3 seconds
+      player.hp = 1;
+      player.noHealTimer = 3.0;
+      player.invuln = Math.max(player.invuln, 1.6);
+      addFloatText(player.x, player.y - 42, '血祭 · 生命归 1 (禁疗3秒)', '#fb7185', 16);
       updateHUD();
     }
 
@@ -2397,53 +2135,39 @@
     waveSpawnTimer = 0.35;
     spawnSectorAngle = Math.random() * Math.PI * 2;
     spawnSectorTimer = 4.2;
-    pendingWaveBoss = null;
     const kind = getWaveKind(w);
     if (kind === 'elite_normal') {
       showBanner(`第 ${w} 波 · 精英突袭`);
     } else if (kind === 'normal') {
       showBanner(`第 ${w} 波`);
     } else if (kind === 'miniboss') {
-      showBanner(`第 ${w} 波 · 悍将将至`);
-      pendingWaveBoss = 'miniboss';
+      showBanner(`第 ${w} 波 · 悍将来袭`);
+      queueSpawnEnemy('miniboss');
       waveToSpawn = Math.max(0, waveToSpawn - 1);
     } else if (kind === 'boss') {
-      showBanner(`第 ${w} 波 · 妖王将至`);
-      pendingWaveBoss = 'boss';
+      showBanner(`第 ${w} 波 · 王者降临`);
+      queueSpawnEnemy('boss');
       waveToSpawn = Math.max(0, waveToSpawn - 1);
     } else if (kind === 'demon') {
-      showBanner(`第 ${w} 波 · 渊魔将至`);
-      pendingWaveBoss = 'demon';
       waveToSpawn = Math.max(0, waveToSpawn - 1);
+      const ang = player ? player.aimAngle : 0;
+      const dist = 210;
+      const dx = Math.max(-ARENA_HALF + 80, Math.min(ARENA_HALF - 80, (player ? player.x : 0) + Math.cos(ang) * dist));
+      const dy = Math.max(-ARENA_HALF + 80, Math.min(ARENA_HALF - 80, (player ? player.y : 0) + Math.sin(ang) * dist));
+      startDemonIntro(dx, dy);
     }
     updateHUD();
   }
 
   function queueSpawnEnemy(forceType) {
-    let anchor = player;
-    if (coop.active && coop.role === 'host' && ally) {
-      if (player.downed && !ally.downed) anchor = ally;
-      else if (!player.downed && !ally.downed && Math.random() < 0.5) anchor = ally;
-    }
     const dist = Math.min(340, Math.max(220, Math.max(viewW, viewH) * 0.34));
-    const margin = 55;
     let angle = spawnSectorAngle + (Math.random() - 0.5) * 1.85;
-    let ex = anchor.x + Math.cos(angle) * dist, ey = anchor.y + Math.sin(angle) * dist;
+    let ex = player.x + Math.cos(angle) * dist, ey = player.y + Math.sin(angle) * dist;
+    const margin = 55;
     if (ex < -ARENA_HALF + margin || ex > ARENA_HALF - margin || ey < -ARENA_HALF + margin || ey > ARENA_HALF - margin) {
-      const inwardAng = Math.atan2(-anchor.y, -anchor.x);
-      let found = false;
-      for (let tries = 0; tries < 6; tries++) {
-        const candAng = inwardAng + (Math.random() - 0.5) * 1.5;
-        const cx = anchor.x + Math.cos(candAng) * dist;
-        const cy = anchor.y + Math.sin(candAng) * dist;
-        if (cx >= -ARENA_HALF + margin && cx <= ARENA_HALF - margin && cy >= -ARENA_HALF + margin && cy <= ARENA_HALF - margin) {
-          ex = cx; ey = cy; found = true; break;
-        }
-      }
-      if (!found) {
-        ex = Math.max(-ARENA_HALF + margin, Math.min(ARENA_HALF - margin, anchor.x + Math.cos(inwardAng) * dist));
-        ey = Math.max(-ARENA_HALF + margin, Math.min(ARENA_HALF - margin, anchor.y + Math.sin(inwardAng) * dist));
-      }
+      angle = Math.atan2(-player.y, -player.x) + (Math.random() - 0.5) * 0.9;
+      ex = Math.max(-ARENA_HALF + margin, Math.min(ARENA_HALF - margin, player.x + Math.cos(angle) * dist));
+      ey = Math.max(-ARENA_HALF + margin, Math.min(ARENA_HALF - margin, player.y + Math.sin(angle) * dist));
     }
     let type = forceType;
     if (!type) {
@@ -2467,31 +2191,28 @@
 
   function materializeEnemy(ex, ey, type) {
     const diffHp = runDifficulty === 'easy' ? 0.85 : (runDifficulty === 'hard' ? 1.25 : 1);
-    const waveHpScale = (1 + (wave - 1) * 0.44) * diffHp;
-    const waveDmgScale = 1 + (wave - 1) * 0.08;
-    const speedBonus = Math.min(28, (wave - 1) * 2.5);
+    const waveHpScale = (1 + (wave - 1) * 0.36) * diffHp;
+    const waveDmgScale = 1;
+    const speedBonus = 0;
     const defs = {
-      basic:    { char: '怪', r: 15, hp: 14 * waveHpScale, spd: 88 + speedBonus,        dmg: 6,  color: '#ff5263', kb: 0.90, xp: 16 },
-      fast:     { char: '疾', r: 12, hp: 12 * waveHpScale, spd: 128 + speedBonus * 1.1, dmg: 7,  color: '#ff9f43', kb: 1.10, xp: 18, specialCd: 2.4 },
-      archer:   { char: '弓', r: 15, hp: 10 * waveHpScale, spd: 80 + speedBonus * 0.7,  dmg: 9,  color: '#38bdf8', kb: 0.92, xp: 20, specialCd: 2.1 },
-      bomber:   { char: '爆', r: 14, hp: 19 * waveHpScale, spd: 114 + speedBonus * 0.9, dmg: 12, color: '#fb7185', kb: 1.02, xp: 20, fuse: -1 },
-      tank:     { char: '巨', r: 21, hp: 25 * waveHpScale, spd: 64 + speedBonus * 0.6,  dmg: 15, color: '#a78bfa', kb: 0.30, xp: 32, specialCd: 3.0 },
-      caster:   { char: '术', r: 15, hp: 15 * waveHpScale, spd: 74 + speedBonus * 0.6,  dmg: 12, color: '#e879f9', kb: 0.88, xp: 24, specialCd: 2.9 },
-      miniboss: { char: '将', r: 25, hp: 72 * waveHpScale, spd: 84 + speedBonus * 0.7,  dmg: 28, color: '#fb923c', kb: 0.22, xp: 68, specialCd: 2.4, phaseStep: 0 },
-      boss:     { char: '王', r: 32, hp: 96 * waveHpScale, spd: 80 + speedBonus * 0.7,  dmg: 38, color: '#f5c451', kb: 0.12, xp: 130, specialCd: 2.1, phaseStep: 0 },
-      demon:    { char: '魔', r: 34, hp: 145 * waveHpScale, spd: 88 + speedBonus * 0.75, dmg: 45, color: '#e11d48', kb: 0.08, xp: 220, specialCd: 1.8, phaseStep: 0 }
+      basic:    { char: '怪', r: 15, hp: 12 * waveHpScale, spd: 84 + speedBonus,        dmg: 5,  color: '#ff5263', kb: 0.90, xp: 14 },
+      fast:     { char: '疾', r: 12, hp: 10 * waveHpScale, spd: 124 + speedBonus * 1.1, dmg: 6,  color: '#ff9f43', kb: 1.10, xp: 16, specialCd: 2.5 },
+      archer:   { char: '弓', r: 15, hp: 8  * waveHpScale, spd: 76 + speedBonus * 0.7,  dmg: 8,  color: '#38bdf8', kb: 0.92, xp: 18, specialCd: 2.2 },
+      bomber:   { char: '爆', r: 14, hp: 16 * waveHpScale, spd: 110 + speedBonus * 0.9, dmg: 10, color: '#fb7185', kb: 1.02, xp: 18, fuse: -1 },
+      tank:     { char: '巨', r: 21, hp: 21 * waveHpScale, spd: 60 + speedBonus * 0.6,  dmg: 13, color: '#a78bfa', kb: 0.30, xp: 28, specialCd: 3.2 },
+      caster:   { char: '术', r: 15, hp: 12 * waveHpScale, spd: 70 + speedBonus * 0.6,  dmg: 10, color: '#e879f9', kb: 0.88, xp: 20, specialCd: 3.1 },
+      miniboss: { char: '将', r: 25, hp: 60 * waveHpScale, spd: 80 + speedBonus * 0.7,  dmg: 25, color: '#fb923c', kb: 0.22, xp: 58, specialCd: 2.5, phaseStep: 0 },
+      boss:     { char: '王', r: 32, hp: 80 * waveHpScale, spd: 76 + speedBonus * 0.7,  dmg: 35, color: '#f5c451', kb: 0.12, xp: 115, specialCd: 2.2, phaseStep: 0 },
+      demon:    { char: '魔', r: 34, hp: 120 * waveHpScale, spd: 84 + speedBonus * 0.75, dmg: 40, color: '#e11d48', kb: 0.08, xp: 200, specialCd: 1.85, phaseStep: 0 }
     };
     const d = defs[type];
-    const coopBossHpMult = (coop.active && (type === 'miniboss' || type === 'boss' || type === 'demon')) ? 2 : 1;
-    const finalHp = Math.round(d.hp * coopBossHpMult);
+    const finalHp = Math.round(d.hp);
     enemies.push({
-      uid: nextEnemyUid++,
       type, char: d.char, x: ex, y: ey, vx: 0, vy: 0, r: d.r, hp: finalHp, maxHp: finalHp, speed: d.spd,
       dmg: Math.round(d.dmg * waveDmgScale), color: d.color, kb: d.kb, xp: d.xp,
       hitFlash: 0, freezeTimer: 0, burnTimer: 0, specialCd: d.specialCd || 0,
       dashTimer: 0, dashVx: 0, dashVy: 0, fuse: d.fuse ?? -1, phaseStep: d.phaseStep || 0,
-      flankAngle: (Math.random() - 0.5) * 1.75, flankDist: 55 + Math.random() * 85,
-      orbitDir: Math.random() < 0.5 ? 1 : -1
+      flankAngle: (Math.random() - 0.5) * 1.75, flankDist: 55 + Math.random() * 85
     });
     vfx.push({ type: 'ring', x: ex, y: ey, r: 6, maxR: d.r * 1.9, color: d.color, life: 0.25, maxLife: 0.25, lineW: 2 });
   }
@@ -2517,13 +2238,7 @@
   }
   function addFloatText(x, y, text, color, size = 14) {
     if (settings.floatText === 'off' && size < 18) return;
-    const fx = x + (Math.random() - 0.5) * 14, fy = y - 10;
-    floatTexts.push({ x: fx, y: fy, vy: -42, text, color, size, life: 0.62, maxLife: 0.62 });
-    if (coop.active && coop.role === 'host') {
-      if (coop.pendingFloats.length < 40) {
-        coop.pendingFloats.push([Math.round(fx), Math.round(fy), text, color, size]);
-      }
-    }
+    floatTexts.push({ x: x + (Math.random() - 0.5) * 14, y: y - 10, vy: -42, text, color, size, life: 0.62, maxLife: 0.62 });
   }
   function addShake(amount) { if (settings.shake !== 'off') camera.shake = Math.max(camera.shake, amount); }
   function grantXP(amount) {
@@ -2538,40 +2253,31 @@
   }
   function getWeaponDmgScale() { return 1 + player.weaponTier * 0.30; }
 
-  function dealDamage(enemy, rawDmg, kbX = 0, kbY = 0, allowCrit = true, tagColor = null, byAlly = false) {
+  function dealDamage(enemy, rawDmg, kbX = 0, kbY = 0, allowCrit = true, tagColor = null) {
     if (enemy.hp <= 0) return false;
-    const atk = (byAlly && ally) ? ally : player;
     const cheatMult = 1;
-    const aimCritBonus = (atk.skills.aim || 0) * 0.04;
-    const sakuraCritBonus = (atk.sakuraStacks || 0) * 0.03;
-    const musouMult = (atk.musouTimer > 0) ? 1.15 : 1;
-    const rendLv = Math.max(atk.skills.wRend || 0, player.skills.wRend || 0);
+    const aimCritBonus = (player.skills.aim || 0) * 0.04;
+    const sakuraCritBonus = (player.sakuraStacks || 0) * 0.03;
+    const musouMult = (player.musouTimer > 0) ? 1.15 : 1;
+    const rendLv = player.skills.wRend || 0;
     const rendMult = (rendLv > 0 && enemy.rendTimer > 0 && enemy.rendStacks > 0)
       ? (1 + enemy.rendStacks * (0.05 + rendLv * 0.02))
       : 1;
-    const aReachLv = atk.skills.aReach || 0;
+    const aReachLv = player.skills.aReach || 0;
     const aReachDmgMult = aReachLv > 5 ? (1 + (aReachLv - 5) * 0.10) : 1;
-    const atkWScale = 1 + (atk.weaponTier || 0) * 0.30;
-    let dmg = rawDmg * atk.dmgMult * atkWScale * musouMult * rendMult * aReachDmgMult * cheatMult;
+    let dmg = rawDmg * player.dmgMult * getWeaponDmgScale() * musouMult * rendMult * aReachDmgMult * cheatMult;
     let isCrit = false;
-    if (allowCrit && Math.random() < Math.min(0.95, atk.critChance + aimCritBonus + sakuraCritBonus)) {
-      dmg *= atk.critMult; isCrit = true;
+    if (allowCrit && Math.random() < Math.min(0.95, player.critChance + aimCritBonus + sakuraCritBonus)) {
+      dmg *= player.critMult; isCrit = true;
     }
     dmg = Math.round(dmg);
     lastDealtDmg = dmg;
     enemy.hp -= dmg; enemy.hitFlash = 0.11;
     enemy.vx += kbX * enemy.kb; enemy.vy += kbY * enemy.kb;
     addFloatText(enemy.x, enemy.y - enemy.r * 0.5, isCrit ? `暴${dmg}` : `${dmg}`, isCrit ? '#f5c451' : (tagColor || '#f5f2ea'), isCrit ? 16 : 12);
-    if (atk.berserkTimer > 0 && !atk.downed && !(atk.noHealTimer > 0)) {
-      const leech = Math.max(1, Math.round(dmg * 1.0));
-      if (atk.hp < atk.maxHp) {
-        atk.hp = Math.min(atk.maxHp, atk.hp + leech);
-        addFloatText(atk.x, atk.y - 26, `+${leech}`, '#4ade80', 12);
-      }
-    }
 
     if (enemy.hp <= 0) {
-      if (enemy.type === 'boss' || enemy.type === 'demon') startBossExecution(enemy, byAlly, false);
+      if (enemy.type === 'boss' || enemy.type === 'demon') startBossExecution(enemy);
       else onEnemyDeath(enemy);
       return true;
     }
@@ -2580,7 +2286,7 @@
   }
 
   // --- ALL 4 CLASSES CINEMATIC BOSS EXECUTION ANIMATIONS! ---
-  function startBossExecution(boss, killerIsAlly = false, fromNet = false) {
+  function startBossExecution(boss) {
     boss.hp = 0;
     state = 'execute';
     resetAssassinHold();
@@ -2596,33 +2302,17 @@
       assassin:'无 间 · 樱 雷 一 闪'
     };
 
-    const actor = (killerIsAlly && ally) ? ally : player;
-    const cid = actor ? actor.classId : player.classId;
-    if (coop.active && coop.role === 'host' && !fromNet) {
-      coopSend({
-        type: 'boss_exec',
-        killerRole: killerIsAlly ? 'guest' : 'host',
-        classId: cid,
-        bossX: Math.round(boss.x),
-        bossY: Math.round(boss.y),
-        bossR: boss.r || 36
-      });
-    }
-
     executionState = {
-      bossX: boss.x, bossY: boss.y, bossR: boss.r || 36,
+      bossX: boss.x, bossY: boss.y, bossR: boss.r,
       timer: 0, duration: 2.05, stage: 0,
-      title: titles[cid] || '绝 杀 · 处 决',
-      classId: cid,
-      killerIsAlly: !!killerIsAlly,
+      title: titles[player.classId] || '绝 杀 · 处 决',
+      classId: player.classId,
       stars: []
     };
   }
 
   function updateBossExecution(dt) {
     const ex = executionState;
-    if (!ex) { state = 'playing'; return; }
-    const actor = (ex.killerIsAlly && ally) ? ally : player;
     ex.timer += dt;
     const p = ex.timer / ex.duration;
     camera.x += (ex.bossX - camera.x) * Math.min(1, dt * 9);
@@ -2637,13 +2327,13 @@
       if (cid === 'warrior') {
         if (beat <= 2) {
           // Rise & charge golden greatsword above boss
-          actor.x = ex.bossX; actor.y = ex.bossY - 95 - beat * 18;
-          actor.aimAngle = Math.PI * 0.5;
-          vfx.push({ type: 'ring', x: actor.x, y: actor.y, r: 60, maxR: 12, color: '#f5c451', life: 0.28, maxLife: 0.28, lineW: 3 });
+          player.x = ex.bossX; player.y = ex.bossY - 95 - beat * 18;
+          player.aimAngle = Math.PI * 0.5;
+          vfx.push({ type: 'ring', x: player.x, y: player.y, r: 60, maxR: 12, color: '#f5c451', life: 0.28, maxLife: 0.28, lineW: 3 });
         } else if (beat === 3 || beat === 4) {
           // Colossal vertical earth-splitting cleave!
-          actor.x = ex.bossX; actor.y = ex.bossY + 65;
-          actor.aimAngle = Math.PI * 0.5;
+          player.x = ex.bossX; player.y = ex.bossY + 65;
+          player.aimAngle = Math.PI * 0.5;
           SFX.heavySwing(); addShake(12);
           vfx.push({ type: 'dimLine', x: ex.bossX, y: ex.bossY, angle: Math.PI * 0.5, len: 420, color: '#f59e0b', life: 0.85, maxLife: 0.85 });
           vfx.push({ type: 'slash', x: ex.bossX, y: ex.bossY, angle: Math.PI * 0.5, radius: 165, arc: 2.3, life: 0.42, maxLife: 0.42, color: '#f5c451', glyph: '断' });
@@ -2651,8 +2341,8 @@
           addParticles(ex.bossX, ex.bossY, '#f5c451', 18, 260, '裂');
         }
       } else if (cid === 'mage') {
-        actor.x = ex.bossX - 110; actor.y = ex.bossY;
-        actor.aimAngle = 0;
+        player.x = ex.bossX - 110; player.y = ex.bossY;
+        player.aimAngle = 0;
         if (beat === 1) {
           SFX.array();
           vfx.push({ type: 'arrayZone', x: ex.bossX, y: ex.bossY, radius: 135, lv: 5, tickTimer: 99, rot: 0, life: 1.5, maxLife: 1.5 });
@@ -2669,17 +2359,17 @@
         if (beat <= 4) {
           // Rapidly orbit boss placing 5 pentagram lock-on stars
           const ang = (beat * Math.PI * 2) / 5 - Math.PI / 2;
-          actor.x = ex.bossX + Math.cos(ang) * 145;
-          actor.y = ex.bossY + Math.sin(ang) * 145;
-          actor.aimAngle = Math.atan2(ex.bossY - actor.y, ex.bossX - actor.x);
+          player.x = ex.bossX + Math.cos(ang) * 145;
+          player.y = ex.bossY + Math.sin(ang) * 145;
+          player.aimAngle = Math.atan2(ex.bossY - player.y, ex.bossX - player.x);
           SFX.shoot();
-          ex.stars.push({ x: actor.x, y: actor.y });
-          vfx.push({ type: 'dimLine', x: (actor.x + ex.bossX) / 2, y: (actor.y + ex.bossY) / 2, angle: actor.aimAngle, len: 165, color: '#4ade80', life: 0.9, maxLife: 0.9 });
+          ex.stars.push({ x: player.x, y: player.y });
+          vfx.push({ type: 'dimLine', x: (player.x + ex.bossX) / 2, y: (player.y + ex.bossY) / 2, angle: player.aimAngle, len: 165, color: '#4ade80', life: 0.9, maxLife: 0.9 });
           addParticles(ex.bossX, ex.bossY, '#fde047', 6, 160, '锁');
         } else if (beat === 5) {
           // Blinding full-screen golden sunbeam rail-arrow!
           SFX.slash(); addShake(12);
-          vfx.push({ type: 'dimLine', x: ex.bossX, y: ex.bossY, angle: actor.aimAngle, len: 520, color: '#fde047', life: 0.7, maxLife: 0.7 });
+          vfx.push({ type: 'dimLine', x: ex.bossX, y: ex.bossY, angle: player.aimAngle, len: 520, color: '#fde047', life: 0.7, maxLife: 0.7 });
           vfx.push({ type: 'ring', x: ex.bossX, y: ex.bossY, r: 12, maxR: 220, color: '#4ade80', life: 0.48, maxLife: 0.48, lineW: 5 });
           addParticles(ex.bossX, ex.bossY, '#fde047', 22, 280, '贯');
         }
@@ -2687,19 +2377,19 @@
         // Assassin: 4 ultra-fast criss-cross dimensional cuts -> calm back-turned sheath click!
         if (beat <= 4) {
           const ang = beat * 1.38 + 0.3;
-          actor.x = ex.bossX + Math.cos(ang) * 115;
-          actor.y = ex.bossY + Math.sin(ang) * 115;
-          actor.aimAngle = ang + Math.PI;
+          player.x = ex.bossX + Math.cos(ang) * 115;
+          player.y = ex.bossY + Math.sin(ang) * 115;
+          player.aimAngle = ang + Math.PI;
           SFX.katanaDraw(); addShake(8);
           vfx.push({ type: 'dimLine', x: ex.bossX, y: ex.bossY, angle: ang, len: 340, color: beat % 2 ? '#ff7eb6' : '#fde047', life: 0.85, maxLife: 0.85 });
           addParticles(ex.bossX, ex.bossY, '#ff7eb6', 14, 240, '樱');
         } else if (beat === 5) {
           // Back-turned calm sheath click ('收'!)
-          actor.x = ex.bossX + 125; actor.y = ex.bossY + 12;
-          actor.aimAngle = 0; actor.isSheathed = true;
+          player.x = ex.bossX + 125; player.y = ex.bossY + 12;
+          player.aimAngle = 0; player.isSheathed = true;
           SFX.sheathFull();
-          vfx.push({ type: 'ring', x: actor.x, y: actor.y, r: 52, maxR: 8, color: '#fde047', life: 0.35, maxLife: 0.35, lineW: 3 });
-          addFloatText(actor.x, actor.y - 26, '收 · 终', '#fde047', 22);
+          vfx.push({ type: 'ring', x: player.x, y: player.y, r: 52, maxR: 8, color: '#fde047', life: 0.35, maxLife: 0.35, lineW: 3 });
+          addFloatText(player.x, player.y - 26, '收 · 终', '#fde047', 22);
         }
       }
     }
@@ -2719,24 +2409,17 @@
 
     if (p >= 1) {
       SFX.slash(); addShake(13);
-      if (actor) actor.isSheathed = false;
+      player.isSheathed = false;
       addParticles(ex.bossX, ex.bossY, '#f5c451', 36, 300);
       addParticles(ex.bossX, ex.bossY, '#ff4d5a', 8, 170, '诛');
       vfx.push({ type: 'ring', x: ex.bossX, y: ex.bossY, r: 15, maxR: 250, color: '#f5c451', life: 0.45, maxLife: 0.45, lineW: 5 });
 
-      const isGuestClient = coop.active && coop.role === 'guest';
-      const bx = ex.bossX, by = ex.bossY;
-      executionState = null;
-      if (isGuestClient) {
-        state = 'playing';
-        syncAssassinControls();
-        updateHUD();
-        return;
-      }
       for (let i = enemies.length - 1; i >= 0; i--) {
         if ((enemies[i].type === 'boss' || enemies[i].type === 'demon') && enemies[i].hp <= 0) { onEnemyDeath(enemies[i]); enemies.splice(i, 1); }
       }
       SFX.upgrade();
+      const bx = ex.bossX, by = ex.bossY;
+      executionState = null;
       saveCurrentRun();
       updateHUD();
       if (waveToSpawn <= 0 && spawnTelegraphs.length === 0 && enemies.length === 0) {
@@ -2751,28 +2434,16 @@
   function onEnemyDeath(e) {
     kills++;
     if (e.type === 'demon') demonKills = Math.min(3, demonKills + 1);
-    if (e.type === 'demon') {
+    if (e.type === 'boss' || e.type === 'demon') {
       const curRegen = Math.round(player.hpRegen || 0);
       player.hpRegen = curRegen + 1;
       player.bonusStats.regen = Math.round(player.bonusStats.regen || 0) + 1;
-      if (coop.active && coop.role === 'host' && ally) {
-        ally.hpRegen = Math.round(ally.hpRegen || 0) + 1;
-        ally.bonusStats.regen = Math.round(ally.bonusStats.regen || 0) + 1;
-      }
-      addFloatText(player.x, player.y - 36, `斩魔 · 回血 +1/秒 (${player.hpRegen}/秒)`, '#4ade80', 16);
+      const tag = e.type === 'demon' ? '斩魔' : '斩王';
+      addFloatText(player.x, player.y - 36, `${tag} · 回血 +1/秒 (${player.hpRegen}/秒)`, '#4ade80', 16);
     }
     if (waveToSpawn > 0) waveSpawnTimer = Math.min(waveSpawnTimer, 0.08);
     lastKillPos = { x: e.x, y: e.y, color: e.color || '#f5c451', char: e.char || '怪' };
     grantXP(e.xp || 14);
-    if (coop.active && coop.role === 'host' && ally) {
-      ally.xp += (e.xp || 14);
-      while (ally.xp >= ally.xpToNext) {
-        ally.xp -= ally.xpToNext;
-        ally.level++;
-        ally.pendingStatPoints = (ally.pendingStatPoints || 0) + 1;
-        ally.xpToNext = Math.round(ally.xpToNext * 1.25 + 20);
-      }
-    }
     SFX.kill();
     addParticles(e.x, e.y, e.color, (e.type === 'boss' || e.type === 'miniboss' || e.type === 'demon') ? 24 : 8, (e.type === 'boss' || e.type === 'miniboss' || e.type === 'demon') ? 220 : 145);
     vfx.push({ type: 'ring', x: e.x, y: e.y, r: e.r * 0.5, maxR: e.r * 2.1, color: e.color, life: 0.24, maxLife: 0.24, lineW: 2 });
@@ -2842,7 +2513,7 @@
 
   // --- Assassin Single-Button Rework: Tap = 普攻流 Combo, Hold = Unlimited Sheath -> 2s+ 一闪流 Flash ---
   function startAssassinPress() {
-    if (!player || player.downed || player.classId !== 'assassin' || state !== 'playing') return;
+    if (!player || player.classId !== 'assassin' || state !== 'playing') return;
     initAudio();
     assassinHold = true;
     assassinHoldTime = 0;
@@ -2856,24 +2527,6 @@
     const wasSheathed = player.isSheathed;
     const chargeSec = player.sheathTime;
     resetAssassinHold();
-    if (coop.active && coop.role === 'guest') {
-      if (player.downed) return;
-      if (wasSheathed && chargeSec >= 9.1) {
-        coopSend({ type: 'zhanjue_req' });
-      } else {
-        let sendAng = player.aimAngle;
-        if (!wasSheathed) {
-          const autoTarget = findNearestEnemy(player.x, player.y, 420);
-          if (autoTarget) {
-            sendAng = Math.atan2(autoTarget.y - player.y, autoTarget.x - player.x);
-            player.aimAngle = sendAng;
-          }
-          player.weaponSwingAnim = 0.22;
-        }
-        coopSend({ type: 'input', aimAngle: +sendAng.toFixed(2), atkTap: !wasSheathed, chargeRelease: wasSheathed, chargeSec: +chargeSec.toFixed(2) });
-      }
-      return;
-    }
 
     // Manual aim only for Assassin (no auto-targeting!)
     const angle = player.aimAngle;
@@ -2923,7 +2576,7 @@
     const radius = reachUnits * PX_PER_UNIT;
     const arc = player.comboStep === 2 ? 2.05 : 1.65;
     const cols = ['#ff7eb6', '#c084fc', '#fde047'];
-    const _aSlash = { type: 'slash', x: player.x, y: player.y, angle, radius, arc, life: 0.22, maxLife: 0.22, color: cols[player.comboStep], glyph: extraChain > 0 ? '影' : (player.comboStep === 2 ? '斩' : '闪') }; vfx.push(_aSlash); coopBroadcastVfx(_aSlash);
+    vfx.push({ type: 'slash', x: player.x, y: player.y, angle, radius, arc, life: 0.22, maxLife: 0.22, color: cols[player.comboStep], glyph: extraChain > 0 ? '影' : (player.comboStep === 2 ? '斩' : '闪') });
 
     const baseDmg = player.dmgBase;
     for (let j = enemies.length - 1; j >= 0; j--) {
@@ -3111,19 +2764,17 @@
     const lv = player ? (player.skills.wDefCd || 0) : 0;
     return 3.0 + Math.max(0, lv - 3) * 0.5; // 3.0s base -> +0.5s/lv after Lv.3
   }
-  function getWarriorBasicRadius(p = player) {
-    const brkBonus = (p && p.berserkTimer > 0) ? 50 : 0;
-    return (22 + (p ? getWeaponVisualTier(p.weaponTier) * 2 : 0) + brkBonus) * PX_PER_UNIT;
+  function getWarriorBasicRadius() {
+    return (15 + (player ? getWeaponVisualTier() * 2 : 0)) * PX_PER_UNIT;
   }
-  function getWarriorSpinRadius(p = player) {
-    const rangeLv = p ? (p.skills.wSpinRange || 0) : 0;
-    const brkBonus = (p && p.berserkTimer > 0) ? 50 : 0;
-    return (20 + (p ? getWeaponVisualTier(p.weaponTier) * 2.5 : 0) + rangeLv * 5 + brkBonus) * PX_PER_UNIT;
+  function getWarriorSpinRadius() {
+    const rangeLv = player ? (player.skills.wSpinRange || 0) : 0;
+    return (20 + (player ? getWeaponVisualTier() * 2.5 : 0) + rangeLv * 5) * PX_PER_UNIT;
   }
 
   // --- Warrior Controls: Auto-Aim Basic Cleave / 1s Charge 2-Spin + Draggable Shield Defense ---
   function startWarriorAtkPress() {
-    if (!player || player.downed || player.classId !== 'warrior' || state !== 'playing') return;
+    if (!player || player.classId !== 'warrior' || state !== 'playing') return;
     initAudio();
     // 【盾击连刺】: allow basic attack while blocking (no charge, fixed 0.5s interval)
     if (player.isBlocking) {
@@ -3151,28 +2802,6 @@
     updateWarriorBtnsUI();
 
     const angle = player.aimAngle;
-    if (coop.active && coop.role === 'guest') {
-      if (player.downed) return;
-      const isChargedSpin = wasCharging && chargeSec >= 1.0;
-      let sendAng = angle;
-      if (!isChargedSpin) {
-        const autoTarget = findNearestEnemy(player.x, player.y, 420);
-        if (autoTarget) {
-          sendAng = Math.atan2(autoTarget.y - player.y, autoTarget.x - player.x);
-          player.aimAngle = sendAng;
-        }
-        player.weaponSwingAnim = 0.24;
-      }
-      coopSend({
-        type: 'input',
-        aimAngle: +sendAng.toFixed(2),
-        moveAngle: moveInputAngle !== null ? +moveInputAngle.toFixed(2) : null,
-        atkTap: !isChargedSpin,
-        chargeRelease: isChargedSpin,
-        chargeSec: +chargeSec.toFixed(2)
-      });
-      return;
-    }
     if (wasCharging && chargeSec >= 1.0) {
       executeWarriorSpinAttack(angle, 1.0, '蓄力·重劈');
     } else {
@@ -3195,8 +2824,7 @@
       } else {
         const momBonus = 1 + (player.momentumStacks || 0) * 0.05;
         const musouSpd = player.musouTimer > 0 ? 1.50 : 1;
-        const brkSpd = player.berserkTimer > 0 ? 2.0 : 1;
-        const rate = player.fireRate * player.atkSpdMult * momBonus * musouSpd * brkSpd * (player.frenzyTimer > 0 ? 1.45 : 1);
+        const rate = player.fireRate * player.atkSpdMult * momBonus * musouSpd * (player.frenzyTimer > 0 ? 1.45 : 1);
         player.fireCd = 1 / rate;
       }
     }
@@ -3210,7 +2838,7 @@
     const arc = 2.05 + vTier * 0.1;
     const tierColors = ['#e2e8f0', '#ff6b4a', '#fde047', '#ff4d5a'];
     const col = fromShield ? '#a78bfa' : (isBonusHit ? '#fde047' : tierColors[vTier]);
-    const _wSlash = { type: 'slash', x: player.x, y: player.y, angle, radius, arc, life: 0.24, maxLife: 0.24, color: col, glyph: fromShield ? '突' : (empowered ? '重' : '劈') }; vfx.push(_wSlash); coopBroadcastVfx(_wSlash);
+    vfx.push({ type: 'slash', x: player.x, y: player.y, angle, radius, arc, life: 0.24, maxLife: 0.24, color: col, glyph: fromShield ? '突' : (empowered ? '重' : '劈') });
 
     const dmgMult = empowered ? 1.35 : 1.0;
     let hitCount = 0;
@@ -3226,7 +2854,7 @@
             e.rendStacks = Math.min(maxStk, (e.rendStacks || 0) + 1);
             e.rendTimer = 4.5;
           }
-          dealDamage(e, (player.dmgBase + 2) * dmgMult, Math.cos(angle) * 240, Math.sin(angle) * 240, true, col);
+          dealDamage(e, player.dmgBase * dmgMult, Math.cos(angle) * 240, Math.sin(angle) * 240, true, col);
           if (state === 'execute') return;
         }
       }
@@ -3236,7 +2864,7 @@
     if (hitCount > 0 && player.skills.wMomentum > 0) {
       const mLv = player.skills.wMomentum;
       player.momentumStacks = Math.min(40, (player.momentumStacks || 0) + hitCount);
-      player.momentumTimer = 1.0 + (mLv - 1) * 0.2;
+      player.momentumTimer = 0.6 + (mLv - 1) * 0.2;
     }
 
     // 【盾击连刺】: lv * 10% chance to trigger a 2nd basic attack
@@ -3249,15 +2877,14 @@
   }
 
   function executeWarriorSpinAttack(angle, dmgBonusMult = 1.0, label = '蓄力·重劈') {
-    // 【蓄势突进】: lunge along left-hand movement direction (fallback to aimed angle if standing still), cleave stays on aimed angle
+    // 【蓄势突进】: lunge forward toward aimed angle before 180° cleave
     const lungeLv = player.skills.wChargeLunge || 0;
     if (lungeLv > 0) {
-      const lungeAng = (moveInputAngle !== null) ? moveInputAngle : angle;
       const ox = player.x, oy = player.y;
       const dist = (10 + (lungeLv - 1) * 3) * PX_PER_UNIT;
-      player.x = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.x + Math.cos(lungeAng) * dist));
-      player.y = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.y + Math.sin(lungeAng) * dist));
-      vfx.push({ type: 'dimLine', x: (ox + player.x) * 0.5, y: (oy + player.y) * 0.5, angle: lungeAng, len: Math.hypot(player.x - ox, player.y - oy), color: '#f97316', life: 0.22, maxLife: 0.22 });
+      player.x = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.x + Math.cos(angle) * dist));
+      player.y = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.y + Math.sin(angle) * dist));
+      vfx.push({ type: 'dimLine', x: (ox + player.x) * 0.5, y: (oy + player.y) * 0.5, angle, len: Math.hypot(player.x - ox, player.y - oy), color: '#f97316', life: 0.22, maxLife: 0.22 });
     }
     player.warriorSpinTotal = 0.48;
     player.warriorSpinTimer = 0.48;
@@ -3267,7 +2894,7 @@
     player.fireCd = Math.max(player.fireCd, 0.46);
     SFX.heavySwing(); SFX.slash(); addShake(6);
     const rad = getWarriorSpinRadius();
-    const _ww = { type: 'whirlwind', x: player.x, y: player.y, radius: rad, angle, lv: player.skills.wSpinRange || 0, tick: 99, rot: angle, life: 0.48, maxLife: 0.48 }; vfx.push(_ww); coopBroadcastVfx(_ww);
+    vfx.push({ type: 'whirlwind', radius: rad, angle, lv: player.skills.wSpinRange || 0, tick: 99, rot: angle, life: 0.48, maxLife: 0.48 });
     addFloatText(player.x, player.y - 28, label, '#fde047', 16);
 
     // 【裂空剑气】: every 180° Charge Cleave fires a forward sword wave (~250px travel)
@@ -3289,7 +2916,7 @@
     const baseMult = 1.55 * (player.warriorSpinDmgMult || 1.0);
     SFX.heavySwing();
     addShake(5);
-    const _wPulse = { type: 'innerPulse', x: player.x, y: player.y, radius: rad, angle: aimAng, halfArc: Math.PI * 0.5, color: hitIndex === 1 ? '#fb923c' : '#fde047', life: 0.24, maxLife: 0.24 }; vfx.push(_wPulse); coopBroadcastVfx(_wPulse);
+    vfx.push({ type: 'innerPulse', x: player.x, y: player.y, radius: rad, angle: aimAng, halfArc: Math.PI * 0.5, color: hitIndex === 1 ? '#fb923c' : '#fde047', life: 0.24, maxLife: 0.24 });
     addParticles(player.x + Math.cos(aimAng) * rad * 0.45, player.y + Math.sin(aimAng) * rad * 0.45, '#fde047', 8, 175, '劈');
 
     const lungeLv = player.skills.wChargeLunge || 0;
@@ -3312,7 +2939,7 @@
             e.rendTimer = 4.5;
           }
           const ang = Math.atan2(dy, dx);
-          dealDamage(e, player.dmgBase * baseMult + 2, Math.cos(ang) * 230, Math.sin(ang) * 230, true, '#fde047');
+          dealDamage(e, player.dmgBase * baseMult, Math.cos(ang) * 230, Math.sin(ang) * 230, true, '#fde047');
           if (state === 'execute') { player.critChance = origCrit; return; }
         }
       }
@@ -3343,7 +2970,7 @@
   }
 
   function startWarriorDefPress() {
-    if (!player || player.downed || player.classId !== 'warrior' || state !== 'playing') return;
+    if (!player || player.classId !== 'warrior' || state !== 'playing') return;
     initAudio();
     if (player.blockCd > 0 || player.warriorSpinTimer > 0) return;
     warriorAtkHold = false; warriorAtkHoldTime = 0;
@@ -3392,11 +3019,7 @@
       player.isBlocking = false;
       player.blockTime = 0;
       player.blockCd = Math.max(player.blockCd, getWarriorDefCd());
-      if (coop.active && coop.role === 'guest') {
-        coopSend({ type: 'input', aimAngle: +player.aimAngle.toFixed(2), blockDown: false });
-      } else {
-        triggerWarriorShieldDash();
-      }
+      triggerWarriorShieldDash();
     }
     updateWarriorBtnsUI();
   }
@@ -3673,12 +3296,6 @@
           SFX.array();
           addFloatText(player.x, player.y - 34, '定身 · 极意蓄势', '#fde047', 15);
         }
-        if (coop.active && player.sheathTime >= 5.0 && !player.sheathTauntNotified) {
-          player.sheathTauntNotified = true;
-          SFX.array();
-          addFloatText(player.x, player.y - 46, '杀意引仇!', '#e879f9', 16);
-          vfx.push({ type: 'ring', x: player.x, y: player.y, r: 14, maxR: 130, color: '#e879f9', life: 0.4, maxLife: 0.4, lineW: 4 });
-        }
         updateAssassinBtnUI();
       }
     }
@@ -3784,18 +3401,6 @@
         player.queuedSpins--;
         executeWarriorSpinAttack(player.aimAngle, 1.0, '招架·连环旋斩');
       }
-      // 【狂战士之怒】期间自动瞄准 + 自动攻击
-      if (player.berserkTimer > 0 && !player.downed && !player.isBlocking && player.warriorSpinTimer <= 0) {
-        const bRad = getWarriorBasicRadius(player);
-        const bTarget = findNearestEnemy(player.x, player.y, Math.max(650, bRad + 120));
-        if (bTarget) {
-          player.aimAngle = Math.atan2(bTarget.y - player.y, bTarget.x - player.x);
-          if (player.fireCd <= 0 && dist2(player.x, player.y, bTarget.x, bTarget.y) <= (bRad + bTarget.r + 36) ** 2) {
-            executeWarriorBasicCleave(player.aimAngle, false, false, false);
-            if (state === 'execute') return;
-          }
-        }
-      }
     }
 
     // 1. Movement (Assassin slows -> 0 at 3.5s; Warrior slows 80% while blocking & 45% while charging)
@@ -3824,37 +3429,21 @@
       }
     }
 
-    moveInputAngle = (mLen > 0.15) ? Math.atan2(my, mx) : null;
-    if (!player.downed) {
-      const sakuraSpd = 1 + (player.sakuraStacks || 0) * 0.03;
-      const musouMoveSpd = player.musouTimer > 0 ? 1.20 : 1;
-      const brkMoveSpd = player.berserkTimer > 0 ? 1.5 : 1;
-      const spdBoost = (player.frenzyTimer > 0 ? 1.22 : 1) * stanceSpeedFactor * sakuraSpd * musouMoveSpd * brkMoveSpd;
-      player.x = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.x + mx * player.moveSpeed * spdBoost * dt));
-      player.y = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.y + my * player.moveSpeed * spdBoost * dt));
-    }
+    const sakuraSpd = 1 + (player.sakuraStacks || 0) * 0.03;
+    const musouMoveSpd = player.musouTimer > 0 ? 1.20 : 1;
+    const spdBoost = (player.frenzyTimer > 0 ? 1.22 : 1) * stanceSpeedFactor * sakuraSpd * musouMoveSpd;
+    player.x = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.x + mx * player.moveSpeed * spdBoost * dt));
+    player.y = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.y + my * player.moveSpeed * spdBoost * dt));
 
-    if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
-    if (player.hitInvulnByEnemy) {
-      for (const k in player.hitInvulnByEnemy) {
-        player.hitInvulnByEnemy[k] -= dt;
-        if (player.hitInvulnByEnemy[k] <= 0) delete player.hitInvulnByEnemy[k];
-      }
-    }
-    if (player.berserkTimer > 0) player.berserkTimer = Math.max(0, player.berserkTimer - dt);
-    if (!player.isSheathed) player.sheathTauntNotified = false;
+    if (player.invuln > 0) player.invuln -= dt;
     if (player.noHealTimer > 0) player.noHealTimer = Math.max(0, player.noHealTimer - dt);
     if (player.frenzyTimer > 0) player.frenzyTimer -= dt;
-    if (!player.downed && player.hp > 0 && player.hp < player.maxHp && player.hpRegen > 0 && !(player.noHealTimer > 0)) {
+    if (player.hp > 0 && player.hp < player.maxHp && player.hpRegen > 0 && !(player.noHealTimer > 0)) {
       player.hp = Math.min(player.maxHp, player.hp + player.hpRegen * dt);
     }
-    if (coop.active && coop.role === 'host' && ally) {
-      updateCoopAllyHost(dt);
-    }
 
-    const camTarget = (coop.active && player.downed && ally && !ally.downed) ? ally : player;
-    camera.x += (camTarget.x - camera.x) * Math.min(1, dt * 8.5);
-    camera.y += (camTarget.y - camera.y) * Math.min(1, dt * 8.5);
+    camera.x += (player.x - camera.x) * Math.min(1, dt * 8.5);
+    camera.y += (player.y - camera.y) * Math.min(1, dt * 8.5);
 
     // 2. Aim & Attack (Neither Warrior nor Assassin has auto-targeting!)
     player.fireCd -= dt;
@@ -3888,12 +3477,9 @@
         if (state === 'execute') return;
         player.fireCd = 1 / effectiveRate;
       }
-    } else if (!player.downed) {
-      // Dragging/holding aim ALWAYS has higher priority than movement facing direction!
-      const isManualAiming =
-        (player.classId === 'warrior' && (warriorDefDrag.active || warriorAtkDrag.active || warriorAtkHold || warriorDefHold)) ||
-        (player.classId === 'assassin' && (assassinAtkDrag.active || assassinHold));
-      if (mLen > 0.15 && !isManualAiming) {
+    } else {
+      // Follow movement direction unless dragging Warrior defense button
+      if (mLen > 0.15 && !(player.classId === 'warrior' && (warriorDefDrag.active || warriorAtkDrag.active))) {
         player.aimAngle = Math.atan2(my, mx);
       }
     }
@@ -3944,7 +3530,7 @@
         if (dist2(b.x, b.y, e.x, e.y) <= (b.r + e.r) ** 2) {
           b.hitSet.add(e);
           const ang = Math.atan2(b.vy, b.vx);
-          dealDamage(e, b.dmg * (b.pierceRamp ? (1 + (b.hitSet.size - 1) * 0.14) : 1), Math.cos(ang) * 75, Math.sin(ang) * 75, true, b.color, !!b.byAlly);
+          dealDamage(e, b.dmg * (b.pierceRamp ? (1 + (b.hitSet.size - 1) * 0.14) : 1), Math.cos(ang) * 75, Math.sin(ang) * 75, true, b.color);
           addParticles(b.x, b.y, b.color, b.isWave ? 5 : 3, 110);
           if (b.canSplit > 0 && b.hitSet.size === 1) {
             for (let k = 0; k < 2 + b.canSplit; k++) {
@@ -3963,8 +3549,7 @@
     for (let i = enemyBullets.length - 1; i >= 0; i--) {
       const b = enemyBullets[i]; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       if (b.life <= 0) { enemyBullets.splice(i, 1); continue; }
-      if (!player.downed && dist2(b.x, b.y, player.x, player.y) <= (b.r + player.r - 3) ** 2) { hurtPlayer(b.dmg, b.x, b.y, null, b.ownerId); enemyBullets.splice(i, 1); }
-      else if (coop.active && coop.role === 'host' && ally && !ally.downed && dist2(b.x, b.y, ally.x, ally.y) <= (b.r + ally.r - 3) ** 2) { hurtAlly(b.dmg, b.x, b.y, null, b.ownerId); enemyBullets.splice(i, 1); }
+      if (dist2(b.x, b.y, player.x, player.y) <= (b.r + player.r - 3) ** 2) { hurtPlayer(b.dmg, b.x, b.y, null); enemyBullets.splice(i, 1); }
     }
 
     // 7. Enemies
@@ -3973,76 +3558,31 @@
       if (e.hitFlash > 0) e.hitFlash -= dt; if (e.freezeTimer > 0) e.freezeTimer -= dt; if (e.burnTimer > 0) e.burnTimer -= dt;
       if (e.rendTimer > 0) { e.rendTimer -= dt; if (e.rendTimer <= 0) e.rendStacks = 0; }
       if (e.slowTimer > 0) e.slowTimer -= dt;
-      let tgt = (coop.active && coop.role === 'host' && ally && !ally.downed && (player.downed || dist2(e.x, e.y, ally.x, ally.y) < dist2(e.x, e.y, player.x, player.y))) ? ally : player;
-      if (coop.active && coop.role === 'host') {
-        const pTaunt = !player.downed && player.classId === 'assassin' && player.isSheathed && (player.sheathTime || 0) >= 5.0;
-        const aTaunt = ally && !ally.downed && ally.classId === 'assassin' && ally.isSheathed && (ally.sheathTime || 0) >= 5.0;
-        if (pTaunt && !aTaunt) tgt = player;
-        else if (aTaunt && !pTaunt) tgt = ally;
-      }
-      const dx = tgt.x - e.x, dy = tgt.y - e.y, d = Math.hypot(dx, dy) || 1;
+      const dx = player.x - e.x, dy = player.y - e.y, d = Math.hypot(dx, dy) || 1;
       let slowFactor = e.freezeTimer > 0 ? 0.35 : (e.slowTimer > 0 ? 0.55 : 1);
-      if (!player.downed && player.classId === 'assassin' && player.isSheathed && player.skills.fSlow > 0) {
+      if (player.classId === 'assassin' && player.isSheathed && player.skills.fSlow > 0) {
         const slowRad = 40 * PX_PER_UNIT;
-        if (dist2(e.x, e.y, player.x, player.y) <= (slowRad + e.r) ** 2) {
+        if (d <= slowRad + e.r) {
           const auraSlow = Math.max(0.25, 1 - (0.30 + (player.skills.fSlow - 1) * 0.05));
           slowFactor = Math.min(slowFactor, auraSlow);
         }
       }
-      if (coop.active && ally && !ally.downed && ally.classId === 'assassin' && ally.isSheathed && ally.skills.fSlow > 0) {
-        const slowRad = 40 * PX_PER_UNIT;
-        if (dist2(e.x, e.y, ally.x, ally.y) <= (slowRad + e.r) ** 2) {
-          const auraSlow = Math.max(0.25, 1 - (0.30 + (ally.skills.fSlow - 1) * 0.05));
-          slowFactor = Math.min(slowFactor, auraSlow);
-        }
-      }
-      // AI Pathing & Gap-Seeking Steering: smoothly flank at range, slide around blockers when crowded
-      const dirX = dx / d, dirY = dy / d;
+      // Flanking spread steering so enemies surround & disperse instead of clumping
       const baseAng = Math.atan2(dy, dx);
-      const flankBlend = Math.max(0, Math.min(1, (d - 110) / 140));
-      let steerX = Math.cos(baseAng + (e.flankAngle || 0) * 0.35 * flankBlend);
-      let steerY = Math.sin(baseAng + (e.flankAngle || 0) * 0.35 * flankBlend);
-      if (d > e.r + tgt.r + 6) {
-        let blockScore = 0, tangentBias = 0;
-        for (let k = 0; k < enemies.length; k++) {
-          if (k === i) continue;
-          const o = enemies[k];
-          const bx = o.x - e.x, by = o.y - e.y;
-          const bDist2 = bx * bx + by * by;
-          const checkR = e.r + o.r + 20;
-          if (bDist2 > 0.01 && bDist2 < checkR * checkR) {
-            const bDist = Math.sqrt(bDist2);
-            const fwd = (bx * dirX + by * dirY) / bDist;
-            if (fwd > 0.32) {
-              const w = (1 - bDist / checkR) * fwd;
-              blockScore += w;
-              const cross = dirX * by - dirY * bx;
-              tangentBias += (cross >= 0 ? -1 : 1) * w;
-            }
-          }
-        }
-        if (blockScore > 0.08) {
-          const slideSign = Math.abs(tangentBias) > 0.05 ? Math.sign(tangentBias) : (e.orbitDir || 1);
-          const slideWeight = Math.min(1.15, blockScore * 1.35);
-          // Perpendicular tangent around blocker to find open gap into player
-          steerX = dirX * 0.68 + (-dirY * slideSign) * slideWeight;
-          steerY = dirY * 0.68 + (dirX * slideSign) * slideWeight;
-          const sLen = Math.hypot(steerX, steerY) || 1;
-          steerX /= sLen; steerY /= sLen;
-        }
-      }
-      const sxDir = steerX, syDir = steerY;
+      const flankBlend = Math.max(0, Math.min(1, (d - 75) / 140));
+      const steerAng = baseAng + (e.flankAngle || 0) * 0.45 * flankBlend;
+      const sxDir = Math.cos(steerAng), syDir = Math.sin(steerAng);
 
       if (e.dashTimer > 0) {
         e.dashTimer -= dt; e.x += e.dashVx * slowFactor * dt; e.y += e.dashVy * slowFactor * dt;
       } else if (e.type === 'fast') {
         e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt;
         e.specialCd -= dt * slowFactor;
-        if (e.specialCd <= 0 && d < 240 && d > 65) { e.specialCd = 3.0; e.dashTimer = 0.28; e.dashVx = dirX * (e.speed * 2.4); e.dashVy = dirY * (e.speed * 2.4); }
+        if (e.specialCd <= 0 && d < 240 && d > 65) { e.specialCd = 3.0; e.dashTimer = 0.28; e.dashVx = (dx / d) * (e.speed * 2.4); e.dashVy = (dy / d) * (e.speed * 2.4); }
       } else if (e.type === 'tank') {
         e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt;
         e.specialCd -= dt * slowFactor;
-        if (e.specialCd <= 0 && d < 155) { e.specialCd = 3.6; vfx.push({ type: 'enemySlam', x: e.x, y: e.y, radius: 82, dmg: e.dmg, ownerId: e.uid, life: 0.75, maxLife: 0.75 }); }
+        if (e.specialCd <= 0 && d < 155) { e.specialCd = 3.6; vfx.push({ type: 'enemySlam', x: e.x, y: e.y, radius: 82, dmg: e.dmg, life: 0.75, maxLife: 0.75 }); }
       } else if (e.type === 'archer') {
         if (d > 215) { e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt; }
         e.specialCd -= dt * slowFactor;
@@ -4050,7 +3590,7 @@
           e.specialCd = 2.3; const ang = Math.atan2(dy, dx);
           const fan = (wave >= 4 || elapsedTime > 120) ? [-0.22, 0, 0.22] : [0];
           const aDmg = Math.max(1, Math.round(e.dmg * 0.85));
-          for (let f = 0; f < fan.length; f++) enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang + fan[f]) * 210, vy: Math.sin(ang + fan[f]) * 210, r: 8, char: '矢', color: '#38bdf8', dmg: aDmg, ownerId: e.uid, life: 2.6 });
+          for (let f = 0; f < fan.length; f++) enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang + fan[f]) * 210, vy: Math.sin(ang + fan[f]) * 210, r: 8, char: '矢', color: '#38bdf8', dmg: aDmg, life: 2.6 });
         }
       } else if (e.type === 'bomber') {
         if (e.fuse > 0) {
@@ -4058,17 +3598,16 @@
           if (e.fuse <= 0) {
             addShake(4); SFX.fire(); addParticles(e.x, e.y, '#fb7185', 12, 180);
             vfx.push({ type: 'ring', x: e.x, y: e.y, r: 10, maxR: 82, color: '#fb7185', life: 0.28, maxLife: 0.28, lineW: 3 });
-            if (!player.downed && dist2(e.x, e.y, player.x, player.y) <= (80 + player.r) ** 2) hurtPlayer(e.dmg, e.x, e.y, e, e.uid);
-            if (coop.active && coop.role === 'host' && ally && !ally.downed && dist2(e.x, e.y, ally.x, ally.y) <= (80 + ally.r) ** 2) hurtAlly(e.dmg, e.x, e.y, e, e.uid);
+            if (dist2(e.x, e.y, player.x, player.y) <= (80 + player.r) ** 2) hurtPlayer(e.dmg, e.x, e.y, null);
             enemies.splice(i, 1); continue;
           }
-        } else { e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt; if (d < 68) e.fuse = 0.68; }
+        } else { e.x += (dx / d) * e.speed * slowFactor * dt; e.y += (dy / d) * e.speed * slowFactor * dt; if (d < 68) e.fuse = 0.68; }
       } else if (e.type === 'caster') {
-        if (d > 260) { e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt; }
+        if (d > 260) { e.x += (dx / d) * e.speed * slowFactor * dt; e.y += (dy / d) * e.speed * slowFactor * dt; }
         e.specialCd -= dt * slowFactor;
-        if (e.specialCd <= 0 && d < 460) { e.specialCd = 3.5; vfx.push({ type: 'enemyCurse', x: tgt.x, y: tgt.y, radius: 55, dmg: e.dmg, ownerId: e.uid, life: 1.08, maxLife: 1.08 }); }
+        if (e.specialCd <= 0 && d < 460) { e.specialCd = 3.5; vfx.push({ type: 'enemyCurse', x: player.x, y: player.y, radius: 55, dmg: e.dmg, life: 1.08, maxLife: 1.08 }); }
       } else if (e.type === 'miniboss') {
-        e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt;
+        e.x += (dx / d) * e.speed * slowFactor * dt; e.y += (dy / d) * e.speed * slowFactor * dt;
         e.specialCd -= dt * slowFactor;
         if (e.specialCd <= 0) {
           e.specialCd = 2.5; e.phaseStep = (e.phaseStep + 1) % 2;
@@ -4077,30 +3616,30 @@
             const bDmg = Math.max(1, Math.round(e.dmg * 0.65));
             for (let p = -2; p <= 2; p++) {
               const ang = base + p * 0.22;
-              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 210, vy: Math.sin(ang) * 210, r: 8, char: '刃', color: '#fb923c', dmg: bDmg, ownerId: e.uid, life: 2.6 });
+              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 210, vy: Math.sin(ang) * 210, r: 8, char: '刃', color: '#fb923c', dmg: bDmg, life: 2.6 });
             }
           } else {
-            e.dashTimer = 0.32; e.dashVx = dirX * (e.speed * 2.9); e.dashVy = dirY * (e.speed * 2.9);
+            e.dashTimer = 0.32; e.dashVx = (dx / d) * (e.speed * 2.9); e.dashVy = (dy / d) * (e.speed * 2.9);
           }
         }
       } else if (e.type === 'boss') {
-        e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt;
+        e.x += (dx / d) * e.speed * slowFactor * dt; e.y += (dy / d) * e.speed * slowFactor * dt;
         e.specialCd -= dt * slowFactor;
         if (e.specialCd <= 0) {
           e.specialCd = 2.2; e.phaseStep = (e.phaseStep + 1) % 3;
           if (e.phaseStep === 0) {
             const base = Math.atan2(dy, dx);
             const bDmg = Math.max(1, Math.round(e.dmg * 0.60));
-            for (let p = 0; p < 10; p++) enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(base + (Math.PI * 2 * p) / 10) * 190, vy: Math.sin(base + (Math.PI * 2 * p) / 10) * 190, r: 9, char: '煞', color: '#f5c451', dmg: bDmg, ownerId: e.uid, life: 3.0 });
+            for (let p = 0; p < 10; p++) enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(base + (Math.PI * 2 * p) / 10) * 190, vy: Math.sin(base + (Math.PI * 2 * p) / 10) * 190, r: 9, char: '煞', color: '#f5c451', dmg: bDmg, life: 3.0 });
           } else if (e.phaseStep === 1) {
-            e.dashTimer = 0.35; e.dashVx = dirX * (e.speed * 3.0); e.dashVy = dirY * (e.speed * 3.0);
+            e.dashTimer = 0.35; e.dashVx = (dx / d) * (e.speed * 3.0); e.dashVy = (dy / d) * (e.speed * 3.0);
           } else {
             const cDmg = Math.max(1, Math.round(e.dmg * 0.72));
-            for (let c = 0; c < 3; c++) vfx.push({ type: 'enemyCurse', x: tgt.x + (c ? (Math.random() - 0.5) * 140 : 0), y: tgt.y + (c ? (Math.random() - 0.5) * 140 : 0), radius: 60, dmg: cDmg, ownerId: e.uid, life: 1.1, maxLife: 1.1 });
+            for (let c = 0; c < 3; c++) vfx.push({ type: 'enemyCurse', x: player.x + (c ? (Math.random() - 0.5) * 140 : 0), y: player.y + (c ? (Math.random() - 0.5) * 140 : 0), radius: 60, dmg: cDmg, life: 1.1, maxLife: 1.1 });
           }
         }
       } else if (e.type === 'demon') {
-        e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt;
+        e.x += (dx / d) * e.speed * slowFactor * dt; e.y += (dy / d) * e.speed * slowFactor * dt;
         e.specialCd -= dt * slowFactor;
         if (e.specialCd <= 0) {
           e.specialCd = 1.85; e.phaseStep = (e.phaseStep + 1) % 5;
@@ -4111,32 +3650,32 @@
             for (let p = 0; p < 16; p++) {
               const ang = base + (Math.PI * 2 * p) / 16 + (p % 2) * 0.14;
               const spd = (p % 2 === 0) ? 215 : 165;
-              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 9, char: '魔', color: p % 2 === 0 ? '#e11d48' : '#c084fc', dmg: bDmg, ownerId: e.uid, life: 3.1 });
+              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 9, char: '魔', color: p % 2 === 0 ? '#e11d48' : '#c084fc', dmg: bDmg, life: 3.1 });
             }
             vfx.push({ type: 'ring', x: e.x, y: e.y, r: 16, maxR: 130, color: '#e11d48', life: 0.35, maxLife: 0.35, lineW: 3.5 });
           } else if (e.phaseStep === 1) {
             SFX.katanaDraw();
-            e.dashTimer = 0.36; e.dashVx = dirX * (e.speed * 3.4); e.dashVy = dirY * (e.speed * 3.4);
+            e.dashTimer = 0.36; e.dashVx = (dx / d) * (e.speed * 3.4); e.dashVy = (dy / d) * (e.speed * 3.4);
             const bDmg = Math.max(1, Math.round(e.dmg * 0.62));
             for (let p = -2; p <= 2; p++) {
               const ang = base + p * 0.28;
-              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 235, vy: Math.sin(ang) * 235, r: 8, char: '煞', color: '#fb7185', dmg: bDmg, ownerId: e.uid, life: 2.5 });
+              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 235, vy: Math.sin(ang) * 235, r: 8, char: '煞', color: '#fb7185', dmg: bDmg, life: 2.5 });
             }
           } else if (e.phaseStep === 2) {
             SFX.fire();
             const cDmg = Math.max(1, Math.round(e.dmg * 0.68));
-            vfx.push({ type: 'enemyCurse', x: tgt.x, y: tgt.y, radius: 58, dmg: cDmg, ownerId: e.uid, life: 1.05, maxLife: 1.05 });
+            vfx.push({ type: 'enemyCurse', x: player.x, y: player.y, radius: 58, dmg: cDmg, life: 1.05, maxLife: 1.05 });
             for (let c = 0; c < 4; c++) {
               const ca = (Math.PI * 2 * c) / 4 + Math.PI / 4;
-              vfx.push({ type: 'enemyCurse', x: tgt.x + Math.cos(ca) * 105, y: tgt.y + Math.sin(ca) * 105, radius: 54, dmg: cDmg, ownerId: e.uid, life: 1.15, maxLife: 1.15 });
+              vfx.push({ type: 'enemyCurse', x: player.x + Math.cos(ca) * 105, y: player.y + Math.sin(ca) * 105, radius: 54, dmg: cDmg, life: 1.15, maxLife: 1.15 });
             }
           } else if (e.phaseStep === 3) {
             SFX.thunder();
-            vfx.push({ type: 'enemySlam', x: e.x, y: e.y, radius: 118, dmg: Math.round(e.dmg * 0.80), ownerId: e.uid, life: 0.78, maxLife: 0.78 });
+            vfx.push({ type: 'enemySlam', x: e.x, y: e.y, radius: 118, dmg: Math.round(e.dmg * 0.80), life: 0.78, maxLife: 0.78 });
             const bDmg = Math.max(1, Math.round(e.dmg * 0.58));
             for (let p = 0; p < 8; p++) {
               const ang = base + (Math.PI * 2 * p) / 8;
-              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 200, vy: Math.sin(ang) * 200, r: 9, char: '劫', color: '#e11d48', dmg: bDmg, ownerId: e.uid, life: 2.8 });
+              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 200, vy: Math.sin(ang) * 200, r: 9, char: '劫', color: '#e11d48', dmg: bDmg, life: 2.8 });
             }
           } else {
             SFX.array();
@@ -4150,77 +3689,49 @@
             const bDmg = Math.max(1, Math.round(e.dmg * 0.60));
             for (let p = -2; p <= 2; p++) {
               const ang = base + p * 0.18;
-              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 225, vy: Math.sin(ang) * 225, r: 9, char: '魔', color: '#c084fc', dmg: bDmg, ownerId: e.uid, life: 2.7 });
+              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 225, vy: Math.sin(ang) * 225, r: 9, char: '魔', color: '#c084fc', dmg: bDmg, life: 2.7 });
             }
           }
         }
       } else { e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt; }
 
       e.x += e.vx * dt; e.y += e.vy * dt; e.vx *= Math.pow(0.02, dt); e.vy *= Math.pow(0.02, dt);
-      // Tight close-range separation so surrounded enemies pack in & reach the player instead of stalling
-      const nearTarget = d < 135;
       for (let j = i - 1; j >= Math.max(0, i - 24); j--) {
         const o = enemies[j], ox = e.x - o.x, oy = e.y - o.y;
-        const hardD = (e.r + o.r) * 0.90;
-        const softD = hardD + (nearTarget ? 5 : 16);
+        const hardD = e.r + o.r;
+        const softD = hardD + 36;
         const dd = ox * ox + oy * oy;
         if (dd > 0.01 && dd < softD * softD) {
           const distVal = Math.sqrt(dd);
-          const push = distVal < hardD ? (hardD - distVal) * 0.42 : (softD - distVal) * (nearTarget ? 0.032 : 0.048);
-          const nx = ox / distVal, ny = oy / distVal;
-          e.x += nx * push; e.y += ny * push;
-          o.x -= nx * push; o.y -= ny * push;
+          const push = distVal < hardD ? (hardD - distVal) * 0.50 : (softD - distVal) * 0.095;
+          e.x += (ox / distVal) * push; e.y += (oy / distVal) * push;
+          o.x -= (ox / distVal) * push; o.y -= (oy / distVal) * push;
         }
       }
       e.x = Math.max(-ARENA_HALF + e.r, Math.min(ARENA_HALF - e.r, e.x));
       e.y = Math.max(-ARENA_HALF + e.r, Math.min(ARENA_HALF - e.r, e.y));
-      if (!player.downed && dist2(e.x, e.y, player.x, player.y) <= (e.r + player.r - 4) ** 2) {
-        const hit = hurtPlayer(e.dmg, e.x, e.y, e, e.uid);
+      if (dist2(e.x, e.y, player.x, player.y) <= (e.r + player.r - 4) ** 2) {
+        hurtPlayer(e.dmg, e.x, e.y, e);
         const pushAng = Math.atan2(e.y - player.y, e.x - player.x);
-        const pushF = hit ? 190 : 55;
-        e.vx += Math.cos(pushAng) * pushF * e.kb; e.vy += Math.sin(pushAng) * pushF * e.kb;
-      } else if (coop.active && coop.role === 'host' && ally && !ally.downed && dist2(e.x, e.y, ally.x, ally.y) <= (e.r + ally.r - 4) ** 2) {
-        const hit = hurtAlly(e.dmg, e.x, e.y, e, e.uid);
-        const pushAng = Math.atan2(e.y - ally.y, e.x - ally.x);
-        const pushF = hit ? 190 : 55;
-        e.vx += Math.cos(pushAng) * pushF * e.kb; e.vy += Math.sin(pushAng) * pushF * e.kb;
+        e.vx += Math.cos(pushAng) * 220 * e.kb; e.vy += Math.sin(pushAng) * 220 * e.kb;
       }
     }
 
-    // 8. Drops (Host + Co-op Ally pickup)
+    // 8. Drops
     for (let i = drops.length - 1; i >= 0; i--) {
       const dr = drops[i]; dr.life -= dt; if (dr.life <= 0) { drops.splice(i, 1); continue; }
-      let collector = null, bestD2 = Infinity;
-      if (!player.downed) {
-        const pd2 = dist2(dr.x, dr.y, player.x, player.y);
-        if (pd2 < bestD2) { bestD2 = pd2; collector = player; }
-      }
-      if (coop.active && coop.role === 'host' && ally && !ally.downed) {
-        const ad2 = dist2(dr.x, dr.y, ally.x, ally.y);
-        if (ad2 < bestD2) { bestD2 = ad2; collector = ally; }
-      }
-      if (!collector) continue;
-      if (bestD2 < 125 * 125) {
-        const d = Math.sqrt(bestD2) || 1;
-        dr.x += ((collector.x - dr.x) / d) * 290 * dt;
-        dr.y += ((collector.y - dr.y) / d) * 290 * dt;
-      }
-      if (bestD2 < (collector.r + 14) ** 2) {
+      const d2 = dist2(dr.x, dr.y, player.x, player.y);
+      if (d2 < 125 * 125) { const d = Math.sqrt(d2) || 1; dr.x += ((player.x - dr.x) / d) * 290 * dt; dr.y += ((player.y - dr.y) / d) * 290 * dt; }
+      if (d2 < (player.r + 14) ** 2) {
         if (dr.type === 'heal') {
-          if (collector.noHealTimer > 0) {
-            addFloatText(collector.x, collector.y - 20, '禁疗中!', '#fb7185', 14);
+          if (player.noHealTimer > 0) {
+            addFloatText(player.x, player.y - 20, '禁疗中!', '#fb7185', 14);
           } else {
-            const gain = Math.round(collector.maxHp * 0.2);
-            collector.hp = Math.min(collector.maxHp, collector.hp + gain);
-            addFloatText(collector.x, collector.y - 20, `+${gain} 血`, '#4ade80', 15);
-            SFX.heal();
-            if (collector === ally) coop.pendingEvents.push({ kind: 'sfx', name: 'heal' });
+            const gain = Math.round(player.maxHp * 0.2); player.hp = Math.min(player.maxHp, player.hp + gain);
+            addFloatText(player.x, player.y - 20, `+${gain} 血`, '#4ade80', 15); SFX.heal();
           }
         } else if (dr.type === 'frenzy') {
-          collector.frenzyTimer = 5.5;
-          addFloatText(collector.x, collector.y - 20, '狂暴增幅!', '#f5c451', 16);
-          SFX.upgrade();
-          if (collector === ally) coop.pendingEvents.push({ kind: 'sfx', name: 'upgrade' });
+          player.frenzyTimer = 5.5; addFloatText(player.x, player.y - 20, '狂暴增幅!', '#f5c451', 16); SFX.upgrade();
         }
         drops.splice(i, 1);
       }
@@ -4291,8 +3802,7 @@
       } else if (v.type === 'enemyCurse' || v.type === 'enemySlam') {
         if (v.life <= 0) {
           vfx.push({ type: 'ring', x: v.x, y: v.y, r: 10, maxR: v.radius, color: v.type === 'enemyCurse' ? '#e879f9' : '#a78bfa', life: 0.26, maxLife: 0.26, lineW: 3 });
-          if (!player.downed && dist2(v.x, v.y, player.x, player.y) <= (v.radius + player.r - 4) ** 2) hurtPlayer(v.dmg, v.x, v.y, null, v.ownerId);
-          if (coop.active && coop.role === 'host' && ally && !ally.downed && dist2(v.x, v.y, ally.x, ally.y) <= (v.radius + ally.r - 4) ** 2) hurtAlly(v.dmg, v.x, v.y, null, v.ownerId);
+          if (dist2(v.x, v.y, player.x, player.y) <= (v.radius + player.r - 4) ** 2) hurtPlayer(v.dmg, v.x, v.y, null);
           vfx.splice(i, 1); continue;
         }
       } else if (v.type === 'meteor') {
@@ -4354,28 +3864,13 @@
       if (f.life <= 0) floatTexts.splice(i, 1);
     }
 
-    // 11. Wave Complete -> Spawn deferred wave boss as final enemy, else finisher + rewards
-    if (waveToSpawn <= 0 && spawnTelegraphs.length === 0 && enemies.length === 0 && state === 'playing') {
-      if (pendingWaveBoss) {
-        const bKind = pendingWaveBoss;
-        pendingWaveBoss = null;
-        const anchor = (!player.downed) ? player : (ally || player);
-        const ang = anchor ? anchor.aimAngle : 0;
-        const dist = 210;
-        const dx = Math.max(-ARENA_HALF + 80, Math.min(ARENA_HALF - 80, (anchor ? anchor.x : 0) + Math.cos(ang) * dist));
-        const dy = Math.max(-ARENA_HALF + 80, Math.min(ARENA_HALF - 80, (anchor ? anchor.y : 0) + Math.sin(ang) * dist));
-        startDemonIntro(dx, dy, bKind, false);
-        return;
-      }
-      startWaveClearTransition(lastKillPos.x, lastKillPos.y, false);
-    }
+    // 11. Wave Complete -> 1s special last-enemy finisher animation + fade into rewards
+    if (waveToSpawn <= 0 && spawnTelegraphs.length === 0 && enemies.length === 0 && state === 'playing') startWaveClearTransition(lastKillPos.x, lastKillPos.y, false);
     updateHUD();
   }
 
-  function hurtPlayer(rawDmg, srcX = null, srcY = null, attacker = null, sourceId = null) {
-    if (cheats.god || player.invuln > 0 || player.berserkTimer > 0 || state !== 'playing') return false;
-    const srcKey = (sourceId !== null && sourceId !== undefined) ? sourceId : (attacker && attacker.uid ? attacker.uid : null);
-    if (srcKey !== null && player.hitInvulnByEnemy && player.hitInvulnByEnemy[srcKey] > 0) return false;
+  function hurtPlayer(rawDmg, srcX = null, srcY = null, attacker = null) {
+    if (cheats.god || player.invuln > 0 || state !== 'playing') return;
 
     // Warrior Directional Shield Block & Perfect Parry!
     let guardMult = 1;
@@ -4390,38 +3885,24 @@
         player.blockFlashTimer = 0.22;
 
         if (player.blockTime <= parryWin) {
-          // Immediately transition into normal defense mode after 1 perfect parry
-          player.blockTime = Math.max(player.blockTime, parryWin + 0.01);
           SFX.parry();
           addShake(6);
-          player.invuln = Math.max(player.invuln || 0, 0.42);
-          const _pRing = { type: 'ring', x: player.x, y: player.y, r: 12, maxR: 110, color: '#fde047', life: 0.3, maxLife: 0.3, lineW: 4.5 };
-          vfx.push(_pRing); coopBroadcastVfx(_pRing);
+          player.invuln = 0.42;
+          vfx.push({ type: 'ring', x: player.x, y: player.y, r: 12, maxR: 110, color: '#fde047', life: 0.3, maxLife: 0.3, lineW: 4.5 });
           addParticles(player.x + Math.cos(player.aimAngle) * 24, player.y + Math.sin(player.aimAngle) * 24, '#fde047', 14, 220, '格');
-          addFloatText(player.x, player.y - 30, '完美格挡 · 击飞25单位', '#fde047', 17);
+          addFloatText(player.x, player.y - 30, '完美格挡 · 0伤', '#fde047', 17);
           if (attacker && attacker.hp > 0) {
             const pushAng = Math.atan2(attacker.y - player.y, attacker.x - player.x);
-            const kbDist = 25 * PX_PER_UNIT;
-            const ox = attacker.x, oy = attacker.y;
-            attacker.x = Math.max(-ARENA_HALF + attacker.r, Math.min(ARENA_HALF - attacker.r, attacker.x + Math.cos(pushAng) * kbDist));
-            attacker.y = Math.max(-ARENA_HALF + attacker.r, Math.min(ARENA_HALF - attacker.r, attacker.y + Math.sin(pushAng) * kbDist));
-            const _kbLine = { type: 'dimLine', x: (ox + attacker.x) * 0.5, y: (oy + attacker.y) * 0.5, angle: pushAng, len: Math.max(40, Math.hypot(attacker.x - ox, attacker.y - oy)), color: '#fde047', life: 0.25, maxLife: 0.25 };
-            vfx.push(_kbLine); coopBroadcastVfx(_kbLine);
-            attacker.vx += Math.cos(pushAng) * 240 * attacker.kb;
-            attacker.vy += Math.sin(pushAng) * 240 * attacker.kb;
+            attacker.vx += Math.cos(pushAng) * 340 * attacker.kb;
+            attacker.vy += Math.sin(pushAng) * 340 * attacker.kb;
             attacker.freezeTimer = Math.max(attacker.freezeTimer, 0.9);
           }
-          const trigBerserk = (player.hp > 0 && player.hp < 5 && !(player.berserkTimer > 0));
           // 【盾反回气】: ONLY triggers on Perfect Parry!
           if (player.skills.wParryHeal > 0 && !(player.noHealTimer > 0)) {
             const heal = 8 + (player.skills.wParryHeal - 1) * 4;
             player.hp = Math.min(player.maxHp, player.hp + heal);
             addFloatText(player.x, player.y - 44, `回气 +${heal} 血`, '#4ade80', 14);
             vfx.push({ type: 'ring', x: player.x, y: player.y, r: 10, maxR: 54, color: '#4ade80', life: 0.26, maxLife: 0.26, lineW: 2.5 });
-          }
-          if (trigBerserk) {
-            startBerserkRageEasterEgg(false, false);
-            return;
           }
           // 【震岳反冲】: Perfect Parry bursts shockwave knocking back & stunning nearby enemies
           if (player.skills.wShock > 0) {
@@ -4481,11 +3962,7 @@
     if (player.shieldHp > 0) {
       if (player.shieldHp >= dmg) {
         player.shieldHp = +(player.shieldHp - dmg).toFixed(2);
-        player.invuln = Math.max(player.invuln || 0, 0.45);
-        if (srcKey !== null) {
-          if (!player.hitInvulnByEnemy) player.hitInvulnByEnemy = {};
-          player.hitInvulnByEnemy[srcKey] = 0.72;
-        }
+        player.invuln = 0.55;
         SFX.block();
         addFloatText(player.x, player.y - 24, `护盾抵挡 ${dmg}`, '#34d399', 14);
         dmg = 0;
@@ -4499,11 +3976,7 @@
 
     if (dmg > 0) {
       player.hp = Math.max(0, player.hp - dmg);
-      player.invuln = Math.max(player.invuln || 0, 0.45);
-      if (srcKey !== null) {
-        if (!player.hitInvulnByEnemy) player.hitInvulnByEnemy = {};
-        player.hitInvulnByEnemy[srcKey] = 0.72;
-      }
+      player.invuln = 0.72;
       addShake(7); SFX.hurt();
       addFloatText(player.x, player.y - 22, `-${dmg}`, '#ff4d5a', 16);
       addParticles(player.x, player.y, '#ff4d5a', 8, 150);
@@ -4517,19 +3990,7 @@
       executeWarriorSpinAttack(retAng, rMult, '血怒·反劈');
     }
 
-    if (player.hp <= 0) {
-      player.hp = 0;
-      if (coop.active && coop.role === 'host' && ally && !ally.downed) {
-        player.downed = true;
-        addFloatText(player.x, player.y - 30, '倒地 · 过波复活', '#fb7185', 16);
-        updateHUD();
-        return;
-      }
-      updateHUD();
-      if (coop.active && coop.role === 'host') coopSend({ type: 'gameover', wave, kills, elapsedTime });
-      triggerGameOver();
-    }
-    return true;
+    if (player.hp <= 0) triggerGameOver();
   }
 
   // --- HUD & Modals ---
@@ -4814,9 +4275,7 @@
   }
 
   function beginWaveRewards() {
-    player.downed = false;
-    player.noHealTimer = 0;
-    player.hp = player.maxHp;
+    if (!(player.noHealTimer > 0)) player.hp = Math.min(player.maxHp, player.hp + 10);
     player.pendingStatPoints = (player.pendingStatPoints || 0) + 1;
     const kind = getWaveKind(wave);
     if (kind === 'demon') {
@@ -4828,64 +4287,13 @@
     } else {
       rewardQueue = ['stat'];
     }
-    if (coop.active && coop.role === 'host' && ally) {
-      ally.downed = false;
-      ally.noHealTimer = 0;
-      ally.hp = ally.maxHp;
-      ally.pendingStatPoints = (ally.pendingStatPoints || 0) + 1;
-      coop.hostReady = false;
-      coop.guestReady = false;
-      coopSend({
-        type: 'wave_rewards',
-        wave,
-        queue: [...rewardQueue],
-        allyHp: ally.hp,
-        allyMaxHp: ally.maxHp,
-        allyRegen: ally.hpRegen,
-        allyLevel: ally.level,
-        allyXp: ally.xp,
-        allyXpToNext: ally.xpToNext,
-        allyPendingPoints: ally.pendingStatPoints
-      });
-    }
-    if (!coop.active) saveCurrentRun();
+    saveCurrentRun();
     updateHUD();
     processNextReward();
   }
 
-  function checkCoopBothReady() {
-    if (!coop.active || coop.role !== 'host') return;
-    if (coop.hostReady && coop.guestReady) {
-      coop.hostReady = false;
-      coop.guestReady = false;
-      coopWaitOverlay.classList.add('hidden');
-      state = 'playing';
-      syncAssassinControls();
-      startWave(wave + 1);
-      coopSend({ type: 'next_wave', wave });
-      lastTime = performance.now();
-    }
-  }
-
   function processNextReward() {
     if (rewardQueue.length === 0) {
-      if (coop.active) {
-        if (coop.role === 'host') {
-          coop.hostReady = true;
-          if (!coop.guestReady) {
-            state = 'coop_wait';
-            coopWaitText.textContent = '你已完成本波选择，等待队友选择完毕后同步进入下一波...';
-            coopWaitOverlay.classList.remove('hidden');
-          }
-          checkCoopBothReady();
-        } else if (coop.role === 'guest') {
-          state = 'coop_wait';
-          coopWaitText.textContent = '你已完成本波选择，等待房主选择完毕后同步进入下一波...';
-          coopWaitOverlay.classList.remove('hidden');
-          coopSend({ type: 'reward_done', wave, stats: serializeCoopPlayerStats(player) });
-        }
-        return;
-      }
       state = 'playing';
       syncAssassinControls();
       startWave(wave + 1);
@@ -4994,7 +4402,6 @@
   }
 
   function closeCheatSkillModal() {
-    if (!cheatModalMode) return;
     SFX.upgrade();
     cheatModalMode = false;
     upgradeOverlay.classList.add('hidden');
@@ -5126,7 +4533,7 @@
         ctx.globalAlpha = alpha; ctx.strokeStyle = v.color; ctx.lineWidth = v.lineW || 2;
         ctx.beginPath(); ctx.arc(v.x, v.y, curR, 0, Math.PI * 2); ctx.stroke();
       } else if (v.type === 'whirlwind') {
-        ctx.translate(v.x !== undefined ? v.x : player.x, v.y !== undefined ? v.y : player.y);
+        ctx.translate(player.x, player.y);
         ctx.rotate(v.angle || 0);
         const vis = Math.min(0.92, alpha * 2.1);
         const grad = ctx.createRadialGradient(0, 0, v.radius * 0.12, 0, 0, v.radius);
@@ -5270,18 +4677,7 @@
     const sx = camera.shake > 0 ? (Math.random() - 0.5) * camera.shake : 0;
     const sy = camera.shake > 0 ? (Math.random() - 0.5) * camera.shake : 0;
     let camZoom = 1;
-    if (state === 'berserk_rage' && berserkRageState) {
-      const t = berserkRageState.timer, dur = berserkRageState.duration;
-      if (t < 0.35) {
-        const u = Math.min(1, t / 0.35);
-        camZoom = 1 + (1 - Math.pow(1 - u, 3)) * 0.95;
-      } else if (t < dur - 0.35) {
-        camZoom = 1.95;
-      } else {
-        const u = Math.min(1, (t - (dur - 0.35)) / 0.35);
-        camZoom = 1.95 - (1 - Math.pow(1 - u, 3)) * 0.95;
-      }
-    } else if (state === 'zhanjue' && zhanjueState) {
+    if (state === 'zhanjue' && zhanjueState) {
       const t = zhanjueState.timer;
       const fullMapZoom = Math.min(viewW / (ARENA_HALF * 2.08), viewH / (ARENA_HALF * 2.08));
       if (t < 1.65) {
@@ -5582,36 +4978,7 @@
       }
 
       const clsColor = CLASSES[player.classId].color;
-      const pBrkRatio = player.berserkTimer > 0 ? 1 : 0;
-      const pDrawR = player.r * (1 + 0.55 * pBrkRatio);
-      if (pBrkRatio > 0 && !player.downed) {
-        ctx.save();
-        ctx.translate(player.x, player.y);
-        const bg = ctx.createRadialGradient(0, 0, pDrawR * 0.3, 0, 0, pDrawR + 30);
-        bg.addColorStop(0, `rgba(239, 68, 68, ${(0.42 * pBrkRatio).toFixed(2)})`);
-        bg.addColorStop(0.6, `rgba(251, 146, 60, ${(0.22 * pBrkRatio).toFixed(2)})`);
-        bg.addColorStop(1, 'rgba(239, 68, 68, 0)');
-        ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, pDrawR + 30, 0, Math.PI * 2); ctx.fill();
-        ctx.rotate(elapsedTime * 6.5);
-        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3.5; ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 18;
-        ctx.setLineDash([14, 8]);
-        ctx.beginPath(); ctx.arc(0, 0, pDrawR + 10 + Math.sin(elapsedTime * 18) * 2.5, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]);
-        for (let k = 0; k < 4; k++) {
-          const ka = (Math.PI * 2 * k) / 4;
-          ctx.fillStyle = k % 2 === 0 ? '#fde047' : '#ef4444';
-          ctx.font = '900 13px "PingFang SC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('狂', Math.cos(ka) * (pDrawR + 20), Math.sin(ka) * (pDrawR + 20));
-        }
-        ctx.restore();
-      }
-      if (player.downed) {
-        ctx.save(); ctx.globalAlpha = 0.45;
-        drawCharEntity(player.x, player.y, player.r, '倒', '#fb7185', '#fb7185', 10, 1.0);
-        ctx.restore();
-      } else {
-        drawCharEntity(player.x, player.y, pDrawR, '我', cheats.god ? '#4de2ff' : (pBrkRatio > 0 ? '#fde047' : (player.frenzyTimer > 0 ? '#fef08a' : '#f5f2ea')), cheats.god ? '#4de2ff' : (pBrkRatio > 0 ? '#ef4444' : clsColor), pBrkRatio > 0 ? 22 : 14, 1.18 + 0.25 * pBrkRatio);
-      }
+      drawCharEntity(player.x, player.y, player.r, '我', cheats.god ? '#4de2ff' : (player.frenzyTimer > 0 ? '#fef08a' : '#f5f2ea'), cheats.god ? '#4de2ff' : clsColor, 14, 1.18);
 
       // Warrior Overhead Charge Bar (0->1.0s) or Shield Duration Bar (3.0s max)
       if (player.classId === 'warrior' && (player.isWarriorCharging || player.isBlocking)) {
@@ -5657,37 +5024,6 @@
       }
     }
 
-    // Draw Co-op Teammate ('友') outside player blink block so teammate never disappears during player invuln
-    if (coop.active && ally) {
-      ctx.save();
-      if (ally.downed) {
-        ctx.globalAlpha = 0.45;
-        drawCharEntity(ally.x, ally.y, ally.r, '倒', '#fb7185', '#fb7185', 10, 1.0);
-      } else {
-        if (ally.isBlocking) {
-          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 12;
-          ctx.beginPath(); ctx.arc(ally.x, ally.y, ally.r + 11, ally.aimAngle - 1.15, ally.aimAngle + 1.15); ctx.stroke();
-        }
-        if (ally.isSheathed) {
-          ctx.strokeStyle = '#ff7eb6'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.arc(ally.x, ally.y, ally.r + 8, 0, Math.PI * 2); ctx.stroke();
-        }
-        const aBrkRatio = ally.berserkTimer > 0 ? 1 : 0;
-        const aDrawR = ally.r * (1 + 0.55 * aBrkRatio);
-        if (aBrkRatio > 0) {
-          ctx.save();
-          ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3.5; ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 18;
-          ctx.beginPath(); ctx.arc(ally.x, ally.y, aDrawR + 10 + Math.sin(elapsedTime * 18) * 2.5, 0, Math.PI * 2); ctx.stroke();
-          ctx.restore();
-        }
-        drawCharEntity(ally.x, ally.y, aDrawR, '友', aBrkRatio > 0 ? '#fde047' : '#e0f2fe', aBrkRatio > 0 ? '#ef4444' : '#4de2ff', aBrkRatio > 0 ? 22 : 14, 1.15 + 0.25 * aBrkRatio);
-        const abw = 40, abh = 5, abx = ally.x - abw / 2, aby = ally.y - aDrawR - 13;
-        ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(abx - 1, aby - 1, abw + 2, abh + 2);
-        ctx.fillStyle = '#4ade80'; ctx.fillRect(abx, aby, abw * Math.max(0, Math.min(1, ally.hp / Math.max(1, ally.maxHp))), abh);
-      }
-      ctx.restore();
-    }
-
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i]; ctx.save(); ctx.globalAlpha = Math.max(0, p.life / p.maxLife); ctx.fillStyle = p.color;
       if (p.char) { ctx.font = '900 15px "PingFang SC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.char, p.x, p.y); }
@@ -5716,45 +5052,16 @@
 
     if (state === 'demon_intro' && demonIntroState) {
       const p = Math.min(1, demonIntroState.timer / demonIntroState.duration);
-      const cfg = demonIntroState.cfg || { title: '渊 魔 降 世 · 魔', c1: '#e11d48', c2: '#fda4af' };
       const barH = Math.min(66, viewH * 0.105);
       ctx.fillStyle = 'rgba(12, 3, 12, 0.92)';
       ctx.fillRect(0, 0, viewW, barH);
       ctx.fillRect(0, viewH - barH, viewW, barH);
       ctx.save();
       ctx.globalAlpha = Math.sin(Math.min(1, p * 1.15) * Math.PI);
-      ctx.fillStyle = cfg.c2; ctx.shadowColor = cfg.c1; ctx.shadowBlur = 28;
+      ctx.fillStyle = '#fda4af'; ctx.shadowColor = '#e11d48'; ctx.shadowBlur = 28;
       ctx.font = '900 38px "PingFang SC", "Microsoft YaHei", sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(cfg.title, viewW / 2, barH + 38);
-      ctx.restore();
-    }
-
-    if (state === 'berserk_rage' && berserkRageState) {
-      const br = berserkRageState;
-      const p = Math.min(1, br.timer / br.duration);
-      const barH = Math.min(70, viewH * 0.11);
-      ctx.save();
-      const vig = ctx.createRadialGradient(viewW / 2, viewH / 2, Math.min(viewW, viewH) * 0.15, viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.72);
-      vig.addColorStop(0, 'rgba(239, 68, 68, 0.14)');
-      vig.addColorStop(1, 'rgba(30, 4, 4, 0.86)');
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, viewW, viewH);
-      ctx.fillStyle = 'rgba(12, 2, 2, 0.94)';
-      ctx.fillRect(0, 0, viewW, barH);
-      ctx.fillRect(0, viewH - barH, viewW, barH);
-      const slam = Math.min(1, br.timer / 0.18);
-      const fade = p < 0.75 ? 1 : Math.max(0, 1 - (p - 0.75) / 0.25);
-      const sc = 1.9 - 0.9 * slam;
-      ctx.translate(viewW / 2, viewH * 0.27);
-      ctx.scale(sc, sc);
-      ctx.globalAlpha = fade;
-      ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 9;
-      ctx.font = '900 56px "PingFang SC", "Microsoft YaHei", serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.strokeText('狂 战 士 之 怒', 0, 0);
-      ctx.fillStyle = '#fde047'; ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 28;
-      ctx.fillText('狂 战 士 之 怒', 0, 0);
+      ctx.fillText('渊 魔 降 世 · 魔', viewW / 2, barH + 38);
       ctx.restore();
     }
 
@@ -5879,18 +5186,7 @@
       ctx.restore();
     }
 
-    if (state === 'playing' && coop.active && player && player.downed && ally && !ally.downed) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
-      const bw = Math.min(viewW - 32, 340), bh = 34;
-      ctx.beginPath(); ctx.roundRect(viewW / 2 - bw / 2, viewH - 64, bw, bh, 17); ctx.fill();
-      ctx.strokeStyle = 'rgba(77, 226, 255, 0.55)'; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = '#7dd3fc'; ctx.font = '800 13px "PingFang SC", sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('已阵亡 · 正在观战队友（本波结束后满血复活）', viewW / 2, viewH - 47);
-      ctx.restore();
-    }
-    if (state === 'playing' && (!player || !player.downed)) drawJoysticks();
+    if (state === 'playing') drawJoysticks();
   }
 
   function loop(now) {
@@ -5901,22 +5197,10 @@
     else if (state === 'demon_intro') updateDemonIntro(rawDt);
     else if (state === 'wave_clear') updateWaveClearTransition(rawDt);
     else if (state === 'zhanjue') updateZhanjueEasterEgg(rawDt);
-    else if (state === 'berserk_rage') updateBerserkRageEasterEgg(rawDt);
     else if (state === 'playing') {
-      if (coop.active && coop.role === 'guest') {
-        updateCoopGuestClient(rawDt);
-      } else {
-        const steps = gameSpeed > 1.5 ? 2 : 1;
-        const subDt = (rawDt * gameSpeed) / steps;
-        for (let s = 0; s < steps; s++) if (state === 'playing') update(subDt);
-        if (coop.active && coop.role === 'host') {
-          coop.syncTimer += rawDt;
-          if (coop.syncTimer >= 0.04) {
-            coop.syncTimer = 0;
-            broadcastCoopSnapshot();
-          }
-        }
-      }
+      const steps = gameSpeed > 1.5 ? 2 : 1;
+      const subDt = (rawDt * gameSpeed) / steps;
+      for (let s = 0; s < steps; s++) if (state === 'playing') update(subDt);
     }
     render();
   }
@@ -5974,39 +5258,10 @@
   canvas.addEventListener('touchend', endTouches, { passive: false });
   canvas.addEventListener('touchcancel', endTouches, { passive: false });
 
-  // Single Assassin Button: Pointer Down = start hold, Drag = aim (higher priority than movement), Pointer Up = release
-  btnAssassinAtk.addEventListener('pointerdown', (e) => {
-    e.preventDefault(); e.stopPropagation();
-    if (player && player.downed) return;
-    assassinAtkDrag.pointerId = e.pointerId;
-    assassinAtkDrag.originX = e.clientX;
-    assassinAtkDrag.originY = e.clientY;
-    assassinAtkDrag.active = true;
-    if (btnAssassinAtk.setPointerCapture) { try { btnAssassinAtk.setPointerCapture(e.pointerId); } catch (_) {} }
-    startAssassinPress();
-  });
-  btnAssassinAtk.addEventListener('pointermove', (e) => {
-    if (!assassinAtkDrag.active || e.pointerId !== assassinAtkDrag.pointerId) return;
-    e.preventDefault(); e.stopPropagation();
-    const dx = e.clientX - assassinAtkDrag.originX;
-    const dy = e.clientY - assassinAtkDrag.originY;
-    const dist = Math.hypot(dx, dy);
-    if (dist > 6 && player && !player.downed) {
-      player.aimAngle = Math.atan2(dy, dx);
-      const clamp = Math.min(20, dist);
-      btnAssassinAtk.style.transform = `translate(${((dx / dist) * clamp).toFixed(1)}px, ${((dy / dist) * clamp).toFixed(1)}px) scale(0.95)`;
-    }
-  });
-  function endAssassinAtkPointer(e) {
-    if (assassinAtkDrag.pointerId !== null && e.pointerId !== assassinAtkDrag.pointerId) return;
-    e.preventDefault(); e.stopPropagation();
-    if (btnAssassinAtk.releasePointerCapture) { try { btnAssassinAtk.releasePointerCapture(e.pointerId); } catch (_) {} }
-    assassinAtkDrag.pointerId = null; assassinAtkDrag.active = false;
-    btnAssassinAtk.style.transform = '';
-    releaseAssassinPress();
-  }
-  btnAssassinAtk.addEventListener('pointerup', endAssassinAtkPointer);
-  btnAssassinAtk.addEventListener('pointercancel', endAssassinAtkPointer);
+  // Single Assassin Button: Pointer Down = start hold, Pointer Up = release (Tap = Combo, Hold = Sheath/Flash)
+  btnAssassinAtk.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); startAssassinPress(); });
+  btnAssassinAtk.addEventListener('pointerup', (e) => { e.preventDefault(); e.stopPropagation(); releaseAssassinPress(); });
+  btnAssassinAtk.addEventListener('pointercancel', (e) => { e.preventDefault(); e.stopPropagation(); releaseAssassinPress(); });
 
   btnWarriorAtk.addEventListener('pointerdown', (e) => {
     e.preventDefault(); e.stopPropagation();
@@ -6102,8 +5357,7 @@
   });
 
   canvas.addEventListener('mousedown', (e) => {
-    if (e.button === 2) e.preventDefault();
-    if (state !== 'playing' || !player || player.downed) return;
+    if (state !== 'playing') return;
     initAudio();
     mouse.x = e.clientX; mouse.y = e.clientY;
     if (player.classId === 'assassin') {
@@ -6119,12 +5373,10 @@
     }
     mouse.down = true;
   });
-  window.addEventListener('contextmenu', (e) => { e.preventDefault(); }, { passive: false });
-  window.addEventListener('dragstart', (e) => { e.preventDefault(); });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('mousemove', (e) => {
-    if (e.buttons & 2) e.preventDefault();
     mouse.x = e.clientX; mouse.y = e.clientY;
-    if (state === 'playing' && player && !player.downed) {
+    if (state === 'playing' && player) {
       if ((player.classId === 'assassin' && assassinHold) || (player.classId === 'warrior' && (warriorAtkHold || warriorDefHold))) {
         player.aimAngle = Math.atan2((e.clientY - viewH / 2 + camera.y) - player.y, (e.clientX - viewW / 2 + camera.x) - player.x);
       }
@@ -6244,9 +5496,7 @@
     state = 'playing'; syncAssassinControls(); lastTime = performance.now();
   }
   function returnToMainMenu(shouldSave) {
-    if (coop.active) teardownCoop(false);
-    coopWaitOverlay.classList.add('hidden');
-    if (shouldSave && !coop.active && player && player.hp > 0) saveCurrentRun();
+    if (shouldSave && player && player.hp > 0) saveCurrentRun();
     state = 'start'; syncAssassinControls();
     classOverlay.classList.add('hidden'); pauseOverlay.classList.add('hidden'); gameOverOverlay.classList.add('hidden'); upgradeOverlay.classList.add('hidden'); statAllocOverlay.classList.add('hidden'); charStatsOverlay.classList.add('hidden');
     refreshMainMenu(); startOverlay.classList.remove('hidden');
@@ -6271,938 +5521,12 @@
   btnStats.addEventListener('click', () => { initAudio(); toggleCharStats(); });
   btnCloseCharStats.addEventListener('click', () => { initAudio(); toggleCharStats(); });
   btnFinishStatAlloc.addEventListener('click', finishStatAlloc);
-  btnSpeed.addEventListener('click', () => { if (coop.active) return; initAudio(); speedIndex = (speedIndex + 1) % SPEED_STEPS.length; gameSpeed = SPEED_STEPS[speedIndex]; syncHUDToggles(); });
+  btnSpeed.addEventListener('click', () => { initAudio(); speedIndex = (speedIndex + 1) % SPEED_STEPS.length; gameSpeed = SPEED_STEPS[speedIndex]; syncHUDToggles(); });
   btnAuto.addEventListener('click', () => { initAudio(); autoFire = !autoFire; syncHUDToggles(); });
   btnMute.addEventListener('click', () => { initAudio(); muted = !muted; settings.sound = muted ? 'off' : 'on'; saveStorage(SETTINGS_KEY, settings); syncHUDToggles(); });
   btnReroll.addEventListener('click', () => { if (rerollsLeft <= 0) return; rerollsLeft--; btnReroll.textContent = `换 一 批 (${rerollsLeft})`; btnReroll.disabled = rerollsLeft <= 0; SFX.slash(); rollUpgradeChoices(); });
 
   window.addEventListener('resize', resize);
-
-  // =========================================================================
-  // --- WebRTC P2P Co-op Multiplayer Engine (v0.0.4, PeerJS Host-Authoritative)
-  // =========================================================================
-  function serializeCoopPlayerStats(p) {
-    return {
-      maxHp: p.maxHp, hp: p.hp, dmgMult: p.dmgMult, dmgBase: p.dmgBase,
-      atkSpdMult: p.atkSpdMult, critChance: p.critChance, critMult: p.critMult,
-      weaponTier: p.weaponTier, hpRegen: p.hpRegen, pendingStatPoints: p.pendingStatPoints,
-      bonusStats: { ...p.bonusStats }, skills: { ...p.skills }
-    };
-  }
-
-  function applyCoopStatsToAlly(st) {
-    if (!ally || !st) return;
-    ally.maxHp = st.maxHp || ally.maxHp;
-    ally.hp = Math.min(ally.maxHp, st.hp || ally.hp);
-    ally.dmgMult = st.dmgMult || ally.dmgMult;
-    ally.dmgBase = st.dmgBase || ally.dmgBase;
-    ally.atkSpdMult = st.atkSpdMult || ally.atkSpdMult;
-    ally.critChance = st.critChance || 0;
-    ally.critMult = st.critMult || 1.50;
-    ally.weaponTier = st.weaponTier || 0;
-    ally.hpRegen = Math.max(ally.hpRegen || 0, st.hpRegen || 0);
-    ally.pendingStatPoints = st.pendingStatPoints || 0;
-    if (st.bonusStats) ally.bonusStats = { ...ally.bonusStats, ...st.bonusStats };
-    if (st.skills) ally.skills = { ...st.skills };
-  }
-
-  function coopSend(msg) {
-    if (coop.conn && coop.conn.open) {
-      try { coop.conn.send(msg); } catch (e) {}
-    }
-  }
-
-  function coopBroadcastVfx(v) {
-    // Auto-synced once per VFX via broadcastCoopSnapshot().nv
-  }
-
-  function teardownCoop(showMsg = false) {
-    coop.active = false;
-    coop.connected = false;
-    coop.role = null;
-    coop.hostReady = false;
-    coop.guestReady = false;
-    ally = null;
-    if (coop.conn) { try { coop.conn.close(); } catch (e) {} coop.conn = null; }
-    if (coop.peer) { try { coop.peer.destroy(); } catch (e) {} coop.peer = null; }
-    coopRoomCodeEl.classList.add('hidden');
-    btnCoopCopy.classList.add('hidden');
-    btnCoopStart.classList.add('hidden');
-    btnCoopStart.disabled = true;
-    coopWaitOverlay.classList.add('hidden');
-    if (showMsg) showBanner('联机连接已断开', 2.0);
-  }
-
-  function hurtAlly(rawDmg, srcX, srcY, attacker = null, sourceId = null) {
-    if (!ally || ally.downed || ally.invuln > 0 || ally.berserkTimer > 0 || state !== 'playing') return false;
-    if (cheats.god) return false;
-    const srcKey = (sourceId !== null && sourceId !== undefined) ? sourceId : (attacker && attacker.uid ? attacker.uid : null);
-    if (srcKey !== null && ally.hitInvulnByEnemy && ally.hitInvulnByEnemy[srcKey] > 0) return false;
-
-    // Ally Warrior Directional Shield Block & Perfect Parry (including Berserker Rage!)
-    let guardMult = 1;
-    if (ally.classId === 'warrior' && ally.isBlocking && srcX !== null && srcY !== null) {
-      const atkAng = Math.atan2(srcY - ally.y, srcX - ally.x);
-      let diff = atkAng - ally.aimAngle;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      const defLv = ally.skills.wDefArc || 0;
-      const halfCone = ((120 + Math.min(5, defLv) * 12) * 0.5) * Math.PI / 180;
-      if (Math.abs(diff) <= halfCone) {
-        const parryWin = 0.20 + Math.max(0, defLv - 5) * 0.20;
-        if ((ally.blockTime || 0) <= parryWin) {
-          ally.blockTime = Math.max(ally.blockTime || 0, parryWin + 0.01);
-          ally.invuln = Math.max(ally.invuln || 0, 0.42);
-          coop.pendingEvents.push({ kind: 'sfx', name: 'parry' });
-          vfx.push({ type: 'ring', x: ally.x, y: ally.y, r: 12, maxR: 110, color: '#fde047', life: 0.3, maxLife: 0.3, lineW: 4.5 });
-          addFloatText(ally.x, ally.y - 30, '完美格挡 · 击飞25单位', '#fde047', 17);
-          if (attacker && attacker.hp > 0) {
-            const pushAng = Math.atan2(attacker.y - ally.y, attacker.x - ally.x);
-            const kbDist = 25 * PX_PER_UNIT;
-            const ox = attacker.x, oy = attacker.y;
-            attacker.x = Math.max(-ARENA_HALF + attacker.r, Math.min(ARENA_HALF - attacker.r, attacker.x + Math.cos(pushAng) * kbDist));
-            attacker.y = Math.max(-ARENA_HALF + attacker.r, Math.min(ARENA_HALF - attacker.r, attacker.y + Math.sin(pushAng) * kbDist));
-            vfx.push({ type: 'dimLine', x: (ox + attacker.x) * 0.5, y: (oy + attacker.y) * 0.5, angle: pushAng, len: Math.max(40, Math.hypot(attacker.x - ox, attacker.y - oy)), color: '#fde047', life: 0.25, maxLife: 0.25 });
-            attacker.vx += Math.cos(pushAng) * 240 * attacker.kb;
-            attacker.vy += Math.sin(pushAng) * 240 * attacker.kb;
-            attacker.freezeTimer = Math.max(attacker.freezeTimer, 0.9);
-          }
-          const trigBerserk = (ally.hp > 0 && ally.hp < 5 && !(ally.berserkTimer > 0));
-          if (ally.skills.wParryHeal > 0 && !(ally.noHealTimer > 0)) {
-            const heal = 8 + (ally.skills.wParryHeal - 1) * 4;
-            ally.hp = Math.min(ally.maxHp, ally.hp + heal);
-            addFloatText(ally.x, ally.y - 44, `回气 +${heal} 血`, '#4ade80', 14);
-          }
-          if (trigBerserk) {
-            startBerserkRageEasterEgg(true, false);
-          }
-          return;
-        }
-        guardMult = 0.5;
-      }
-    }
-
-    let dmg = rawDmg * (ally.dmgTakenMult || 1) * guardMult;
-    if (ally.isSheathed) dmg *= 0.9;
-    if (ally.shieldHp > 0) {
-      const absorb = Math.min(ally.shieldHp, dmg);
-      ally.shieldHp -= absorb;
-      dmg -= absorb;
-      if (dmg <= 0.5) {
-        ally.invuln = Math.max(ally.invuln || 0, 0.45);
-        if (srcKey !== null) {
-          if (!ally.hitInvulnByEnemy) ally.hitInvulnByEnemy = {};
-          ally.hitInvulnByEnemy[srcKey] = 0.72;
-        }
-        addFloatText(ally.x, ally.y - 24, '护盾抵挡', '#34d399', 13);
-        return true;
-      }
-    }
-    dmg = Math.max(1, Math.round(dmg));
-    ally.hp = Math.max(0, ally.hp - dmg);
-    ally.invuln = Math.max(ally.invuln || 0, 0.45);
-    if (srcKey !== null) {
-      if (!ally.hitInvulnByEnemy) ally.hitInvulnByEnemy = {};
-      ally.hitInvulnByEnemy[srcKey] = 0.72;
-    }
-    addFloatText(ally.x, ally.y - 22, `-${dmg}`, '#fb7185', 14);
-    if (ally.hp <= 0) {
-      ally.downed = true;
-      addFloatText(ally.x, ally.y - 34, '队友倒地 · 过波复活', '#fb7185', 16);
-      if (player.downed) {
-        coopSend({ type: 'gameover', wave, kills, elapsedTime });
-        triggerGameOver();
-      }
-    }
-    return true;
-  }
-
-  function performAllyAttack(mode, chargeSec, opts = {}) {
-    if (!ally || ally.downed) return;
-    let ang = opts.angle !== undefined ? opts.angle : (ally.aimAngle || 0);
-    ally.weaponSwingAnim = 0.24;
-
-    if (ally.classId === 'assassin' && mode === 'flash') {
-      if (chargeSec >= 9.1 && !opts.isFreeFlash && !opts.isAutoChain) { startZhanjueEasterEgg(true, false); return; }
-      const dmgScale = opts.dmgScale || 1;
-      const chain = opts.chain || 0;
-      const extraSec = Math.max(0, chargeSec - 2.0);
-      const baseFlashDmg = (15 + extraSec * 16) * dmgScale;
-      const rawDist = opts.trackDist ? Math.max(195 + extraSec * 115, opts.trackDist) : (195 + extraSec * 115);
-      const ox = ally.x, oy = ally.y;
-      const nx = Math.max(-ARENA_HALF + 24, Math.min(ARENA_HALF - 24, ox + Math.cos(ang) * rawDist));
-      const ny = Math.max(-ARENA_HALF + 24, Math.min(ARENA_HALF - 24, oy + Math.sin(ang) * rawDist));
-      const actualDist = Math.hypot(nx - ox, ny - oy);
-      ally.x = nx; ally.y = ny;
-      ally.invuln = Math.max(ally.invuln, 0.55);
-      const mx = (ox + nx) / 2, my = (oy + ny) / 2;
-      vfx.push({ type: 'dimLine', x: mx, y: my, angle: ang, len: actualDist + 65, color: '#fde047', life: 0.52, maxLife: 0.52 });
-      vfx.push({ type: 'dimLine', x: mx, y: my, angle: ang, len: actualDist + 40, color: '#4de2ff', life: 0.42, maxLife: 0.42 });
-      vfx.push({ type: 'slash', x: nx, y: ny, angle: ang, radius: 130 + Math.min(70, extraSec * 16), arc: 2.4, life: 0.36, maxLife: 0.36, color: '#4de2ff', glyph: '闪' });
-      const flashLabel = opts.isAutoChain ? `绝影连闪 ×${chain}` : (opts.isFreeFlash ? '五斩瞬闪!' : `一闪 · ${chargeSec.toFixed(1)}s`);
-      addFloatText(nx, ny - 28, flashLabel, '#fde047', 16);
-
-      const segDx = nx - ox, segDy = ny - oy, segLen2 = segDx * segDx + segDy * segDy || 1;
-      const hitWidth = 52 + getWeaponVisualTier(ally.weaponTier) * 8;
-      const hitTargets = [];
-      for (let i = enemies.length - 1; i >= 0; i--) {
-        const e = enemies[i];
-        const t = Math.max(0, Math.min(1, ((e.x - ox) * segDx + (e.y - oy) * segDy) / segLen2));
-        const px = ox + segDx * t, py = oy + segDy * t;
-        if (dist2(e.x, e.y, px, py) <= (hitWidth + e.r) ** 2) hitTargets.push(e);
-      }
-
-      let duelMult = 1;
-      if (hitTargets.length === 1 && ally.skills.fDuel > 0) {
-        duelMult = 1 + 0.50 + (ally.skills.fDuel - 1) * 0.10;
-        addFloatText(hitTargets[0].x, hitTargets[0].y - 34, '孤影绝杀!', '#fb923c', 15);
-      }
-
-      let killedCount = 0;
-      for (let i = 0; i < hitTargets.length; i++) {
-        const e = hitTargets[i];
-        if (e.hp <= 0) continue;
-        const died = dealDamage(e, baseFlashDmg * duelMult, Math.cos(ang) * 200, Math.sin(ang) * 200, true, '#4de2ff', true);
-        if (died) killedCount++;
-        if (state === 'execute') return;
-      }
-
-      if (hitTargets.length >= 5 && ally.skills.fChain5 > 0) {
-        ally.freeFlashReady = true;
-        ally.freeFlashMult = 0.50 + (ally.skills.fChain5 - 1) * 0.10;
-        addFloatText(nx, ny - 46, '瞬闪就绪!', '#fde047', 15);
-      }
-      if (ally.skills.fTrail > 0 && actualDist > 20) {
-        const trailDmg = ally.dmgBase * (0.20 + (ally.skills.fTrail - 1) * 0.10);
-        const count = Math.max(4, Math.min(10, Math.round(actualDist / 44)));
-        for (let k = 1; k <= count; k++) {
-          const frac = k / (count + 1);
-          spawnSakuraMine(ox + segDx * frac, oy + segDy * frac, trailDmg, 0.24);
-        }
-      }
-      if (killedCount > 0 && ally.skills.fKillFlash > 0 && chain < 12) {
-        const chance = Math.min(1.0, 0.20 + (ally.skills.fKillFlash - 1) * 0.10);
-        if (Math.random() < chance && enemies.some(e => e.hp > 0)) {
-          ally.pendingAutoFlash = 0.16;
-          ally.autoFlashChain = chain + 1;
-        }
-      }
-      coop.pendingEvents.push({ kind: 'sfx', name: 'katanaDraw' });
-      return;
-    }
-
-    if (ally.classId === 'warrior' && mode === 'spin') {
-      const lungeLv = ally.skills.wChargeLunge || 0;
-      if (lungeLv > 0) {
-        const lungeAng = (coop.guestInput.moveAngle !== null && coop.guestInput.moveAngle !== undefined) ? coop.guestInput.moveAngle : ang;
-        const ldist = (10 + (lungeLv - 1) * 3) * PX_PER_UNIT;
-        const ox = ally.x, oy = ally.y;
-        ally.x = Math.max(-ARENA_HALF + ally.r, Math.min(ARENA_HALF - ally.r, ally.x + Math.cos(lungeAng) * ldist));
-        ally.y = Math.max(-ARENA_HALF + ally.r, Math.min(ARENA_HALF - ally.r, ally.y + Math.sin(lungeAng) * ldist));
-        vfx.push({ type: 'dimLine', x: (ox + ally.x) * 0.5, y: (oy + ally.y) * 0.5, angle: lungeAng, len: Math.hypot(ally.x - ox, ally.y - oy), color: '#f97316', life: 0.22, maxLife: 0.22 });
-      }
-      const rad = getWarriorSpinRadius(ally);
-      const spinDmg = ally.dmgBase * 2.2 + 2;
-      vfx.push({ type: 'ring', x: ally.x, y: ally.y, r: 16, maxR: rad, color: '#4de2ff', life: 0.34, maxLife: 0.34, lineW: 5 });
-      vfx.push({ type: 'innerPulse', x: ally.x, y: ally.y, radius: rad, angle: ang, halfArc: Math.PI * 0.5, color: '#fde047', life: 0.28, maxLife: 0.28 });
-      if (ally.skills.wWave > 0) {
-        const wLv = ally.skills.wWave;
-        bullets.push({
-          x: ally.x + Math.cos(ang) * 20, y: ally.y + Math.sin(ang) * 20,
-          vx: Math.cos(ang) * 500, vy: Math.sin(ang) * 500,
-          r: 20 + wLv * 2, char: '气', isWave: true, angle: ang, color: '#fb923c',
-          dmg: ally.dmgBase * (0.45 + wLv * 0.10), pierce: 99, life: 0.50, homing: 0, hitSet: new Set(), byAlly: true
-        });
-      }
-      let hitCount = 0;
-      for (let i = enemies.length - 1; i >= 0; i--) {
-        const e = enemies[i];
-        if (dist2(e.x, e.y, ally.x, ally.y) <= (rad + e.r) ** 2) {
-          hitCount++;
-          if (ally.skills.wRend > 0) {
-            const maxStk = 3 + Math.floor(ally.skills.wRend / 2);
-            e.rendStacks = Math.min(maxStk, (e.rendStacks || 0) + 1);
-            e.rendTimer = 4.5;
-          }
-          const ka = Math.atan2(e.y - ally.y, e.x - ally.x);
-          dealDamage(e, spinDmg, Math.cos(ka) * 200, Math.sin(ka) * 200, true, '#4de2ff', true);
-          if (state === 'execute') return;
-        }
-      }
-      if (hitCount > 0 && ally.skills.wSpinLeech > 0 && !(ally.noHealTimer > 0)) {
-        const lLv = ally.skills.wSpinLeech;
-        const heal = Math.min(6 + (lLv - 1) * 3, hitCount * (2 + Math.floor(lLv / 2)));
-        if (heal > 0) { ally.hp = Math.min(ally.maxHp, ally.hp + heal); addFloatText(ally.x, ally.y - 36, `+${heal} 血`, '#4ade80', 13); }
-      }
-      coop.pendingEvents.push({ kind: 'sfx', name: 'slash' });
-      return;
-    }
-
-    // Assassin 【五斩瞬闪】: tap consumes free flash!
-    if (ally.classId === 'assassin' && ally.freeFlashReady && !opts.extraChain) {
-      ally.freeFlashReady = false;
-      performAllyAttack('flash', 2.0, { isFreeFlash: true, dmgScale: ally.freeFlashMult || 0.5, chain: 0 });
-      return;
-    }
-
-    // Standard melee cleave for Warrior or Assassin (auto-aim nearest enemy within 420px!)
-    const autoTarget = findNearestEnemy(ally.x, ally.y, 420);
-    if (autoTarget) {
-      ang = Math.atan2(autoTarget.y - ally.y, autoTarget.x - ally.x);
-      ally.aimAngle = ang;
-    }
-    const extraChain = opts.extraChain || 0;
-    const rawBase = ally.classId === 'warrior' ? (ally.dmgBase + 2) : ally.dmgBase;
-    const reach = ally.classId === 'assassin'
-      ? (40 + Math.min(5, ally.skills.aReach || 0) * 8) * PX_PER_UNIT
-      : getWarriorBasicRadius(ally);
-    const arc = ally.classId === 'assassin' ? 2.05 : 2.05;
-    vfx.push({ type: 'slash', x: ally.x, y: ally.y, angle: ang, radius: reach, arc, life: 0.22, maxLife: 0.22, color: extraChain > 0 ? '#c084fc' : '#4de2ff', glyph: extraChain > 0 ? '影' : (ally.classId === 'assassin' ? '闪' : '劈') });
-
-    let hitCount = 0;
-    for (let i = enemies.length - 1; i >= 0; i--) {
-      const e = enemies[i];
-      const d2 = dist2(e.x, e.y, ally.x, ally.y);
-      if (d2 <= (reach + e.r) ** 2) {
-        const ea = Math.atan2(e.y - ally.y, e.x - ally.x);
-        const diff = Math.abs(Math.atan2(Math.sin(ea - ang), Math.cos(ea - ang)));
-        if (diff <= arc * 0.65 || d2 <= (ally.r + e.r + 18) ** 2) {
-          hitCount++;
-          const ex = e.x, ey = e.y;
-          if (ally.classId === 'warrior' && ally.skills.wRend > 0) {
-            const maxStk = 3 + Math.floor(ally.skills.wRend / 2);
-            e.rendStacks = Math.min(maxStk, (e.rendStacks || 0) + 1);
-            e.rendTimer = 4.5;
-          }
-          const died = dealDamage(e, rawBase, Math.cos(ea) * 140, Math.sin(ea) * 140, true, '#4de2ff', true);
-          if (died && ally.classId === 'assassin') {
-            if (ally.skills.aKillSpd > 0) {
-              const cap = 1.0 + (ally.skills.aKillSpd - 1) * 0.10;
-              ally.assassinSpdBonus = Math.min(cap, (ally.assassinSpdBonus || 0) + 0.10);
-              ally.assassinSpdTimer = 0.8;
-            }
-            if (ally.skills.aPeach > 0) {
-              const plv = ally.skills.aPeach;
-              if (Math.random() < Math.min(1.0, 0.40 + (plv - 1) * 0.10)) {
-                const peachDmg = ally.dmgBase * (0.50 + Math.max(0, plv - 7) * 0.10);
-                vfx.push({ type: 'ring', x: ex, y: ey, r: 8, maxR: 48, color: '#fb7185', life: 0.24, maxLife: 0.24, lineW: 3 });
-                for (let p = 0; p < 4; p++) {
-                  const pa = Math.random() * Math.PI * 2;
-                  bullets.push({
-                    x: ex, y: ey, vx: Math.cos(pa) * 520, vy: Math.sin(pa) * 520,
-                    r: 11, char: '桃', color: '#fb7185', dmg: peachDmg, pierce: 999, life: 1.8, homing: 0, hitSet: new Set(), byAlly: true
-                  });
-                }
-              }
-            }
-            if (ally.skills.aSakuraMine > 0 && Math.random() < 0.50) {
-              spawnSakuraMine(ex, ey, ally.dmgBase * (0.40 + (ally.skills.aSakuraMine - 1) * 0.10), 0.18);
-            }
-          }
-          if (state === 'execute') return;
-        }
-      }
-    }
-    if (hitCount > 0 && ally.classId === 'warrior' && ally.skills.wMomentum > 0) {
-      const mLv = ally.skills.wMomentum;
-      ally.momentumStacks = Math.min(40, (ally.momentumStacks || 0) + hitCount);
-      ally.momentumTimer = 1.0 + (mLv - 1) * 0.2;
-    }
-    if (ally.classId === 'assassin' && ally.skills.aDouble > 0 && extraChain < 4) {
-      const chance = Math.min(0.95, 0.15 + (ally.skills.aDouble - 1) * 0.10);
-      if (Math.random() < chance) {
-        ally.pendingAssassinExtraAtk = 0.11;
-        ally.assassinExtraChain = extraChain + 1;
-      }
-    }
-    coop.pendingEvents.push({ kind: 'sfx', name: 'slash' });
-  }
-
-  function updateCoopAllyHost(dt) {
-    if (!ally) return;
-    if (ally.invuln > 0) ally.invuln = Math.max(0, ally.invuln - dt);
-    if (ally.hitInvulnByEnemy) {
-      for (const k in ally.hitInvulnByEnemy) {
-        ally.hitInvulnByEnemy[k] -= dt;
-        if (ally.hitInvulnByEnemy[k] <= 0) delete ally.hitInvulnByEnemy[k];
-      }
-    }
-    if (ally.berserkTimer > 0) ally.berserkTimer = Math.max(0, ally.berserkTimer - dt);
-    if (ally.frenzyTimer > 0) ally.frenzyTimer = Math.max(0, ally.frenzyTimer - dt);
-    if (ally.noHealTimer > 0) ally.noHealTimer = Math.max(0, ally.noHealTimer - dt);
-    if (ally.fireCd > 0) ally.fireCd -= dt;
-    if (ally.weaponSwingAnim > 0) ally.weaponSwingAnim = Math.max(0, ally.weaponSwingAnim - dt);
-    if (ally.momentumTimer > 0) {
-      ally.momentumTimer -= dt;
-      if (ally.momentumTimer <= 0) { ally.momentumTimer = 0; ally.momentumStacks = 0; }
-    }
-    if (ally.assassinSpdTimer > 0) {
-      ally.assassinSpdTimer -= dt;
-      if (ally.assassinSpdTimer <= 0) { ally.assassinSpdTimer = 0; ally.assassinSpdBonus = 0; }
-    }
-    if (ally.downed) return;
-
-    if (ally.classId === 'warrior' && ally.skills.wAegis > 0) {
-      ally.aegisTimer = (ally.aegisTimer || 10.0) - dt;
-      if (ally.aegisTimer <= 0) {
-        ally.aegisTimer = 10.0;
-        const shieldAmt = 15 + (ally.skills.wAegis - 1) * 2.5;
-        ally.shieldHp = Math.max(ally.shieldHp || 0, shieldAmt);
-        addFloatText(ally.x, ally.y - 30, `玄甲护盾 +${shieldAmt.toFixed(1).replace(/\.0$/, '')}`, '#34d399', 13);
-        vfx.push({ type: 'ring', x: ally.x, y: ally.y, r: 10, maxR: 48, color: '#34d399', life: 0.3, maxLife: 0.3, lineW: 3 });
-      }
-    }
-
-    if (ally.pendingAssassinExtraAtk > 0) {
-      ally.pendingAssassinExtraAtk -= dt;
-      if (ally.pendingAssassinExtraAtk <= 0) {
-        ally.pendingAssassinExtraAtk = 0;
-        performAllyAttack('basic', 0, { extraChain: ally.assassinExtraChain || 1 });
-        if (state === 'execute') return;
-      }
-    }
-    if (ally.pendingAutoFlash > 0) {
-      ally.pendingAutoFlash -= dt;
-      if (ally.pendingAutoFlash <= 0) {
-        ally.pendingAutoFlash = 0;
-        const t = findNearestEnemy(ally.x, ally.y, 900);
-        if (t) {
-          const a = Math.atan2(t.y - ally.y, t.x - ally.x);
-          const d = Math.hypot(t.x - ally.x, t.y - ally.y) + 65;
-          ally.aimAngle = a;
-          performAllyAttack('flash', 2.0, { angle: a, trackDist: d, isAutoChain: true, chain: ally.autoFlashChain || 1 });
-          if (state === 'execute') return;
-        }
-      }
-    }
-
-    if (ally.hp > 0 && ally.hp < ally.maxHp && ally.hpRegen > 0 && !(ally.noHealTimer > 0)) {
-      ally.hp = Math.min(ally.maxHp, ally.hp + ally.hpRegen * dt);
-    }
-    const gi = coop.guestInput;
-    if (gi.aimAngle !== undefined && gi.aimAngle !== null) ally.aimAngle = gi.aimAngle;
-    const wasBlocking = ally.isBlocking;
-    ally.isBlocking = ally.classId === 'warrior' && !!gi.blockDown;
-    if (ally.isBlocking) ally.blockTime = wasBlocking ? ((ally.blockTime || 0) + dt) : 0;
-    else ally.blockTime = 0;
-
-    ally.isWarriorCharging = ally.classId === 'warrior' && !!gi.chargeHold && !ally.isBlocking;
-    ally.isSheathed = ally.classId === 'assassin' && !!gi.chargeHold;
-    if (ally.isSheathed) {
-      ally.sheathTime = (ally.sheathTime || 0) + dt;
-      if (ally.sheathTime >= 5.0 && !ally.sheathTauntNotified) {
-        ally.sheathTauntNotified = true;
-        addFloatText(ally.x, ally.y - 46, '杀意引仇!', '#e879f9', 16);
-        vfx.push({ type: 'ring', x: ally.x, y: ally.y, r: 14, maxR: 130, color: '#e879f9', life: 0.4, maxLife: 0.4, lineW: 4 });
-      }
-    } else {
-      ally.sheathTime = 0;
-      ally.sheathTauntNotified = false;
-    }
-
-    let spdFactor = 1;
-    if (ally.classId === 'assassin' && ally.isSheathed) {
-      spdFactor = ally.sheathTime >= 3.5 ? 0 : Math.max(0, 1 - ally.sheathTime / 3.5);
-    } else if (ally.classId === 'warrior') {
-      if (ally.isBlocking) spdFactor = Math.min(0.76, 0.20 + (ally.skills.wUnmovable || 0) * 0.07);
-      else if (ally.isWarriorCharging) spdFactor = 0.55;
-    }
-    const brkMoveSpd = ally.berserkTimer > 0 ? 1.5 : 1;
-    const frenzySpd = ally.frenzyTimer > 0 ? 1.22 : 1;
-    const len = Math.hypot(gi.mx || 0, gi.my || 0);
-    const nx = len > 1 ? gi.mx / len : (gi.mx || 0);
-    const ny = len > 1 ? gi.my / len : (gi.my || 0);
-    ally.x = Math.max(-ARENA_HALF + ally.r, Math.min(ARENA_HALF - ally.r, ally.x + nx * ally.moveSpeed * spdFactor * brkMoveSpd * frenzySpd * dt));
-    ally.y = Math.max(-ARENA_HALF + ally.r, Math.min(ARENA_HALF - ally.r, ally.y + ny * ally.moveSpeed * spdFactor * brkMoveSpd * frenzySpd * dt));
-
-    const getAllyFireCd = () => {
-      const aSpd = (ally.atkSpdMult || 1)
-        * (1 + (ally.assassinSpdBonus || 0))
-        * (1 + (ally.momentumStacks || 0) * 0.05)
-        * (ally.berserkTimer > 0 ? 2.0 : 1)
-        * (ally.frenzyTimer > 0 ? 1.45 : 1);
-      return 1 / Math.max(0.4, ally.fireRate * aSpd);
-    };
-
-    if (coop.guestReleaseQueue) {
-      const rel = coop.guestReleaseQueue;
-      coop.guestReleaseQueue = null;
-      if (ally.classId === 'assassin' && rel.chargeSec >= 2.0) performAllyAttack('flash', rel.chargeSec);
-      else if (ally.classId === 'warrior' && rel.chargeSec >= 1.0) performAllyAttack('spin', rel.chargeSec);
-      else performAllyAttack('basic', 0);
-      ally.fireCd = getAllyFireCd();
-    } else if ((coop.guestTapQueue || (gi.atkDown && ally.classId !== 'assassin' && ally.classId !== 'warrior')) && ally.fireCd <= 0 && !ally.isBlocking && !ally.isSheathed) {
-      coop.guestTapQueue = false;
-      performAllyAttack('basic', 0);
-      ally.fireCd = getAllyFireCd();
-    } else if (ally.classId === 'warrior' && ally.berserkTimer > 0 && !ally.isBlocking) {
-      const bRad = getWarriorBasicRadius(ally);
-      const bTarget = findNearestEnemy(ally.x, ally.y, Math.max(650, bRad + 120));
-      if (bTarget) {
-        ally.aimAngle = Math.atan2(bTarget.y - ally.y, bTarget.x - ally.x);
-        if (ally.fireCd <= 0 && dist2(ally.x, ally.y, bTarget.x, bTarget.y) <= (bRad + bTarget.r + 36) ** 2) {
-          performAllyAttack('basic', 0);
-          ally.fireCd = getAllyFireCd();
-        }
-      }
-    }
-  }
-
-  function broadcastCoopSnapshot() {
-    if (!coop.active || coop.role !== 'host' || !player || !ally) return;
-    const nv = [];
-    for (let i = 0; i < vfx.length; i++) {
-      const v = vfx[i];
-      if (!v._netSent) {
-        v._netSent = true;
-        if (nv.length < 32) {
-          const copy = { ...v };
-          delete copy._netSent;
-          nv.push(copy);
-        }
-      }
-    }
-    coopSend({
-      type: 'snap',
-      w: wave,
-      t: elapsedTime,
-      k: kills,
-      rem: waveToSpawn + spawnTelegraphs.length + enemies.length + (pendingWaveBoss ? 1 : 0),
-      p1: {
-        x: Math.round(player.x), y: Math.round(player.y), hp: Math.round(player.hp), maxHp: Math.round(player.maxHp),
-        regen: Math.round(player.hpRegen || 0), cid: player.classId, ang: +player.aimAngle.toFixed(2),
-        blk: !!player.isBlocking, sth: !!player.isSheathed, dwn: !!player.downed, sw: +(player.weaponSwingAnim || 0).toFixed(2),
-        brk: +(player.berserkTimer || 0).toFixed(2)
-      },
-      p2: {
-        x: Math.round(ally.x), y: Math.round(ally.y), hp: Math.round(ally.hp), maxHp: Math.round(ally.maxHp),
-        regen: Math.round(ally.hpRegen || 0), cid: ally.classId, ang: +ally.aimAngle.toFixed(2),
-        xp: Math.round(ally.xp), xpNext: Math.round(ally.xpToNext), lv: ally.level,
-        blk: !!ally.isBlocking, sth: !!ally.isSheathed, dwn: !!ally.downed, sw: +(ally.weaponSwingAnim || 0).toFixed(2),
-        brk: +(ally.berserkTimer || 0).toFixed(2)
-      },
-      en: enemies.map(e => [Math.round(e.x), Math.round(e.y), e.r, Math.round(e.hp), Math.round(e.maxHp), e.type, e.char, e.color, e.hitFlash > 0 ? 1 : 0, e.fuse > 0 ? +e.fuse.toFixed(2) : -1]),
-      bl: bullets.map(b => [Math.round(b.x), Math.round(b.y), b.r, b.color, b.char || '', b.isWave ? 1 : 0, +(b.angle || 0).toFixed(2)]),
-      eb: enemyBullets.map(b => [Math.round(b.x), Math.round(b.y), b.r, b.color, b.char || '']),
-      sm: sakuraMines.map(m => [Math.round(m.x), Math.round(m.y), m.r, +(m.pulse || 0).toFixed(2)]),
-      st: spawnTelegraphs.map(s => [Math.round(s.x), Math.round(s.y), s.type, +s.life.toFixed(2), +s.maxLife.toFixed(2)]),
-      dr: drops.map(d => [Math.round(d.x), Math.round(d.y), d.type]),
-      nv,
-      nf: coop.pendingFloats.splice(0, 32),
-      ev: coop.pendingEvents.splice(0, 28)
-    });
-  }
-
-  function updateCoopGuestClient(dt) {
-    if (!player) return;
-    if (camera.shake > 0) camera.shake = Math.max(0, camera.shake - dt * 18);
-    if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
-    if (player.berserkTimer > 0) player.berserkTimer = Math.max(0, player.berserkTimer - dt);
-    if (ally && ally.berserkTimer > 0) ally.berserkTimer = Math.max(0, ally.berserkTimer - dt);
-    if (player.noHealTimer > 0) player.noHealTimer = Math.max(0, player.noHealTimer - dt);
-    if (player.weaponSwingAnim > 0) player.weaponSwingAnim = Math.max(0, player.weaponSwingAnim - dt);
-    if (player.blockFlashTimer > 0) player.blockFlashTimer = Math.max(0, player.blockFlashTimer - dt);
-    if (ally && ally.weaponSwingAnim > 0) ally.weaponSwingAnim = Math.max(0, ally.weaponSwingAnim - dt);
-
-    // Spectate teammate when downed (cannot trigger any action)
-    if (player.downed) {
-      resetAssassinHold();
-      const camTarget = (ally && !ally.downed) ? ally : player;
-      camera.x += (camTarget.x - camera.x) * Math.min(1, dt * 10);
-      camera.y += (camTarget.y - camera.y) * Math.min(1, dt * 10);
-      for (let i = vfx.length - 1; i >= 0; i--) { vfx[i].life -= dt; if (vfx[i].life <= 0) vfx.splice(i, 1); }
-      for (let i = particles.length - 1; i >= 0; i--) { const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; if (pt.life <= 0) particles.splice(i, 1); }
-      for (let i = floatTexts.length - 1; i >= 0; i--) { floatTexts[i].y += floatTexts[i].vy * dt; floatTexts[i].life -= dt; if (floatTexts[i].life <= 0) floatTexts.splice(i, 1); }
-      coop.inputTimer += dt;
-      if (coop.inputTimer >= 0.05) {
-        coop.inputTimer = 0;
-        coopSend({ type: 'input', mx: 0, my: 0, atkDown: false, blockDown: false, chargeHold: false });
-      }
-      return;
-    }
-
-    // Warrior shield cooldown & charge timer tick on Guest client!
-    if (player.classId === 'warrior') {
-      if (player.blockCd > 0) {
-        player.blockCd = Math.max(0, player.blockCd - dt);
-        updateWarriorBtnsUI();
-      }
-      if (player.isBlocking) {
-        player.blockTime += dt;
-        if (player.blockTime >= getWarriorDefMaxDur()) {
-          releaseWarriorDefPress();
-        } else {
-          updateWarriorBtnsUI();
-        }
-      }
-      if (warriorAtkHold && !player.isBlocking) {
-        warriorAtkHoldTime += dt;
-        if (warriorAtkHoldTime >= 0.22 && !player.isWarriorCharging) {
-          player.isWarriorCharging = true;
-          player.warriorChargeTime = 0.22;
-          SFX.sheathClick();
-        }
-        if (player.isWarriorCharging) {
-          player.warriorChargeTime += dt;
-          if (player.warriorChargeTime >= 1.0 && !player.warriorChargeNotified) {
-            player.warriorChargeNotified = true;
-            SFX.sheathFull();
-            vfx.push({ type: 'ring', x: player.x, y: player.y, r: 8, maxR: 60, color: '#fde047', life: 0.28, maxLife: 0.28, lineW: 3 });
-          }
-          updateWarriorBtnsUI();
-        }
-      }
-    }
-
-    // Assassin charge tick + 9.1s easter egg trigger on Guest client!
-    if (player.classId === 'assassin' && assassinHold) {
-      assassinHoldTime += dt;
-      if (assassinHoldTime >= 0.22 && !player.isSheathed) {
-        player.isSheathed = true;
-        player.sheathTime = 0.22;
-        SFX.sheathClick();
-      }
-      if (player.isSheathed) {
-        player.sheathTime += dt;
-        if (player.sheathTime >= 9.1) {
-          resetAssassinHold();
-          coopSend({ type: 'zhanjue_req' });
-          return;
-        }
-        if (player.sheathTime >= 3.5 && !player.sheathRootNotified) {
-          player.sheathRootNotified = true;
-          SFX.array();
-          addFloatText(player.x, player.y - 34, '定身 · 极意蓄势', '#fde047', 15);
-        }
-        updateAssassinBtnUI();
-      }
-    }
-
-    let mx = 0, my = 0;
-    if (joyMove.active) { mx = joyMove.vx; my = joyMove.vy; }
-    else {
-      if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
-      if (keys['KeyS'] || keys['ArrowDown']) my += 1;
-      if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
-      if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
-    }
-    const mLen = Math.hypot(mx, my);
-    moveInputAngle = (mLen > 0.15) ? Math.atan2(my, mx) : null;
-
-    const isManualAiming =
-      (player.classId === 'warrior' && (warriorDefDrag.active || warriorAtkDrag.active || warriorAtkHold || warriorDefHold)) ||
-      (player.classId === 'assassin' && (assassinAtkDrag.active || assassinHold));
-    if (mLen > 0.15 && !isManualAiming) {
-      player.aimAngle = Math.atan2(my, mx);
-    }
-
-    camera.x += (player.x - camera.x) * Math.min(1, dt * 10);
-    camera.y += (player.y - camera.y) * Math.min(1, dt * 10);
-    for (let i = vfx.length - 1; i >= 0; i--) { vfx[i].life -= dt; if (vfx[i].life <= 0) vfx.splice(i, 1); }
-    for (let i = particles.length - 1; i >= 0; i--) { const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; if (pt.life <= 0) particles.splice(i, 1); }
-    for (let i = floatTexts.length - 1; i >= 0; i--) { floatTexts[i].y += floatTexts[i].vy * dt; floatTexts[i].life -= dt; if (floatTexts[i].life <= 0) floatTexts.splice(i, 1); }
-
-    coop.inputTimer += dt;
-    if (coop.inputTimer >= 0.033) {
-      coop.inputTimer = 0;
-      const chargeHold = (player.classId === 'assassin' && assassinHold && assassinHoldTime >= 0.22) || (player.classId === 'warrior' && warriorAtkHold && player.isWarriorCharging);
-      coopSend({
-        type: 'input',
-        mx: +mx.toFixed(2),
-        my: +my.toFixed(2),
-        aimAngle: +player.aimAngle.toFixed(2),
-        moveAngle: moveInputAngle !== null ? +moveInputAngle.toFixed(2) : null,
-        atkDown: (player.classId === 'assassin' || player.classId === 'warrior') ? false : !!(mouse.down || autoFire),
-        blockDown: !!(player.isBlocking || warriorDefHold || keys['KeyK']),
-        chargeHold
-      });
-    }
-  }
-
-  function handleCoopMessage(msg) {
-    if (!msg || !msg.type) return;
-    if (coop.role === 'host') {
-      if (msg.type === 'hello') {
-        coop.guestClassId = msg.classId || 'warrior';
-        coop.connected = true;
-        const cName = CLASSES[coop.guestClassId] ? CLASSES[coop.guestClassId].name : '战士';
-        coopStatusText.textContent = `队友已连接（${cName}）！点击下方按钮即可开局`;
-        coopStatusText.style.color = '#4ade80';
-        btnCoopStart.textContent = '开 始 联 机';
-        btnCoopStart.disabled = false;
-        SFX.upgrade();
-      } else if (msg.type === 'input') {
-        Object.assign(coop.guestInput, msg);
-        if (msg.atkTap) coop.guestTapQueue = true;
-        if (msg.chargeRelease) coop.guestReleaseQueue = { chargeSec: msg.chargeSec || 0 };
-      } else if (msg.type === 'zhanjue_req') {
-        if (state === 'playing' && ally && !ally.downed) {
-          startZhanjueEasterEgg(true, false);
-        }
-      } else if (msg.type === 'reward_done') {
-        applyCoopStatsToAlly(msg.stats);
-        coop.guestReady = true;
-        checkCoopBothReady();
-      }
-    } else if (coop.role === 'guest') {
-      if (msg.type === 'start_game') {
-        coop.active = true;
-        coop.hostClassId = msg.hostClassId || 'warrior';
-        runDifficulty = msg.diff || 'normal';
-        coopOverlay.classList.add('hidden');
-        startOverlay.classList.add('hidden');
-        coopWaitOverlay.classList.add('hidden');
-        speedIndex = 0; gameSpeed = 1; syncHUDToggles();
-        resetGame(coop.myClassId);
-        ally = createPlayer(coop.hostClassId);
-        player.x = 70; player.y = 0;
-        ally.x = -70; ally.y = 0;
-        state = 'playing';
-        syncAssassinControls();
-        showBanner('双人联机 · 第 1 波', 1.8);
-        lastTime = performance.now();
-      } else if (msg.type === 'snap' && state === 'playing') {
-        wave = msg.w; elapsedTime = msg.t; kills = msg.k;
-        if (player && msg.p2) {
-          player.x += (msg.p2.x - player.x) * 0.45;
-          player.y += (msg.p2.y - player.y) * 0.45;
-          player.hp = msg.p2.hp; player.maxHp = msg.p2.maxHp; player.hpRegen = msg.p2.regen;
-          player.xp = msg.p2.xp; player.xpToNext = msg.p2.xpNext; player.level = msg.p2.lv;
-          player.isBlocking = msg.p2.blk; player.isSheathed = msg.p2.sth; player.downed = msg.p2.dwn;
-          player.berserkTimer = msg.p2.brk || 0;
-          if (msg.p2.sw > 0) player.weaponSwingAnim = Math.max(player.weaponSwingAnim || 0, msg.p2.sw);
-        }
-        if (ally && msg.p1) {
-          ally.x += (msg.p1.x - ally.x) * 0.45;
-          ally.y += (msg.p1.y - ally.y) * 0.45;
-          ally.hp = msg.p1.hp; ally.maxHp = msg.p1.maxHp; ally.hpRegen = msg.p1.regen;
-          ally.aimAngle = msg.p1.ang; ally.isBlocking = msg.p1.blk; ally.isSheathed = msg.p1.sth; ally.downed = msg.p1.dwn;
-          ally.berserkTimer = msg.p1.brk || 0;
-          if (msg.p1.sw > 0) ally.weaponSwingAnim = Math.max(ally.weaponSwingAnim || 0, msg.p1.sw);
-        }
-        enemies = (msg.en || []).map(a => ({ x: a[0], y: a[1], r: a[2], hp: a[3], maxHp: a[4], type: a[5], char: a[6], color: a[7], hitFlash: a[8] ? 0.1 : 0, fuse: a[9] !== undefined ? a[9] : -1, vx: 0, vy: 0, freezeTimer: 0 }));
-        bullets = (msg.bl || []).map(b => ({ x: b[0], y: b[1], r: b[2], color: b[3], char: b[4], isWave: !!b[5], angle: b[6] || 0 }));
-        enemyBullets = (msg.eb || []).map(b => ({ x: b[0], y: b[1], r: b[2], color: b[3], char: b[4] }));
-        sakuraMines = (msg.sm || []).map(m => ({ x: m[0], y: m[1], r: m[2], pulse: m[3] || 0, life: 5 }));
-        spawnTelegraphs = (msg.st || []).map(s => ({ x: s[0], y: s[1], type: s[2], life: s[3], maxLife: s[4] }));
-        drops = (msg.dr || []).map(d => ({ x: d[0], y: d[1], type: d[2], char: d[2] === 'heal' ? '血' : '狂', color: d[2] === 'heal' ? '#4ade80' : '#f5c451', life: 5 }));
-        if (msg.nv) msg.nv.forEach(v => vfx.push({ ...v }));
-        if (msg.nf) msg.nf.forEach(f => floatTexts.push({ x: f[0], y: f[1], vy: -42, text: f[2], color: f[3], size: f[4] || 14, life: 0.62, maxLife: 0.62 }));
-        if (msg.ev) {
-          msg.ev.forEach(ev => {
-            if (ev.kind === 'sfx' && SFX[ev.name]) SFX[ev.name]();
-            else if (ev.kind === 'vfx' && ev.v) vfx.push({ ...ev.v });
-          });
-        }
-        updateHUD();
-        waveTitle.textContent = `联机 第 ${wave} 波 · ${formatTime(elapsedTime)}`;
-        waveSub.textContent = `剩 ${msg.rem} 怪 · 共斩 ${kills}`;
-      } else if (msg.type === 'wave_rewards') {
-        wave = msg.wave;
-        camera.shake = 0;
-        if (player) {
-          player.downed = false;
-          player.hp = msg.allyHp; player.maxHp = msg.allyMaxHp;
-          player.hpRegen = msg.allyRegen; player.level = msg.allyLevel;
-          player.xp = msg.allyXp; player.xpToNext = msg.allyXpToNext;
-          player.pendingStatPoints = msg.allyPendingPoints;
-        }
-        rewardQueue = [...(msg.queue || ['stat'])];
-        updateHUD();
-        processNextReward();
-      } else if (msg.type === 'next_wave') {
-        coopWaitOverlay.classList.add('hidden');
-        wave = msg.wave;
-        state = 'playing';
-        syncAssassinControls();
-        showBanner(`双人联机 · 第 ${wave} 波`, 1.6);
-        lastTime = performance.now();
-      } else if (msg.type === 'zhanjue_start') {
-        const casterIsAlly = (msg.casterRole === 'host');
-        startZhanjueEasterEgg(casterIsAlly, true, msg.x, msg.y);
-      } else if (msg.type === 'boss_exec') {
-        const killerIsAlly = (msg.killerRole === 'host');
-        startBossExecution({ x: msg.bossX, y: msg.bossY, r: msg.bossR || 36, hp: 0 }, killerIsAlly, true);
-      } else if (msg.type === 'boss_intro') {
-        startDemonIntro(msg.x, msg.y, msg.kind || 'demon', true);
-      } else if (msg.type === 'berserk_start') {
-        const casterIsAlly = (msg.casterRole === 'host');
-        startBerserkRageEasterEgg(casterIsAlly, true, msg.x, msg.y);
-      } else if (msg.type === 'gameover') {
-        wave = msg.wave; kills = msg.kills; elapsedTime = msg.elapsedTime;
-        coopWaitOverlay.classList.add('hidden');
-        triggerGameOver();
-      }
-    }
-  }
-
-  function setupCoopConnection(conn) {
-    coop.conn = conn;
-    conn.on('data', handleCoopMessage);
-    conn.on('close', () => {
-      if (coop.active) {
-        teardownCoop(true);
-        returnToMainMenu(false);
-      } else {
-        coop.connected = false;
-        coopStatusText.textContent = '连接已断开，可重新创建或加入房间';
-        coopStatusText.style.color = '#fb7185';
-        btnCoopStart.disabled = true;
-      }
-    });
-  }
-
-  function syncCoopLobbyUI() {
-    coopClassGroup.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-coopclass') === coop.myClassId));
-    coopDiffGroup.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-coopdiff') === coop.diff));
-  }
-
-  coopClassGroup.querySelectorAll('.seg-btn').forEach(b => {
-    b.addEventListener('click', () => {
-      initAudio();
-      coop.myClassId = b.getAttribute('data-coopclass') || 'warrior';
-      syncCoopLobbyUI();
-      if (coop.role === 'guest' && coop.conn && coop.conn.open) coopSend({ type: 'hello', classId: coop.myClassId });
-    });
-  });
-
-  coopDiffGroup.querySelectorAll('.seg-btn').forEach(b => {
-    b.addEventListener('click', () => {
-      initAudio();
-      coop.diff = b.getAttribute('data-coopdiff') || 'normal';
-      syncCoopLobbyUI();
-    });
-  });
-
-  btnCoop.addEventListener('click', () => {
-    initAudio();
-    syncCoopLobbyUI();
-    startOverlay.classList.add('hidden');
-    coopOverlay.classList.remove('hidden');
-    state = 'coop_lobby';
-  });
-
-  btnCoopBack.addEventListener('click', () => {
-    teardownCoop(false);
-    coopOverlay.classList.add('hidden');
-    refreshMainMenu();
-    startOverlay.classList.remove('hidden');
-    state = 'start';
-  });
-
-  btnCoopCreate.addEventListener('click', () => {
-    initAudio();
-    if (typeof window.Peer === 'undefined') {
-      coopStatusText.textContent = '联机组件未加载（请确认已联网后刷新页面）';
-      coopStatusText.style.color = '#fb7185';
-      return;
-    }
-    teardownCoop(false);
-    coop.role = 'host';
-    coop.roomCode = String(Math.floor(1000 + Math.random() * 9000));
-    coopStatusText.textContent = '正在向 P2P 信令节点注册房间...';
-    coopStatusText.style.color = '#9aa3b2';
-    try {
-      const peer = new window.Peer(COOP_PREFIX + coop.roomCode);
-      coop.peer = peer;
-      peer.on('open', () => {
-        coopRoomCodeEl.textContent = coop.roomCode;
-        coopRoomCodeEl.classList.remove('hidden');
-        btnCoopCopy.classList.remove('hidden');
-        btnCoopStart.classList.remove('hidden');
-        btnCoopStart.disabled = true;
-        btnCoopStart.textContent = '等 待 队 友 加 入';
-        coopStatusText.textContent = `房间 ${coop.roomCode} 已创建，请将房间号发给好友`;
-        coopStatusText.style.color = '#f5c451';
-        SFX.upgrade();
-      });
-      peer.on('connection', (conn) => {
-        setupCoopConnection(conn);
-        conn.on('open', () => {
-          coopStatusText.textContent = '队友通道已建立，等待职业同步...';
-        });
-      });
-      peer.on('error', () => {
-        coopStatusText.textContent = '创建房间失败（网络受限或房间号冲突），请重试';
-        coopStatusText.style.color = '#fb7185';
-      });
-    } catch (e) {
-      coopStatusText.textContent = '初始化联机失败，请刷新重试';
-      coopStatusText.style.color = '#fb7185';
-    }
-  });
-
-  btnCoopCopy.addEventListener('click', () => {
-    const code = coop.roomCode;
-    if (!code) return;
-    const done = () => { btnCoopCopy.textContent = '已复制 ✓'; setTimeout(() => { btnCoopCopy.textContent = '复制房间号'; }, 1500); };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code).then(done).catch(() => {
-        const ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done();
-      });
-    } else {
-      const ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done();
-    }
-  });
-
-  btnCoopJoin.addEventListener('click', () => {
-    initAudio();
-    const code = (coopJoinInput.value || '').trim();
-    if (!code) { coopStatusText.textContent = '请先输入 4 位房间号'; coopStatusText.style.color = '#fb7185'; return; }
-    if (typeof window.Peer === 'undefined') {
-      coopStatusText.textContent = '联机组件未加载（请确认已联网后刷新页面）';
-      coopStatusText.style.color = '#fb7185';
-      return;
-    }
-    teardownCoop(false);
-    coop.role = 'guest';
-    coop.roomCode = code;
-    coopStatusText.textContent = `正在连接房间 ${code}...`;
-    coopStatusText.style.color = '#4de2ff';
-    try {
-      const peer = new window.Peer();
-      coop.peer = peer;
-      peer.on('open', () => {
-        const conn = peer.connect(COOP_PREFIX + code, { reliable: true });
-        setupCoopConnection(conn);
-        conn.on('open', () => {
-          coop.connected = true;
-          coopSend({ type: 'hello', classId: coop.myClassId });
-          coopStatusText.textContent = `已加入房间 ${code}！等待房主点击开始...`;
-          coopStatusText.style.color = '#4ade80';
-          SFX.upgrade();
-        });
-      });
-      peer.on('error', () => {
-        coopStatusText.textContent = '连接房间失败，请核对房间号或网络环境';
-        coopStatusText.style.color = '#fb7185';
-      });
-    } catch (e) {
-      coopStatusText.textContent = '加入房间出错，请重试';
-      coopStatusText.style.color = '#fb7185';
-    }
-  });
-
-  btnCoopStart.addEventListener('click', () => {
-    if (coop.role !== 'host' || !coop.connected) return;
-    initAudio();
-    coop.active = true;
-    coop.hostReady = false;
-    coop.guestReady = false;
-    runDifficulty = coop.diff || 'normal';
-    coopOverlay.classList.add('hidden');
-    startOverlay.classList.add('hidden');
-    speedIndex = 0; gameSpeed = 1; syncHUDToggles();
-    resetGame(coop.myClassId);
-    ally = createPlayer(coop.guestClassId);
-    player.x = -70; player.y = 0;
-    ally.x = 70; ally.y = 0;
-    coopSend({ type: 'start_game', hostClassId: coop.myClassId, diff: runDifficulty });
-    if (state !== 'demon_intro') state = 'playing';
-    syncAssassinControls();
-    showBanner('双人联机 · 第 1 波', 1.8);
-    lastTime = performance.now();
-  });
 
   // --- GitHub Pages Auto-Update Check (HTTPS only, safe offline & in local preview) ---
   const btnCheckUpdate = document.getElementById('btnCheckUpdate');
