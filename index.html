@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.0.3.5</title>
+<title>墨锋斩潮 v0.0.3.6</title>
 <style>
   :root {
     --bg: #0b0d12;
@@ -68,7 +68,37 @@
     flex-direction: column;
     gap: 4px;
     min-width: 124px;
-    max-width: 40vw;
+    max-width: 44vw;
+  }
+
+  .hud-cheat-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+    pointer-events: auto;
+  }
+
+  .hud-cheat-bar.hidden {
+    display: none;
+  }
+
+  .hud-cheat-btn {
+    padding: 4px 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(245, 196, 81, 0.55);
+    background: rgba(20, 22, 32, 0.88);
+    color: #f5c451;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+
+  .hud-cheat-btn:active {
+    transform: scale(0.95);
+    background: rgba(245, 196, 81, 0.22);
   }
 
   .bar-row {
@@ -808,6 +838,10 @@
       <span id="regenHud" style="color:#4ade80;margin-left:6px;font-weight:700;">回 0/秒</span>
     </div>
     <div class="skill-strip" id="skillStrip"></div>
+    <div class="hud-cheat-bar hidden" id="hudCheatBar">
+      <button class="hud-cheat-btn" id="btnHudCheatStat">无限加点</button>
+      <button class="hud-cheat-btn" id="btnHudCheatSkill" style="border-color:rgba(77,226,255,0.55);color:#4de2ff;">无限选技能</button>
+    </div>
   </div>
 
   <div class="hud-center">
@@ -851,7 +885,7 @@
   <div class="modal-card">
     <div class="title-seal" id="titleSeal">我</div>
     <h1 class="modal-title" style="margin-bottom:2px;">墨锋斩潮</h1>
-    <div class="version-pill" id="versionPill">v0.0.3.5</div>
+    <div class="version-pill" id="versionPill">v0.0.3.6</div>
     <p class="modal-sub">
       极简水墨动作肉鸽。举盾招架反击、蓄力二连旋斩，杀敌积经验加点，轮番迎战「将」与「王」进阶神兵！
     </p>
@@ -949,7 +983,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本自动更新</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.0.3.5 · 联网自动检测</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.0.3.6 · 联网自动检测</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:7px 12px;">检查更新</button>
       </div>
@@ -966,6 +1000,7 @@
     <div class="upgrade-list" id="upgradeList"></div>
     <div class="btn-row">
       <button class="secondary-btn" id="btnReroll">换 一 批 (1)</button>
+      <button class="primary-btn hidden" id="btnCloseCheatUpgrade" style="font-size:15px;padding:10px 16px;">返 回 战 斗</button>
     </div>
   </div>
 </div>
@@ -1022,25 +1057,27 @@
 
 <!-- Hidden Secret Panel (zero visible hints in UI) -->
 <div class="overlay hidden" id="cheatOverlay">
-  <div class="modal-card" style="border-color:rgba(245,196,81,0.5);">
-    <div class="title-seal" style="width:54px;height:54px;font-size:26px;border-color:#f5c451;color:#f5c451;">秘</div>
-    <h2 class="modal-title" style="font-size:20px;color:#f5c451;">天 道 后 门</h2>
-    <p class="modal-sub" style="margin-bottom:10px;">隐藏秘境已开启</p>
-    <div class="settings-list" style="margin:8px 0 12px;">
+  <div class="modal-card" style="border-color:rgba(245,196,81,0.55);max-width:400px;">
+    <div class="title-seal" style="width:54px;height:54px;font-size:26px;border-color:#f5c451;color:#f5c451;">修</div>
+    <h2 class="modal-title" style="font-size:20px;color:#f5c451;">修 改 器</h2>
+    <p class="modal-sub" style="margin-bottom:12px;">自定义作弊开关，随时生效</p>
+    <div class="settings-list" style="margin:8px 0 16px;">
       <div class="setting-row">
-        <div class="setting-label">无敌金身（不受伤害）</div>
+        <div>
+          <div class="setting-label">1. 无敌</div>
+          <div class="setting-hint">免疫所有敌方攻击与伤害</div>
+        </div>
         <button class="seg-btn" id="cheatGod">关</button>
       </div>
       <div class="setting-row">
-        <div class="setting-label">一击必杀（十倍伤害）</div>
-        <button class="seg-btn" id="cheatOneShot">关</button>
+        <div>
+          <div class="setting-label">2. 左上角作弊界面</div>
+          <div class="setting-hint">开启游戏内无限加点与选技能</div>
+        </div>
+        <button class="seg-btn" id="cheatHudPanel">关</button>
       </div>
     </div>
     <div class="menu-stack">
-      <div class="btn-row">
-        <button class="secondary-btn" id="cheatMaxSkills" style="border-color:rgba(77,226,255,0.45);color:#4de2ff;">全技99级·神兵满阶</button>
-        <button class="secondary-btn" id="cheatSkipWaves" style="border-color:rgba(245,196,81,0.45);color:#f5c451;">跳 +5 波</button>
-      </div>
       <button class="primary-btn" id="btnCloseCheat" style="font-size:15px;padding:10px 16px;">收 起</button>
     </div>
   </div>
@@ -1050,7 +1087,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.0.3.5';
+  const GAME_VERSION = '0.0.3.6';
   const PX_PER_UNIT = 37.7952755906 / 10; // 1 cm = 10 单位 ≈ 37.8 px
   const SAVE_KEY = 'mofeng_zhanchao_save_v10';
   const SETTINGS_KEY = 'mozi_survivor_settings_v4';
@@ -1087,6 +1124,10 @@
   const upgradeHeading = document.getElementById('upgradeHeading');
   const upgradeList = document.getElementById('upgradeList');
   const btnReroll = document.getElementById('btnReroll');
+  const btnCloseCheatUpgrade = document.getElementById('btnCloseCheatUpgrade');
+  const hudCheatBar = document.getElementById('hudCheatBar');
+  const btnHudCheatStat = document.getElementById('btnHudCheatStat');
+  const btnHudCheatSkill = document.getElementById('btnHudCheatSkill');
   const statAllocOverlay = document.getElementById('statAllocOverlay');
   const statAllocHeading = document.getElementById('statAllocHeading');
   const statAllocPoints = document.getElementById('statAllocPoints');
@@ -1127,9 +1168,7 @@
   const btnRestart = document.getElementById('btnRestart');
 
   const cheatGodBtn = document.getElementById('cheatGod');
-  const cheatOneShotBtn = document.getElementById('cheatOneShot');
-  const cheatMaxSkillsBtn = document.getElementById('cheatMaxSkills');
-  const cheatSkipWavesBtn = document.getElementById('cheatSkipWaves');
+  const cheatHudPanelBtn = document.getElementById('cheatHudPanel');
   const btnCloseCheat = document.getElementById('btnCloseCheat');
 
   // --- 4 Distinct Classes & Weapon Tiers (Non-Assassin classes tuned down for tense Waves 1-3, scaling into late-game mowing) ---
@@ -1642,7 +1681,8 @@
   let state = 'start', settingsReturnState = 'start', cheatReturnState = 'start';
   let autoFire = true, animId = null, lastTime = 0;
 
-  const cheats = { god: false, oneShot: false };
+  const cheats = { god: false, hudPanel: false };
+  let cheatModalMode = false;
 
   let player = null;
   let camera = { x: 0, y: 0, shake: 0 };
@@ -1717,7 +1757,7 @@
         fireRate: player.fireRate, atkSpdMult: player.atkSpdMult, defense: player.defense, hpRegen: player.hpRegen,
         bulletCount: player.bulletCount, bulletSpeed: player.bulletSpeed,
         pierce: player.pierce, critChance: player.critChance, critMult: player.critMult,
-        aimAngle: player.aimAngle, bonusStats: { ...player.bonusStats }, skills: { ...player.skills }
+        aimAngle: player.aimAngle, noHealTimer: player.noHealTimer || 0, bonusStats: { ...player.bonusStats }, skills: { ...player.skills }
       }
     });
     updateBestRecord();
@@ -1764,7 +1804,7 @@
       hp: cls.hp, maxHp: cls.hp, shieldHp: 0,
       xp: 0, xpToNext: 120, level: 1, pendingStatPoints: 0,
       moveSpeed: cls.moveSpeed, dmgBase: cls.dmgBase, dmgMult: 1, dmgTakenMult: cls.dmgTakenMult,
-      defense: cls.defense || 0, hpRegen: cls.hpRegen || 0, atkSpdMult: 1,
+      defense: cls.defense || 0, hpRegen: cls.hpRegen || 0, noHealTimer: 0, atkSpdMult: 1,
       bonusStats: { dmg: 0, critRate: 0, critDmg: 0, hp: 0, def: 0, atkSpd: 0, regen: 0 },
       fireRate: cls.fireRate, fireCd: 0, shotCounter: 0, bulletCount: 1,
       bulletSpeed: cls.id === 'mage' ? 360 : 620, pierce: 0,
@@ -1867,11 +1907,10 @@
   }
 
   function getWaveKind(w) {
-    if (w % 12 === 0) return 'demon';
-    const c = w % 6;
+    if (w % 10 === 0) return 'demon';
+    const c = w % 5;
     if (c === 0) return 'boss';
     if (c === 3) return 'miniboss';
-    if (c === 1) return 'elite_normal';
     return 'normal';
   }
 
@@ -1932,7 +1971,7 @@
     }
   }
 
-  // --- Assassin 170-Damage Easter Egg: 【拔刀……】 -> 【斩绝】 ---
+  // --- Assassin 9.1s-Charge Easter Egg: 特写【拔刀……】 -> 全图全景 -> 【斩绝】全图清零 ---
   function startZhanjueEasterEgg() {
     state = 'zhanjue';
     resetAssassinHold();
@@ -1941,21 +1980,24 @@
     const slashes = [];
     for (let i = 0; i < 18; i++) {
       slashes.push({
-        xFrac: 0.12 + Math.random() * 0.76,
-        yFrac: 0.14 + Math.random() * 0.72,
+        xFrac: 0.08 + Math.random() * 0.84,
+        yFrac: 0.10 + Math.random() * 0.80,
         angle: (Math.PI * i) / 9 + (Math.random() - 0.5) * 0.35,
-        len: 420 + Math.random() * 520,
-        delay: 1.75 + i * 0.032,
+        len: 480 + Math.random() * 620,
+        delay: 2.35 + i * 0.032,
         color: i % 3 === 0 ? '#fde047' : (i % 3 === 1 ? '#e11d48' : '#ff7eb6'),
         fired: false
       });
     }
     zhanjueState = {
       timer: 0,
-      duration: 3.95,
+      duration: 4.35,
       charsShown: 0,
+      panStarted: false,
       unleashed: false,
       flashAlpha: 0,
+      startCamX: player.x,
+      startCamY: player.y,
       slashes
     };
     SFX.sheathClick();
@@ -1966,22 +2008,47 @@
     const z = zhanjueState;
     if (!z) { state = 'playing'; return; }
     z.timer += dt;
-    camera.x += (player.x - camera.x) * Math.min(1, dt * 11);
-    camera.y += (player.y - camera.y) * Math.min(1, dt * 11);
-    if (camera.shake > 0) camera.shake = Math.max(0, camera.shake - dt * 16);
-    if (z.flashAlpha > 0) z.flashAlpha = Math.max(0, z.flashAlpha - dt * 3.2);
+    const t = z.timer;
 
-    // Phase 1: 逐字弹出 「拔」「刀」「…」「…」 + 聚气樱雷粒子
-    const charTimes = [0.16, 0.44, 0.72, 0.96];
+    // Camera target transitions:
+    // 0.00-1.65s: close-up on player
+    // 1.65-2.35s: smooth pan to map center (0, 0) while zooming out to full map
+    // 2.35-3.55s: hold full-map panorama during 「斩绝」
+    // 3.55-4.35s: smooth return back to player
+    if (t < 1.65) {
+      camera.x += (player.x - camera.x) * Math.min(1, dt * 11);
+      camera.y += (player.y - camera.y) * Math.min(1, dt * 11);
+      z.startCamX = camera.x;
+      z.startCamY = camera.y;
+    } else if (t < 2.35) {
+      const u = (t - 1.65) / 0.70;
+      const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      camera.x = z.startCamX * (1 - ease);
+      camera.y = z.startCamY * (1 - ease);
+    } else if (t < 3.55) {
+      camera.x = 0;
+      camera.y = 0;
+    } else {
+      const u = Math.min(1, (t - 3.55) / 0.80);
+      const ease = 1 - Math.pow(1 - u, 3);
+      camera.x = player.x * ease;
+      camera.y = player.y * ease;
+    }
+
+    if (camera.shake > 0) camera.shake = Math.max(0, camera.shake - dt * 16);
+    if (z.flashAlpha > 0) z.flashAlpha = Math.max(0, z.flashAlpha - dt * 3.0);
+
+    // Phase 1 (0.00-1.65s): Close-up text 「拔」「刀」「…」「…」 + inward sakura-lightning particles
+    const charTimes = [0.14, 0.40, 0.66, 0.90];
     for (let i = z.charsShown; i < charTimes.length; i++) {
-      if (z.timer >= charTimes[i]) {
+      if (t >= charTimes[i]) {
         z.charsShown = i + 1;
         SFX.sheathClick();
         vfx.push({ type: 'ring', x: player.x, y: player.y, r: 95 - i * 16, maxR: 12, color: i < 2 ? '#fda4af' : '#fde047', life: 0.32, maxLife: 0.32, lineW: 3 });
         addParticles(player.x, player.y, '#ff7eb6', 10, 170, '樱');
       }
     }
-    if (z.timer < 1.70 && Math.random() < 0.65) {
+    if (t < 1.60 && Math.random() < 0.65) {
       const a = Math.random() * Math.PI * 2, dist = 55 + Math.random() * 80;
       particles.push({
         x: player.x + Math.cos(a) * dist, y: player.y + Math.sin(a) * dist,
@@ -1991,42 +2058,49 @@
       });
     }
 
-    // Phase 2: 渐隐结束 -> 1.75s 弹出「斩绝」并秒杀全屏除Boss外所有单位 + 自身血量归1！
-    if (!z.unleashed && z.timer >= 1.75) {
+    // Phase 2 (1.65s): Full-map pullback wind-up SFX
+    if (!z.panStarted && t >= 1.65) {
+      z.panStarted = true;
+      SFX.array();
+      vfx.push({ type: 'ring', x: 0, y: 0, r: ARENA_HALF * 1.15, maxR: 28, color: '#e11d48', life: 0.68, maxLife: 0.68, lineW: 5 });
+    }
+
+    // Phase 3 (2.35s): Full-map view ready -> 「斩绝」 forces ALL enemies on the map to 0 HP + player HP=1 & 3s no-heal!
+    if (!z.unleashed && t >= 2.35) {
       z.unleashed = true;
       z.flashAlpha = 1.0;
       SFX.execute();
       SFX.katanaDraw();
       SFX.thunder();
-      addShake(22);
-      vfx.push({ type: 'ring', x: player.x, y: player.y, r: 12, maxR: 460, color: '#e11d48', life: 0.65, maxLife: 0.65, lineW: 7 });
-      vfx.push({ type: 'ring', x: player.x, y: player.y, r: 18, maxR: 340, color: '#fde047', life: 0.55, maxLife: 0.55, lineW: 5 });
-      addParticles(player.x, player.y, '#e11d48', 36, 360, '绝');
-      addParticles(player.x, player.y, '#fda4af', 32, 320, '樱');
+      addShake(24);
+      vfx.push({ type: 'ring', x: 0, y: 0, r: 24, maxR: ARENA_HALF * 1.35, color: '#e11d48', life: 0.72, maxLife: 0.72, lineW: 8 });
+      vfx.push({ type: 'ring', x: 0, y: 0, r: 30, maxR: ARENA_HALF * 1.05, color: '#fde047', life: 0.62, maxLife: 0.62, lineW: 6 });
+      addParticles(player.x, player.y, '#e11d48', 36, 380, '绝');
+      addParticles(0, 0, '#fda4af', 42, 420, '樱');
 
-      // Kill all non-boss enemies on screen (sparing boss, miniboss, demon)
+      // Force ALL enemy units on the map to 0 HP (including bosses, minibosses, demons)
       for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
         if (e.hp <= 0) continue;
-        if (e.type === 'boss' || e.type === 'miniboss' || e.type === 'demon') continue;
         e.hp = 0;
-        addFloatText(e.x, e.y - 18, '斩绝!', '#e11d48', 18);
-        vfx.push({ type: 'dimLine', x: e.x, y: e.y, angle: (Math.random() - 0.5) * Math.PI, len: 150, color: '#e11d48', life: 0.45, maxLife: 0.45 });
+        addFloatText(e.x, e.y - 18, '斩绝 · 归零!', '#e11d48', 20);
+        vfx.push({ type: 'dimLine', x: e.x, y: e.y, angle: (Math.random() - 0.5) * Math.PI, len: 220, color: '#e11d48', life: 0.55, maxLife: 0.55 });
         onEnemyDeath(e);
         enemies.splice(i, 1);
       }
 
-      // Drop player HP to 1 (with brief invuln after cinematic)
+      // Drop player HP to 1 and block all healing for 3 seconds
       player.hp = 1;
+      player.noHealTimer = 3.0;
       player.invuln = Math.max(player.invuln, 1.6);
-      addFloatText(player.x, player.y - 42, '血祭 · 生命归 1', '#fb7185', 16);
+      addFloatText(player.x, player.y - 42, '血祭 · 生命归 1 (禁疗3秒)', '#fb7185', 16);
       updateHUD();
     }
 
-    // Rapid staggered slash SFX during Phase 2
+    // Rapid staggered slash SFX during Phase 3
     for (let i = 0; i < z.slashes.length; i++) {
       const sl = z.slashes[i];
-      if (!sl.fired && z.timer >= sl.delay) {
+      if (!sl.fired && t >= sl.delay) {
         sl.fired = true;
         if (i % 3 === 0) SFX.slash();
       }
@@ -2044,7 +2118,7 @@
       if (floatTexts[i].life <= 0) floatTexts.splice(i, 1);
     }
 
-    if (z.timer >= z.duration) {
+    if (t >= z.duration) {
       zhanjueState = null;
       state = 'playing';
       syncAssassinControls();
@@ -2181,7 +2255,7 @@
 
   function dealDamage(enemy, rawDmg, kbX = 0, kbY = 0, allowCrit = true, tagColor = null) {
     if (enemy.hp <= 0) return false;
-    const cheatMult = cheats.oneShot ? 10 : 1;
+    const cheatMult = 1;
     const aimCritBonus = (player.skills.aim || 0) * 0.04;
     const sakuraCritBonus = (player.sakuraStacks || 0) * 0.03;
     const musouMult = (player.musouTimer > 0) ? 1.15 : 1;
@@ -2360,13 +2434,12 @@
   function onEnemyDeath(e) {
     kills++;
     if (e.type === 'demon') demonKills = Math.min(3, demonKills + 1);
-    if (e.type === 'boss') {
+    if (e.type === 'boss' || e.type === 'demon') {
       const curRegen = Math.round(player.hpRegen || 0);
-      if (curRegen < 10) {
-        player.hpRegen = curRegen + 1;
-        player.bonusStats.regen = Math.min(10, Math.round(player.bonusStats.regen || 0) + 1);
-        addFloatText(player.x, player.y - 36, `斩王 · 回血 +1/秒 (${player.hpRegen}/秒)`, '#4ade80', 16);
-      }
+      player.hpRegen = curRegen + 1;
+      player.bonusStats.regen = Math.round(player.bonusStats.regen || 0) + 1;
+      const tag = e.type === 'demon' ? '斩魔' : '斩王';
+      addFloatText(player.x, player.y - 36, `${tag} · 回血 +1/秒 (${player.hpRegen}/秒)`, '#4ade80', 16);
     }
     if (waveToSpawn > 0) waveSpawnTimer = Math.min(waveSpawnTimer, 0.08);
     lastKillPos = { x: e.x, y: e.y, color: e.color || '#f5c451', char: e.char || '怪' };
@@ -2467,6 +2540,8 @@
       } else {
         executeAssassinBasicCombo(angle, false, 0);
       }
+    } else if (chargeSec >= 9.1) {
+      startZhanjueEasterEgg();
     } else if (chargeSec < 2.0) {
       executeAssassinPartialDraw(angle, chargeSec);
     } else {
@@ -2631,21 +2706,13 @@
     }
 
     let killedCount = 0;
-    let triggerZhanjue = false;
     for (let j = 0; j < hitTargets.length; j++) {
       const e = hitTargets[j];
       if (e.hp <= 0) continue;
-      lastDealtDmg = 0;
       const died = dealDamage(e, baseFlashDmg * duelMult, Math.cos(angle) * 200, Math.sin(angle) * 200, true, '#fde047');
-      if (lastDealtDmg >= 170) triggerZhanjue = true;
       if (died) killedCount++;
       addParticles(e.x, e.y, '#fde047', 6, 180);
       if (state === 'execute') return;
-    }
-
-    if (triggerZhanjue) {
-      startZhanjueEasterEgg();
-      return;
     }
 
     // 【五斩瞬闪】: 一闪命中>=5个敌方单位后，下一次点按可直接瞬发拔刀一闪（50%+(lv-1)*10%基础一闪伤害）
@@ -2885,7 +2952,7 @@
       const perHit = 2 + Math.floor(lLv / 2);
       const cap = 6 + (lLv - 1) * 3;
       const heal = Math.min(cap, hitCount * perHit);
-      if (heal > 0) {
+      if (heal > 0 && !(player.noHealTimer > 0)) {
         player.hp = Math.min(player.maxHp, player.hp + heal);
         addFloatText(player.x, player.y - 36, `+${heal} 血`, '#4ade80', 13);
       }
@@ -3202,6 +3269,10 @@
       }
       if (player.isSheathed) {
         player.sheathTime += dt; // Unlimited!
+        if (player.sheathTime >= 9.1) {
+          startZhanjueEasterEgg();
+          return;
+        }
         // Assassin charging convergence particles (sakura + lightning aura)
         if (Math.random() < (player.sheathTime >= 2.0 ? 0.72 : 0.42)) {
           const a = Math.random() * Math.PI * 2;
@@ -3365,8 +3436,9 @@
     player.y = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.y + my * player.moveSpeed * spdBoost * dt));
 
     if (player.invuln > 0) player.invuln -= dt;
+    if (player.noHealTimer > 0) player.noHealTimer = Math.max(0, player.noHealTimer - dt);
     if (player.frenzyTimer > 0) player.frenzyTimer -= dt;
-    if (player.hp > 0 && player.hp < player.maxHp && player.hpRegen > 0) {
+    if (player.hp > 0 && player.hp < player.maxHp && player.hpRegen > 0 && !(player.noHealTimer > 0)) {
       player.hp = Math.min(player.maxHp, player.hp + player.hpRegen * dt);
     }
 
@@ -3652,8 +3724,12 @@
       if (d2 < 125 * 125) { const d = Math.sqrt(d2) || 1; dr.x += ((player.x - dr.x) / d) * 290 * dt; dr.y += ((player.y - dr.y) / d) * 290 * dt; }
       if (d2 < (player.r + 14) ** 2) {
         if (dr.type === 'heal') {
-          const gain = Math.round(player.maxHp * 0.2); player.hp = Math.min(player.maxHp, player.hp + gain);
-          addFloatText(player.x, player.y - 20, `+${gain} 血`, '#4ade80', 15); SFX.heal();
+          if (player.noHealTimer > 0) {
+            addFloatText(player.x, player.y - 20, '禁疗中!', '#fb7185', 14);
+          } else {
+            const gain = Math.round(player.maxHp * 0.2); player.hp = Math.min(player.maxHp, player.hp + gain);
+            addFloatText(player.x, player.y - 20, `+${gain} 血`, '#4ade80', 15); SFX.heal();
+          }
         } else if (dr.type === 'frenzy') {
           player.frenzyTimer = 5.5; addFloatText(player.x, player.y - 20, '狂暴增幅!', '#f5c451', 16); SFX.upgrade();
         }
@@ -3822,7 +3898,7 @@
             attacker.freezeTimer = Math.max(attacker.freezeTimer, 0.9);
           }
           // 【盾反回气】: ONLY triggers on Perfect Parry!
-          if (player.skills.wParryHeal > 0) {
+          if (player.skills.wParryHeal > 0 && !(player.noHealTimer > 0)) {
             const heal = 8 + (player.skills.wParryHeal - 1) * 4;
             player.hp = Math.min(player.maxHp, player.hp + heal);
             addFloatText(player.x, player.y - 44, `回气 +${heal} 血`, '#4ade80', 14);
@@ -3927,7 +4003,15 @@
     xpText.textContent = player.pendingStatPoints > 0 ? `Lv.${player.level} (+${player.pendingStatPoints})` : `Lv.${player.level}`;
     classBadge.textContent = cls.char; classBadge.style.color = cls.color; classBadge.style.borderColor = `${cls.color}66`;
     weaponNameEl.textContent = `${cls.weapons[getWeaponVisualTier()]} Lv.${player.weaponTier + 1}`;
-    if (regenHudEl) regenHudEl.textContent = `回 ${Math.round(player.hpRegen || 0)}/秒`;
+    if (regenHudEl) {
+      if (player.noHealTimer > 0) {
+        regenHudEl.textContent = `禁疗 ${player.noHealTimer.toFixed(1)}s`;
+        regenHudEl.style.color = '#fb7185';
+      } else {
+        regenHudEl.textContent = `回 ${Math.round(player.hpRegen || 0)}/秒`;
+        regenHudEl.style.color = '#4ade80';
+      }
+    }
     waveTitle.textContent = `第 ${wave} 波 · ${formatTime(elapsedTime)}`;
     waveSub.textContent = `剩 ${waveToSpawn + spawnTelegraphs.length + enemies.length} 怪 · 斩 ${kills}`;
     skillStrip.innerHTML = Object.entries(player.skills).map(([id, lv]) => {
@@ -3937,17 +4021,20 @@
   }
 
   function renderStatAllocList() {
-    statAllocPoints.textContent = player.pendingStatPoints > 0
-      ? `剩余 ${player.pendingStatPoints} 点属性可分配`
-      : '属性点已全部分配完毕';
+    if (cheatModalMode) {
+      statAllocPoints.textContent = '作弊模式 · 无限属性加点（不消耗点数）';
+    } else {
+      statAllocPoints.textContent = player.pendingStatPoints > 0
+        ? `剩余 ${player.pendingStatPoints} 点属性可分配`
+        : '属性点已全部分配完毕';
+    }
     statAllocList.innerHTML = '';
     STATS.forEach((st) => {
       const blocked = !!(st.assassinBlocked && player.classId === 'assassin');
-      const maxed = !!(st.maxVal && st.id === 'regen' && Math.round(player.bonusStats.regen) >= st.maxVal);
       const row = document.createElement('div');
-      row.className = 'stat-alloc-row' + ((blocked || maxed) ? ' disabled-row' : '');
-      const btnText = blocked ? '刺客无效' : (maxed ? '已满10点' : st.gainText);
-      const disabledAttr = (blocked || maxed || player.pendingStatPoints <= 0) ? 'disabled' : '';
+      row.className = 'stat-alloc-row' + (blocked ? ' disabled-row' : '');
+      const btnText = blocked ? '刺客无效' : st.gainText;
+      const disabledAttr = (blocked || (!cheatModalMode && player.pendingStatPoints <= 0)) ? 'disabled' : '';
       row.innerHTML = `
         <div class="stat-alloc-left">
           <div class="stat-alloc-glyph" style="color:${st.color};border-color:${st.color}55">${st.char}</div>
@@ -3959,22 +4046,27 @@
         <button class="stat-alloc-btn" ${disabledAttr}>${btnText}</button>`;
       const btn = row.querySelector('.stat-alloc-btn');
       btn.addEventListener('click', () => {
-        if (blocked || maxed || player.pendingStatPoints <= 0) return;
+        if (blocked || (!cheatModalMode && player.pendingStatPoints <= 0)) return;
         st.apply(player);
-        player.pendingStatPoints--;
+        if (!cheatModalMode) player.pendingStatPoints--;
         SFX.upgrade();
         updateHUD();
         renderStatAllocList();
       });
       statAllocList.appendChild(row);
     });
-    const hasMoreRewards = rewardQueue.length > 0;
-    btnFinishStatAlloc.textContent = hasMoreRewards
-      ? (player.pendingStatPoints > 0 ? '保留余点 · 下一项奖励' : '继 续 领 取 奖 励')
-      : (player.pendingStatPoints > 0 ? `保留余点 · 进入第 ${wave + 1} 波` : `进 入 第 ${wave + 1} 波`);
+    if (cheatModalMode) {
+      btnFinishStatAlloc.textContent = '返 回 战 斗';
+    } else {
+      const hasMoreRewards = rewardQueue.length > 0;
+      btnFinishStatAlloc.textContent = hasMoreRewards
+        ? (player.pendingStatPoints > 0 ? '保留余点 · 下一项奖励' : '继 续 领 取 奖 励')
+        : (player.pendingStatPoints > 0 ? `保留余点 · 进入第 ${wave + 1} 波` : `进 入 第 ${wave + 1} 波`);
+    }
   }
 
   function openStatAllocModal() {
+    cheatModalMode = false;
     state = 'stat_alloc';
     resetAssassinHold();
     syncAssassinControls();
@@ -3983,9 +4075,29 @@
     statAllocOverlay.classList.remove('hidden');
   }
 
+  function openCheatStatModal() {
+    if (!player || state !== 'playing') return;
+    cheatModalMode = true;
+    state = 'stat_alloc';
+    resetAssassinHold();
+    syncAssassinControls();
+    statAllocHeading.textContent = '作弊界面 · 无限属性加点';
+    renderStatAllocList();
+    statAllocOverlay.classList.remove('hidden');
+  }
+
   function finishStatAlloc() {
     SFX.upgrade();
     statAllocOverlay.classList.add('hidden');
+    if (cheatModalMode) {
+      cheatModalMode = false;
+      state = 'playing';
+      syncAssassinControls();
+      saveCurrentRun();
+      updateHUD();
+      lastTime = performance.now();
+      return;
+    }
     processNextReward();
   }
 
@@ -4040,7 +4152,13 @@
     btn.addEventListener('click', () => {
       player.skills[sk.id] = nextLv;
       if (sk.id === 'wAegis' && nextLv === 1) { player.aegisTimer = 0.1; }
-      finishUpgrade();
+      if (cheatModalMode) {
+        SFX.upgrade();
+        updateHUD();
+        renderCheatSkillList();
+      } else {
+        finishUpgrade();
+      }
     });
     return btn;
   }
@@ -4157,7 +4275,7 @@
   }
 
   function beginWaveRewards() {
-    player.hp = Math.min(player.maxHp, player.hp + 10);
+    if (!(player.noHealTimer > 0)) player.hp = Math.min(player.maxHp, player.hp + 10);
     player.pendingStatPoints = (player.pendingStatPoints || 0) + 1;
     const kind = getWaveKind(wave);
     if (kind === 'demon') {
@@ -4194,6 +4312,7 @@
   }
 
   function openWeaponUpgradeModal() {
+    cheatModalMode = false;
     state = 'upgrade';
     resetAssassinHold();
     syncAssassinControls();
@@ -4202,6 +4321,8 @@
     const canUp = curLv < MAX_WEAPON_LEVEL;
     const nextLv = canUp ? curLv + 1 : MAX_WEAPON_LEVEL;
     upgradeHeading.textContent = `第 ${wave} 波 · 神兵锻造`;
+    btnReroll.classList.remove('hidden');
+    btnCloseCheatUpgrade.classList.add('hidden');
     btnReroll.disabled = true;
     btnReroll.textContent = '神兵专属奖励';
     upgradeList.innerHTML = '';
@@ -4235,12 +4356,73 @@
     updateHUD();
   }
 
+  function renderCheatSkillList() {
+    const cls = CLASSES[player.classId];
+    const allSkills = cls.skillIds.map(id => SKILLS[id]).filter(Boolean);
+    upgradeList.innerHTML = '';
+    const branchOrder = [];
+    const branchMap = {};
+    allSkills.forEach((sk) => {
+      if (sk.branch) {
+        if (!branchMap[sk.branch]) { branchMap[sk.branch] = []; branchOrder.push(sk.branch); }
+        branchMap[sk.branch].push(sk);
+      }
+    });
+    if (branchOrder.length > 0) {
+      upgradeList.className = 'upgrade-branches';
+      const branchColors = { '防御流': '#38bdf8', '攻击流': '#fb923c', '普攻流': '#ff7eb6', '一闪流': '#fde047' };
+      branchOrder.forEach((bName) => {
+        const col = document.createElement('div');
+        col.className = 'upgrade-branch-col';
+        const bCol = branchColors[bName] || '#4de2ff';
+        col.style.borderColor = `${bCol}44`;
+        col.innerHTML = `<div class="upgrade-branch-head" style="color:${bCol}"><span>${bName}</span><span style="font-size:11px;opacity:0.75;">无限点击升级</span></div>`;
+        branchMap[bName].forEach((sk) => col.appendChild(createUpgradeSkillCard(sk, cls)));
+        upgradeList.appendChild(col);
+      });
+    } else {
+      upgradeList.className = 'upgrade-list';
+      allSkills.forEach((sk) => upgradeList.appendChild(createUpgradeSkillCard(sk, cls)));
+    }
+  }
+
+  function openCheatSkillModal() {
+    if (!player || state !== 'playing') return;
+    cheatModalMode = true;
+    state = 'upgrade';
+    resetAssassinHold();
+    syncAssassinControls();
+    upgradeHeading.textContent = '作弊界面 · 无限选技能';
+    btnReroll.classList.add('hidden');
+    btnCloseCheatUpgrade.classList.remove('hidden');
+    SFX.upgrade();
+    renderCheatSkillList();
+    upgradeOverlay.classList.remove('hidden');
+    updateHUD();
+  }
+
+  function closeCheatSkillModal() {
+    SFX.upgrade();
+    cheatModalMode = false;
+    upgradeOverlay.classList.add('hidden');
+    btnReroll.classList.remove('hidden');
+    btnCloseCheatUpgrade.classList.add('hidden');
+    state = 'playing';
+    syncAssassinControls();
+    saveCurrentRun();
+    updateHUD();
+    lastTime = performance.now();
+  }
+
   function openUpgradeModal() {
+    cheatModalMode = false;
     state = 'upgrade';
     resetAssassinHold();
     syncAssassinControls();
     enemyBullets = [];
     saveCurrentRun();
+    btnReroll.classList.remove('hidden');
+    btnCloseCheatUpgrade.classList.add('hidden');
     rerollsLeft = 1; btnReroll.disabled = false; btnReroll.textContent = `换 一 批 (${rerollsLeft})`;
     const extraTag = rewardQueue.includes('skill') ? '（渊魔额外加选）' : '';
     upgradeHeading.textContent = `第 ${wave} 波 · 技能择道${extraTag}`;
@@ -4497,23 +4679,24 @@
     let camZoom = 1;
     if (state === 'zhanjue' && zhanjueState) {
       const t = zhanjueState.timer;
-      if (t < 1.75) {
-        // Smooth ease-out zoom into close-up (1.0x -> 1.95x)
-        const u = Math.min(1, t / 0.55);
+      const fullMapZoom = Math.min(viewW / (ARENA_HALF * 2.08), viewH / (ARENA_HALF * 2.08));
+      if (t < 1.65) {
+        // Phase 1: Smooth ease-out zoom into close-up (1.0x -> 1.95x) for 「拔刀……」
+        const u = Math.min(1, t / 0.45);
         camZoom = 1 + (1 - Math.pow(1 - u, 3)) * 0.95;
-      } else if (t < 2.50) {
-        // Hold dramatic close-up during 「斩绝」 impact
-        camZoom = 1.95;
-      } else if (t < 3.45) {
-        // Sweeping close-up -> panoramic pullback (1.95x -> 0.88x wide shot)
-        const u = (t - 2.50) / 0.95;
+      } else if (t < 2.35) {
+        // Phase 2: Sweeping transition from close-up (1.95x) to full-screen entire map view
+        const u = (t - 1.65) / 0.70;
         const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-        camZoom = 1.95 - ease * 1.07;
+        camZoom = 1.95 + (fullMapZoom - 1.95) * ease;
+      } else if (t < 3.55) {
+        // Phase 3: Hold full-map panoramic view covering entire arena during 「斩绝」
+        camZoom = fullMapZoom;
       } else {
-        // Gently settle from wide panoramic view (0.88x) back to 1.0x gameplay view
-        const u = Math.min(1, (t - 3.45) / 0.50);
+        // Phase 4: Smoothly zoom back from full-map view to 1.0x gameplay view
+        const u = Math.min(1, (t - 3.55) / 0.80);
         const ease = 1 - Math.pow(1 - u, 3);
-        camZoom = 0.88 + ease * 0.12;
+        camZoom = fullMapZoom + (1 - fullMapZoom) * ease;
       }
     }
     ctx.translate(viewW / 2 + sx, viewH / 2 + sy);
@@ -4901,38 +5084,35 @@
     if (state === 'zhanjue' && zhanjueState) {
       const z = zhanjueState;
       const t = z.timer;
-      // Smoothly retract letterbox bars & lift vignette during close-up -> panoramic pullback (2.55s -> 3.85s)
-      const pullback = t < 2.55 ? 0 : Math.min(1, (t - 2.55) / 1.30);
+      // Smoothly retract letterbox bars & lift vignette during final return (3.55s -> 4.30s)
+      const pullback = t < 3.55 ? 0 : Math.min(1, (t - 3.55) / 0.75);
       const retractEase = 1 - Math.pow(1 - pullback, 3);
       const barH = Math.min(72, viewH * 0.115) * (1 - retractEase);
-      // Deep ink-crimson cinematic vignette that lifts as camera pulls back to panorama
       ctx.save();
       const vigAlpha = 1 - retractEase;
       if (vigAlpha > 0.01) {
-        const vig = ctx.createRadialGradient(viewW / 2, viewH / 2, Math.min(viewW, viewH) * 0.14, viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.72);
-        vig.addColorStop(0, t >= 1.75 ? `rgba(225, 29, 72, ${(0.16 * vigAlpha).toFixed(3)})` : `rgba(10, 8, 18, ${(0.10 * vigAlpha).toFixed(3)})`);
-        vig.addColorStop(1, `rgba(3, 2, 8, ${(0.88 * vigAlpha).toFixed(3)})`);
+        const vig = ctx.createRadialGradient(viewW / 2, viewH / 2, Math.min(viewW, viewH) * 0.16, viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.74);
+        vig.addColorStop(0, t >= 2.35 ? `rgba(225, 29, 72, ${(0.16 * vigAlpha).toFixed(3)})` : `rgba(10, 8, 18, ${(0.10 * vigAlpha).toFixed(3)})`);
+        vig.addColorStop(1, `rgba(3, 2, 8, ${(0.86 * vigAlpha).toFixed(3)})`);
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, viewW, viewH);
       }
 
-      // Phase 2: Crimson Eclipse Moon + 18 crisscrossing full-screen ink-gold dimensional slashes!
-      if (t >= 1.75) {
-        const p2 = Math.min(1, (t - 1.75) / 1.35);
-        // Giant crimson eclipse ring behind center
+      // Phase 3 (2.35s+): Full-map Crimson Eclipse Moon + 18 crisscrossing full-screen dimensional slashes!
+      if (t >= 2.35) {
+        const p3 = Math.min(1, (t - 2.35) / 1.35);
         ctx.save();
-        ctx.globalAlpha = Math.max(0, 1 - p2 * 0.85) * 0.65;
+        ctx.globalAlpha = Math.max(0, 1 - p3 * 0.85) * 0.65;
         ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 6; ctx.shadowColor = '#e11d48'; ctx.shadowBlur = 35;
-        ctx.beginPath(); ctx.arc(viewW / 2, viewH / 2, Math.min(viewW, viewH) * (0.22 + p2 * 0.12), 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(viewW / 2, viewH / 2, Math.min(viewW, viewH) * (0.24 + p3 * 0.16), 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
 
-        // Full-screen crisscrossing slashes
         for (let i = 0; i < z.slashes.length; i++) {
           const sl = z.slashes[i];
           if (t < sl.delay) continue;
           const age = t - sl.delay;
-          if (age > 0.85) continue;
-          const a = Math.max(0, 1 - age / 0.85);
+          if (age > 0.90) continue;
+          const a = Math.max(0, 1 - age / 0.90);
           ctx.save();
           ctx.translate(viewW * sl.xFrac, viewH * sl.yFrac);
           ctx.rotate(sl.angle);
@@ -4953,11 +5133,11 @@
       ctx.fillRect(0, 0, viewW, barH);
       ctx.fillRect(0, viewH - barH, viewW, barH);
 
-      // Phase 1 Text: 「拔」「刀」「…」「…」 pop out one by one, then fade out cleanly (1.22s -> 1.72s)
-      if (t < 1.74) {
+      // Phase 1 Text (0.00-1.62s): 「拔」「刀」「…」「…」 during close-up
+      if (t < 1.64) {
         const chars = ['拔', '刀', '…', '…'];
-        const charTimes = [0.16, 0.44, 0.72, 0.96];
-        const fadeOut = t < 1.22 ? 1 : Math.max(0, 1 - (t - 1.22) / 0.50);
+        const charTimes = [0.14, 0.40, 0.66, 0.90];
+        const fadeOut = t < 1.15 ? 1 : Math.max(0, 1 - (t - 1.15) / 0.45);
         const spacing = Math.min(72, viewW * 0.16);
         const startX = viewW / 2 - (spacing * (chars.length - 1)) / 2;
         const textY = viewH * 0.25;
@@ -4979,16 +5159,16 @@
         }
       }
 
-      // Phase 2 Text: 「斩 绝」 slams in with huge crimson-gold calligraphy!
-      if (t >= 1.75) {
-        const p2 = t - 1.75;
-        const slam = Math.min(1, p2 / 0.14);
-        const fade2 = p2 < 0.95 ? 1 : Math.max(0, 1 - (p2 - 0.95) / 0.45);
+      // Phase 3 Text (2.35s+): 「斩 绝」 slams in across the full-map view!
+      if (t >= 2.35) {
+        const p3 = t - 2.35;
+        const slam = Math.min(1, p3 / 0.14);
+        const fade3 = p3 < 0.95 ? 1 : Math.max(0, 1 - (p3 - 0.95) / 0.45);
         const sc = 2.1 - 1.1 * slam;
         ctx.save();
         ctx.translate(viewW / 2, viewH * 0.28);
         ctx.scale(sc, sc);
-        ctx.globalAlpha = fade2;
+        ctx.globalAlpha = fade3;
         ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 10;
         ctx.font = '900 78px "PingFang SC", "Microsoft YaHei", serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -4998,7 +5178,7 @@
         ctx.restore();
       }
 
-      // Blinding impact flash at 1.75s
+      // Blinding impact flash at 2.35s
       if (z.flashAlpha > 0) {
         ctx.fillStyle = `rgba(255, 245, 240, ${z.flashAlpha * 0.85})`;
         ctx.fillRect(0, 0, viewW, viewH);
@@ -5226,8 +5406,11 @@
     }
   }
   function syncCheatUI() {
-    cheatGodBtn.textContent = cheats.god ? '开' : '关'; cheatGodBtn.classList.toggle('active', cheats.god);
-    cheatOneShotBtn.textContent = cheats.oneShot ? '开' : '关'; cheatOneShotBtn.classList.toggle('active', cheats.oneShot);
+    cheatGodBtn.textContent = cheats.god ? '开' : '关';
+    cheatGodBtn.classList.toggle('active', cheats.god);
+    cheatHudPanelBtn.textContent = cheats.hudPanel ? '开' : '关';
+    cheatHudPanelBtn.classList.toggle('active', cheats.hudPanel);
+    if (hudCheatBar) hudCheatBar.classList.toggle('hidden', !cheats.hudPanel);
   }
   function openCheatModal(fromState) {
     cheatReturnState = fromState; syncCheatUI();
@@ -5236,20 +5419,11 @@
   }
   titleSeal.addEventListener('click', () => registerSecretTap('start', titleSeal));
   pauseTitle.addEventListener('click', () => registerSecretTap('pause', null));
-  cheatGodBtn.addEventListener('click', () => { cheats.god = !cheats.god; syncCheatUI(); });
-  cheatOneShotBtn.addEventListener('click', () => { cheats.oneShot = !cheats.oneShot; syncCheatUI(); });
-  cheatMaxSkillsBtn.addEventListener('click', () => {
-    if (!player) resetGame('warrior');
-    const cls = CLASSES[player.classId];
-    cls.skillIds.forEach((id) => { player.skills[id] = 99; });
-    player.weaponTier = MAX_WEAPON_LEVEL - 1; player.hp = player.maxHp;
-    saveCurrentRun(); updateHUD(); SFX.upgrade(); showBanner('全技99级 · 神兵50级圆满');
-  });
-  cheatSkipWavesBtn.addEventListener('click', () => {
-    if (!player) resetGame('warrior');
-    enemies = []; spawnTelegraphs = []; enemyBullets = [];
-    startWave(wave + 5); saveCurrentRun(); updateHUD(); SFX.secret();
-  });
+  cheatGodBtn.addEventListener('click', () => { cheats.god = !cheats.god; syncCheatUI(); SFX.upgrade(); });
+  cheatHudPanelBtn.addEventListener('click', () => { cheats.hudPanel = !cheats.hudPanel; syncCheatUI(); SFX.upgrade(); });
+  btnHudCheatStat.addEventListener('click', () => { initAudio(); openCheatStatModal(); });
+  btnHudCheatSkill.addEventListener('click', () => { initAudio(); openCheatSkillModal(); });
+  btnCloseCheatUpgrade.addEventListener('click', closeCheatSkillModal);
   btnCloseCheat.addEventListener('click', () => {
     cheatOverlay.classList.add('hidden');
     if (cheatReturnState === 'pause') { renderStatsGrid(pauseStats); pauseOverlay.classList.remove('hidden'); }
