@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.0.3.4</title>
+<title>墨锋斩潮 v0.0.3.5</title>
 <style>
   :root {
     --bg: #0b0d12;
@@ -805,6 +805,7 @@
     <div class="weapon-line" id="weaponLine">
       <span class="weapon-badge" id="classBadge">战</span>
       <span id="weaponName">玄铁重剑</span>
+      <span id="regenHud" style="color:#4ade80;margin-left:6px;font-weight:700;">回 0/秒</span>
     </div>
     <div class="skill-strip" id="skillStrip"></div>
   </div>
@@ -850,7 +851,7 @@
   <div class="modal-card">
     <div class="title-seal" id="titleSeal">我</div>
     <h1 class="modal-title" style="margin-bottom:2px;">墨锋斩潮</h1>
-    <div class="version-pill" id="versionPill">v0.0.3.4</div>
+    <div class="version-pill" id="versionPill">v0.0.3.5</div>
     <p class="modal-sub">
       极简水墨动作肉鸽。举盾招架反击、蓄力二连旋斩，杀敌积经验加点，轮番迎战「将」与「王」进阶神兵！
     </p>
@@ -948,7 +949,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本自动更新</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.0.3.4 · 联网自动检测</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.0.3.5 · 联网自动检测</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:7px 12px;">检查更新</button>
       </div>
@@ -1049,7 +1050,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.0.3.4';
+  const GAME_VERSION = '0.0.3.5';
   const PX_PER_UNIT = 37.7952755906 / 10; // 1 cm = 10 单位 ≈ 37.8 px
   const SAVE_KEY = 'mofeng_zhanchao_save_v10';
   const SETTINGS_KEY = 'mozi_survivor_settings_v4';
@@ -1065,6 +1066,7 @@
   const xpText = document.getElementById('xpText');
   const classBadge = document.getElementById('classBadge');
   const weaponNameEl = document.getElementById('weaponName');
+  const regenHudEl = document.getElementById('regenHud');
   const skillStrip = document.getElementById('skillStrip');
   const waveTitle = document.getElementById('waveTitle');
   const waveSub = document.getElementById('waveSub');
@@ -1371,16 +1373,7 @@
       getVal: (p) => p.classId === 'assassin' ? '刺客不吃攻速' : `+${p.bonusStats.atkSpd}%`,
       apply: (p) => { if (p.classId !== 'assassin') { p.bonusStats.atkSpd += 15; p.atkSpdMult = Math.min(4.0, +(p.atkSpdMult + 0.15).toFixed(4)); } }
     },
-    {
-      id: 'regen', char: '回', name: '每秒回复', gainText: '+2/秒', color: '#4ade80', maxVal: 10,
-      getVal: (p) => `+${Math.round(p.bonusStats.regen)}/10秒`,
-      apply: (p) => {
-        const cur = Math.round(p.bonusStats.regen);
-        const add = Math.max(0, Math.min(2, 10 - cur));
-        p.bonusStats.regen = cur + add;
-        p.hpRegen = Math.min(10, p.hpRegen + add);
-      }
-    },
+
     {
       id: 'critRate', char: '暴', name: '暴击率', gainText: '+5%', color: '#fb7185',
       getVal: (p) => `+${p.bonusStats.critRate}%`,
@@ -1959,7 +1952,7 @@
     }
     zhanjueState = {
       timer: 0,
-      duration: 3.15,
+      duration: 3.95,
       charsShown: 0,
       unleashed: false,
       flashAlpha: 0,
@@ -2367,6 +2360,14 @@
   function onEnemyDeath(e) {
     kills++;
     if (e.type === 'demon') demonKills = Math.min(3, demonKills + 1);
+    if (e.type === 'boss') {
+      const curRegen = Math.round(player.hpRegen || 0);
+      if (curRegen < 10) {
+        player.hpRegen = curRegen + 1;
+        player.bonusStats.regen = Math.min(10, Math.round(player.bonusStats.regen || 0) + 1);
+        addFloatText(player.x, player.y - 36, `斩王 · 回血 +1/秒 (${player.hpRegen}/秒)`, '#4ade80', 16);
+      }
+    }
     if (waveToSpawn > 0) waveSpawnTimer = Math.min(waveSpawnTimer, 0.08);
     lastKillPos = { x: e.x, y: e.y, color: e.color || '#f5c451', char: e.char || '怪' };
     grantXP(e.xp || 14);
@@ -3926,6 +3927,7 @@
     xpText.textContent = player.pendingStatPoints > 0 ? `Lv.${player.level} (+${player.pendingStatPoints})` : `Lv.${player.level}`;
     classBadge.textContent = cls.char; classBadge.style.color = cls.color; classBadge.style.borderColor = `${cls.color}66`;
     weaponNameEl.textContent = `${cls.weapons[getWeaponVisualTier()]} Lv.${player.weaponTier + 1}`;
+    if (regenHudEl) regenHudEl.textContent = `回 ${Math.round(player.hpRegen || 0)}/秒`;
     waveTitle.textContent = `第 ${wave} 波 · ${formatTime(elapsedTime)}`;
     waveSub.textContent = `剩 ${waveToSpawn + spawnTelegraphs.length + enemies.length} 怪 · 斩 ${kills}`;
     skillStrip.innerHTML = Object.entries(player.skills).map(([id, lv]) => {
@@ -4495,9 +4497,24 @@
     let camZoom = 1;
     if (state === 'zhanjue' && zhanjueState) {
       const t = zhanjueState.timer;
-      if (t < 1.75) camZoom = 1 + Math.min(1, t / 0.55) * 0.92;
-      else if (t < 2.55) camZoom = 1.92 - ((t - 1.75) / 0.80) * 0.52;
-      else camZoom = 1.40 - ((t - 2.55) / 0.60) * 0.40;
+      if (t < 1.75) {
+        // Smooth ease-out zoom into close-up (1.0x -> 1.95x)
+        const u = Math.min(1, t / 0.55);
+        camZoom = 1 + (1 - Math.pow(1 - u, 3)) * 0.95;
+      } else if (t < 2.50) {
+        // Hold dramatic close-up during 「斩绝」 impact
+        camZoom = 1.95;
+      } else if (t < 3.45) {
+        // Sweeping close-up -> panoramic pullback (1.95x -> 0.88x wide shot)
+        const u = (t - 2.50) / 0.95;
+        const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        camZoom = 1.95 - ease * 1.07;
+      } else {
+        // Gently settle from wide panoramic view (0.88x) back to 1.0x gameplay view
+        const u = Math.min(1, (t - 3.45) / 0.50);
+        const ease = 1 - Math.pow(1 - u, 3);
+        camZoom = 0.88 + ease * 0.12;
+      }
     }
     ctx.translate(viewW / 2 + sx, viewH / 2 + sy);
     if (camZoom !== 1) ctx.scale(camZoom, camZoom);
@@ -4884,14 +4901,20 @@
     if (state === 'zhanjue' && zhanjueState) {
       const z = zhanjueState;
       const t = z.timer;
-      const barH = Math.min(72, viewH * 0.115);
-      // Deep ink-crimson cinematic vignette
+      // Smoothly retract letterbox bars & lift vignette during close-up -> panoramic pullback (2.55s -> 3.85s)
+      const pullback = t < 2.55 ? 0 : Math.min(1, (t - 2.55) / 1.30);
+      const retractEase = 1 - Math.pow(1 - pullback, 3);
+      const barH = Math.min(72, viewH * 0.115) * (1 - retractEase);
+      // Deep ink-crimson cinematic vignette that lifts as camera pulls back to panorama
       ctx.save();
-      const vig = ctx.createRadialGradient(viewW / 2, viewH / 2, Math.min(viewW, viewH) * 0.14, viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.72);
-      vig.addColorStop(0, t >= 1.75 ? 'rgba(225, 29, 72, 0.16)' : 'rgba(10, 8, 18, 0.10)');
-      vig.addColorStop(1, 'rgba(3, 2, 8, 0.88)');
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, viewW, viewH);
+      const vigAlpha = 1 - retractEase;
+      if (vigAlpha > 0.01) {
+        const vig = ctx.createRadialGradient(viewW / 2, viewH / 2, Math.min(viewW, viewH) * 0.14, viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.72);
+        vig.addColorStop(0, t >= 1.75 ? `rgba(225, 29, 72, ${(0.16 * vigAlpha).toFixed(3)})` : `rgba(10, 8, 18, ${(0.10 * vigAlpha).toFixed(3)})`);
+        vig.addColorStop(1, `rgba(3, 2, 8, ${(0.88 * vigAlpha).toFixed(3)})`);
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, viewW, viewH);
+      }
 
       // Phase 2: Crimson Eclipse Moon + 18 crisscrossing full-screen ink-gold dimensional slashes!
       if (t >= 1.75) {
