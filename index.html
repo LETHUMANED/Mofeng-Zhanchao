@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.0.4.6</title>
+<title>墨锋斩潮 v0.0.4.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -887,7 +887,7 @@
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
 
-  /* === v0.0.4.6 UI Overhaul: Dedicated Main Menu Screen, Refined HUD & Tutorial === */
+  /* === v0.0.4.7 UI Overhaul: Dedicated Main Menu Screen, Refined HUD & Tutorial === */
   .main-menu-screen {
     position: fixed;
     inset: 0;
@@ -1157,7 +1157,7 @@
     font-weight: 700;
     font-size: 11.5px;
   }
-  /* === v0.0.4.6 Experimental Jianghu Ink-Wash Overhaul === */
+  /* === v0.0.4.7 Experimental Jianghu Ink-Wash Overhaul === */
   :root {
     --font-jianghu: "Ma Shan Zheng", "STXingkai", "Xingkai SC", "KaiTi", "STKaiti", "FangSong", "Noto Serif SC", serif;
     --ink-dark: #161310;
@@ -1174,7 +1174,7 @@
     background: var(--paper-bg);
   }
 
-  /* === v0.0.4.6 Jianghu Ink-Wash Scroll Main Menu Overhaul === */
+  /* === v0.0.4.7 Jianghu Ink-Wash Scroll Main Menu Overhaul === */
   @keyframes mistDriftA {
     0% { transform: translateX(-3%) translateY(0); opacity: 0.42; }
     50% { transform: translateX(3%) translateY(-4px); opacity: 0.62; }
@@ -1670,6 +1670,102 @@
     line-height: 1.6;
     color: rgba(244, 234, 213, 0.90);
   }
+
+  /* === v0.0.4.7 Top-of-Screen Boss HP Bar (Jianghu Ink-Wash Style) === */
+  .boss-hud-bar {
+    position: fixed;
+    top: max(68px, env(safe-area-inset-top) + 60px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(520px, 84vw);
+    z-index: 16;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px 14px 10px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(22, 18, 15, 0.88) 0%, rgba(15, 12, 10, 0.80) 100%);
+    border: 1px solid rgba(245, 222, 179, 0.34);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 248, 225, 0.14);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .boss-hud-bar.hidden {
+    display: none !important;
+  }
+  .boss-hud-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .boss-hud-name {
+    font-size: clamp(16px, 3.6vw, 20px);
+    font-weight: 400;
+    letter-spacing: 3px;
+    color: #fef3c7;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    white-space: nowrap;
+  }
+  .boss-hud-hp-num {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: rgba(254, 243, 199, 0.88);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .boss-hud-track {
+    position: relative;
+    width: 100%;
+    height: 13px;
+    border-radius: 7px;
+    background: rgba(10, 8, 7, 0.92);
+    border: 1px solid rgba(245, 196, 81, 0.32);
+    overflow: hidden;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.72);
+  }
+  .boss-hud-trail {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 100%;
+    background: linear-gradient(90deg, rgba(254, 240, 138, 0.78), rgba(251, 191, 36, 0.65));
+    border-radius: 6px;
+    transition: width 0.35s ease-out;
+  }
+  .boss-hud-fill {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #991b1b 0%, #dc2626 55%, #f87171 100%);
+    box-shadow: 0 0 12px rgba(220, 38, 38, 0.55);
+    transition: width 0.08s linear;
+  }
+  .boss-hud-bar.tier-miniboss .boss-hud-name { color: #fdba74; }
+  .boss-hud-bar.tier-miniboss .boss-hud-fill {
+    background: linear-gradient(90deg, #9a3412 0%, #ea580c 55%, #fb923c 100%);
+    box-shadow: 0 0 12px rgba(234, 88, 12, 0.55);
+  }
+  .boss-hud-bar.tier-boss .boss-hud-name { color: #fde047; }
+  .boss-hud-bar.tier-boss .boss-hud-fill {
+    background: linear-gradient(90deg, #92400e 0%, #d97706 55%, #f5c451 100%);
+    box-shadow: 0 0 12px rgba(245, 196, 81, 0.55);
+  }
+  .boss-hud-bar.tier-demon .boss-hud-name { color: #fda4af; }
+  .boss-hud-bar.tier-demon .boss-hud-fill {
+    background: linear-gradient(90deg, #7f1d1d 0%, #be123c 55%, #f43f5e 100%);
+    box-shadow: 0 0 14px rgba(225, 29, 72, 0.65);
+  }
+  @media (max-width: 600px) {
+    .boss-hud-bar {
+      top: max(84px, env(safe-area-inset-top) + 74px);
+      width: 90vw;
+      padding: 6px 11px 8px;
+    }
+    .boss-hud-track { height: 11px; }
+  }
+
 </style>
 </head>
 <body>
@@ -1709,6 +1805,18 @@
   </div>
 </div>
 
+<!-- Top-of-Screen Boss HP Bar (Original In-World Boss HP Bar Preserved) -->
+<div class="boss-hud-bar hidden" id="bossHudBar" aria-live="polite">
+  <div class="boss-hud-header">
+    <div class="boss-hud-name" id="bossHudName">悍将 · 将</div>
+    <div class="boss-hud-hp-num" id="bossHudHpNum">0 / 0</div>
+  </div>
+  <div class="boss-hud-track">
+    <div class="boss-hud-trail" id="bossHudTrail" style="width:100%"></div>
+    <div class="boss-hud-fill" id="bossHudFill" style="width:100%"></div>
+  </div>
+</div>
+
 <!-- Assassin Single Bottom-Right Button -->
 <div class="assassin-controls hidden" id="assassinControls">
   <button class="iaido-single-btn" id="btnAssassinAtk">
@@ -1731,7 +1839,7 @@
 
 <div id="waveBanner">第 1 波</div>
 
-<!-- Dedicated Full-Screen Main Menu (v0.0.4.6 Jianghu Ink-Wash Scroll) -->
+<!-- Dedicated Full-Screen Main Menu (v0.0.4.7 Jianghu Ink-Wash Scroll) -->
 <div class="main-menu-screen" id="startOverlay">
   <!-- Atmospheric Ink-Wash Scenery -->
   <div class="menu-scenery" aria-hidden="true">
@@ -1821,7 +1929,7 @@
 
   <div class="menu-footer">
     <div class="record-line" id="recordLine" style="margin-top:0;"></div>
-    <div class="version-pill" id="versionPill">v0.0.4.6</div>
+    <div class="version-pill" id="versionPill">v0.0.4.7</div>
   </div>
 </div>
 
@@ -1965,7 +2073,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本自动更新</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.0.4.6 · 联网自动检测</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.0.4.7 · 联网自动检测</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:7px 12px;">检查更新</button>
       </div>
@@ -2124,7 +2232,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.0.4.6';
+  const GAME_VERSION = '0.0.4.7';
   const PX_PER_UNIT = 37.7952755906 / 10; // 1 cm = 10 单位 ≈ 37.8 px
   const SAVE_KEY = 'mofeng_zhanchao_save_v10';
   const SETTINGS_KEY = 'mozi_survivor_settings_v4';
@@ -2144,6 +2252,11 @@
   const regenHudEl = document.getElementById('regenHud');
   const skillStrip = document.getElementById('skillStrip');
   const waveTitle = document.getElementById('waveTitle');
+  const bossHudBar = document.getElementById('bossHudBar');
+  const bossHudName = document.getElementById('bossHudName');
+  const bossHudHpNum = document.getElementById('bossHudHpNum');
+  const bossHudFill = document.getElementById('bossHudFill');
+  const bossHudTrail = document.getElementById('bossHudTrail');
   const waveSub = document.getElementById('waveSub');
   const waveBanner = document.getElementById('waveBanner');
 
@@ -3396,22 +3509,24 @@
 
   function materializeEnemy(ex, ey, type) {
     const diffHp = runDifficulty === 'easy' ? 0.85 : (runDifficulty === 'hard' ? 1.25 : 1);
+    const isBossType = (type === 'miniboss' || type === 'boss' || type === 'demon');
     const waveHpScale = (1 + (wave - 1) * 0.44) * diffHp;
-    const waveDmgScale = 1 + (wave - 1) * 0.08;
+    const bossWaveHpScale = (1 + (wave - 1) * 0.36) * diffHp; // v0.0.4.2 Boss HP scaling
+    const waveDmgScale = isBossType ? 1 : (1 + (wave - 1) * 0.08); // v0.0.4.2 Boss damage scaling (1x)
     const speedBonus = Math.min(28, (wave - 1) * 2.5);
     const defs = {
-      basic:    { char: '怪', r: 15, hp: 14 * waveHpScale, spd: 80 + speedBonus,        dmg: 6,  color: '#ff5263', kb: 0.90, xp: 16 },
-      fast:     { char: '疾', r: 12, hp: 12 * waveHpScale, spd: 90 + speedBonus * 1.1,  dmg: 7,  color: '#ff9f43', kb: 1.10, xp: 18, specialCd: 2.4 },
-      archer:   { char: '弓', r: 15, hp: 10 * waveHpScale, spd: 70 + speedBonus * 0.7,  dmg: 9,  color: '#38bdf8', kb: 0.92, xp: 20, specialCd: 2.1 },
-      bomber:   { char: '爆', r: 14, hp: 19 * waveHpScale, spd: 85 + speedBonus * 0.9,  dmg: 12, color: '#fb7185', kb: 1.02, xp: 20, fuse: -1 },
-      tank:     { char: '巨', r: 21, hp: 25 * waveHpScale, spd: 65 + speedBonus * 0.6,  dmg: 15, color: '#a78bfa', kb: 0.30, xp: 32, specialCd: 3.0 },
-      caster:   { char: '术', r: 15, hp: 15 * waveHpScale, spd: 70 + speedBonus * 0.6,  dmg: 12, color: '#e879f9', kb: 0.88, xp: 24, specialCd: 2.9 },
-      miniboss: { char: '将', r: 25, hp: 72 * waveHpScale, spd: 80 + speedBonus * 0.7,  dmg: 28, color: '#fb923c', kb: 0.22, xp: 68, specialCd: 2.4, phaseStep: 0 },
-      boss:     { char: '王', r: 32, hp: 96 * waveHpScale, spd: 80 + speedBonus * 0.7,  dmg: 38, color: '#f5c451', kb: 0.12, xp: 130, specialCd: 2.1, phaseStep: 0 },
-      demon:    { char: '魔', r: 34, hp: 145 * waveHpScale, spd: 80 + speedBonus * 0.75, dmg: 45, color: '#e11d48', kb: 0.08, xp: 220, specialCd: 1.8, phaseStep: 0 }
+      basic:    { char: '怪', r: 15, hp: 14 * waveHpScale,      spd: 80 + speedBonus,       dmg: 6,  color: '#ff5263', kb: 0.90, xp: 16 },
+      fast:     { char: '疾', r: 12, hp: 12 * waveHpScale,      spd: 90 + speedBonus * 1.1, dmg: 7,  color: '#ff9f43', kb: 1.10, xp: 18, specialCd: 2.4 },
+      archer:   { char: '弓', r: 15, hp: 10 * waveHpScale,      spd: 70 + speedBonus * 0.7, dmg: 9,  color: '#38bdf8', kb: 0.92, xp: 20, specialCd: 2.1 },
+      bomber:   { char: '爆', r: 14, hp: 19 * waveHpScale,      spd: 85 + speedBonus * 0.9, dmg: 12, color: '#fb7185', kb: 1.02, xp: 20, fuse: -1 },
+      tank:     { char: '巨', r: 21, hp: 25 * waveHpScale,      spd: 65 + speedBonus * 0.6, dmg: 15, color: '#a78bfa', kb: 0.30, xp: 32, specialCd: 3.0 },
+      caster:   { char: '术', r: 15, hp: 15 * waveHpScale,      spd: 70 + speedBonus * 0.6, dmg: 12, color: '#e879f9', kb: 0.88, xp: 24, specialCd: 2.9 },
+      miniboss: { char: '将', r: 25, hp: 60 * bossWaveHpScale,  spd: 80,                    dmg: 25, color: '#fb923c', kb: 0.22, xp: 58,  specialCd: 2.5,  phaseStep: 0 },
+      boss:     { char: '王', r: 32, hp: 80 * bossWaveHpScale,  spd: 80,                    dmg: 35, color: '#f5c451', kb: 0.12, xp: 115, specialCd: 2.2,  phaseStep: 0 },
+      demon:    { char: '魔', r: 34, hp: 120 * bossWaveHpScale, spd: 80,                    dmg: 40, color: '#e11d48', kb: 0.08, xp: 200, specialCd: 1.85, phaseStep: 0 }
     };
     const d = defs[type];
-    const coopBossHpMult = (coop.active && (type === 'miniboss' || type === 'boss' || type === 'demon')) ? 2 : 1;
+    const coopBossHpMult = (coop.active && isBossType) ? 2 : 1;
     const finalHp = Math.round(d.hp * coopBossHpMult);
     enemies.push({
       uid: nextEnemyUid++,
@@ -6276,7 +6391,41 @@
     ctx.restore();
   }
 
+  function updateBossHudBar() {
+    if (!bossHudBar) return;
+    const inBattle = (state === 'playing' || state === 'execute' || state === 'bossIntro' || state === 'paused' || state === 'upgrade' || state === 'statAlloc');
+    if (!inBattle || !enemies || enemies.length === 0) {
+      bossHudBar.classList.add('hidden');
+      return;
+    }
+    let activeBoss = null;
+    const prio = { demon: 3, boss: 2, miniboss: 1 };
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i];
+      if (!e || e.hp <= 0) continue;
+      const p = prio[e.type] || 0;
+      if (p > 0 && (!activeBoss || p > (prio[activeBoss.type] || 0))) {
+        activeBoss = e;
+      }
+    }
+    if (!activeBoss) {
+      bossHudBar.classList.add('hidden');
+      return;
+    }
+    const labels = { miniboss: '破阵悍将 · 将', boss: '镇岳妖王 · 王', demon: '深渊魔尊 · 魔' };
+    const maxHp = Math.max(1, activeBoss.maxHp || 1);
+    const curHp = Math.max(0, activeBoss.hp);
+    const pct = Math.max(0, Math.min(100, (curHp / maxHp) * 100)).toFixed(2) + '%';
+    bossHudBar.classList.remove('hidden', 'tier-miniboss', 'tier-boss', 'tier-demon');
+    bossHudBar.classList.add('tier-' + activeBoss.type);
+    bossHudName.textContent = labels[activeBoss.type] || activeBoss.char;
+    bossHudHpNum.textContent = `${Math.ceil(curHp)} / ${Math.ceil(maxHp)}`;
+    bossHudFill.style.width = pct;
+    bossHudTrail.style.width = pct;
+  }
+
   function render() {
+    updateBossHudBar();
     ctx.fillStyle = '#d6ccb6'; ctx.fillRect(0, 0, viewW, viewH);
     if (!player) return;
 
