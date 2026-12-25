@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.0.4</title>
+<title>墨锋斩潮 v0.0.4.1</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <style>
   :root {
@@ -953,7 +953,7 @@
   <div class="modal-card">
     <div class="title-seal" id="titleSeal">我</div>
     <h1 class="modal-title" style="margin-bottom:2px;">墨锋斩潮</h1>
-    <div class="version-pill" id="versionPill">v0.0.4</div>
+    <div class="version-pill" id="versionPill">v0.0.4.1</div>
     <p class="modal-sub">
       极简水墨动作肉鸽。举盾招架反击、蓄力二连旋斩，杀敌积经验加点，轮番迎战「将」与「王」进阶神兵！
     </p>
@@ -1052,7 +1052,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本自动更新</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.0.4 · 联网自动检测</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.0.4.1 · 联网自动检测</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:7px 12px;">检查更新</button>
       </div>
@@ -1213,7 +1213,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.0.4';
+  const GAME_VERSION = '0.0.4.1';
   const PX_PER_UNIT = 37.7952755906 / 10; // 1 cm = 10 单位 ≈ 37.8 px
   const SAVE_KEY = 'mofeng_zhanchao_save_v10';
   const SETTINGS_KEY = 'mozi_survivor_settings_v4';
@@ -1420,7 +1420,7 @@
     },
     wChargeLunge: {
       id: 'wChargeLunge', char: '进', name: '蓄势突进', color: '#f97316', maxLv: Infinity, branch: '攻击流',
-      desc: (lv) => `释放 180° 蓄力劈砍前向瞄准方向突进 ${10 + (lv - 1) * 3} 单位，且本次暴击率 +${10 + lv * 4}%`
+      desc: (lv) => `释放 180° 蓄力劈砍前向移动方向突进 ${10 + (lv - 1) * 3} 单位（劈砍仍朝瞄准方向），且本次暴击率 +${10 + lv * 4}%`
     },
     wSpinLeech: {
       id: 'wSpinLeech', char: '嗜', name: '嗜血狂斩', color: '#f43f5e', maxLv: Infinity, branch: '攻击流',
@@ -1875,6 +1875,8 @@
   let warriorDefHold = false;
   const warriorDefDrag = { pointerId: null, originX: 0, originY: 0, active: false };
   const warriorAtkDrag = { pointerId: null, originX: 0, originY: 0, active: false };
+  const assassinAtkDrag = { pointerId: null, originX: 0, originY: 0, active: false };
+  let moveInputAngle = null;
 
   const keys = {};
   const mouse = { x: 0, y: 0, down: false };
@@ -2003,6 +2005,9 @@
     btnWarriorDef.classList.remove('dragging');
     btnWarriorDef.style.transform = '';
     btnWarriorAtk.style.transform = '';
+    assassinAtkDrag.pointerId = null;
+    assassinAtkDrag.active = false;
+    btnAssassinAtk.style.transform = '';
     if (player) {
       player.isWarriorCharging = false;
       player.warriorChargeTime = 0;
@@ -2134,11 +2139,17 @@
   }
 
   // --- Assassin 9.1s-Charge Easter Egg: 特写【拔刀……】 -> 全图全景 -> 【斩绝】全图清零 ---
-  function startZhanjueEasterEgg() {
+  function startZhanjueEasterEgg(casterIsAlly = false, fromNet = false, netX = null, netY = null) {
     state = 'zhanjue';
     resetAssassinHold();
     syncAssassinControls();
     enemyBullets = [];
+    const caster = (casterIsAlly && ally) ? ally : player;
+    const cx = (netX !== null && netX !== undefined) ? netX : (caster ? caster.x : 0);
+    const cy = (netY !== null && netY !== undefined) ? netY : (caster ? caster.y : 0);
+    if (coop.active && coop.role === 'host' && !fromNet) {
+      coopSend({ type: 'zhanjue_start', casterRole: casterIsAlly ? 'guest' : 'host', x: Math.round(cx), y: Math.round(cy) });
+    }
     const slashes = [];
     for (let i = 0; i < 18; i++) {
       slashes.push({
@@ -2158,8 +2169,11 @@
       panStarted: false,
       unleashed: false,
       flashAlpha: 0,
-      startCamX: player.x,
-      startCamY: player.y,
+      casterIsAlly: !!casterIsAlly,
+      casterX: cx,
+      casterY: cy,
+      startCamX: cx,
+      startCamY: cy,
       slashes
     };
     SFX.sheathClick();
@@ -2177,9 +2191,12 @@
     // 1.65-2.35s: smooth pan to map center (0, 0) while zooming out to full map
     // 2.35-3.55s: hold full-map panorama during 「斩绝」
     // 3.55-4.35s: smooth return back to player
+    const focusX = (z.casterX !== undefined) ? z.casterX : player.x;
+    const focusY = (z.casterY !== undefined) ? z.casterY : player.y;
+    const retTarget = (coop.active && player.downed && ally && !ally.downed) ? ally : player;
     if (t < 1.65) {
-      camera.x += (player.x - camera.x) * Math.min(1, dt * 11);
-      camera.y += (player.y - camera.y) * Math.min(1, dt * 11);
+      camera.x += (focusX - camera.x) * Math.min(1, dt * 11);
+      camera.y += (focusY - camera.y) * Math.min(1, dt * 11);
       z.startCamX = camera.x;
       z.startCamY = camera.y;
     } else if (t < 2.35) {
@@ -2193,8 +2210,8 @@
     } else {
       const u = Math.min(1, (t - 3.55) / 0.80);
       const ease = 1 - Math.pow(1 - u, 3);
-      camera.x = player.x * ease;
-      camera.y = player.y * ease;
+      camera.x = retTarget.x * ease;
+      camera.y = retTarget.y * ease;
     }
 
     if (camera.shake > 0) camera.shake = Math.max(0, camera.shake - dt * 16);
@@ -2240,22 +2257,26 @@
       addParticles(player.x, player.y, '#e11d48', 36, 380, '绝');
       addParticles(0, 0, '#fda4af', 42, 420, '樱');
 
-      // Force ALL enemy units on the map to 0 HP (including bosses, minibosses, demons)
+      const isGuestClient = coop.active && coop.role === 'guest';
+      // Force ALL enemy units on the map to 0 HP (Host/solo authoritative; Guest plays visual wipe)
       for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
         if (e.hp <= 0) continue;
         e.hp = 0;
         addFloatText(e.x, e.y - 18, '斩绝 · 归零!', '#e11d48', 20);
         vfx.push({ type: 'dimLine', x: e.x, y: e.y, angle: (Math.random() - 0.5) * Math.PI, len: 220, color: '#e11d48', life: 0.55, maxLife: 0.55 });
-        onEnemyDeath(e);
+        if (!isGuestClient) onEnemyDeath(e);
         enemies.splice(i, 1);
       }
 
-      // Drop player HP to 1 and block all healing for 3 seconds
-      player.hp = 1;
-      player.noHealTimer = 3.0;
-      player.invuln = Math.max(player.invuln, 1.6);
-      addFloatText(player.x, player.y - 42, '血祭 · 生命归 1 (禁疗3秒)', '#fb7185', 16);
+      // Drop the caster's HP to 1 and block all healing for 3 seconds
+      const caster = (z.casterIsAlly && ally) ? ally : player;
+      if (caster) {
+        caster.hp = 1;
+        caster.noHealTimer = 3.0;
+        caster.invuln = Math.max(caster.invuln || 0, 1.6);
+        addFloatText(caster.x, caster.y - 42, '血祭 · 生命归 1 (禁疗3秒)', '#fb7185', 16);
+      }
       updateHUD();
     }
 
@@ -2689,7 +2710,7 @@
 
   // --- Assassin Single-Button Rework: Tap = 普攻流 Combo, Hold = Unlimited Sheath -> 2s+ 一闪流 Flash ---
   function startAssassinPress() {
-    if (!player || player.classId !== 'assassin' || state !== 'playing') return;
+    if (!player || player.downed || player.classId !== 'assassin' || state !== 'playing') return;
     initAudio();
     assassinHold = true;
     assassinHoldTime = 0;
@@ -2704,7 +2725,12 @@
     const chargeSec = player.sheathTime;
     resetAssassinHold();
     if (coop.active && coop.role === 'guest') {
-      coopSend({ type: 'input', aimAngle: +player.aimAngle.toFixed(2), atkTap: !wasSheathed, chargeRelease: wasSheathed, chargeSec: +chargeSec.toFixed(2) });
+      if (player.downed) return;
+      if (wasSheathed && chargeSec >= 9.1) {
+        coopSend({ type: 'zhanjue_req' });
+      } else {
+        coopSend({ type: 'input', aimAngle: +player.aimAngle.toFixed(2), atkTap: !wasSheathed, chargeRelease: wasSheathed, chargeSec: +chargeSec.toFixed(2) });
+      }
       return;
     }
 
@@ -2954,7 +2980,7 @@
 
   // --- Warrior Controls: Auto-Aim Basic Cleave / 1s Charge 2-Spin + Draggable Shield Defense ---
   function startWarriorAtkPress() {
-    if (!player || player.classId !== 'warrior' || state !== 'playing') return;
+    if (!player || player.downed || player.classId !== 'warrior' || state !== 'playing') return;
     initAudio();
     // 【盾击连刺】: allow basic attack while blocking (no charge, fixed 0.5s interval)
     if (player.isBlocking) {
@@ -2982,6 +3008,19 @@
     updateWarriorBtnsUI();
 
     const angle = player.aimAngle;
+    if (coop.active && coop.role === 'guest') {
+      if (player.downed) return;
+      const isChargedSpin = wasCharging && chargeSec >= 1.0;
+      coopSend({
+        type: 'input',
+        aimAngle: +angle.toFixed(2),
+        moveAngle: moveInputAngle !== null ? +moveInputAngle.toFixed(2) : null,
+        atkTap: !isChargedSpin,
+        chargeRelease: isChargedSpin,
+        chargeSec: +chargeSec.toFixed(2)
+      });
+      return;
+    }
     if (wasCharging && chargeSec >= 1.0) {
       executeWarriorSpinAttack(angle, 1.0, '蓄力·重劈');
     } else {
@@ -3057,14 +3096,15 @@
   }
 
   function executeWarriorSpinAttack(angle, dmgBonusMult = 1.0, label = '蓄力·重劈') {
-    // 【蓄势突进】: lunge forward toward aimed angle before 180° cleave
+    // 【蓄势突进】: lunge along left-hand movement direction (fallback to aimed angle if standing still), cleave stays on aimed angle
     const lungeLv = player.skills.wChargeLunge || 0;
     if (lungeLv > 0) {
+      const lungeAng = (moveInputAngle !== null) ? moveInputAngle : angle;
       const ox = player.x, oy = player.y;
       const dist = (10 + (lungeLv - 1) * 3) * PX_PER_UNIT;
-      player.x = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.x + Math.cos(angle) * dist));
-      player.y = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.y + Math.sin(angle) * dist));
-      vfx.push({ type: 'dimLine', x: (ox + player.x) * 0.5, y: (oy + player.y) * 0.5, angle, len: Math.hypot(player.x - ox, player.y - oy), color: '#f97316', life: 0.22, maxLife: 0.22 });
+      player.x = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.x + Math.cos(lungeAng) * dist));
+      player.y = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.y + Math.sin(lungeAng) * dist));
+      vfx.push({ type: 'dimLine', x: (ox + player.x) * 0.5, y: (oy + player.y) * 0.5, angle: lungeAng, len: Math.hypot(player.x - ox, player.y - oy), color: '#f97316', life: 0.22, maxLife: 0.22 });
     }
     player.warriorSpinTotal = 0.48;
     player.warriorSpinTimer = 0.48;
@@ -3150,7 +3190,7 @@
   }
 
   function startWarriorDefPress() {
-    if (!player || player.classId !== 'warrior' || state !== 'playing') return;
+    if (!player || player.downed || player.classId !== 'warrior' || state !== 'playing') return;
     initAudio();
     if (player.blockCd > 0 || player.warriorSpinTimer > 0) return;
     warriorAtkHold = false; warriorAtkHoldTime = 0;
@@ -3199,7 +3239,11 @@
       player.isBlocking = false;
       player.blockTime = 0;
       player.blockCd = Math.max(player.blockCd, getWarriorDefCd());
-      triggerWarriorShieldDash();
+      if (coop.active && coop.role === 'guest') {
+        coopSend({ type: 'input', aimAngle: +player.aimAngle.toFixed(2), blockDown: false });
+      } else {
+        triggerWarriorShieldDash();
+      }
     }
     updateWarriorBtnsUI();
   }
@@ -3609,24 +3653,28 @@
       }
     }
 
-    const sakuraSpd = 1 + (player.sakuraStacks || 0) * 0.03;
-    const musouMoveSpd = player.musouTimer > 0 ? 1.20 : 1;
-    const spdBoost = (player.frenzyTimer > 0 ? 1.22 : 1) * stanceSpeedFactor * sakuraSpd * musouMoveSpd;
-    player.x = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.x + mx * player.moveSpeed * spdBoost * dt));
-    player.y = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.y + my * player.moveSpeed * spdBoost * dt));
+    moveInputAngle = (mLen > 0.15) ? Math.atan2(my, mx) : null;
+    if (!player.downed) {
+      const sakuraSpd = 1 + (player.sakuraStacks || 0) * 0.03;
+      const musouMoveSpd = player.musouTimer > 0 ? 1.20 : 1;
+      const spdBoost = (player.frenzyTimer > 0 ? 1.22 : 1) * stanceSpeedFactor * sakuraSpd * musouMoveSpd;
+      player.x = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.x + mx * player.moveSpeed * spdBoost * dt));
+      player.y = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.y + my * player.moveSpeed * spdBoost * dt));
+    }
 
     if (player.invuln > 0) player.invuln -= dt;
     if (player.noHealTimer > 0) player.noHealTimer = Math.max(0, player.noHealTimer - dt);
     if (player.frenzyTimer > 0) player.frenzyTimer -= dt;
-    if (player.hp > 0 && player.hp < player.maxHp && player.hpRegen > 0 && !(player.noHealTimer > 0)) {
+    if (!player.downed && player.hp > 0 && player.hp < player.maxHp && player.hpRegen > 0 && !(player.noHealTimer > 0)) {
       player.hp = Math.min(player.maxHp, player.hp + player.hpRegen * dt);
     }
     if (coop.active && coop.role === 'host' && ally) {
       updateCoopAllyHost(dt);
     }
 
-    camera.x += (player.x - camera.x) * Math.min(1, dt * 8.5);
-    camera.y += (player.y - camera.y) * Math.min(1, dt * 8.5);
+    const camTarget = (coop.active && player.downed && ally && !ally.downed) ? ally : player;
+    camera.x += (camTarget.x - camera.x) * Math.min(1, dt * 8.5);
+    camera.y += (camTarget.y - camera.y) * Math.min(1, dt * 8.5);
 
     // 2. Aim & Attack (Neither Warrior nor Assassin has auto-targeting!)
     player.fireCd -= dt;
@@ -3660,9 +3708,12 @@
         if (state === 'execute') return;
         player.fireCd = 1 / effectiveRate;
       }
-    } else {
-      // Follow movement direction unless dragging Warrior defense button
-      if (mLen > 0.15 && !(player.classId === 'warrior' && (warriorDefDrag.active || warriorAtkDrag.active))) {
+    } else if (!player.downed) {
+      // Dragging/holding aim ALWAYS has higher priority than movement facing direction!
+      const isManualAiming =
+        (player.classId === 'warrior' && (warriorDefDrag.active || warriorAtkDrag.active || warriorAtkHold || warriorDefHold)) ||
+        (player.classId === 'assassin' && (assassinAtkDrag.active || assassinHold));
+      if (mLen > 0.15 && !isManualAiming) {
         player.aimAngle = Math.atan2(my, mx);
       }
     }
@@ -4475,12 +4526,9 @@
   }
 
   function beginWaveRewards() {
-    if (player.downed) {
-      player.downed = false;
-      player.hp = Math.max(1, Math.round(player.maxHp * 0.5));
-    } else if (!(player.noHealTimer > 0)) {
-      player.hp = Math.min(player.maxHp, player.hp + 10);
-    }
+    player.downed = false;
+    player.noHealTimer = 0;
+    player.hp = player.maxHp;
     player.pendingStatPoints = (player.pendingStatPoints || 0) + 1;
     const kind = getWaveKind(wave);
     if (kind === 'demon') {
@@ -4493,12 +4541,9 @@
       rewardQueue = ['stat'];
     }
     if (coop.active && coop.role === 'host' && ally) {
-      if (ally.downed) {
-        ally.downed = false;
-        ally.hp = Math.max(1, Math.round(ally.maxHp * 0.5));
-      } else if (!(ally.noHealTimer > 0)) {
-        ally.hp = Math.min(ally.maxHp, ally.hp + 10);
-      }
+      ally.downed = false;
+      ally.noHealTimer = 0;
+      ally.hp = ally.maxHp;
       ally.pendingStatPoints = (ally.pendingStatPoints || 0) + 1;
       coop.hostReady = false;
       coop.guestReady = false;
@@ -5474,7 +5519,18 @@
       ctx.restore();
     }
 
-    if (state === 'playing') drawJoysticks();
+    if (state === 'playing' && coop.active && player && player.downed && ally && !ally.downed) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+      const bw = Math.min(viewW - 32, 340), bh = 34;
+      ctx.beginPath(); ctx.roundRect(viewW / 2 - bw / 2, viewH - 64, bw, bh, 17); ctx.fill();
+      ctx.strokeStyle = 'rgba(77, 226, 255, 0.55)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#7dd3fc'; ctx.font = '800 13px "PingFang SC", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('已阵亡 · 正在观战队友（本波结束后满血复活）', viewW / 2, viewH - 47);
+      ctx.restore();
+    }
+    if (state === 'playing' && (!player || !player.downed)) drawJoysticks();
   }
 
   function loop(now) {
@@ -5557,10 +5613,39 @@
   canvas.addEventListener('touchend', endTouches, { passive: false });
   canvas.addEventListener('touchcancel', endTouches, { passive: false });
 
-  // Single Assassin Button: Pointer Down = start hold, Pointer Up = release (Tap = Combo, Hold = Sheath/Flash)
-  btnAssassinAtk.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); startAssassinPress(); });
-  btnAssassinAtk.addEventListener('pointerup', (e) => { e.preventDefault(); e.stopPropagation(); releaseAssassinPress(); });
-  btnAssassinAtk.addEventListener('pointercancel', (e) => { e.preventDefault(); e.stopPropagation(); releaseAssassinPress(); });
+  // Single Assassin Button: Pointer Down = start hold, Drag = aim (higher priority than movement), Pointer Up = release
+  btnAssassinAtk.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (player && player.downed) return;
+    assassinAtkDrag.pointerId = e.pointerId;
+    assassinAtkDrag.originX = e.clientX;
+    assassinAtkDrag.originY = e.clientY;
+    assassinAtkDrag.active = true;
+    if (btnAssassinAtk.setPointerCapture) { try { btnAssassinAtk.setPointerCapture(e.pointerId); } catch (_) {} }
+    startAssassinPress();
+  });
+  btnAssassinAtk.addEventListener('pointermove', (e) => {
+    if (!assassinAtkDrag.active || e.pointerId !== assassinAtkDrag.pointerId) return;
+    e.preventDefault(); e.stopPropagation();
+    const dx = e.clientX - assassinAtkDrag.originX;
+    const dy = e.clientY - assassinAtkDrag.originY;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 6 && player && !player.downed) {
+      player.aimAngle = Math.atan2(dy, dx);
+      const clamp = Math.min(20, dist);
+      btnAssassinAtk.style.transform = `translate(${((dx / dist) * clamp).toFixed(1)}px, ${((dy / dist) * clamp).toFixed(1)}px) scale(0.95)`;
+    }
+  });
+  function endAssassinAtkPointer(e) {
+    if (assassinAtkDrag.pointerId !== null && e.pointerId !== assassinAtkDrag.pointerId) return;
+    e.preventDefault(); e.stopPropagation();
+    if (btnAssassinAtk.releasePointerCapture) { try { btnAssassinAtk.releasePointerCapture(e.pointerId); } catch (_) {} }
+    assassinAtkDrag.pointerId = null; assassinAtkDrag.active = false;
+    btnAssassinAtk.style.transform = '';
+    releaseAssassinPress();
+  }
+  btnAssassinAtk.addEventListener('pointerup', endAssassinAtkPointer);
+  btnAssassinAtk.addEventListener('pointercancel', endAssassinAtkPointer);
 
   btnWarriorAtk.addEventListener('pointerdown', (e) => {
     e.preventDefault(); e.stopPropagation();
@@ -5656,7 +5741,8 @@
   });
 
   canvas.addEventListener('mousedown', (e) => {
-    if (state !== 'playing') return;
+    if (e.button === 2) e.preventDefault();
+    if (state !== 'playing' || !player || player.downed) return;
     initAudio();
     mouse.x = e.clientX; mouse.y = e.clientY;
     if (player.classId === 'assassin') {
@@ -5672,10 +5758,12 @@
     }
     mouse.down = true;
   });
-  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('contextmenu', (e) => { e.preventDefault(); }, { passive: false });
+  window.addEventListener('dragstart', (e) => { e.preventDefault(); });
   window.addEventListener('mousemove', (e) => {
+    if (e.buttons & 2) e.preventDefault();
     mouse.x = e.clientX; mouse.y = e.clientY;
-    if (state === 'playing' && player) {
+    if (state === 'playing' && player && !player.downed) {
       if ((player.classId === 'assassin' && assassinHold) || (player.classId === 'warrior' && (warriorAtkHold || warriorDefHold))) {
         player.aimAngle = Math.atan2((e.clientY - viewH / 2 + camera.y) - player.y, (e.clientX - viewW / 2 + camera.x) - player.x);
       }
@@ -5908,7 +5996,7 @@
     ally.weaponSwingAnim = 0.24;
 
     if (ally.classId === 'assassin' && mode === 'flash') {
-      if (chargeSec >= 9.1) { startZhanjueEasterEgg(); return; }
+      if (chargeSec >= 9.1) { startZhanjueEasterEgg(true, false); return; }
       const extraSec = Math.max(0, chargeSec - 2.0);
       const flashDmg = (15 + extraSec * 16) * ally.dmgMult * wScale;
       const dist = 195 + extraSec * 115;
@@ -5931,7 +6019,16 @@
     }
 
     if (ally.classId === 'warrior' && mode === 'spin') {
-      const rad = 115 + (ally.skills.wSpinRad || 0) * 16;
+      const lungeLv = ally.skills.wChargeLunge || 0;
+      if (lungeLv > 0) {
+        const lungeAng = (coop.guestInput.moveAngle !== null && coop.guestInput.moveAngle !== undefined) ? coop.guestInput.moveAngle : ang;
+        const ldist = (10 + (lungeLv - 1) * 3) * PX_PER_UNIT;
+        const ox = ally.x, oy = ally.y;
+        ally.x = Math.max(-ARENA_HALF + ally.r, Math.min(ARENA_HALF - ally.r, ally.x + Math.cos(lungeAng) * ldist));
+        ally.y = Math.max(-ARENA_HALF + ally.r, Math.min(ARENA_HALF - ally.r, ally.y + Math.sin(lungeAng) * ldist));
+        vfx.push({ type: 'dimLine', x: (ox + ally.x) * 0.5, y: (oy + ally.y) * 0.5, angle: lungeAng, len: Math.hypot(ally.x - ox, ally.y - oy), color: '#f97316', life: 0.22, maxLife: 0.22 });
+      }
+      const rad = 115 + (ally.skills.wSpinRange || 0) * 5 * PX_PER_UNIT;
       const spinDmg = baseDmg * 2.2;
       vfx.push({ type: 'ring', x: ally.x, y: ally.y, r: 16, maxR: rad, color: '#4de2ff', life: 0.34, maxLife: 0.34, lineW: 5 });
       for (let i = enemies.length - 1; i >= 0; i--) {
@@ -6031,11 +6128,76 @@
 
   function updateCoopGuestClient(dt) {
     if (!player) return;
+
+    // Spectate teammate when downed (cannot trigger any action)
+    if (player.downed) {
+      resetAssassinHold();
+      const camTarget = (ally && !ally.downed) ? ally : player;
+      camera.x += (camTarget.x - camera.x) * Math.min(1, dt * 10);
+      camera.y += (camTarget.y - camera.y) * Math.min(1, dt * 10);
+      for (let i = vfx.length - 1; i >= 0; i--) { vfx[i].life -= dt; if (vfx[i].life <= 0) vfx.splice(i, 1); }
+      for (let i = particles.length - 1; i >= 0; i--) { const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; if (pt.life <= 0) particles.splice(i, 1); }
+      for (let i = floatTexts.length - 1; i >= 0; i--) { floatTexts[i].y += floatTexts[i].vy * dt; floatTexts[i].life -= dt; if (floatTexts[i].life <= 0) floatTexts.splice(i, 1); }
+      coop.inputTimer += dt;
+      if (coop.inputTimer >= 0.05) {
+        coop.inputTimer = 0;
+        coopSend({ type: 'input', mx: 0, my: 0, atkDown: false, blockDown: false, chargeHold: false });
+      }
+      return;
+    }
+
+    // Warrior shield cooldown & charge timer tick on Guest client!
+    if (player.classId === 'warrior') {
+      if (player.blockCd > 0) {
+        player.blockCd = Math.max(0, player.blockCd - dt);
+        updateWarriorBtnsUI();
+      }
+      if (player.isBlocking) {
+        player.blockTime += dt;
+        if (player.blockTime >= getWarriorDefMaxDur()) {
+          releaseWarriorDefPress();
+        } else {
+          updateWarriorBtnsUI();
+        }
+      }
+      if (warriorAtkHold && !player.isBlocking) {
+        warriorAtkHoldTime += dt;
+        if (warriorAtkHoldTime >= 0.22 && !player.isWarriorCharging) {
+          player.isWarriorCharging = true;
+          player.warriorChargeTime = 0.22;
+          SFX.sheathClick();
+        }
+        if (player.isWarriorCharging) {
+          player.warriorChargeTime += dt;
+          if (player.warriorChargeTime >= 1.0 && !player.warriorChargeNotified) {
+            player.warriorChargeNotified = true;
+            SFX.sheathFull();
+            vfx.push({ type: 'ring', x: player.x, y: player.y, r: 8, maxR: 60, color: '#fde047', life: 0.28, maxLife: 0.28, lineW: 3 });
+          }
+          updateWarriorBtnsUI();
+        }
+      }
+    }
+
+    // Assassin charge tick + 9.1s easter egg trigger on Guest client!
     if (player.classId === 'assassin' && assassinHold) {
       assassinHoldTime += dt;
-      if (assassinHoldTime >= 0.22 && !player.isSheathed) { player.isSheathed = true; player.sheathTime = 0.22; }
-      if (player.isSheathed) player.sheathTime += dt;
+      if (assassinHoldTime >= 0.22 && !player.isSheathed) {
+        player.isSheathed = true;
+        player.sheathTime = 0.22;
+        SFX.sheathClick();
+      }
+      if (player.isSheathed) {
+        player.sheathTime += dt;
+        if (player.sheathTime >= 9.1) {
+          resetAssassinHold();
+          coopSend({ type: 'zhanjue_req' });
+          return;
+        }
+        updateAssassinBtnUI();
+      }
     }
+
     let mx = 0, my = 0;
     if (joyMove.active) { mx = joyMove.vx; my = joyMove.vy; }
     else {
@@ -6044,11 +6206,16 @@
       if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
       if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
     }
-    if (mouse.active) {
-      player.aimAngle = Math.atan2((mouse.y - viewH / 2 + camera.y) - player.y, (mouse.x - viewW / 2 + camera.x) - player.x);
-    } else if (Math.hypot(mx, my) > 0.15) {
+    const mLen = Math.hypot(mx, my);
+    moveInputAngle = (mLen > 0.15) ? Math.atan2(my, mx) : null;
+
+    const isManualAiming =
+      (player.classId === 'warrior' && (warriorDefDrag.active || warriorAtkDrag.active || warriorAtkHold || warriorDefHold)) ||
+      (player.classId === 'assassin' && (assassinAtkDrag.active || assassinHold));
+    if (mLen > 0.15 && !isManualAiming) {
       player.aimAngle = Math.atan2(my, mx);
     }
+
     camera.x += (player.x - camera.x) * Math.min(1, dt * 10);
     camera.y += (player.y - camera.y) * Math.min(1, dt * 10);
     for (let i = vfx.length - 1; i >= 0; i--) { vfx[i].life -= dt; if (vfx[i].life <= 0) vfx.splice(i, 1); }
@@ -6058,14 +6225,15 @@
     coop.inputTimer += dt;
     if (coop.inputTimer >= 0.033) {
       coop.inputTimer = 0;
-      const chargeHold = (player.classId === 'assassin' && assassinHold && assassinHoldTime >= 0.22) || (player.classId === 'warrior' && warriorAtkHold);
+      const chargeHold = (player.classId === 'assassin' && assassinHold && assassinHoldTime >= 0.22) || (player.classId === 'warrior' && warriorAtkHold && player.isWarriorCharging);
       coopSend({
         type: 'input',
         mx: +mx.toFixed(2),
         my: +my.toFixed(2),
         aimAngle: +player.aimAngle.toFixed(2),
+        moveAngle: moveInputAngle !== null ? +moveInputAngle.toFixed(2) : null,
         atkDown: !!(mouse.down || autoFire),
-        blockDown: !!(warriorDefHold || keys['KeyK']),
+        blockDown: !!(player.isBlocking || warriorDefHold || keys['KeyK']),
         chargeHold
       });
     }
@@ -6087,6 +6255,10 @@
         Object.assign(coop.guestInput, msg);
         if (msg.atkTap) coop.guestTapQueue = true;
         if (msg.chargeRelease) coop.guestReleaseQueue = { chargeSec: msg.chargeSec || 0 };
+      } else if (msg.type === 'zhanjue_req') {
+        if (state === 'playing' && ally && !ally.downed) {
+          startZhanjueEasterEgg(true, false);
+        }
       } else if (msg.type === 'reward_done') {
         applyCoopStatsToAlly(msg.stats);
         coop.guestReady = true;
@@ -6152,6 +6324,9 @@
         syncAssassinControls();
         showBanner(`双人联机 · 第 ${wave} 波`, 1.6);
         lastTime = performance.now();
+      } else if (msg.type === 'zhanjue_start') {
+        const casterIsAlly = (msg.casterRole === 'host');
+        startZhanjueEasterEgg(casterIsAlly, true, msg.x, msg.y);
       } else if (msg.type === 'gameover') {
         wave = msg.wave; kills = msg.kills; elapsedTime = msg.elapsedTime;
         coopWaitOverlay.classList.add('hidden');
