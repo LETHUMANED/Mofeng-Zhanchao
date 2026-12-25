@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.0.4.7</title>
+<title>墨锋斩潮 v0.0.4.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -887,7 +887,7 @@
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
 
-  /* === v0.0.4.7 UI Overhaul: Dedicated Main Menu Screen, Refined HUD & Tutorial === */
+  /* === v0.0.4.8 UI Overhaul: Dedicated Main Menu Screen, Refined HUD & Tutorial === */
   .main-menu-screen {
     position: fixed;
     inset: 0;
@@ -1157,7 +1157,7 @@
     font-weight: 700;
     font-size: 11.5px;
   }
-  /* === v0.0.4.7 Experimental Jianghu Ink-Wash Overhaul === */
+  /* === v0.0.4.8 Experimental Jianghu Ink-Wash Overhaul === */
   :root {
     --font-jianghu: "Ma Shan Zheng", "STXingkai", "Xingkai SC", "KaiTi", "STKaiti", "FangSong", "Noto Serif SC", serif;
     --ink-dark: #161310;
@@ -1174,7 +1174,7 @@
     background: var(--paper-bg);
   }
 
-  /* === v0.0.4.7 Jianghu Ink-Wash Scroll Main Menu Overhaul === */
+  /* === v0.0.4.8 Jianghu Ink-Wash Scroll Main Menu Overhaul === */
   @keyframes mistDriftA {
     0% { transform: translateX(-3%) translateY(0); opacity: 0.42; }
     50% { transform: translateX(3%) translateY(-4px); opacity: 0.62; }
@@ -1671,7 +1671,7 @@
     color: rgba(244, 234, 213, 0.90);
   }
 
-  /* === v0.0.4.7 Top-of-Screen Boss HP Bar (Jianghu Ink-Wash Style) === */
+  /* === v0.0.4.8 Top-of-Screen Boss HP Bar (Jianghu Ink-Wash Style) === */
   .boss-hud-bar {
     position: fixed;
     top: max(68px, env(safe-area-inset-top) + 60px);
@@ -1706,6 +1706,31 @@
     color: #fef3c7;
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
     white-space: nowrap;
+  }
+  @keyframes bossCastPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.72; transform: scale(1.03); }
+  }
+  .boss-hud-cast-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: rgba(185, 28, 28, 0.85);
+    border: 1px solid rgba(254, 240, 138, 0.75);
+    color: #fef9c3;
+    font-size: 12px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    animation: bossCastPulse 0.45s ease-in-out infinite;
+  }
+  .boss-hud-cast-tag.hidden { display: none !important; }
+  .boss-hud-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
   }
   .boss-hud-hp-num {
     font-size: 13px;
@@ -1808,7 +1833,10 @@
 <!-- Top-of-Screen Boss HP Bar (Original In-World Boss HP Bar Preserved) -->
 <div class="boss-hud-bar hidden" id="bossHudBar" aria-live="polite">
   <div class="boss-hud-header">
-    <div class="boss-hud-name" id="bossHudName">悍将 · 将</div>
+    <div class="boss-hud-title-wrap">
+      <div class="boss-hud-name" id="bossHudName">悍将 · 将</div>
+      <span class="boss-hud-cast-tag hidden" id="bossHudCastTag">⚠ 蓄势中</span>
+    </div>
     <div class="boss-hud-hp-num" id="bossHudHpNum">0 / 0</div>
   </div>
   <div class="boss-hud-track">
@@ -1839,7 +1867,7 @@
 
 <div id="waveBanner">第 1 波</div>
 
-<!-- Dedicated Full-Screen Main Menu (v0.0.4.7 Jianghu Ink-Wash Scroll) -->
+<!-- Dedicated Full-Screen Main Menu (v0.0.4.8 Jianghu Ink-Wash Scroll) -->
 <div class="main-menu-screen" id="startOverlay">
   <!-- Atmospheric Ink-Wash Scenery -->
   <div class="menu-scenery" aria-hidden="true">
@@ -1929,7 +1957,7 @@
 
   <div class="menu-footer">
     <div class="record-line" id="recordLine" style="margin-top:0;"></div>
-    <div class="version-pill" id="versionPill">v0.0.4.7</div>
+    <div class="version-pill" id="versionPill">v0.0.4.8</div>
   </div>
 </div>
 
@@ -2073,7 +2101,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本自动更新</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.0.4.7 · 联网自动检测</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.0.4.8 · 联网自动检测</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:7px 12px;">检查更新</button>
       </div>
@@ -2232,7 +2260,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.0.4.7';
+  const GAME_VERSION = '0.0.4.8';
   const PX_PER_UNIT = 37.7952755906 / 10; // 1 cm = 10 单位 ≈ 37.8 px
   const SAVE_KEY = 'mofeng_zhanchao_save_v10';
   const SETTINGS_KEY = 'mozi_survivor_settings_v4';
@@ -2254,6 +2282,7 @@
   const waveTitle = document.getElementById('waveTitle');
   const bossHudBar = document.getElementById('bossHudBar');
   const bossHudName = document.getElementById('bossHudName');
+  const bossHudCastTag = document.getElementById('bossHudCastTag');
   const bossHudHpNum = document.getElementById('bossHudHpNum');
   const bossHudFill = document.getElementById('bossHudFill');
   const bossHudTrail = document.getElementById('bossHudTrail');
@@ -3516,14 +3545,14 @@
     const speedBonus = Math.min(28, (wave - 1) * 2.5);
     const defs = {
       basic:    { char: '怪', r: 15, hp: 14 * waveHpScale,      spd: 80 + speedBonus,       dmg: 6,  color: '#ff5263', kb: 0.90, xp: 16 },
-      fast:     { char: '疾', r: 12, hp: 12 * waveHpScale,      spd: 90 + speedBonus * 1.1, dmg: 7,  color: '#ff9f43', kb: 1.10, xp: 18, specialCd: 2.4 },
-      archer:   { char: '弓', r: 15, hp: 10 * waveHpScale,      spd: 70 + speedBonus * 0.7, dmg: 9,  color: '#38bdf8', kb: 0.92, xp: 20, specialCd: 2.1 },
-      bomber:   { char: '爆', r: 14, hp: 19 * waveHpScale,      spd: 85 + speedBonus * 0.9, dmg: 12, color: '#fb7185', kb: 1.02, xp: 20, fuse: -1 },
-      tank:     { char: '巨', r: 21, hp: 25 * waveHpScale,      spd: 65 + speedBonus * 0.6, dmg: 15, color: '#a78bfa', kb: 0.30, xp: 32, specialCd: 3.0 },
-      caster:   { char: '术', r: 15, hp: 15 * waveHpScale,      spd: 70 + speedBonus * 0.6, dmg: 12, color: '#e879f9', kb: 0.88, xp: 24, specialCd: 2.9 },
-      miniboss: { char: '将', r: 25, hp: 60 * bossWaveHpScale,  spd: 80,                    dmg: 25, color: '#fb923c', kb: 0.22, xp: 58,  specialCd: 2.5,  phaseStep: 0 },
-      boss:     { char: '王', r: 32, hp: 80 * bossWaveHpScale,  spd: 80,                    dmg: 35, color: '#f5c451', kb: 0.12, xp: 115, specialCd: 2.2,  phaseStep: 0 },
-      demon:    { char: '魔', r: 34, hp: 120 * bossWaveHpScale, spd: 80,                    dmg: 40, color: '#e11d48', kb: 0.08, xp: 200, specialCd: 1.85, phaseStep: 0 }
+      fast:     { char: '疾', r: 12, hp: 12 * waveHpScale,      spd: 90 + speedBonus * 1.1, dmg: 6,  color: '#ff9f43', kb: 1.10, xp: 18, specialCd: 2.4 },
+      archer:   { char: '弓', r: 15, hp: 10 * waveHpScale,      spd: 70 + speedBonus * 0.7, dmg: 7,  color: '#38bdf8', kb: 0.92, xp: 20, specialCd: 2.1 },
+      bomber:   { char: '爆', r: 14, hp: 19 * waveHpScale,      spd: 85 + speedBonus * 0.9, dmg: 10, color: '#fb7185', kb: 1.02, xp: 20, fuse: -1 },
+      tank:     { char: '巨', r: 21, hp: 25 * waveHpScale,      spd: 65 + speedBonus * 0.6, dmg: 10, color: '#a78bfa', kb: 0.30, xp: 32, specialCd: 3.0 },
+      caster:   { char: '术', r: 15, hp: 15 * waveHpScale,      spd: 70 + speedBonus * 0.6, dmg: 10, color: '#e879f9', kb: 0.88, xp: 24, specialCd: 2.9 },
+      miniboss: { char: '将', r: 25, hp: 60 * bossWaveHpScale,  spd: 80,                    dmg: 15, color: '#fb923c', kb: 0.22, xp: 58,  specialCd: 2.5,  phaseStep: 0 },
+      boss:     { char: '王', r: 32, hp: 80 * bossWaveHpScale,  spd: 80,                    dmg: 22, color: '#f5c451', kb: 0.12, xp: 115, specialCd: 2.2,  phaseStep: 0 },
+      demon:    { char: '魔', r: 34, hp: 120 * bossWaveHpScale, spd: 80,                    dmg: 28, color: '#e11d48', kb: 0.08, xp: 200, specialCd: 1.85, phaseStep: 0 }
     };
     const d = defs[type];
     const coopBossHpMult = (coop.active && isBossType) ? 2 : 1;
@@ -5112,90 +5141,148 @@
         e.specialCd -= dt * slowFactor;
         if (e.specialCd <= 0 && d < 460) { e.specialCd = 3.5; vfx.push({ type: 'enemyCurse', x: tgt.x, y: tgt.y, radius: 55, dmg: e.dmg, ownerId: e.uid, life: 1.08, maxLife: 1.08 }); }
       } else if (e.type === 'miniboss') {
-        e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt;
-        e.specialCd -= dt * slowFactor;
-        if (e.specialCd <= 0) {
-          e.specialCd = 2.5; e.phaseStep = (e.phaseStep + 1) % 2;
-          if (e.phaseStep === 0) {
-            const base = Math.atan2(dy, dx);
-            const bDmg = Math.max(1, Math.round(e.dmg * 0.65));
-            for (let p = -2; p <= 2; p++) {
-              const ang = base + p * 0.22;
-              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 210, vy: Math.sin(ang) * 210, r: 8, char: '刃', color: '#fb923c', dmg: bDmg, ownerId: e.uid, life: 2.6 });
+        const castSlow = e.castTimer > 0 ? 0.35 : 1;
+        e.x += sxDir * e.speed * slowFactor * castSlow * dt; e.y += syDir * e.speed * slowFactor * castSlow * dt;
+        if (e.castTimer > 0) {
+          e.castTimer -= dt * slowFactor;
+          if (e.castTimer <= 0) {
+            e.castTimer = 0;
+            const base = (typeof e.castAngle === 'number') ? e.castAngle : Math.atan2(dy, dx);
+            if (e.castPhase === 0) {
+              const bDmg = Math.max(1, Math.round(e.dmg * 0.65));
+              for (let p = -2; p <= 2; p++) {
+                const ang = base + p * 0.22;
+                enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 210, vy: Math.sin(ang) * 210, r: 8, char: '刃', color: '#fb923c', dmg: bDmg, ownerId: e.uid, life: 2.6 });
+              }
+            } else {
+              e.dashTimer = 0.32; e.dashVx = Math.cos(base) * (e.speed * 2.9); e.dashVy = Math.sin(base) * (e.speed * 2.9);
             }
-          } else {
-            e.dashTimer = 0.32; e.dashVx = dirX * (e.speed * 2.9); e.dashVy = dirY * (e.speed * 2.9);
+            e.castLabel = ''; e.castKind = '';
+          }
+        } else {
+          e.specialCd -= dt * slowFactor;
+          if (e.specialCd <= 0) {
+            e.specialCd = 2.5; e.phaseStep = (e.phaseStep + 1) % 2;
+            e.castPhase = e.phaseStep;
+            e.castAngle = Math.atan2(dy, dx);
+            e.castMax = e.phaseStep === 0 ? 0.58 : 0.55;
+            e.castTimer = e.castMax;
+            e.castKind = e.phaseStep === 0 ? 'fan' : 'dash';
+            e.castLabel = e.phaseStep === 0 ? '蓄势 · 扇刃' : '蓄势 · 冲锋';
+            addFloatText(e.x, e.y - e.r - 22, e.castLabel, '#fdba74', 15);
+            playTone(420, 660, 0.14, 'triangle', 0.06);
           }
         }
       } else if (e.type === 'boss') {
-        e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt;
-        e.specialCd -= dt * slowFactor;
-        if (e.specialCd <= 0) {
-          e.specialCd = 2.2; e.phaseStep = (e.phaseStep + 1) % 3;
-          if (e.phaseStep === 0) {
-            const base = Math.atan2(dy, dx);
-            const bDmg = Math.max(1, Math.round(e.dmg * 0.60));
-            for (let p = 0; p < 10; p++) enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(base + (Math.PI * 2 * p) / 10) * 190, vy: Math.sin(base + (Math.PI * 2 * p) / 10) * 190, r: 9, char: '煞', color: '#f5c451', dmg: bDmg, ownerId: e.uid, life: 3.0 });
-          } else if (e.phaseStep === 1) {
-            e.dashTimer = 0.35; e.dashVx = dirX * (e.speed * 3.0); e.dashVy = dirY * (e.speed * 3.0);
-          } else {
-            const cDmg = Math.max(1, Math.round(e.dmg * 0.72));
-            for (let c = 0; c < 3; c++) vfx.push({ type: 'enemyCurse', x: tgt.x + (c ? (Math.random() - 0.5) * 140 : 0), y: tgt.y + (c ? (Math.random() - 0.5) * 140 : 0), radius: 60, dmg: cDmg, ownerId: e.uid, life: 1.1, maxLife: 1.1 });
+        const castSlow = e.castTimer > 0 ? 0.35 : 1;
+        e.x += sxDir * e.speed * slowFactor * castSlow * dt; e.y += syDir * e.speed * slowFactor * castSlow * dt;
+        if (e.castTimer > 0) {
+          e.castTimer -= dt * slowFactor;
+          if (e.castTimer <= 0) {
+            e.castTimer = 0;
+            const base = (typeof e.castAngle === 'number') ? e.castAngle : Math.atan2(dy, dx);
+            if (e.castPhase === 0) {
+              const bDmg = Math.max(1, Math.round(e.dmg * 0.60));
+              for (let p = 0; p < 10; p++) enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(base + (Math.PI * 2 * p) / 10) * 190, vy: Math.sin(base + (Math.PI * 2 * p) / 10) * 190, r: 9, char: '煞', color: '#f5c451', dmg: bDmg, ownerId: e.uid, life: 3.0 });
+            } else if (e.castPhase === 1) {
+              e.dashTimer = 0.35; e.dashVx = Math.cos(base) * (e.speed * 3.0); e.dashVy = Math.sin(base) * (e.speed * 3.0);
+            } else {
+              const cDmg = Math.max(1, Math.round(e.dmg * 0.72));
+              for (let c = 0; c < 3; c++) vfx.push({ type: 'enemyCurse', x: tgt.x + (c ? (Math.random() - 0.5) * 140 : 0), y: tgt.y + (c ? (Math.random() - 0.5) * 140 : 0), radius: 60, dmg: cDmg, ownerId: e.uid, life: 1.1, maxLife: 1.1 });
+            }
+            e.castLabel = ''; e.castKind = '';
+          }
+        } else {
+          e.specialCd -= dt * slowFactor;
+          if (e.specialCd <= 0) {
+            e.specialCd = 2.2; e.phaseStep = (e.phaseStep + 1) % 3;
+            e.castPhase = e.phaseStep;
+            e.castAngle = Math.atan2(dy, dx);
+            e.castMax = e.phaseStep === 0 ? 0.62 : 0.55;
+            e.castTimer = e.castMax;
+            e.castKind = e.phaseStep === 0 ? 'ring' : (e.phaseStep === 1 ? 'dash' : 'curse');
+            e.castLabel = e.phaseStep === 0 ? '施法 · 煞阵' : (e.phaseStep === 1 ? '蓄势 · 突袭' : '施法 · 咒狱');
+            addFloatText(e.x, e.y - e.r - 24, e.castLabel, '#fde047', 16);
+            playTone(480, 760, 0.16, 'triangle', 0.07);
           }
         }
       } else if (e.type === 'demon') {
-        e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt;
-        e.specialCd -= dt * slowFactor;
-        if (e.specialCd <= 0) {
-          e.specialCd = 1.85; e.phaseStep = (e.phaseStep + 1) % 5;
-          const base = Math.atan2(dy, dx);
-          if (e.phaseStep === 0) {
-            SFX.array();
-            const bDmg = Math.max(1, Math.round(e.dmg * 0.55));
-            for (let p = 0; p < 16; p++) {
-              const ang = base + (Math.PI * 2 * p) / 16 + (p % 2) * 0.14;
-              const spd = (p % 2 === 0) ? 215 : 165;
-              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 9, char: '魔', color: p % 2 === 0 ? '#e11d48' : '#c084fc', dmg: bDmg, ownerId: e.uid, life: 3.1 });
+        const castSlow = e.castTimer > 0 ? 0.35 : 1;
+        e.x += sxDir * e.speed * slowFactor * castSlow * dt; e.y += syDir * e.speed * slowFactor * castSlow * dt;
+        if (e.castTimer > 0) {
+          e.castTimer -= dt * slowFactor;
+          if (e.castTimer <= 0) {
+            e.castTimer = 0;
+            const base = (typeof e.castAngle === 'number') ? e.castAngle : Math.atan2(dy, dx);
+            if (e.castPhase === 0) {
+              SFX.array();
+              const bDmg = Math.max(1, Math.round(e.dmg * 0.55));
+              for (let p = 0; p < 16; p++) {
+                const ang = base + (Math.PI * 2 * p) / 16 + (p % 2) * 0.14;
+                const spd = (p % 2 === 0) ? 215 : 165;
+                enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 9, char: '魔', color: p % 2 === 0 ? '#e11d48' : '#c084fc', dmg: bDmg, ownerId: e.uid, life: 3.1 });
+              }
+              vfx.push({ type: 'ring', x: e.x, y: e.y, r: 16, maxR: 130, color: '#e11d48', life: 0.35, maxLife: 0.35, lineW: 3.5 });
+            } else if (e.castPhase === 1) {
+              SFX.katanaDraw();
+              e.dashTimer = 0.36; e.dashVx = Math.cos(base) * (e.speed * 3.4); e.dashVy = Math.sin(base) * (e.speed * 3.4);
+              const bDmg = Math.max(1, Math.round(e.dmg * 0.62));
+              for (let p = -2; p <= 2; p++) {
+                const ang = base + p * 0.28;
+                enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 235, vy: Math.sin(ang) * 235, r: 8, char: '煞', color: '#fb7185', dmg: bDmg, ownerId: e.uid, life: 2.5 });
+              }
+            } else if (e.castPhase === 2) {
+              SFX.fire();
+              const cDmg = Math.max(1, Math.round(e.dmg * 0.68));
+              vfx.push({ type: 'enemyCurse', x: tgt.x, y: tgt.y, radius: 58, dmg: cDmg, ownerId: e.uid, life: 1.05, maxLife: 1.05 });
+              for (let c = 0; c < 4; c++) {
+                const ca = (Math.PI * 2 * c) / 4 + Math.PI / 4;
+                vfx.push({ type: 'enemyCurse', x: tgt.x + Math.cos(ca) * 105, y: tgt.y + Math.sin(ca) * 105, radius: 54, dmg: cDmg, ownerId: e.uid, life: 1.15, maxLife: 1.15 });
+              }
+            } else if (e.castPhase === 3) {
+              SFX.thunder();
+              vfx.push({ type: 'enemySlam', x: e.x, y: e.y, radius: 118, dmg: Math.round(e.dmg * 0.80), ownerId: e.uid, life: 0.78, maxLife: 0.78 });
+              const bDmg = Math.max(1, Math.round(e.dmg * 0.58));
+              for (let p = 0; p < 8; p++) {
+                const ang = base + (Math.PI * 2 * p) / 8;
+                enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 200, vy: Math.sin(ang) * 200, r: 9, char: '劫', color: '#e11d48', dmg: bDmg, ownerId: e.uid, life: 2.8 });
+              }
+            } else {
+              SFX.array();
+              const freeSlots = getMaxAliveCap() - (enemies.length + spawnTelegraphs.length);
+              if (freeSlots >= 2) {
+                queueSpawnEnemy('fast');
+                queueSpawnEnemy('caster');
+              } else if (freeSlots === 1) {
+                queueSpawnEnemy('fast');
+              }
+              const bDmg = Math.max(1, Math.round(e.dmg * 0.60));
+              for (let p = -2; p <= 2; p++) {
+                const ang = base + p * 0.18;
+                enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 225, vy: Math.sin(ang) * 225, r: 9, char: '魔', color: '#c084fc', dmg: bDmg, ownerId: e.uid, life: 2.7 });
+              }
             }
-            vfx.push({ type: 'ring', x: e.x, y: e.y, r: 16, maxR: 130, color: '#e11d48', life: 0.35, maxLife: 0.35, lineW: 3.5 });
-          } else if (e.phaseStep === 1) {
-            SFX.katanaDraw();
-            e.dashTimer = 0.36; e.dashVx = dirX * (e.speed * 3.4); e.dashVy = dirY * (e.speed * 3.4);
-            const bDmg = Math.max(1, Math.round(e.dmg * 0.62));
-            for (let p = -2; p <= 2; p++) {
-              const ang = base + p * 0.28;
-              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 235, vy: Math.sin(ang) * 235, r: 8, char: '煞', color: '#fb7185', dmg: bDmg, ownerId: e.uid, life: 2.5 });
-            }
-          } else if (e.phaseStep === 2) {
-            SFX.fire();
-            const cDmg = Math.max(1, Math.round(e.dmg * 0.68));
-            vfx.push({ type: 'enemyCurse', x: tgt.x, y: tgt.y, radius: 58, dmg: cDmg, ownerId: e.uid, life: 1.05, maxLife: 1.05 });
-            for (let c = 0; c < 4; c++) {
-              const ca = (Math.PI * 2 * c) / 4 + Math.PI / 4;
-              vfx.push({ type: 'enemyCurse', x: tgt.x + Math.cos(ca) * 105, y: tgt.y + Math.sin(ca) * 105, radius: 54, dmg: cDmg, ownerId: e.uid, life: 1.15, maxLife: 1.15 });
-            }
-          } else if (e.phaseStep === 3) {
-            SFX.thunder();
-            vfx.push({ type: 'enemySlam', x: e.x, y: e.y, radius: 118, dmg: Math.round(e.dmg * 0.80), ownerId: e.uid, life: 0.78, maxLife: 0.78 });
-            const bDmg = Math.max(1, Math.round(e.dmg * 0.58));
-            for (let p = 0; p < 8; p++) {
-              const ang = base + (Math.PI * 2 * p) / 8;
-              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 200, vy: Math.sin(ang) * 200, r: 9, char: '劫', color: '#e11d48', dmg: bDmg, ownerId: e.uid, life: 2.8 });
-            }
-          } else {
-            SFX.array();
-            const freeSlots = getMaxAliveCap() - (enemies.length + spawnTelegraphs.length);
-            if (freeSlots >= 2) {
-              queueSpawnEnemy('fast');
-              queueSpawnEnemy('caster');
-            } else if (freeSlots === 1) {
-              queueSpawnEnemy('fast');
-            }
-            const bDmg = Math.max(1, Math.round(e.dmg * 0.60));
-            for (let p = -2; p <= 2; p++) {
-              const ang = base + p * 0.18;
-              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 225, vy: Math.sin(ang) * 225, r: 9, char: '魔', color: '#c084fc', dmg: bDmg, ownerId: e.uid, life: 2.7 });
-            }
+            e.castLabel = ''; e.castKind = '';
+          }
+        } else {
+          e.specialCd -= dt * slowFactor;
+          if (e.specialCd <= 0) {
+            e.specialCd = 1.85; e.phaseStep = (e.phaseStep + 1) % 5;
+            e.castPhase = e.phaseStep;
+            e.castAngle = Math.atan2(dy, dx);
+            const castMeta = [
+              { max: 0.65, kind: 'ring',  label: '施法 · 魔环' },
+              { max: 0.55, kind: 'dash',  label: '蓄势 · 血袭' },
+              { max: 0.55, kind: 'curse', label: '施法 · 劫咒' },
+              { max: 0.60, kind: 'slam',  label: '蓄势 · 震地' },
+              { max: 0.60, kind: 'fan',   label: '施法 · 唤魔' }
+            ][e.phaseStep];
+            e.castMax = castMeta.max;
+            e.castTimer = e.castMax;
+            e.castKind = castMeta.kind;
+            e.castLabel = castMeta.label;
+            addFloatText(e.x, e.y - e.r - 26, e.castLabel, '#fda4af', 16);
+            playTone(340, 620, 0.18, 'sawtooth', 0.055);
           }
         }
       } else { e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt; }
@@ -6422,6 +6509,14 @@
     bossHudHpNum.textContent = `${Math.ceil(curHp)} / ${Math.ceil(maxHp)}`;
     bossHudFill.style.width = pct;
     bossHudTrail.style.width = pct;
+    if (bossHudCastTag) {
+      if (activeBoss.castTimer > 0 && activeBoss.castLabel) {
+        bossHudCastTag.textContent = '⚠ ' + activeBoss.castLabel;
+        bossHudCastTag.classList.remove('hidden');
+      } else {
+        bossHudCastTag.classList.add('hidden');
+      }
+    }
   }
 
   function render() {
@@ -6526,6 +6621,67 @@
       if (e.type === 'bomber' && e.fuse > 0) {
         ctx.save(); ctx.strokeStyle = 'rgba(251, 113, 133, 0.8)'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(e.x, e.y, 80, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+      if (e.castTimer > 0 && (e.type === 'miniboss' || e.type === 'boss' || e.type === 'demon')) {
+        const cMax = e.castMax || 0.6;
+        const prog = Math.max(0, Math.min(1, 1 - e.castTimer / cMax));
+        const warnCol = e.type === 'demon' ? '#e11d48' : (e.type === 'boss' ? '#d97706' : '#ea580c');
+        const ang = typeof e.castAngle === 'number' ? e.castAngle : 0;
+        ctx.save();
+        // Converging telegraph ring around Boss
+        ctx.strokeStyle = warnCol;
+        ctx.globalAlpha = 0.35 + prog * 0.55;
+        ctx.lineWidth = 2.5 + prog * 2;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r + 30 * (1 - prog * 0.65), 0, Math.PI * 2);
+        ctx.stroke();
+        // Cast progress arc
+        ctx.beginPath();
+        ctx.lineWidth = 4;
+        ctx.arc(e.x, e.y, e.r + 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
+        ctx.stroke();
+        // Directional / Area telegraph preview
+        if (e.castKind === 'dash') {
+          const laneLen = 210;
+          ctx.translate(e.x, e.y);
+          ctx.rotate(ang);
+          ctx.fillStyle = warnCol;
+          ctx.globalAlpha = 0.14 + prog * 0.18;
+          ctx.fillRect(0, -e.r * 0.72, laneLen, e.r * 1.44);
+          ctx.globalAlpha = 0.75;
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath(); ctx.moveTo(e.r, 0); ctx.lineTo(laneLen, 0); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(laneLen + 8, 0); ctx.lineTo(laneLen - 8, -9); ctx.lineTo(laneLen - 8, 9); ctx.closePath();
+          ctx.fill();
+        } else if (e.castKind === 'fan') {
+          ctx.fillStyle = warnCol;
+          ctx.globalAlpha = 0.14 + prog * 0.16;
+          ctx.beginPath();
+          ctx.moveTo(e.x, e.y);
+          ctx.arc(e.x, e.y, 145, ang - 0.52, ang + 0.52);
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalAlpha = 0.65;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else if (e.castKind === 'slam') {
+          ctx.fillStyle = warnCol;
+          ctx.globalAlpha = 0.10 + prog * 0.18;
+          ctx.beginPath(); ctx.arc(e.x, e.y, 118, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 0.78;
+          ctx.setLineDash([6, 5]);
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          ctx.fillStyle = warnCol;
+          ctx.globalAlpha = 0.10 + prog * 0.14;
+          ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 36, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
       }
       const col = e.hitFlash > 0 ? '#ffffff' : (e.freezeTimer > 0 ? '#67e8f9' : e.color);
       drawCharEntity(e.x, e.y, e.r, e.char, col, col, (e.type === 'boss' || e.type === 'demon') ? 18 : (e.type === 'miniboss' ? 12 : 6), 1.18);
@@ -8027,7 +8183,7 @@
         blk: !!ally.isBlocking, sth: !!ally.isSheathed, dwn: !!ally.downed, sw: +(ally.weaponSwingAnim || 0).toFixed(2),
         brk: +(ally.berserkTimer || 0).toFixed(2)
       },
-      en: enemies.map(e => [Math.round(e.x), Math.round(e.y), e.r, Math.round(e.hp), Math.round(e.maxHp), e.type, e.char, e.color, e.hitFlash > 0 ? 1 : 0, e.fuse > 0 ? +e.fuse.toFixed(2) : -1]),
+      en: enemies.map(e => e.castTimer > 0 ? [Math.round(e.x), Math.round(e.y), e.r, Math.round(e.hp), Math.round(e.maxHp), e.type, e.char, e.color, e.hitFlash > 0 ? 1 : 0, e.fuse > 0 ? +e.fuse.toFixed(2) : -1, +e.castTimer.toFixed(2), +(e.castMax || 0.6).toFixed(2), e.castKind || '', +(e.castAngle || 0).toFixed(2), e.castLabel || ''] : [Math.round(e.x), Math.round(e.y), e.r, Math.round(e.hp), Math.round(e.maxHp), e.type, e.char, e.color, e.hitFlash > 0 ? 1 : 0, e.fuse > 0 ? +e.fuse.toFixed(2) : -1]),
       bl: bullets.map(b => [Math.round(b.x), Math.round(b.y), b.r, b.color, b.char || '', b.isWave ? 1 : 0, +(b.angle || 0).toFixed(2)]),
       eb: enemyBullets.map(b => [Math.round(b.x), Math.round(b.y), b.r, b.color, b.char || '']),
       sm: sakuraMines.map(m => [Math.round(m.x), Math.round(m.y), m.r, +(m.pulse || 0).toFixed(2)]),
@@ -8226,7 +8382,7 @@
           ally.berserkTimer = msg.p1.brk || 0;
           if (msg.p1.sw > 0) ally.weaponSwingAnim = Math.max(ally.weaponSwingAnim || 0, msg.p1.sw);
         }
-        enemies = (msg.en || []).map(a => ({ x: a[0], y: a[1], r: a[2], hp: a[3], maxHp: a[4], type: a[5], char: a[6], color: a[7], hitFlash: a[8] ? 0.1 : 0, fuse: a[9] !== undefined ? a[9] : -1, vx: 0, vy: 0, freezeTimer: 0 }));
+        enemies = (msg.en || []).map(a => ({ x: a[0], y: a[1], r: a[2], hp: a[3], maxHp: a[4], type: a[5], char: a[6], color: a[7], hitFlash: a[8] ? 0.1 : 0, fuse: a[9] !== undefined ? a[9] : -1, vx: 0, vy: 0, freezeTimer: 0, castTimer: a[10] || 0, castMax: a[11] || 0.6, castKind: a[12] || '', castAngle: a[13] || 0, castLabel: a[14] || '' }));
         bullets = (msg.bl || []).map(b => ({ x: b[0], y: b[1], r: b[2], color: b[3], char: b[4], isWave: !!b[5], angle: b[6] || 0 }));
         enemyBullets = (msg.eb || []).map(b => ({ x: b[0], y: b[1], r: b[2], color: b[3], char: b[4] }));
         sakuraMines = (msg.sm || []).map(m => ({ x: m[0], y: m[1], r: m[2], pulse: m[3] || 0, life: 5 }));
