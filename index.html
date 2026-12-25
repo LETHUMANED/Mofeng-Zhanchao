@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.0.4.3</title>
+<title>墨锋斩潮 v0.0.4.4</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <style>
   :root {
@@ -954,7 +954,7 @@
   <div class="modal-card">
     <div class="title-seal" id="titleSeal">我</div>
     <h1 class="modal-title" style="margin-bottom:2px;">墨锋斩潮</h1>
-    <div class="version-pill" id="versionPill">v0.0.4.3</div>
+    <div class="version-pill" id="versionPill">v0.0.4.4</div>
     <p class="modal-sub">
       极简水墨动作肉鸽。举盾招架反击、蓄力二连旋斩，杀敌积经验加点，轮番迎战「将」与「王」进阶神兵！
     </p>
@@ -1053,7 +1053,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本自动更新</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.0.4.3 · 联网自动检测</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.0.4.4 · 联网自动检测</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:7px 12px;">检查更新</button>
       </div>
@@ -1214,7 +1214,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.0.4.3';
+  const GAME_VERSION = '0.0.4.4';
   const PX_PER_UNIT = 37.7952755906 / 10; // 1 cm = 10 单位 ≈ 37.8 px
   const SAVE_KEY = 'mofeng_zhanchao_save_v10';
   const SETTINGS_KEY = 'mozi_survivor_settings_v4';
@@ -1835,6 +1835,7 @@
   let selectedRunDifficulty = 'normal', runDifficulty = 'normal';
   let demonIntroState = null, waveClearState = null, zhanjueState = null, berserkRageState = null;
   let pendingWaveBoss = null;
+  let nextEnemyUid = 1;
   let demonKills = 0, lastDealtDmg = 0;
   const COOP_PREFIX = 'mofeng-zhanchao-v4-';
   const coop = {
@@ -1946,6 +1947,7 @@
     player.bonusStats = { dmg: 0, critRate: 0, critDmg: 0, hp: 0, def: 0, atkSpd: 0, regen: 0, ...(saved.player.bonusStats || {}) };
     player.skills = { ...(saved.player.skills || {}) };
     player.invuln = 0.8;
+    player.hitInvulnByEnemy = {};
     camera = { x: player.x, y: player.y, shake: 0 };
     runDifficulty = saved.runDifficulty || 'normal';
     demonKills = Math.min(3, saved.demonKills || 0);
@@ -1987,7 +1989,7 @@
       warriorSpinDmgMult: 1, queuedSpins: 0, pendingShieldExtraAtk: 0,
       isBlocking: false, blockTime: 0, blockCd: 0, blockFlashTimer: 0,
       aegisTimer: 10.0, momentumStacks: 0, momentumTimer: 0, musouKillCount: 0, musouTimer: 0,
-      invuln: 0, frenzyTimer: 0, rapidTimer: 0,
+      invuln: 0, hitInvulnByEnemy: {}, frenzyTimer: 0, rapidTimer: 0,
       skills: {},
       skillTimers: {
         thunder: 1.0, fire: 1.8, ice: 2.2, array: 2.6, meteorRain: 3.0, cyclone: 2.4,
@@ -2483,11 +2485,13 @@
     const coopBossHpMult = (coop.active && (type === 'miniboss' || type === 'boss' || type === 'demon')) ? 2 : 1;
     const finalHp = Math.round(d.hp * coopBossHpMult);
     enemies.push({
+      uid: nextEnemyUid++,
       type, char: d.char, x: ex, y: ey, vx: 0, vy: 0, r: d.r, hp: finalHp, maxHp: finalHp, speed: d.spd,
       dmg: Math.round(d.dmg * waveDmgScale), color: d.color, kb: d.kb, xp: d.xp,
       hitFlash: 0, freezeTimer: 0, burnTimer: 0, specialCd: d.specialCd || 0,
       dashTimer: 0, dashVx: 0, dashVy: 0, fuse: d.fuse ?? -1, phaseStep: d.phaseStep || 0,
-      flankAngle: (Math.random() - 0.5) * 1.75, flankDist: 55 + Math.random() * 85
+      flankAngle: (Math.random() - 0.5) * 1.75, flankDist: 55 + Math.random() * 85,
+      orbitDir: Math.random() < 0.5 ? 1 : -1
     });
     vfx.push({ type: 'ring', x: ex, y: ey, r: 6, maxR: d.r * 1.9, color: d.color, life: 0.25, maxLife: 0.25, lineW: 2 });
   }
@@ -2559,8 +2563,7 @@
     enemy.vx += kbX * enemy.kb; enemy.vy += kbY * enemy.kb;
     addFloatText(enemy.x, enemy.y - enemy.r * 0.5, isCrit ? `暴${dmg}` : `${dmg}`, isCrit ? '#f5c451' : (tagColor || '#f5f2ea'), isCrit ? 16 : 12);
     if (atk.berserkTimer > 0 && !atk.downed && !(atk.noHealTimer > 0)) {
-      const brkRatio = Math.max(0, Math.min(1, atk.berserkTimer / 5.0));
-      const leech = Math.max(1, Math.round(dmg * 1.0 * brkRatio));
+      const leech = Math.max(1, Math.round(dmg * 1.0));
       if (atk.hp < atk.maxHp) {
         atk.hp = Math.min(atk.maxHp, atk.hp + leech);
         addFloatText(atk.x, atk.y - 26, `+${leech}`, '#4ade80', 12);
@@ -3109,13 +3112,13 @@
     return 3.0 + Math.max(0, lv - 3) * 0.5; // 3.0s base -> +0.5s/lv after Lv.3
   }
   function getWarriorBasicRadius(p = player) {
-    const brkRatio = p && p.berserkTimer > 0 ? Math.max(0, Math.min(1, p.berserkTimer / 5.0)) : 0;
-    return (22 + (p ? getWeaponVisualTier(p.weaponTier) * 2 : 0) + 50 * brkRatio) * PX_PER_UNIT;
+    const brkBonus = (p && p.berserkTimer > 0) ? 50 : 0;
+    return (22 + (p ? getWeaponVisualTier(p.weaponTier) * 2 : 0) + brkBonus) * PX_PER_UNIT;
   }
   function getWarriorSpinRadius(p = player) {
     const rangeLv = p ? (p.skills.wSpinRange || 0) : 0;
-    const brkRatio = p && p.berserkTimer > 0 ? Math.max(0, Math.min(1, p.berserkTimer / 5.0)) : 0;
-    return (20 + (p ? getWeaponVisualTier(p.weaponTier) * 2.5 : 0) + rangeLv * 5 + 50 * brkRatio) * PX_PER_UNIT;
+    const brkBonus = (p && p.berserkTimer > 0) ? 50 : 0;
+    return (20 + (p ? getWeaponVisualTier(p.weaponTier) * 2.5 : 0) + rangeLv * 5 + brkBonus) * PX_PER_UNIT;
   }
 
   // --- Warrior Controls: Auto-Aim Basic Cleave / 1s Charge 2-Spin + Draggable Shield Defense ---
@@ -3192,7 +3195,7 @@
       } else {
         const momBonus = 1 + (player.momentumStacks || 0) * 0.05;
         const musouSpd = player.musouTimer > 0 ? 1.50 : 1;
-        const brkSpd = player.berserkTimer > 0 ? (1 + 1.0 * Math.max(0, Math.min(1, player.berserkTimer / 5.0))) : 1;
+        const brkSpd = player.berserkTimer > 0 ? 2.0 : 1;
         const rate = player.fireRate * player.atkSpdMult * momBonus * musouSpd * brkSpd * (player.frenzyTimer > 0 ? 1.45 : 1);
         player.fireCd = 1 / rate;
       }
@@ -3781,6 +3784,18 @@
         player.queuedSpins--;
         executeWarriorSpinAttack(player.aimAngle, 1.0, '招架·连环旋斩');
       }
+      // 【狂战士之怒】期间自动瞄准 + 自动攻击
+      if (player.berserkTimer > 0 && !player.downed && !player.isBlocking && player.warriorSpinTimer <= 0) {
+        const bRad = getWarriorBasicRadius(player);
+        const bTarget = findNearestEnemy(player.x, player.y, Math.max(650, bRad + 120));
+        if (bTarget) {
+          player.aimAngle = Math.atan2(bTarget.y - player.y, bTarget.x - player.x);
+          if (player.fireCd <= 0 && dist2(player.x, player.y, bTarget.x, bTarget.y) <= (bRad + bTarget.r + 36) ** 2) {
+            executeWarriorBasicCleave(player.aimAngle, false, false, false);
+            if (state === 'execute') return;
+          }
+        }
+      }
     }
 
     // 1. Movement (Assassin slows -> 0 at 3.5s; Warrior slows 80% while blocking & 45% while charging)
@@ -3813,13 +3828,19 @@
     if (!player.downed) {
       const sakuraSpd = 1 + (player.sakuraStacks || 0) * 0.03;
       const musouMoveSpd = player.musouTimer > 0 ? 1.20 : 1;
-      const brkMoveSpd = player.berserkTimer > 0 ? (1 + 0.5 * Math.max(0, Math.min(1, player.berserkTimer / 5.0))) : 1;
+      const brkMoveSpd = player.berserkTimer > 0 ? 1.5 : 1;
       const spdBoost = (player.frenzyTimer > 0 ? 1.22 : 1) * stanceSpeedFactor * sakuraSpd * musouMoveSpd * brkMoveSpd;
       player.x = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.x + mx * player.moveSpeed * spdBoost * dt));
       player.y = Math.max(-ARENA_HALF + player.r, Math.min(ARENA_HALF - player.r, player.y + my * player.moveSpeed * spdBoost * dt));
     }
 
-    if (player.invuln > 0) player.invuln -= dt;
+    if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
+    if (player.hitInvulnByEnemy) {
+      for (const k in player.hitInvulnByEnemy) {
+        player.hitInvulnByEnemy[k] -= dt;
+        if (player.hitInvulnByEnemy[k] <= 0) delete player.hitInvulnByEnemy[k];
+      }
+    }
     if (player.berserkTimer > 0) player.berserkTimer = Math.max(0, player.berserkTimer - dt);
     if (!player.isSheathed) player.sheathTauntNotified = false;
     if (player.noHealTimer > 0) player.noHealTimer = Math.max(0, player.noHealTimer - dt);
@@ -3942,8 +3963,8 @@
     for (let i = enemyBullets.length - 1; i >= 0; i--) {
       const b = enemyBullets[i]; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       if (b.life <= 0) { enemyBullets.splice(i, 1); continue; }
-      if (!player.downed && dist2(b.x, b.y, player.x, player.y) <= (b.r + player.r - 3) ** 2) { hurtPlayer(b.dmg, b.x, b.y, null); enemyBullets.splice(i, 1); }
-      else if (coop.active && coop.role === 'host' && ally && !ally.downed && dist2(b.x, b.y, ally.x, ally.y) <= (b.r + ally.r - 3) ** 2) { hurtAlly(b.dmg, b.x, b.y); enemyBullets.splice(i, 1); }
+      if (!player.downed && dist2(b.x, b.y, player.x, player.y) <= (b.r + player.r - 3) ** 2) { hurtPlayer(b.dmg, b.x, b.y, null, b.ownerId); enemyBullets.splice(i, 1); }
+      else if (coop.active && coop.role === 'host' && ally && !ally.downed && dist2(b.x, b.y, ally.x, ally.y) <= (b.r + ally.r - 3) ** 2) { hurtAlly(b.dmg, b.x, b.y, null, b.ownerId); enemyBullets.splice(i, 1); }
     }
 
     // 7. Enemies
@@ -3975,22 +3996,53 @@
           slowFactor = Math.min(slowFactor, auraSlow);
         }
       }
-      // Flanking spread steering so enemies surround & disperse instead of clumping
+      // AI Pathing & Gap-Seeking Steering: smoothly flank at range, slide around blockers when crowded
+      const dirX = dx / d, dirY = dy / d;
       const baseAng = Math.atan2(dy, dx);
-      const flankBlend = Math.max(0, Math.min(1, (d - 75) / 140));
-      const steerAng = baseAng + (e.flankAngle || 0) * 0.45 * flankBlend;
-      const sxDir = Math.cos(steerAng), syDir = Math.sin(steerAng);
+      const flankBlend = Math.max(0, Math.min(1, (d - 110) / 140));
+      let steerX = Math.cos(baseAng + (e.flankAngle || 0) * 0.35 * flankBlend);
+      let steerY = Math.sin(baseAng + (e.flankAngle || 0) * 0.35 * flankBlend);
+      if (d > e.r + tgt.r + 6) {
+        let blockScore = 0, tangentBias = 0;
+        for (let k = 0; k < enemies.length; k++) {
+          if (k === i) continue;
+          const o = enemies[k];
+          const bx = o.x - e.x, by = o.y - e.y;
+          const bDist2 = bx * bx + by * by;
+          const checkR = e.r + o.r + 20;
+          if (bDist2 > 0.01 && bDist2 < checkR * checkR) {
+            const bDist = Math.sqrt(bDist2);
+            const fwd = (bx * dirX + by * dirY) / bDist;
+            if (fwd > 0.32) {
+              const w = (1 - bDist / checkR) * fwd;
+              blockScore += w;
+              const cross = dirX * by - dirY * bx;
+              tangentBias += (cross >= 0 ? -1 : 1) * w;
+            }
+          }
+        }
+        if (blockScore > 0.08) {
+          const slideSign = Math.abs(tangentBias) > 0.05 ? Math.sign(tangentBias) : (e.orbitDir || 1);
+          const slideWeight = Math.min(1.15, blockScore * 1.35);
+          // Perpendicular tangent around blocker to find open gap into player
+          steerX = dirX * 0.68 + (-dirY * slideSign) * slideWeight;
+          steerY = dirY * 0.68 + (dirX * slideSign) * slideWeight;
+          const sLen = Math.hypot(steerX, steerY) || 1;
+          steerX /= sLen; steerY /= sLen;
+        }
+      }
+      const sxDir = steerX, syDir = steerY;
 
       if (e.dashTimer > 0) {
         e.dashTimer -= dt; e.x += e.dashVx * slowFactor * dt; e.y += e.dashVy * slowFactor * dt;
       } else if (e.type === 'fast') {
         e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt;
         e.specialCd -= dt * slowFactor;
-        if (e.specialCd <= 0 && d < 240 && d > 65) { e.specialCd = 3.0; e.dashTimer = 0.28; e.dashVx = (dx / d) * (e.speed * 2.4); e.dashVy = (dy / d) * (e.speed * 2.4); }
+        if (e.specialCd <= 0 && d < 240 && d > 65) { e.specialCd = 3.0; e.dashTimer = 0.28; e.dashVx = dirX * (e.speed * 2.4); e.dashVy = dirY * (e.speed * 2.4); }
       } else if (e.type === 'tank') {
         e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt;
         e.specialCd -= dt * slowFactor;
-        if (e.specialCd <= 0 && d < 155) { e.specialCd = 3.6; vfx.push({ type: 'enemySlam', x: e.x, y: e.y, radius: 82, dmg: e.dmg, life: 0.75, maxLife: 0.75 }); }
+        if (e.specialCd <= 0 && d < 155) { e.specialCd = 3.6; vfx.push({ type: 'enemySlam', x: e.x, y: e.y, radius: 82, dmg: e.dmg, ownerId: e.uid, life: 0.75, maxLife: 0.75 }); }
       } else if (e.type === 'archer') {
         if (d > 215) { e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt; }
         e.specialCd -= dt * slowFactor;
@@ -3998,7 +4050,7 @@
           e.specialCd = 2.3; const ang = Math.atan2(dy, dx);
           const fan = (wave >= 4 || elapsedTime > 120) ? [-0.22, 0, 0.22] : [0];
           const aDmg = Math.max(1, Math.round(e.dmg * 0.85));
-          for (let f = 0; f < fan.length; f++) enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang + fan[f]) * 210, vy: Math.sin(ang + fan[f]) * 210, r: 8, char: '矢', color: '#38bdf8', dmg: aDmg, life: 2.6 });
+          for (let f = 0; f < fan.length; f++) enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang + fan[f]) * 210, vy: Math.sin(ang + fan[f]) * 210, r: 8, char: '矢', color: '#38bdf8', dmg: aDmg, ownerId: e.uid, life: 2.6 });
         }
       } else if (e.type === 'bomber') {
         if (e.fuse > 0) {
@@ -4006,17 +4058,17 @@
           if (e.fuse <= 0) {
             addShake(4); SFX.fire(); addParticles(e.x, e.y, '#fb7185', 12, 180);
             vfx.push({ type: 'ring', x: e.x, y: e.y, r: 10, maxR: 82, color: '#fb7185', life: 0.28, maxLife: 0.28, lineW: 3 });
-            if (!player.downed && dist2(e.x, e.y, player.x, player.y) <= (80 + player.r) ** 2) hurtPlayer(e.dmg, e.x, e.y, e);
-            if (coop.active && coop.role === 'host' && ally && !ally.downed && dist2(e.x, e.y, ally.x, ally.y) <= (80 + ally.r) ** 2) hurtAlly(e.dmg, e.x, e.y, e);
+            if (!player.downed && dist2(e.x, e.y, player.x, player.y) <= (80 + player.r) ** 2) hurtPlayer(e.dmg, e.x, e.y, e, e.uid);
+            if (coop.active && coop.role === 'host' && ally && !ally.downed && dist2(e.x, e.y, ally.x, ally.y) <= (80 + ally.r) ** 2) hurtAlly(e.dmg, e.x, e.y, e, e.uid);
             enemies.splice(i, 1); continue;
           }
-        } else { e.x += (dx / d) * e.speed * slowFactor * dt; e.y += (dy / d) * e.speed * slowFactor * dt; if (d < 68) e.fuse = 0.68; }
+        } else { e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt; if (d < 68) e.fuse = 0.68; }
       } else if (e.type === 'caster') {
-        if (d > 260) { e.x += (dx / d) * e.speed * slowFactor * dt; e.y += (dy / d) * e.speed * slowFactor * dt; }
+        if (d > 260) { e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt; }
         e.specialCd -= dt * slowFactor;
-        if (e.specialCd <= 0 && d < 460) { e.specialCd = 3.5; vfx.push({ type: 'enemyCurse', x: tgt.x, y: tgt.y, radius: 55, dmg: e.dmg, life: 1.08, maxLife: 1.08 }); }
+        if (e.specialCd <= 0 && d < 460) { e.specialCd = 3.5; vfx.push({ type: 'enemyCurse', x: tgt.x, y: tgt.y, radius: 55, dmg: e.dmg, ownerId: e.uid, life: 1.08, maxLife: 1.08 }); }
       } else if (e.type === 'miniboss') {
-        e.x += (dx / d) * e.speed * slowFactor * dt; e.y += (dy / d) * e.speed * slowFactor * dt;
+        e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt;
         e.specialCd -= dt * slowFactor;
         if (e.specialCd <= 0) {
           e.specialCd = 2.5; e.phaseStep = (e.phaseStep + 1) % 2;
@@ -4025,30 +4077,30 @@
             const bDmg = Math.max(1, Math.round(e.dmg * 0.65));
             for (let p = -2; p <= 2; p++) {
               const ang = base + p * 0.22;
-              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 210, vy: Math.sin(ang) * 210, r: 8, char: '刃', color: '#fb923c', dmg: bDmg, life: 2.6 });
+              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 210, vy: Math.sin(ang) * 210, r: 8, char: '刃', color: '#fb923c', dmg: bDmg, ownerId: e.uid, life: 2.6 });
             }
           } else {
-            e.dashTimer = 0.32; e.dashVx = (dx / d) * (e.speed * 2.9); e.dashVy = (dy / d) * (e.speed * 2.9);
+            e.dashTimer = 0.32; e.dashVx = dirX * (e.speed * 2.9); e.dashVy = dirY * (e.speed * 2.9);
           }
         }
       } else if (e.type === 'boss') {
-        e.x += (dx / d) * e.speed * slowFactor * dt; e.y += (dy / d) * e.speed * slowFactor * dt;
+        e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt;
         e.specialCd -= dt * slowFactor;
         if (e.specialCd <= 0) {
           e.specialCd = 2.2; e.phaseStep = (e.phaseStep + 1) % 3;
           if (e.phaseStep === 0) {
             const base = Math.atan2(dy, dx);
             const bDmg = Math.max(1, Math.round(e.dmg * 0.60));
-            for (let p = 0; p < 10; p++) enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(base + (Math.PI * 2 * p) / 10) * 190, vy: Math.sin(base + (Math.PI * 2 * p) / 10) * 190, r: 9, char: '煞', color: '#f5c451', dmg: bDmg, life: 3.0 });
+            for (let p = 0; p < 10; p++) enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(base + (Math.PI * 2 * p) / 10) * 190, vy: Math.sin(base + (Math.PI * 2 * p) / 10) * 190, r: 9, char: '煞', color: '#f5c451', dmg: bDmg, ownerId: e.uid, life: 3.0 });
           } else if (e.phaseStep === 1) {
-            e.dashTimer = 0.35; e.dashVx = (dx / d) * (e.speed * 3.0); e.dashVy = (dy / d) * (e.speed * 3.0);
+            e.dashTimer = 0.35; e.dashVx = dirX * (e.speed * 3.0); e.dashVy = dirY * (e.speed * 3.0);
           } else {
             const cDmg = Math.max(1, Math.round(e.dmg * 0.72));
-            for (let c = 0; c < 3; c++) vfx.push({ type: 'enemyCurse', x: tgt.x + (c ? (Math.random() - 0.5) * 140 : 0), y: tgt.y + (c ? (Math.random() - 0.5) * 140 : 0), radius: 60, dmg: cDmg, life: 1.1, maxLife: 1.1 });
+            for (let c = 0; c < 3; c++) vfx.push({ type: 'enemyCurse', x: tgt.x + (c ? (Math.random() - 0.5) * 140 : 0), y: tgt.y + (c ? (Math.random() - 0.5) * 140 : 0), radius: 60, dmg: cDmg, ownerId: e.uid, life: 1.1, maxLife: 1.1 });
           }
         }
       } else if (e.type === 'demon') {
-        e.x += (dx / d) * e.speed * slowFactor * dt; e.y += (dy / d) * e.speed * slowFactor * dt;
+        e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt;
         e.specialCd -= dt * slowFactor;
         if (e.specialCd <= 0) {
           e.specialCd = 1.85; e.phaseStep = (e.phaseStep + 1) % 5;
@@ -4059,32 +4111,32 @@
             for (let p = 0; p < 16; p++) {
               const ang = base + (Math.PI * 2 * p) / 16 + (p % 2) * 0.14;
               const spd = (p % 2 === 0) ? 215 : 165;
-              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 9, char: '魔', color: p % 2 === 0 ? '#e11d48' : '#c084fc', dmg: bDmg, life: 3.1 });
+              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 9, char: '魔', color: p % 2 === 0 ? '#e11d48' : '#c084fc', dmg: bDmg, ownerId: e.uid, life: 3.1 });
             }
             vfx.push({ type: 'ring', x: e.x, y: e.y, r: 16, maxR: 130, color: '#e11d48', life: 0.35, maxLife: 0.35, lineW: 3.5 });
           } else if (e.phaseStep === 1) {
             SFX.katanaDraw();
-            e.dashTimer = 0.36; e.dashVx = (dx / d) * (e.speed * 3.4); e.dashVy = (dy / d) * (e.speed * 3.4);
+            e.dashTimer = 0.36; e.dashVx = dirX * (e.speed * 3.4); e.dashVy = dirY * (e.speed * 3.4);
             const bDmg = Math.max(1, Math.round(e.dmg * 0.62));
             for (let p = -2; p <= 2; p++) {
               const ang = base + p * 0.28;
-              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 235, vy: Math.sin(ang) * 235, r: 8, char: '煞', color: '#fb7185', dmg: bDmg, life: 2.5 });
+              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 235, vy: Math.sin(ang) * 235, r: 8, char: '煞', color: '#fb7185', dmg: bDmg, ownerId: e.uid, life: 2.5 });
             }
           } else if (e.phaseStep === 2) {
             SFX.fire();
             const cDmg = Math.max(1, Math.round(e.dmg * 0.68));
-            vfx.push({ type: 'enemyCurse', x: tgt.x, y: tgt.y, radius: 58, dmg: cDmg, life: 1.05, maxLife: 1.05 });
+            vfx.push({ type: 'enemyCurse', x: tgt.x, y: tgt.y, radius: 58, dmg: cDmg, ownerId: e.uid, life: 1.05, maxLife: 1.05 });
             for (let c = 0; c < 4; c++) {
               const ca = (Math.PI * 2 * c) / 4 + Math.PI / 4;
-              vfx.push({ type: 'enemyCurse', x: tgt.x + Math.cos(ca) * 105, y: tgt.y + Math.sin(ca) * 105, radius: 54, dmg: cDmg, life: 1.15, maxLife: 1.15 });
+              vfx.push({ type: 'enemyCurse', x: tgt.x + Math.cos(ca) * 105, y: tgt.y + Math.sin(ca) * 105, radius: 54, dmg: cDmg, ownerId: e.uid, life: 1.15, maxLife: 1.15 });
             }
           } else if (e.phaseStep === 3) {
             SFX.thunder();
-            vfx.push({ type: 'enemySlam', x: e.x, y: e.y, radius: 118, dmg: Math.round(e.dmg * 0.80), life: 0.78, maxLife: 0.78 });
+            vfx.push({ type: 'enemySlam', x: e.x, y: e.y, radius: 118, dmg: Math.round(e.dmg * 0.80), ownerId: e.uid, life: 0.78, maxLife: 0.78 });
             const bDmg = Math.max(1, Math.round(e.dmg * 0.58));
             for (let p = 0; p < 8; p++) {
               const ang = base + (Math.PI * 2 * p) / 8;
-              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 200, vy: Math.sin(ang) * 200, r: 9, char: '劫', color: '#e11d48', dmg: bDmg, life: 2.8 });
+              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 200, vy: Math.sin(ang) * 200, r: 9, char: '劫', color: '#e11d48', dmg: bDmg, ownerId: e.uid, life: 2.8 });
             }
           } else {
             SFX.array();
@@ -4098,35 +4150,40 @@
             const bDmg = Math.max(1, Math.round(e.dmg * 0.60));
             for (let p = -2; p <= 2; p++) {
               const ang = base + p * 0.18;
-              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 225, vy: Math.sin(ang) * 225, r: 9, char: '魔', color: '#c084fc', dmg: bDmg, life: 2.7 });
+              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 225, vy: Math.sin(ang) * 225, r: 9, char: '魔', color: '#c084fc', dmg: bDmg, ownerId: e.uid, life: 2.7 });
             }
           }
         }
       } else { e.x += sxDir * e.speed * slowFactor * dt; e.y += syDir * e.speed * slowFactor * dt; }
 
       e.x += e.vx * dt; e.y += e.vy * dt; e.vx *= Math.pow(0.02, dt); e.vy *= Math.pow(0.02, dt);
+      // Tight close-range separation so surrounded enemies pack in & reach the player instead of stalling
+      const nearTarget = d < 135;
       for (let j = i - 1; j >= Math.max(0, i - 24); j--) {
         const o = enemies[j], ox = e.x - o.x, oy = e.y - o.y;
-        const hardD = e.r + o.r;
-        const softD = hardD + 36;
+        const hardD = (e.r + o.r) * 0.90;
+        const softD = hardD + (nearTarget ? 5 : 16);
         const dd = ox * ox + oy * oy;
         if (dd > 0.01 && dd < softD * softD) {
           const distVal = Math.sqrt(dd);
-          const push = distVal < hardD ? (hardD - distVal) * 0.50 : (softD - distVal) * 0.095;
-          e.x += (ox / distVal) * push; e.y += (oy / distVal) * push;
-          o.x -= (ox / distVal) * push; o.y -= (oy / distVal) * push;
+          const push = distVal < hardD ? (hardD - distVal) * 0.42 : (softD - distVal) * (nearTarget ? 0.032 : 0.048);
+          const nx = ox / distVal, ny = oy / distVal;
+          e.x += nx * push; e.y += ny * push;
+          o.x -= nx * push; o.y -= ny * push;
         }
       }
       e.x = Math.max(-ARENA_HALF + e.r, Math.min(ARENA_HALF - e.r, e.x));
       e.y = Math.max(-ARENA_HALF + e.r, Math.min(ARENA_HALF - e.r, e.y));
       if (!player.downed && dist2(e.x, e.y, player.x, player.y) <= (e.r + player.r - 4) ** 2) {
-        hurtPlayer(e.dmg, e.x, e.y, e);
+        const hit = hurtPlayer(e.dmg, e.x, e.y, e, e.uid);
         const pushAng = Math.atan2(e.y - player.y, e.x - player.x);
-        e.vx += Math.cos(pushAng) * 220 * e.kb; e.vy += Math.sin(pushAng) * 220 * e.kb;
+        const pushF = hit ? 190 : 55;
+        e.vx += Math.cos(pushAng) * pushF * e.kb; e.vy += Math.sin(pushAng) * pushF * e.kb;
       } else if (coop.active && coop.role === 'host' && ally && !ally.downed && dist2(e.x, e.y, ally.x, ally.y) <= (e.r + ally.r - 4) ** 2) {
-        hurtAlly(e.dmg, e.x, e.y, e);
+        const hit = hurtAlly(e.dmg, e.x, e.y, e, e.uid);
         const pushAng = Math.atan2(e.y - ally.y, e.x - ally.x);
-        e.vx += Math.cos(pushAng) * 220 * e.kb; e.vy += Math.sin(pushAng) * 220 * e.kb;
+        const pushF = hit ? 190 : 55;
+        e.vx += Math.cos(pushAng) * pushF * e.kb; e.vy += Math.sin(pushAng) * pushF * e.kb;
       }
     }
 
@@ -4234,8 +4291,8 @@
       } else if (v.type === 'enemyCurse' || v.type === 'enemySlam') {
         if (v.life <= 0) {
           vfx.push({ type: 'ring', x: v.x, y: v.y, r: 10, maxR: v.radius, color: v.type === 'enemyCurse' ? '#e879f9' : '#a78bfa', life: 0.26, maxLife: 0.26, lineW: 3 });
-          if (!player.downed && dist2(v.x, v.y, player.x, player.y) <= (v.radius + player.r - 4) ** 2) hurtPlayer(v.dmg, v.x, v.y, null);
-          if (coop.active && coop.role === 'host' && ally && !ally.downed && dist2(v.x, v.y, ally.x, ally.y) <= (v.radius + ally.r - 4) ** 2) hurtAlly(v.dmg, v.x, v.y, null);
+          if (!player.downed && dist2(v.x, v.y, player.x, player.y) <= (v.radius + player.r - 4) ** 2) hurtPlayer(v.dmg, v.x, v.y, null, v.ownerId);
+          if (coop.active && coop.role === 'host' && ally && !ally.downed && dist2(v.x, v.y, ally.x, ally.y) <= (v.radius + ally.r - 4) ** 2) hurtAlly(v.dmg, v.x, v.y, null, v.ownerId);
           vfx.splice(i, 1); continue;
         }
       } else if (v.type === 'meteor') {
@@ -4315,8 +4372,10 @@
     updateHUD();
   }
 
-  function hurtPlayer(rawDmg, srcX = null, srcY = null, attacker = null) {
-    if (cheats.god || player.invuln > 0 || player.berserkTimer > 0 || state !== 'playing') return;
+  function hurtPlayer(rawDmg, srcX = null, srcY = null, attacker = null, sourceId = null) {
+    if (cheats.god || player.invuln > 0 || player.berserkTimer > 0 || state !== 'playing') return false;
+    const srcKey = (sourceId !== null && sourceId !== undefined) ? sourceId : (attacker && attacker.uid ? attacker.uid : null);
+    if (srcKey !== null && player.hitInvulnByEnemy && player.hitInvulnByEnemy[srcKey] > 0) return false;
 
     // Warrior Directional Shield Block & Perfect Parry!
     let guardMult = 1;
@@ -4335,7 +4394,7 @@
           player.blockTime = Math.max(player.blockTime, parryWin + 0.01);
           SFX.parry();
           addShake(6);
-          player.invuln = 0.42;
+          player.invuln = Math.max(player.invuln || 0, 0.42);
           const _pRing = { type: 'ring', x: player.x, y: player.y, r: 12, maxR: 110, color: '#fde047', life: 0.3, maxLife: 0.3, lineW: 4.5 };
           vfx.push(_pRing); coopBroadcastVfx(_pRing);
           addParticles(player.x + Math.cos(player.aimAngle) * 24, player.y + Math.sin(player.aimAngle) * 24, '#fde047', 14, 220, '格');
@@ -4422,7 +4481,11 @@
     if (player.shieldHp > 0) {
       if (player.shieldHp >= dmg) {
         player.shieldHp = +(player.shieldHp - dmg).toFixed(2);
-        player.invuln = 0.55;
+        player.invuln = Math.max(player.invuln || 0, 0.45);
+        if (srcKey !== null) {
+          if (!player.hitInvulnByEnemy) player.hitInvulnByEnemy = {};
+          player.hitInvulnByEnemy[srcKey] = 0.72;
+        }
         SFX.block();
         addFloatText(player.x, player.y - 24, `护盾抵挡 ${dmg}`, '#34d399', 14);
         dmg = 0;
@@ -4436,7 +4499,11 @@
 
     if (dmg > 0) {
       player.hp = Math.max(0, player.hp - dmg);
-      player.invuln = 0.72;
+      player.invuln = Math.max(player.invuln || 0, 0.45);
+      if (srcKey !== null) {
+        if (!player.hitInvulnByEnemy) player.hitInvulnByEnemy = {};
+        player.hitInvulnByEnemy[srcKey] = 0.72;
+      }
       addShake(7); SFX.hurt();
       addFloatText(player.x, player.y - 22, `-${dmg}`, '#ff4d5a', 16);
       addParticles(player.x, player.y, '#ff4d5a', 8, 150);
@@ -4462,6 +4529,7 @@
       if (coop.active && coop.role === 'host') coopSend({ type: 'gameover', wave, kills, elapsedTime });
       triggerGameOver();
     }
+    return true;
   }
 
   // --- HUD & Modals ---
@@ -5514,7 +5582,7 @@
       }
 
       const clsColor = CLASSES[player.classId].color;
-      const pBrkRatio = player.berserkTimer > 0 ? Math.max(0, Math.min(1, player.berserkTimer / 5.0)) : 0;
+      const pBrkRatio = player.berserkTimer > 0 ? 1 : 0;
       const pDrawR = player.r * (1 + 0.55 * pBrkRatio);
       if (pBrkRatio > 0 && !player.downed) {
         ctx.save();
@@ -5604,7 +5672,7 @@
           ctx.strokeStyle = '#ff7eb6'; ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.arc(ally.x, ally.y, ally.r + 8, 0, Math.PI * 2); ctx.stroke();
         }
-        const aBrkRatio = ally.berserkTimer > 0 ? Math.max(0, Math.min(1, ally.berserkTimer / 5.0)) : 0;
+        const aBrkRatio = ally.berserkTimer > 0 ? 1 : 0;
         const aDrawR = ally.r * (1 + 0.55 * aBrkRatio);
         if (aBrkRatio > 0) {
           ctx.save();
@@ -6265,9 +6333,11 @@
     if (showMsg) showBanner('联机连接已断开', 2.0);
   }
 
-  function hurtAlly(rawDmg, srcX, srcY, attacker = null) {
-    if (!ally || ally.downed || ally.invuln > 0 || ally.berserkTimer > 0 || state !== 'playing') return;
-    if (cheats.god) return;
+  function hurtAlly(rawDmg, srcX, srcY, attacker = null, sourceId = null) {
+    if (!ally || ally.downed || ally.invuln > 0 || ally.berserkTimer > 0 || state !== 'playing') return false;
+    if (cheats.god) return false;
+    const srcKey = (sourceId !== null && sourceId !== undefined) ? sourceId : (attacker && attacker.uid ? attacker.uid : null);
+    if (srcKey !== null && ally.hitInvulnByEnemy && ally.hitInvulnByEnemy[srcKey] > 0) return false;
 
     // Ally Warrior Directional Shield Block & Perfect Parry (including Berserker Rage!)
     let guardMult = 1;
@@ -6282,7 +6352,7 @@
         const parryWin = 0.20 + Math.max(0, defLv - 5) * 0.20;
         if ((ally.blockTime || 0) <= parryWin) {
           ally.blockTime = Math.max(ally.blockTime || 0, parryWin + 0.01);
-          ally.invuln = 0.42;
+          ally.invuln = Math.max(ally.invuln || 0, 0.42);
           coop.pendingEvents.push({ kind: 'sfx', name: 'parry' });
           vfx.push({ type: 'ring', x: ally.x, y: ally.y, r: 12, maxR: 110, color: '#fde047', life: 0.3, maxLife: 0.3, lineW: 4.5 });
           addFloatText(ally.x, ally.y - 30, '完美格挡 · 击飞25单位', '#fde047', 17);
@@ -6319,14 +6389,22 @@
       ally.shieldHp -= absorb;
       dmg -= absorb;
       if (dmg <= 0.5) {
-        ally.invuln = 0.35;
+        ally.invuln = Math.max(ally.invuln || 0, 0.45);
+        if (srcKey !== null) {
+          if (!ally.hitInvulnByEnemy) ally.hitInvulnByEnemy = {};
+          ally.hitInvulnByEnemy[srcKey] = 0.72;
+        }
         addFloatText(ally.x, ally.y - 24, '护盾抵挡', '#34d399', 13);
-        return;
+        return true;
       }
     }
     dmg = Math.max(1, Math.round(dmg));
     ally.hp = Math.max(0, ally.hp - dmg);
-    ally.invuln = 0.45;
+    ally.invuln = Math.max(ally.invuln || 0, 0.45);
+    if (srcKey !== null) {
+      if (!ally.hitInvulnByEnemy) ally.hitInvulnByEnemy = {};
+      ally.hitInvulnByEnemy[srcKey] = 0.72;
+    }
     addFloatText(ally.x, ally.y - 22, `-${dmg}`, '#fb7185', 14);
     if (ally.hp <= 0) {
       ally.downed = true;
@@ -6336,6 +6414,7 @@
         triggerGameOver();
       }
     }
+    return true;
   }
 
   function performAllyAttack(mode, chargeSec, opts = {}) {
@@ -6541,7 +6620,13 @@
 
   function updateCoopAllyHost(dt) {
     if (!ally) return;
-    if (ally.invuln > 0) ally.invuln -= dt;
+    if (ally.invuln > 0) ally.invuln = Math.max(0, ally.invuln - dt);
+    if (ally.hitInvulnByEnemy) {
+      for (const k in ally.hitInvulnByEnemy) {
+        ally.hitInvulnByEnemy[k] -= dt;
+        if (ally.hitInvulnByEnemy[k] <= 0) delete ally.hitInvulnByEnemy[k];
+      }
+    }
     if (ally.berserkTimer > 0) ally.berserkTimer = Math.max(0, ally.berserkTimer - dt);
     if (ally.frenzyTimer > 0) ally.frenzyTimer = Math.max(0, ally.frenzyTimer - dt);
     if (ally.noHealTimer > 0) ally.noHealTimer = Math.max(0, ally.noHealTimer - dt);
@@ -6622,7 +6707,7 @@
       if (ally.isBlocking) spdFactor = Math.min(0.76, 0.20 + (ally.skills.wUnmovable || 0) * 0.07);
       else if (ally.isWarriorCharging) spdFactor = 0.55;
     }
-    const brkMoveSpd = ally.berserkTimer > 0 ? (1 + 0.5 * Math.max(0, Math.min(1, ally.berserkTimer / 5.0))) : 1;
+    const brkMoveSpd = ally.berserkTimer > 0 ? 1.5 : 1;
     const frenzySpd = ally.frenzyTimer > 0 ? 1.22 : 1;
     const len = Math.hypot(gi.mx || 0, gi.my || 0);
     const nx = len > 1 ? gi.mx / len : (gi.mx || 0);
@@ -6634,7 +6719,7 @@
       const aSpd = (ally.atkSpdMult || 1)
         * (1 + (ally.assassinSpdBonus || 0))
         * (1 + (ally.momentumStacks || 0) * 0.05)
-        * (ally.berserkTimer > 0 ? (1 + 1.0 * Math.max(0, Math.min(1, ally.berserkTimer / 5.0))) : 1)
+        * (ally.berserkTimer > 0 ? 2.0 : 1)
         * (ally.frenzyTimer > 0 ? 1.45 : 1);
       return 1 / Math.max(0.4, ally.fireRate * aSpd);
     };
@@ -6650,6 +6735,16 @@
       coop.guestTapQueue = false;
       performAllyAttack('basic', 0);
       ally.fireCd = getAllyFireCd();
+    } else if (ally.classId === 'warrior' && ally.berserkTimer > 0 && !ally.isBlocking) {
+      const bRad = getWarriorBasicRadius(ally);
+      const bTarget = findNearestEnemy(ally.x, ally.y, Math.max(650, bRad + 120));
+      if (bTarget) {
+        ally.aimAngle = Math.atan2(bTarget.y - ally.y, bTarget.x - ally.x);
+        if (ally.fireCd <= 0 && dist2(ally.x, ally.y, bTarget.x, bTarget.y) <= (bRad + bTarget.r + 36) ** 2) {
+          performAllyAttack('basic', 0);
+          ally.fireCd = getAllyFireCd();
+        }
+      }
     }
   }
 
