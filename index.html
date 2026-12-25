@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.3.3</title>
+<title>墨锋斩潮 v0.0.3.4</title>
 <style>
   :root {
     --bg: #0b0d12;
@@ -850,7 +850,7 @@
   <div class="modal-card">
     <div class="title-seal" id="titleSeal">我</div>
     <h1 class="modal-title" style="margin-bottom:2px;">墨锋斩潮</h1>
-    <div class="version-pill" id="versionPill">v0.3.3</div>
+    <div class="version-pill" id="versionPill">v0.0.3.4</div>
     <p class="modal-sub">
       极简水墨动作肉鸽。举盾招架反击、蓄力二连旋斩，杀敌积经验加点，轮番迎战「将」与「王」进阶神兵！
     </p>
@@ -948,7 +948,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本自动更新</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.3.3 · 联网自动检测</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.0.3.4 · 联网自动检测</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:7px 12px;">检查更新</button>
       </div>
@@ -1049,7 +1049,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.3.3';
+  const GAME_VERSION = '0.0.3.4';
   const PX_PER_UNIT = 37.7952755906 / 10; // 1 cm = 10 单位 ≈ 37.8 px
   const SAVE_KEY = 'mofeng_zhanchao_save_v10';
   const SETTINGS_KEY = 'mozi_survivor_settings_v4';
@@ -1658,7 +1658,9 @@
   let kills = 0, rerollsLeft = 1, bannerTimer = 0, autoSaveTimer = 0;
   let lockedTarget = null, executionState = null;
   let selectedRunDifficulty = 'normal', runDifficulty = 'normal';
-  let demonIntroState = null, waveClearState = null;
+  let demonIntroState = null, waveClearState = null, zhanjueState = null;
+  let demonKills = 0, lastDealtDmg = 0;
+  function getMaxAliveCap() { return Math.min(9, 6 + demonKills); }
   let rewardQueue = [], lastKillPos = { x: 0, y: 0, color: '#f5c451', char: '怪' };
   const MAX_WEAPON_LEVEL = 50;
   function getWeaponVisualTier(tier = (player ? player.weaponTier : 0)) {
@@ -1713,7 +1715,7 @@
   function saveCurrentRun() {
     if (!player || player.hp <= 0) return;
     saveStorage(SAVE_KEY, {
-      wave, elapsedTime, kills, waveToSpawn, waveTotal, gameSpeed, runDifficulty,
+      wave, elapsedTime, kills, waveToSpawn, waveTotal, gameSpeed, runDifficulty, demonKills,
       player: {
         classId: player.classId, weaponTier: player.weaponTier, x: player.x, y: player.y,
         hp: player.hp, maxHp: player.maxHp, xp: player.xp, xpToNext: player.xpToNext,
@@ -1745,6 +1747,7 @@
     player.invuln = 0.8;
     camera = { x: player.x, y: player.y, shake: 0 };
     runDifficulty = saved.runDifficulty || 'normal';
+    demonKills = Math.min(3, saved.demonKills || 0);
     wave = saved.wave || 1; elapsedTime = saved.elapsedTime || 0; kills = saved.kills || 0;
     waveTotal = saved.waveTotal || calcWaveCount(wave);
     waveToSpawn = Math.max(saved.waveToSpawn || 0, Math.min(waveTotal, 10));
@@ -1853,7 +1856,7 @@
     wave = 1; elapsedTime = 0; kills = 0;
     enemies = []; spawnTelegraphs = []; bullets = []; enemyBullets = [];
     drops = []; particles = []; floatTexts = []; vfx = []; cyclones = []; sakuraMines = [];
-    lockedTarget = null; executionState = null; demonIntroState = null; waveClearState = null; rewardQueue = [];
+    lockedTarget = null; executionState = null; demonIntroState = null; waveClearState = null; zhanjueState = null; rewardQueue = []; demonKills = 0;
     fadeCurtain.classList.remove('show');
     joyMove.active = false; joyMove.id = null; joyMove.vx = 0; joyMove.vy = 0;
     joyAim.active = false; joyAim.id = null; joyAim.vx = 0; joyAim.vy = 0;
@@ -1936,6 +1939,128 @@
     }
   }
 
+  // --- Assassin 170-Damage Easter Egg: 【拔刀……】 -> 【斩绝】 ---
+  function startZhanjueEasterEgg() {
+    state = 'zhanjue';
+    resetAssassinHold();
+    syncAssassinControls();
+    enemyBullets = [];
+    const slashes = [];
+    for (let i = 0; i < 18; i++) {
+      slashes.push({
+        xFrac: 0.12 + Math.random() * 0.76,
+        yFrac: 0.14 + Math.random() * 0.72,
+        angle: (Math.PI * i) / 9 + (Math.random() - 0.5) * 0.35,
+        len: 420 + Math.random() * 520,
+        delay: 1.75 + i * 0.032,
+        color: i % 3 === 0 ? '#fde047' : (i % 3 === 1 ? '#e11d48' : '#ff7eb6'),
+        fired: false
+      });
+    }
+    zhanjueState = {
+      timer: 0,
+      duration: 3.15,
+      charsShown: 0,
+      unleashed: false,
+      flashAlpha: 0,
+      slashes
+    };
+    SFX.sheathClick();
+    addShake(6);
+  }
+
+  function updateZhanjueEasterEgg(dt) {
+    const z = zhanjueState;
+    if (!z) { state = 'playing'; return; }
+    z.timer += dt;
+    camera.x += (player.x - camera.x) * Math.min(1, dt * 11);
+    camera.y += (player.y - camera.y) * Math.min(1, dt * 11);
+    if (camera.shake > 0) camera.shake = Math.max(0, camera.shake - dt * 16);
+    if (z.flashAlpha > 0) z.flashAlpha = Math.max(0, z.flashAlpha - dt * 3.2);
+
+    // Phase 1: 逐字弹出 「拔」「刀」「…」「…」 + 聚气樱雷粒子
+    const charTimes = [0.16, 0.44, 0.72, 0.96];
+    for (let i = z.charsShown; i < charTimes.length; i++) {
+      if (z.timer >= charTimes[i]) {
+        z.charsShown = i + 1;
+        SFX.sheathClick();
+        vfx.push({ type: 'ring', x: player.x, y: player.y, r: 95 - i * 16, maxR: 12, color: i < 2 ? '#fda4af' : '#fde047', life: 0.32, maxLife: 0.32, lineW: 3 });
+        addParticles(player.x, player.y, '#ff7eb6', 10, 170, '樱');
+      }
+    }
+    if (z.timer < 1.70 && Math.random() < 0.65) {
+      const a = Math.random() * Math.PI * 2, dist = 55 + Math.random() * 80;
+      particles.push({
+        x: player.x + Math.cos(a) * dist, y: player.y + Math.sin(a) * dist,
+        vx: -Math.cos(a) * 190, vy: -Math.sin(a) * 190,
+        size: 3 + Math.random() * 2.5, color: Math.random() < 0.5 ? '#fde047' : '#ff7eb6',
+        char: Math.random() < 0.25 ? '樱' : null, life: 0.34, maxLife: 0.34
+      });
+    }
+
+    // Phase 2: 渐隐结束 -> 1.75s 弹出「斩绝」并秒杀全屏除Boss外所有单位 + 自身血量归1！
+    if (!z.unleashed && z.timer >= 1.75) {
+      z.unleashed = true;
+      z.flashAlpha = 1.0;
+      SFX.execute();
+      SFX.katanaDraw();
+      SFX.thunder();
+      addShake(22);
+      vfx.push({ type: 'ring', x: player.x, y: player.y, r: 12, maxR: 460, color: '#e11d48', life: 0.65, maxLife: 0.65, lineW: 7 });
+      vfx.push({ type: 'ring', x: player.x, y: player.y, r: 18, maxR: 340, color: '#fde047', life: 0.55, maxLife: 0.55, lineW: 5 });
+      addParticles(player.x, player.y, '#e11d48', 36, 360, '绝');
+      addParticles(player.x, player.y, '#fda4af', 32, 320, '樱');
+
+      // Kill all non-boss enemies on screen (sparing boss, miniboss, demon)
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        if (e.hp <= 0) continue;
+        if (e.type === 'boss' || e.type === 'miniboss' || e.type === 'demon') continue;
+        e.hp = 0;
+        addFloatText(e.x, e.y - 18, '斩绝!', '#e11d48', 18);
+        vfx.push({ type: 'dimLine', x: e.x, y: e.y, angle: (Math.random() - 0.5) * Math.PI, len: 150, color: '#e11d48', life: 0.45, maxLife: 0.45 });
+        onEnemyDeath(e);
+        enemies.splice(i, 1);
+      }
+
+      // Drop player HP to 1 (with brief invuln after cinematic)
+      player.hp = 1;
+      player.invuln = Math.max(player.invuln, 1.6);
+      addFloatText(player.x, player.y - 42, '血祭 · 生命归 1', '#fb7185', 16);
+      updateHUD();
+    }
+
+    // Rapid staggered slash SFX during Phase 2
+    for (let i = 0; i < z.slashes.length; i++) {
+      const sl = z.slashes[i];
+      if (!sl.fired && z.timer >= sl.delay) {
+        sl.fired = true;
+        if (i % 3 === 0) SFX.slash();
+      }
+    }
+
+    for (let i = vfx.length - 1; i >= 0; i--) {
+      vfx[i].life -= dt; if (vfx[i].life <= 0) vfx.splice(i, 1);
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+      if (pt.life <= 0) particles.splice(i, 1);
+    }
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      floatTexts[i].y += floatTexts[i].vy * dt; floatTexts[i].life -= dt;
+      if (floatTexts[i].life <= 0) floatTexts.splice(i, 1);
+    }
+
+    if (z.timer >= z.duration) {
+      zhanjueState = null;
+      state = 'playing';
+      syncAssassinControls();
+      saveCurrentRun();
+      updateHUD();
+      lastTime = performance.now();
+    }
+  }
+
   function startWave(w) {
     wave = w;
     waveTotal = calcWaveCount(w);
@@ -2000,7 +2125,7 @@
   function materializeEnemy(ex, ey, type) {
     const diffHp = runDifficulty === 'easy' ? 0.85 : (runDifficulty === 'hard' ? 1.25 : 1);
     const waveHpScale = (1 + (wave - 1) * 0.36) * diffHp;
-    const waveDmgScale = 1 + (wave - 1) * 0.26;
+    const waveDmgScale = 1;
     const speedBonus = 0;
     const defs = {
       basic:    { char: '怪', r: 15, hp: 12 * waveHpScale, spd: 84 + speedBonus,        dmg: 5,  color: '#ff5263', kb: 0.90, xp: 14 },
@@ -2079,6 +2204,7 @@
       dmg *= player.critMult; isCrit = true;
     }
     dmg = Math.round(dmg);
+    lastDealtDmg = dmg;
     enemy.hp -= dmg; enemy.hitFlash = 0.11;
     enemy.vx += kbX * enemy.kb; enemy.vy += kbY * enemy.kb;
     addFloatText(enemy.x, enemy.y - enemy.r * 0.5, isCrit ? `暴${dmg}` : `${dmg}`, isCrit ? '#f5c451' : (tagColor || '#f5f2ea'), isCrit ? 16 : 12);
@@ -2240,6 +2366,7 @@
 
   function onEnemyDeath(e) {
     kills++;
+    if (e.type === 'demon') demonKills = Math.min(3, demonKills + 1);
     if (waveToSpawn > 0) waveSpawnTimer = Math.min(waveSpawnTimer, 0.08);
     lastKillPos = { x: e.x, y: e.y, color: e.color || '#f5c451', char: e.char || '怪' };
     grantXP(e.xp || 14);
@@ -2503,13 +2630,21 @@
     }
 
     let killedCount = 0;
+    let triggerZhanjue = false;
     for (let j = 0; j < hitTargets.length; j++) {
       const e = hitTargets[j];
       if (e.hp <= 0) continue;
+      lastDealtDmg = 0;
       const died = dealDamage(e, baseFlashDmg * duelMult, Math.cos(angle) * 200, Math.sin(angle) * 200, true, '#fde047');
+      if (lastDealtDmg >= 170) triggerZhanjue = true;
       if (died) killedCount++;
       addParticles(e.x, e.y, '#fde047', 6, 180);
       if (state === 'execute') return;
+    }
+
+    if (triggerZhanjue) {
+      startZhanjueEasterEgg();
+      return;
     }
 
     // 【五斩瞬闪】: 一闪命中>=5个敌方单位后，下一次点按可直接瞬发拔刀一闪（50%+(lv-1)*10%基础一闪伤害）
@@ -3066,6 +3201,18 @@
       }
       if (player.isSheathed) {
         player.sheathTime += dt; // Unlimited!
+        // Assassin charging convergence particles (sakura + lightning aura)
+        if (Math.random() < (player.sheathTime >= 2.0 ? 0.72 : 0.42)) {
+          const a = Math.random() * Math.PI * 2;
+          const dist = 42 + Math.random() * 44;
+          const ready = player.sheathTime >= 2.0;
+          particles.push({
+            x: player.x + Math.cos(a) * dist, y: player.y + Math.sin(a) * dist,
+            vx: -Math.cos(a) * (ready ? 155 : 105), vy: -Math.sin(a) * (ready ? 155 : 105),
+            size: ready ? 3.2 : 2.3, color: ready ? (Math.random() < 0.5 ? '#fde047' : '#ff7eb6') : '#c084fc',
+            char: (ready && Math.random() < 0.22) ? '樱' : null, life: 0.28, maxLife: 0.28
+          });
+        }
         if (player.sheathTime >= 2.0 && !player.sheathMaxNotified) {
           player.sheathMaxNotified = true;
           SFX.sheathFull();
@@ -3140,6 +3287,18 @@
         }
         if (player.isWarriorCharging) {
           player.warriorChargeTime += dt;
+          // Warrior charging convergence embers (amber + golden flame)
+          if (Math.random() < (player.warriorChargeTime >= 1.0 ? 0.72 : 0.45)) {
+            const a = Math.random() * Math.PI * 2;
+            const dist = 38 + Math.random() * 40;
+            const ready = player.warriorChargeTime >= 1.0;
+            particles.push({
+              x: player.x + Math.cos(a) * dist, y: player.y + Math.sin(a) * dist,
+              vx: -Math.cos(a) * (ready ? 150 : 100), vy: -Math.sin(a) * (ready ? 150 : 100),
+              size: ready ? 3.5 : 2.5, color: ready ? '#fde047' : '#fb923c',
+              char: (ready && Math.random() < 0.18) ? '焰' : null, life: 0.28, maxLife: 0.28
+            });
+          }
           if (player.warriorChargeTime >= 1.0 && !player.warriorChargeNotified) {
             player.warriorChargeNotified = true;
             SFX.sheathFull();
@@ -3264,7 +3423,7 @@
     }
     if (waveToSpawn > 0) {
       waveSpawnTimer -= dt;
-      const maxAlive = 6;
+      const maxAlive = getMaxAliveCap();
       const aliveCount = enemies.length + spawnTelegraphs.length;
       if (waveSpawnTimer <= 0 && aliveCount < maxAlive) {
         const need = Math.min(waveToSpawn, maxAlive - aliveCount);
@@ -3447,7 +3606,7 @@
             }
           } else {
             SFX.array();
-            const freeSlots = 6 - (enemies.length + spawnTelegraphs.length);
+            const freeSlots = getMaxAliveCap() - (enemies.length + spawnTelegraphs.length);
             if (freeSlots >= 2) {
               queueSpawnEnemy('fast');
               queueSpawnEnemy('caster');
@@ -4333,7 +4492,16 @@
     ctx.save();
     const sx = camera.shake > 0 ? (Math.random() - 0.5) * camera.shake : 0;
     const sy = camera.shake > 0 ? (Math.random() - 0.5) * camera.shake : 0;
-    ctx.translate(viewW / 2 - camera.x + sx, viewH / 2 - camera.y + sy);
+    let camZoom = 1;
+    if (state === 'zhanjue' && zhanjueState) {
+      const t = zhanjueState.timer;
+      if (t < 1.75) camZoom = 1 + Math.min(1, t / 0.55) * 0.92;
+      else if (t < 2.55) camZoom = 1.92 - ((t - 1.75) / 0.80) * 0.52;
+      else camZoom = 1.40 - ((t - 2.55) / 0.60) * 0.40;
+    }
+    ctx.translate(viewW / 2 + sx, viewH / 2 + sy);
+    if (camZoom !== 1) ctx.scale(camZoom, camZoom);
+    ctx.translate(-camera.x, -camera.y);
 
     drawArenaGrid();
 
@@ -4519,8 +4687,60 @@
         ctx.fillText(isParry ? '格' : '盾', shieldR + 10, 0);
         ctx.restore();
       }
-      // Assassin unlimited charge distance preview line, 【霜域凝势】 40u slow aura & 3.5s root seal!
+      // Warrior Charging Aura (rotating dual golden rune rings + ember pulse)
+      if (player.classId === 'warrior' && player.isWarriorCharging) {
+        const wPct = Math.min(1, player.warriorChargeTime / 1.0);
+        const wReady = wPct >= 1;
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        const grad = ctx.createRadialGradient(0, 0, player.r * 0.4, 0, 0, player.r + 28);
+        grad.addColorStop(0, wReady ? 'rgba(253, 224, 71, 0.34)' : 'rgba(251, 146, 60, 0.22)');
+        grad.addColorStop(1, 'rgba(251, 146, 60, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(0, 0, player.r + 28, 0, Math.PI * 2); ctx.fill();
+        ctx.rotate(elapsedTime * (wReady ? 5.2 : 2.6));
+        ctx.strokeStyle = wReady ? '#fde047' : '#fb923c';
+        ctx.lineWidth = wReady ? 2.8 : 2;
+        ctx.shadowColor = wReady ? '#fde047' : '#f97316'; ctx.shadowBlur = wReady ? 16 : 8;
+        ctx.setLineDash([12, 8]);
+        ctx.beginPath(); ctx.arc(0, 0, player.r + 12 + Math.sin(elapsedTime * 12) * 2.5, 0, Math.PI * 2); ctx.stroke();
+        ctx.rotate(-elapsedTime * (wReady ? 9.5 : 4.8));
+        ctx.strokeStyle = wReady ? '#fb7185' : 'rgba(253, 186, 116, 0.75)';
+        ctx.lineWidth = 1.8; ctx.setLineDash([7, 10]);
+        ctx.beginPath(); ctx.arc(0, 0, player.r + 20, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+      // Assassin unlimited charge distance preview line, charging sakura-lightning aura, 【霜域凝势】 40u slow aura & 3.5s root seal!
       if (player.classId === 'assassin' && player.isSheathed) {
+        const aReady = player.sheathTime >= 2.0;
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        const aGrad = ctx.createRadialGradient(0, 0, player.r * 0.4, 0, 0, player.r + (aReady ? 34 : 24));
+        aGrad.addColorStop(0, aReady ? 'rgba(253, 224, 71, 0.30)' : 'rgba(192, 132, 252, 0.24)');
+        aGrad.addColorStop(1, 'rgba(255, 126, 182, 0)');
+        ctx.fillStyle = aGrad;
+        ctx.beginPath(); ctx.arc(0, 0, player.r + (aReady ? 34 : 24), 0, Math.PI * 2); ctx.fill();
+        ctx.rotate(-elapsedTime * (aReady ? 6.0 : 3.0));
+        ctx.strokeStyle = aReady ? '#fde047' : '#ff7eb6';
+        ctx.lineWidth = aReady ? 2.6 : 1.8;
+        ctx.shadowColor = aReady ? '#fde047' : '#c084fc'; ctx.shadowBlur = aReady ? 18 : 10;
+        ctx.setLineDash([14, 9]);
+        ctx.beginPath(); ctx.arc(0, 0, player.r + 14 + Math.sin(elapsedTime * 14) * 2, 0, Math.PI * 2); ctx.stroke();
+        if (aReady) {
+          ctx.setLineDash([]);
+          for (let k = 0; k < 4; k++) {
+            const ang = elapsedTime * 5 + (Math.PI * 2 * k) / 4;
+            const r1 = player.r + 10, r2 = player.r + 24 + (k % 2) * 6;
+            ctx.strokeStyle = k % 2 === 0 ? '#fde047' : '#ff7eb6';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+            ctx.lineTo(Math.cos(ang + 0.18) * ((r1 + r2) * 0.5), Math.sin(ang + 0.18) * ((r1 + r2) * 0.5));
+            ctx.lineTo(Math.cos(ang) * r2, Math.sin(ang) * r2);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
         if (player.skills.fSlow > 0) {
           const slowRad = 40 * PX_PER_UNIT;
           ctx.save();
@@ -4661,6 +4881,108 @@
       ctx.restore();
     }
 
+    if (state === 'zhanjue' && zhanjueState) {
+      const z = zhanjueState;
+      const t = z.timer;
+      const barH = Math.min(72, viewH * 0.115);
+      // Deep ink-crimson cinematic vignette
+      ctx.save();
+      const vig = ctx.createRadialGradient(viewW / 2, viewH / 2, Math.min(viewW, viewH) * 0.14, viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.72);
+      vig.addColorStop(0, t >= 1.75 ? 'rgba(225, 29, 72, 0.16)' : 'rgba(10, 8, 18, 0.10)');
+      vig.addColorStop(1, 'rgba(3, 2, 8, 0.88)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      // Phase 2: Crimson Eclipse Moon + 18 crisscrossing full-screen ink-gold dimensional slashes!
+      if (t >= 1.75) {
+        const p2 = Math.min(1, (t - 1.75) / 1.35);
+        // Giant crimson eclipse ring behind center
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - p2 * 0.85) * 0.65;
+        ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 6; ctx.shadowColor = '#e11d48'; ctx.shadowBlur = 35;
+        ctx.beginPath(); ctx.arc(viewW / 2, viewH / 2, Math.min(viewW, viewH) * (0.22 + p2 * 0.12), 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+
+        // Full-screen crisscrossing slashes
+        for (let i = 0; i < z.slashes.length; i++) {
+          const sl = z.slashes[i];
+          if (t < sl.delay) continue;
+          const age = t - sl.delay;
+          if (age > 0.85) continue;
+          const a = Math.max(0, 1 - age / 0.85);
+          ctx.save();
+          ctx.translate(viewW * sl.xFrac, viewH * sl.yFrac);
+          ctx.rotate(sl.angle);
+          ctx.globalAlpha = a;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 7 * a + 1.5;
+          ctx.shadowColor = sl.color; ctx.shadowBlur = 26;
+          ctx.beginPath(); ctx.moveTo(-sl.len / 2, 0); ctx.lineTo(sl.len / 2, 0); ctx.stroke();
+          ctx.strokeStyle = sl.color;
+          ctx.lineWidth = 3 * a + 1;
+          ctx.beginPath(); ctx.moveTo(-sl.len * 0.58, 0); ctx.lineTo(sl.len * 0.58, 0); ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Cinema letterbox bars
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.94)';
+      ctx.fillRect(0, 0, viewW, barH);
+      ctx.fillRect(0, viewH - barH, viewW, barH);
+
+      // Phase 1 Text: 「拔」「刀」「…」「…」 pop out one by one, then fade out cleanly (1.22s -> 1.72s)
+      if (t < 1.74) {
+        const chars = ['拔', '刀', '…', '…'];
+        const charTimes = [0.16, 0.44, 0.72, 0.96];
+        const fadeOut = t < 1.22 ? 1 : Math.max(0, 1 - (t - 1.22) / 0.50);
+        const spacing = Math.min(72, viewW * 0.16);
+        const startX = viewW / 2 - (spacing * (chars.length - 1)) / 2;
+        const textY = viewH * 0.25;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (let i = 0; i < chars.length; i++) {
+          if (t < charTimes[i]) continue;
+          const popP = Math.min(1, (t - charTimes[i]) / 0.14);
+          const sc = 1.65 - 0.65 * popP;
+          ctx.save();
+          ctx.translate(startX + i * spacing, textY);
+          ctx.scale(sc, sc);
+          ctx.globalAlpha = popP * fadeOut;
+          ctx.fillStyle = i < 2 ? '#fef08a' : '#fda4af';
+          ctx.shadowColor = i < 2 ? '#e11d48' : '#c084fc';
+          ctx.shadowBlur = 24;
+          ctx.font = '900 54px "PingFang SC", "Microsoft YaHei", serif';
+          ctx.fillText(chars[i], 0, 0);
+          ctx.restore();
+        }
+      }
+
+      // Phase 2 Text: 「斩 绝」 slams in with huge crimson-gold calligraphy!
+      if (t >= 1.75) {
+        const p2 = t - 1.75;
+        const slam = Math.min(1, p2 / 0.14);
+        const fade2 = p2 < 0.95 ? 1 : Math.max(0, 1 - (p2 - 0.95) / 0.45);
+        const sc = 2.1 - 1.1 * slam;
+        ctx.save();
+        ctx.translate(viewW / 2, viewH * 0.28);
+        ctx.scale(sc, sc);
+        ctx.globalAlpha = fade2;
+        ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 10;
+        ctx.font = '900 78px "PingFang SC", "Microsoft YaHei", serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.strokeText('斩  绝', 0, 0);
+        ctx.fillStyle = '#fde047'; ctx.shadowColor = '#e11d48'; ctx.shadowBlur = 38;
+        ctx.fillText('斩  绝', 0, 0);
+        ctx.restore();
+      }
+
+      // Blinding impact flash at 1.75s
+      if (z.flashAlpha > 0) {
+        ctx.fillStyle = `rgba(255, 245, 240, ${z.flashAlpha * 0.85})`;
+        ctx.fillRect(0, 0, viewW, viewH);
+      }
+      ctx.restore();
+    }
+
     if (state === 'playing') drawJoysticks();
   }
 
@@ -4671,6 +4993,7 @@
     if (state === 'execute') updateBossExecution(rawDt);
     else if (state === 'demon_intro') updateDemonIntro(rawDt);
     else if (state === 'wave_clear') updateWaveClearTransition(rawDt);
+    else if (state === 'zhanjue') updateZhanjueEasterEgg(rawDt);
     else if (state === 'playing') {
       const steps = gameSpeed > 1.5 ? 2 : 1;
       const subDt = (rawDt * gameSpeed) / steps;
