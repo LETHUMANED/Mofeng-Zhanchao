@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.2.4</title>
+<title>墨锋斩潮 v0.2.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -1470,7 +1470,7 @@
 
   <div class="menu-footer">
     <div class="menu-credits">特别鸣谢：蓝灯 · Gemini</div>
-    <div class="version-pill" id="versionPill">v0.2.4</div>
+    <div class="version-pill" id="versionPill">v0.2.5</div>
   </div>
 </div>
 
@@ -1536,7 +1536,11 @@
     <h2 class="modal-title">江 湖 更 新 日 志</h2>
     <div class="changelog-list">
       <div class="changelog-item">
-        <div class="changelog-ver"><span>v0.2.3 · 技能视觉特效全面重制与界面统一</span><span>最新</span></div>
+        <div class="changelog-ver"><span>v0.2.5 · 武器特效清空与自定义序列帧接口</span><span>最新</span></div>
+        <div class="changelog-body">移除全部默认硬编码武器挥砍与蓄力特效，预留自定义序列帧特效插槽，便于接入全新手绘/动画特效素材。</div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-ver"><span>v0.2.3 · 技能视觉特效全面重制与界面统一</span><span>历史</span></div>
         <div class="changelog-body">
           · 全面重制所有玩家技能视觉特效，彻底去除文字贴图，改为独立水墨光影特效（裂空弧形剑气、旋转五瓣桃花刃、樱芒穿透剑光、弹反光球、旋转樱花陷阱与暗紫墨影分身）。<br>
           · 统一升级选技界面双流派卡片高度与排版，所有技能选项大小整齐一致。
@@ -1645,7 +1649,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.2.4</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.2.5</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -1904,7 +1908,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.2.4';
+  const GAME_VERSION = '0.2.5';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -4465,6 +4469,25 @@
   // =========================================================================
   // --- ASSASSIN & WARRIOR COMBAT LOGIC
   // =========================================================================
+  // --- Custom Weapon VFX Sprite-Sheet Registry (All default hardcoded weapon VFX removed; plug custom PNG/WebP horizontal sprite sheets here!) ---
+  const CUSTOM_WEAPON_VFX = {
+    warrior_basic:   null, // { img, frames: 6, fw: 256, fh: 256, anchorX: 0.5, anchorY: 0.5, dur: 0.24, scale: 1 }
+    warrior_spin:    null,
+    warrior_charge:  null,
+    warrior_block:   null,
+    assassin_combo1: null,
+    assassin_combo2: null,
+    assassin_combo3: null,
+    assassin_iaido:  null, // { img, frames: 6, fw: 512, fh: 256, anchorX: 0.125, anchorY: 0.5, dur: 0.34, scale: 1 }
+    assassin_charge: null
+  };
+  function spawnCustomWeaponVfx(slotKey, x, y, angle, scale = 1, dur = null, flipY = false) {
+    const spec = CUSTOM_WEAPON_VFX[slotKey];
+    if (!spec || !spec.img || !spec.img.complete) return;
+    const life = dur || spec.dur || 0.26;
+    vfx.push({ type: 'customSheet', slotKey, x, y, angle, scale: scale * (spec.scale || 1), flipY: !!flipY, life, maxLife: life });
+  }
+
   function spawnSakuraMine(x, y, dmg, armTimer = 0.18) { sakuraMines.push({ x, y, r: 16, blastR: 56, dmg, life: 14, armTimer, pulse: Math.random() * Math.PI * 2 }); }
 
   function startAssassinPress() { if (!player || player.downed || player.classId !== 'assassin' || state !== 'playing') return; initAudio(); assassinHold = true; assassinHoldTime = 0; }
@@ -4513,16 +4536,8 @@
       addFloatText(player.x, player.y - 32, '影步残身!', '#a855f7', 16);
     }
 
-    if (player.comboStep === 2) {
-      const crossV = { type: 'assassinCross', x: player.x, y: player.y, angle, radius: radius * 1.06, life: 0.28, maxLife: 0.28, color: cCol, color2: wDef.vfx || '#be185d', glyph: extraChain > 0 ? '影' : '灭' };
-      vfx.push(crossV); sendCoopVfx(crossV);
-      addParticles(player.x + Math.cos(angle) * radius * 0.55, player.y + Math.sin(angle) * radius * 0.55, '#ff7eb6', 10, 200, null, { kind: 'petal', angle, spread: 2.0 });
-      addParticles(player.x + Math.cos(angle) * radius * 0.55, player.y + Math.sin(angle) * radius * 0.55, '#fde047', 6, 220, null, { kind: 'spark', angle, spread: 1.5 });
-    } else {
-      const slashV = { type: 'assassinSlash', variant: player.comboStep, swingDir: player.swingDir, x: player.x, y: player.y, angle, radius, arc, life: 0.24, maxLife: 0.24, color: cCol, color2: wDef.vfx2 || '#ff7eb6', glyph: extraChain > 0 ? '影' : (player.comboStep === 1 ? '樱' : '闪') };
-      vfx.push(slashV); sendCoopVfx(slashV);
-      addParticles(player.x + Math.cos(angle) * radius * 0.62, player.y + Math.sin(angle) * radius * 0.62, '#ff7eb6', 6, 160, null, { kind: 'petal', angle, spread: 1.8 });
-    }
+    const comboSlots = ['assassin_combo1', 'assassin_combo2', 'assassin_combo3'];
+    spawnCustomWeaponVfx(comboSlots[player.comboStep], player.x, player.y, angle, radius / 110, player.comboStep === 2 ? 0.28 : 0.24, player.swingDir < 0);
 
     // Lv.10 Shadow Double-Hit Breakthrough: fire piercing sakura blade wave on bonus chain hits!
     if (extraChain > 0 && (player.skills.aDouble || 0) >= 10) {
@@ -4588,7 +4603,7 @@
     SFX.katanaDraw(); addShake(4); player.weaponSwingAnim = 0.28; player.swingDir *= -1;
     const wDef = getEquippedWeapon(player);
     const radius = (40 + Math.min(5, player.skills.aReach || 0) * 8) * PX_PER_UNIT * (player.reachMult || 1);
-    vfx.push({ type: 'slash', x: player.x, y: player.y, angle, radius, arc: 1.95, life: 0.28, maxLife: 0.28, color: wDef.vfx || '#7e22ce', glyph: '拔' });
+    spawnCustomWeaponVfx('assassin_combo1', player.x, player.y, angle, radius / 110, 0.26, player.swingDir < 0);
     for (let j = enemies.length - 1; j >= 0; j--) {
       const e = enemies[j], dx = e.x - player.x, dy = e.y - player.y;
       if (Math.hypot(dx, dy) <= radius + e.r && Math.abs(normalizeAngle(Math.atan2(dy, dx) - angle)) <= 1.15) {
@@ -4610,19 +4625,7 @@
 
     player.x = nx; player.y = ny; player.invuln = Math.max(player.invuln, 0.55); player.weaponSwingAnim = 0.34;
     addShake(Math.min(14, 7 + extraSec * 1.8));
-    for (let k = 0; k < 5; k++) {
-      const t = k / 5;
-      spawnAfterimage(ox + (nx - ox) * t, oy + (ny - oy) * t, player.r, '闪', k % 2 === 0 ? '#fde047' : '#ff7eb6', '#be185d', 0.36 - t * 0.04);
-    }
-    const mx = (ox + nx) / 2, my = (oy + ny) / 2;
-    vfx.push({ type: 'dimLine', x: mx, y: my, angle, len: actualDist + 85, color: '#d97706', life: 0.56, maxLife: 0.56 });
-    vfx.push({ type: 'dimLine', x: mx, y: my, angle: angle + 0.04, len: actualDist + 55, color: '#be185d', life: 0.46, maxLife: 0.46 });
-    vfx.push({ type: 'slash', x: nx, y: ny, angle, radius: 130 + Math.min(68, extraSec * 15), arc: 2.5, life: 0.38, maxLife: 0.38, color: '#be185d', glyph: '闪' });
-    vfx.push({ type: 'ring', x: ox, y: oy, r: 8, maxR: 64, color: '#d97706', life: 0.32, maxLife: 0.32, lineW: 2.8 });
-    vfx.push({ type: 'ring', x: nx, y: ny, r: 14, maxR: 112, color: '#be185d', life: 0.38, maxLife: 0.38, lineW: 3.4 });
-    addParticles(nx, ny, '#ff7eb6', 18, 250, null, { kind: 'petal', angle, spread: 2.2 });
-    addParticles(nx, ny, '#fde047', 14, 280, null, { kind: 'spark', angle, spread: 1.5 });
-    addParticles(nx, ny, '#be185d', 10, 210, null, { kind: 'petal', angle, spread: 2.6 });
+    spawnCustomWeaponVfx('assassin_iaido', ox, oy, angle, Math.max(0.75, actualDist / 360), 0.34, false);
     addFloatText(nx, ny - 28, opts.isAutoChain ? `绝影连闪 ×${chain}` : (opts.isFreeFlash ? '连环瞬闪!' : `一闪 · ${chargeSec.toFixed(1)}s`), '#b45309', 19);
 
     const segDx = nx - ox, segDy = ny - oy, segLen2 = segDx * segDx + segDy * segDy || 1;
@@ -4737,8 +4740,7 @@
     const radius = getWarriorBasicRadius() + (empowered ? 2 * PX_PER_UNIT : 0);
     const wDef = getEquippedWeapon(player), vTier = getWeaponVisualTier(), arc = 2.05 + Math.min(3, vTier) * 0.08;
     const col = fromShield ? '#6d28d9' : (isBonusHit ? (wDef.vfx2 || '#b45309') : (wDef.vfx || '#1c1917'));
-    const slashV = { type: 'slash', x: player.x, y: player.y, angle, radius, arc, life: 0.24, maxLife: 0.24, color: col, glyph: fromShield ? '突' : (empowered ? '重' : '劈') };
-    vfx.push(slashV); sendCoopVfx(slashV);
+    spawnCustomWeaponVfx('warrior_basic', player.x, player.y, angle, radius / 95, 0.24, player.swingDir < 0);
 
     // Shield Break buff (崩山碎盾) consumption
     const sbLv = Math.min(MAX_SKILL_LV, player.skills.wShieldBreak || 0);
@@ -4780,17 +4782,14 @@
       const dist = (10 + (clLv - 1) * 3) * PX_PER_UNIT;
       const ox = player.x, oy = player.y;
       const c = clampDashToWalkable(ox, oy, ox + Math.cos(lungeAng) * dist, oy + Math.sin(lungeAng) * dist, player.r);
-      for (let k = 0; k < 3; k++) { const t = k / 3; spawnAfterimage(ox + (c.x - ox) * t, oy + (c.y - oy) * t, player.r, '岳', '#fde047', '#ea580c', 0.28); }
       player.x = c.x; player.y = c.y;
-      vfx.push({ type: 'dimLine', x: (ox + player.x) * 0.5, y: (oy + player.y) * 0.5, angle: lungeAng, len: Math.hypot(player.x - ox, player.y - oy) + 30, color: '#ea580c', life: 0.28, maxLife: 0.28 });
     }
     const spinDur = (player.skills.wSpinRange || 0) >= 10 ? 0.38 : 0.48;
     player.warriorSpinTotal = spinDur; player.warriorSpinTimer = spinDur; player.warriorSpinHitsDone = 0;
     player.warriorSpinStartAngle = angle; player.warriorSpinDmgMult = dmgBonusMult;
     player.fireCd = Math.max(player.fireCd, spinDur - 0.02);
     SFX.heavySwing(); SFX.slash(); addShake(6);
-    const wwV = { type: 'whirlwind', x: player.x, y: player.y, radius: getWarriorSpinRadius(), angle, life: spinDur, maxLife: spinDur };
-    vfx.push(wwV); sendCoopVfx(wwV);
+    spawnCustomWeaponVfx('warrior_spin', player.x, player.y, angle, getWarriorSpinRadius() / 110, spinDur, false);
     addFloatText(player.x, player.y - 28, label, '#b45309', 18);
     if (player.skills.wWave > 0) {
       const wLv = Math.min(MAX_SKILL_LV, player.skills.wWave);
@@ -4805,7 +4804,6 @@
   function triggerWarriorSpinHit(hitIndex) {
     const rad = getWarriorSpinRadius(), aimAng = player.warriorSpinStartAngle;
     SFX.heavySwing(); addShake(5);
-    vfx.push({ type: 'innerPulse', x: player.x, y: player.y, radius: rad, angle: aimAng, halfArc: Math.PI * 0.5, color: hitIndex === 1 ? '#ea580c' : '#d97706', life: 0.24, maxLife: 0.24 });
     const clLv = Math.min(MAX_SKILL_LV, player.skills.wChargeLunge || 0);
     const sbLv = Math.min(MAX_SKILL_LV, player.skills.wShieldBreak || 0);
     const useSB = !!(player.shieldBreakReady && sbLv > 0);
@@ -6988,174 +6986,47 @@
       ctx.moveTo(player.r + 18, 0); ctx.lineTo(player.r + 8.5, -5.5); ctx.lineTo(player.r + 11, 0); ctx.lineTo(player.r + 8.5, 5.5); ctx.closePath();
       ctx.fill(); ctx.restore();
 
-      // 2. Warrior 180° Charge-Up — Zero Plain Lines! Multi-Layered Molten-Lotus Flame & Ink-Plume Aura!
-      if (player.classId === 'warrior' && player.isWarriorCharging) {
-        const spinR = getWarriorSpinRadius(), pct = Math.min(1, player.warriorChargeTime / 1.0), ready = pct >= 1;
-        const a0 = player.aimAngle - Math.PI * 0.5, a1 = player.aimAngle + Math.PI * 0.5;
-        const curR = Math.max(12, spinR * pct);
-
-        // Ground 180° Molten Ink-Cloud Sector + Sculpted Flame-Crest Petals along the advancing rim
-        ctx.save();
-        const outerG = ctx.createRadialGradient(player.x, player.y, player.r * 0.6, player.x, player.y, spinR);
-        outerG.addColorStop(0, 'rgba(217, 119, 6, 0.04)');
-        outerG.addColorStop(0.85, ready ? 'rgba(217, 119, 6, 0.16)' : 'rgba(234, 88, 12, 0.09)');
-        outerG.addColorStop(1, ready ? 'rgba(185, 28, 28, 0.28)' : 'rgba(234, 88, 12, 0.16)');
-        ctx.fillStyle = outerG;
-        ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.arc(player.x, player.y, spinR, a0, a1); ctx.closePath(); ctx.fill();
-
-        const secG = ctx.createRadialGradient(player.x, player.y, player.r * 0.4, player.x, player.y, curR);
-        secG.addColorStop(0, ready ? 'rgba(254, 240, 138, 0.46)' : 'rgba(251, 146, 60, 0.30)');
-        secG.addColorStop(0.65, ready ? 'rgba(234, 88, 12, 0.32)' : 'rgba(217, 119, 6, 0.18)');
-        secG.addColorStop(1, ready ? 'rgba(153, 27, 27, 0.24)' : 'rgba(180, 83, 9, 0.08)');
-        ctx.fillStyle = secG;
-        ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.arc(player.x, player.y, curR, a0, a1); ctx.closePath(); ctx.fill();
-
-        // Sculpted tapered golden crescent crest sweeping along the advancing charge rim
-        ctx.fillStyle = ready ? 'rgba(253, 224, 71, 0.82)' : 'rgba(251, 146, 60, 0.62)';
-        if (ready) { ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 18; }
-        ctx.beginPath();
-        ctx.arc(player.x, player.y, curR, a0, a1);
-        ctx.arc(player.x, player.y, Math.max(4, curR - (ready ? 10 : 6)), a1, a0, true);
-        ctx.closePath(); ctx.fill();
-
-        // Sculpted flame-tongue plumes blooming along the 180° arc rim
-        const crestCount = ready ? 7 : 5;
-        for (let k = 0; k < crestCount; k++) {
-          const fa = a0 + ((k + 0.5) / crestCount) * Math.PI;
-          const fx = player.x + Math.cos(fa) * curR, fy = player.y + Math.sin(fa) * curR;
-          const fLen = (ready ? 18 : 11) + Math.sin(elapsedTime * 16 + k * 1.7) * 4;
-          drawFlamePetal(fx, fy, fa, fLen, ready ? 7 : 4.5, ready ? 'rgba(249, 115, 22, 0.78)' : 'rgba(234, 88, 12, 0.58)', '#fef08a');
-        }
-        ctx.restore();
-
-        // Multi-Layered Blooming Ink-Lotus & Molten-Gold Flame Aura around Warrior (Zero Plain Lines!)
-        ctx.save(); ctx.translate(player.x, player.y);
-        const auraR = player.r + (ready ? 50 : 32 + pct * 14);
-        const grad = ctx.createRadialGradient(0, 0, player.r * 0.25, 0, 0, auraR);
-        grad.addColorStop(0, ready ? 'rgba(254, 240, 138, 0.54)' : 'rgba(251, 146, 60, 0.34)');
-        grad.addColorStop(0.5, ready ? 'rgba(220, 38, 38, 0.28)' : 'rgba(217, 119, 6, 0.16)');
-        grad.addColorStop(1, 'rgba(22, 19, 16, 0)');
-        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, auraR, 0, Math.PI * 2); ctx.fill();
-
-        // Outer Tier: 8 Swirling Charcoal-Ink & Crimson Smoke Plumes
-        for (let k = 0; k < 8; k++) {
-          const ang = (Math.PI * 2 * k) / 8 - elapsedTime * (ready ? 3.2 : 1.8);
-          const dist = player.r + (ready ? 18 : 12) + Math.sin(elapsedTime * 9 + k) * 3;
-          const pLen = (ready ? 26 : 16 + pct * 8);
-          drawFlamePetal(Math.cos(ang) * dist, Math.sin(ang) * dist, ang + 0.65, pLen, ready ? 10 : 7, k % 2 === 0 ? 'rgba(22, 19, 16, 0.55)' : 'rgba(153, 27, 27, 0.58)', 'rgba(249, 115, 22, 0.42)');
-        }
-        // Inner Tier: 10 Rotating Molten-Gold Lotus Flame Tongues
-        for (let k = 0; k < 10; k++) {
-          const ang = (Math.PI * 2 * k) / 10 + elapsedTime * (ready ? 4.8 : 2.6);
-          const dist = player.r + 7 + Math.sin(elapsedTime * 14 + k * 1.4) * 2.5;
-          const pLen = (ready ? 22 : 12 + pct * 8);
-          drawFlamePetal(Math.cos(ang) * dist, Math.sin(ang) * dist, ang - 0.35, pLen, ready ? 7.5 : 5.2, ready ? 'rgba(245, 158, 11, 0.86)' : 'rgba(234, 88, 12, 0.72)', '#fffbeb');
-        }
-        // 8 Luminous Golden Ember Orbs spiraling inward into the blade
-        for (let k = 0; k < 8; k++) {
-          const ph = (elapsedTime * (ready ? 2.2 : 1.5) + k / 8) % 1;
-          const inv = 1 - ph;
-          const r = player.r + 6 + inv * (ready ? 42 : 30);
-          const ang = (Math.PI * 2 * k) / 8 + elapsedTime * 3.8 + inv * 1.8;
-          const ox = Math.cos(ang) * r, oy = Math.sin(ang) * r;
-          const orbR = (ready ? 4.2 : 3.0) * Math.sin(ph * Math.PI);
-          ctx.fillStyle = k % 2 === 0 ? '#fef08a' : '#fb923c';
-          ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 10;
-          ctx.beginPath(); ctx.arc(ox, oy, Math.max(0.6, orbR), 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.shadowBlur = 0;
-        // Orbiting Crimson-Gold Martial Seals ('势' & '霸') inside blooming ink halos when fully charged
-        if (ready) {
-          const seals = ['势', '霸'];
-          for (let k = 0; k < 2; k++) {
-            const sa = -elapsedTime * 3.4 + k * Math.PI;
-            const sx = Math.cos(sa) * (player.r + 32), sy = Math.sin(sa) * (player.r + 32);
-            const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, 14);
-            sg.addColorStop(0, 'rgba(153, 27, 27, 0.85)'); sg.addColorStop(1, 'rgba(153, 27, 27, 0)');
-            ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 14, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2.4;
-            ctx.font = `900 14px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.strokeText(seals[k], sx, sy); ctx.fillText(seals[k], sx, sy);
-          }
-        }
-        ctx.restore();
-      }
-
-      // 3. Upgraded Warrior Shield Blocking & Parry — Ornate Layered Crystalline Energy Barrier!
-      if (player.classId === 'warrior' && player.isBlocking) {
-        const isParry = player.blockTime <= getWarriorParryWin(), flash = player.blockFlashTimer > 0;
-        const halfArc = getWarriorDefHalfArc(), shieldR = player.r + 16;
-        ctx.save(); ctx.translate(player.x, player.y); ctx.rotate(player.aimAngle);
-        const bg = ctx.createRadialGradient(0, 0, player.r * 0.4, 0, 0, shieldR + 14);
-        bg.addColorStop(0, 'rgba(255,255,255,0)');
-        bg.addColorStop(0.65, isParry ? 'rgba(253, 224, 71, 0.28)' : 'rgba(56, 189, 248, 0.22)');
-        bg.addColorStop(1, isParry ? 'rgba(217, 119, 6, 0.48)' : 'rgba(2, 132, 199, 0.42)');
-        ctx.fillStyle = bg;
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, shieldR + 12, -halfArc, halfArc); ctx.closePath(); ctx.fill();
-
-        // Sculpted Thick Crescent Energy Wall
-        ctx.fillStyle = isParry ? 'rgba(253, 224, 71, 0.92)' : (flash ? 'rgba(254, 240, 138, 0.92)' : 'rgba(56, 189, 248, 0.88)');
-        ctx.shadowColor = isParry ? '#f59e0b' : '#0284c7'; ctx.shadowBlur = isParry ? 20 : 14;
-        ctx.beginPath();
-        ctx.arc(0, 0, shieldR + 5, -halfArc, halfArc);
-        ctx.arc(0, 0, shieldR - 4, halfArc, -halfArc, true);
-        ctx.closePath(); ctx.fill();
-
-        // Inner incandescent crest + lotus shield petals along rim
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(0, 0, shieldR + 2, -halfArc * 0.82, halfArc * 0.82);
-        ctx.arc(0, 0, shieldR - 1, halfArc * 0.82, -halfArc * 0.82, true);
-        ctx.closePath(); ctx.fill();
-        ctx.shadowBlur = 0;
-        for (let k = -1; k <= 1; k++) {
-          const pa = k * halfArc * 0.55;
-          drawFlamePetal(Math.cos(pa) * (shieldR + 4), Math.sin(pa) * (shieldR + 4), pa, 11, 4.5, isParry ? '#f59e0b' : '#0284c7', '#ffffff');
-        }
-        ctx.fillStyle = isParry ? '#fef08a' : '#e0f2fe'; ctx.strokeStyle = '#0c1929'; ctx.lineWidth = 3;
-        ctx.font = `900 16px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.strokeText(isParry ? '格' : '盾', shieldR + 14, 0); ctx.fillText(isParry ? '格' : '盾', shieldR + 14, 0);
-        ctx.restore();
-      }
-
-      // 4. Upgraded Assassin Sheath Charge — Complex Branching Fractal Plasma Lightning Only!
-      if (player.classId === 'assassin' && player.isSheathed) {
-        const aReady = player.sheathTime >= 2.0, aRoot = player.sheathTime >= 3.5;
-        const pct = Math.min(1, player.sheathTime / 2.0);
-        const boltCount = aRoot ? 8 : (aReady ? 6 : 4);
-        ctx.save(); ctx.translate(player.x, player.y);
-        for (let k = 0; k < boltCount; k++) {
-          const seed = Math.floor(elapsedTime * 18) + k * 13;
-          const ang1 = elapsedTime * (aRoot ? 5.6 : (aReady ? 4.2 : 2.8)) + (Math.PI * 2 * k) / boltCount;
-          const ang2 = ang1 + (aReady ? 0.95 : 0.72);
-          const r1 = player.r + 6 + (k % 2) * 4;
-          const r2 = player.r + (aRoot ? 40 : (aReady ? 32 : 20 + pct * 9)) + Math.sin(elapsedTime * 22 + k * 2.3) * 5;
-          const x1 = Math.cos(ang1) * r1, y1 = Math.sin(ang1) * r1;
-          const x2 = Math.cos(ang2) * r2, y2 = Math.sin(ang2) * r2;
-          const mainCol = aRoot ? (k % 2 === 0 ? '#fde047' : '#fb7185') : (aReady ? (k % 2 === 0 ? '#fde047' : '#ff7eb6') : (k % 2 === 0 ? '#c084fc' : '#f472b6'));
-          drawBranchingPlasmaBolt(x1, y1, x2, y2, mainCol, '#ffffff', aReady ? 10 : 7, aReady ? 2.4 : 1.7, aReady ? 2 : 1, seed);
-          // Electric plasma spark cluster at tip
-          const sr = (aReady ? 5.5 : 3.5);
-          ctx.fillStyle = '#ffffff'; ctx.shadowColor = mainCol; ctx.shadowBlur = 10;
-          ctx.beginPath();
-          ctx.moveTo(x2, y2 - sr); ctx.lineTo(x2 + 1.3, y2 - 1.3); ctx.lineTo(x2 + sr, y2); ctx.lineTo(x2 + 1.3, y2 + 1.3);
-          ctx.lineTo(x2, y2 + sr); ctx.lineTo(x2 - 1.3, y2 + 1.3); ctx.lineTo(x2 - sr, y2); ctx.lineTo(x2 - 1.3, y2 - 1.3);
-          ctx.closePath(); ctx.fill();
-        }
-        ctx.restore();
-
-        if (player.skills.fSlow > 0) {
-          ctx.save();
-          const fg = ctx.createRadialGradient(player.x, player.y, player.r, player.x, player.y, 40 * PX_PER_UNIT);
-          fg.addColorStop(0, 'rgba(56, 189, 248, 0.02)'); fg.addColorStop(0.85, 'rgba(2, 132, 199, 0.12)'); fg.addColorStop(1, 'rgba(56, 189, 248, 0.28)');
-          ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(player.x, player.y, 40 * PX_PER_UNIT, 0, Math.PI * 2); ctx.fill();
+      // 2. Warrior Charge-Up: Default weapon aura removed (plays custom sheet if loaded!)
+      if (player.classId === 'warrior' && player.isWarriorCharging && CUSTOM_WEAPON_VFX.warrior_charge) {
+        const sp = CUSTOM_WEAPON_VFX.warrior_charge;
+        if (sp.img && sp.img.complete) {
+          const fi = Math.floor(elapsedTime * (sp.fps || 14)) % sp.frames;
+          ctx.save(); ctx.translate(player.x, player.y); ctx.rotate(player.aimAngle);
+          ctx.drawImage(sp.img, fi * sp.fw, 0, sp.fw, sp.fh, -sp.fw * (sp.anchorX || 0.5) * (sp.scale || 1), -sp.fh * (sp.anchorY || 0.5) * (sp.scale || 1), sp.fw * (sp.scale || 1), sp.fh * (sp.scale || 1));
           ctx.restore();
         }
-        if (aReady) {
-          const previewDist = 195 + (player.sheathTime - 2.0) * 115;
-          const ex = player.x + Math.cos(player.aimAngle) * previewDist, ey = player.y + Math.sin(player.aimAngle) * previewDist;
+      }
+
+      // 3. Warrior Shield Blocking — Minimal Clean Functional Arc (or custom sheet if loaded!)
+      if (player.classId === 'warrior' && player.isBlocking) {
+        const isParry = player.blockTime <= getWarriorParryWin();
+        const halfArc = getWarriorDefHalfArc(), shieldR = player.r + 14;
+        ctx.save(); ctx.translate(player.x, player.y); ctx.rotate(player.aimAngle);
+        if (CUSTOM_WEAPON_VFX.warrior_block && CUSTOM_WEAPON_VFX.warrior_block.img && CUSTOM_WEAPON_VFX.warrior_block.img.complete) {
+          const sp = CUSTOM_WEAPON_VFX.warrior_block;
+          const fi = Math.floor(elapsedTime * (sp.fps || 14)) % sp.frames;
+          ctx.drawImage(sp.img, fi * sp.fw, 0, sp.fw, sp.fh, -sp.fw * (sp.anchorX || 0.5) * (sp.scale || 1), -sp.fh * (sp.anchorY || 0.5) * (sp.scale || 1), sp.fw * (sp.scale || 1), sp.fh * (sp.scale || 1));
+        } else {
+          ctx.strokeStyle = isParry ? 'rgba(253, 224, 71, 0.72)' : 'rgba(56, 189, 248, 0.62)';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, shieldR, -halfArc, halfArc); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 4. Assassin Sheath Charge: Default weapon lightning removed (plays custom sheet if loaded!)
+      if (player.classId === 'assassin' && player.isSheathed) {
+        if (CUSTOM_WEAPON_VFX.assassin_charge && CUSTOM_WEAPON_VFX.assassin_charge.img && CUSTOM_WEAPON_VFX.assassin_charge.img.complete) {
+          const sp = CUSTOM_WEAPON_VFX.assassin_charge;
+          const fi = Math.floor(elapsedTime * (sp.fps || 14)) % sp.frames;
+          ctx.save(); ctx.translate(player.x, player.y);
+          ctx.drawImage(sp.img, fi * sp.fw, 0, sp.fw, sp.fh, -sp.fw * (sp.anchorX || 0.5) * (sp.scale || 1), -sp.fh * (sp.anchorY || 0.5) * (sp.scale || 1), sp.fw * (sp.scale || 1), sp.fh * (sp.scale || 1));
+          ctx.restore();
+        }
+        if (player.skills.fSlow > 0) {
           ctx.save();
-          drawBranchingPlasmaBolt(player.x, player.y, ex, ey, aRoot ? '#fde047' : '#ff7eb6', '#fffbeb', 6, 1.5, 0, Math.floor(elapsedTime * 16));
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)'; ctx.lineWidth = 1.6; ctx.setLineDash([6, 6]);
+          ctx.beginPath(); ctx.arc(player.x, player.y, 40 * PX_PER_UNIT, 0, Math.PI * 2); ctx.stroke();
           ctx.restore();
         }
       }
@@ -7370,7 +7241,16 @@
       const alpha = Math.max(0, Math.min(1, v.life / v.maxLife));
       const prog = 1 - alpha;
       ctx.save();
-      if (v.type === 'ring') {
+      if (v.type === 'customSheet') {
+        const sp = CUSTOM_WEAPON_VFX[v.slotKey];
+        if (sp && sp.img && sp.img.complete) {
+          const fi = Math.min(sp.frames - 1, Math.floor(prog * sp.frames));
+          const dw = sp.fw * (v.scale || 1), dh = sp.fh * (v.scale || 1);
+          ctx.translate(v.x, v.y); ctx.rotate(v.angle || 0);
+          if (v.flipY) ctx.scale(1, -1);
+          ctx.drawImage(sp.img, fi * sp.fw, 0, sp.fw, sp.fh, -dw * (sp.anchorX || 0.5), -dh * (sp.anchorY || 0.5), dw, dh);
+        }
+      } else if (v.type === 'ring') {
         // Sculpted Ink-Splash & Golden Lotus Shockwave Band (NO thin plain line!)
         const curR = Math.max(4, v.r + (v.maxR - v.r) * (1 - Math.pow(alpha, 1.45)));
         const bandW = Math.max(4, (v.lineW || 3) * 2.6 * alpha + 2);
