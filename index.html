@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.2.1</title>
+<title>墨锋斩潮 v0.2.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -1464,7 +1464,7 @@
 
   <div class="menu-footer">
     <div class="menu-credits">特别鸣谢：蓝灯 · Gemini</div>
-    <div class="version-pill" id="versionPill">v0.2.1</div>
+    <div class="version-pill" id="versionPill">v0.2.2</div>
   </div>
 </div>
 
@@ -1530,7 +1530,11 @@
     <h2 class="modal-title">江 湖 更 新 日 志</h2>
     <div class="changelog-list">
       <div class="changelog-item">
-        <div class="changelog-ver"><span>v0.2.1 · 双侠定名、34技10级满级重铸与五岳地板焕新</span><span>最新</span></div>
+        <div class="changelog-ver"><span>v0.2.2 · 修复背包添加装备弹窗</span><span>最新</span></div>
+        <div class="changelog-body">修复开启修改器「背包添加装备」开关后点击「+ 添加装备」无响应及 5★ 自选词条数据字段不匹配的问题。</div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-ver"><span>v0.2.1 · 双侠定名、34技10级满级重铸与五岳地板焕新</span><span>历史</span></div>
         <div class="changelog-body">
           · 双职业正式定名：重剑侠客「陆镇岳」与居合刺客「沈孤影」。<br>
           · 全部技能统一 10 级满级并实装【满级质变】，双流派全满级后不再弹出升级弹窗，悟道茶亭转为整场爬山有效的 3 选 1 临时增益。<br>
@@ -1633,7 +1637,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.2.1</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.2.2</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -1868,7 +1872,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.2.1';
+  const GAME_VERSION = '0.2.2';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -8933,11 +8937,11 @@
       cheatAffixSection.style.display = is5 ? 'flex' : 'none';
     }
     if (is5) {
-      const pool = def.slot === 'armor' ? ARMOR_AFFIX_POOL : WEAPON_AFFIX_POOL;
+      const poolList = Object.values(getAffixPoolForSlot(def.slot));
       cheatAffixSelects.forEach((sel, idx) => {
         if (!sel) return;
-        sel.innerHTML = pool.map(a => `<option value="${a.key}">${a.name}（基础 ${a.unit === '%' ? `${Math.round(a.min * 100)}%~${Math.round(a.max * 100)}%` : `+${a.min}~+${a.max}`}）</option>`).join('');
-        sel.selectedIndex = idx % pool.length;
+        sel.innerHTML = poolList.map(a => `<option value="${a.key}">${a.name}（基础 +${a.min}${a.unit} ~ +${a.max}${a.unit}）</option>`).join('');
+        sel.selectedIndex = idx % poolList.length;
       });
     }
   }
@@ -8948,7 +8952,7 @@
       else { alert('请先进入一个存档后再发放装备！'); return; }
     }
     if (cheatItemSelect) {
-      const sorted = [...ITEM_CATALOG].sort((a, b) => (a.slot === b.slot ? (a.star - b.star) : (a.slot === 'weapon' ? -1 : 1)));
+      const sorted = [...ALL_ITEMS_LIST].sort((a, b) => (a.slot === b.slot ? (a.star - b.star) : (a.slot === 'weapon' ? -1 : 1)));
       cheatItemSelect.innerHTML = sorted.map(it => {
         const tag = it.slot === 'armor' ? '护甲' : (it.classId === 'warrior' ? '大剑' : '太刀');
         return `<option value="${it.id}">[${STAR_META[it.star].label} ${tag}] ${it.name}</option>`;
@@ -8977,24 +8981,12 @@
     const enh = Math.max(0, Math.min(maxEnh, parseInt(cheatEnhInput ? cheatEnhInput.value : '0', 10) || 0));
     let affixes = null;
     if (def.star >= 5) {
-      const pool = def.slot === 'armor' ? ARMOR_AFFIX_POOL : WEAPON_AFFIX_POOL;
       const pickedKeys = [];
       for (const sel of cheatAffixSelects) {
         const k = sel ? sel.value : '';
         if (k && !pickedKeys.includes(k)) pickedKeys.push(k);
       }
-      // Guarantee 3 mutually distinct affixes
-      for (const p of pool) { if (pickedKeys.length >= 3) break; if (!pickedKeys.includes(p.key)) pickedKeys.push(p.key); }
-      affixes = pickedKeys.slice(0, 3).map(k => {
-        const p = pool.find(x => x.key === k) || pool[0];
-        let base = p.max;
-        if (cheatAffixQualityMode === 'min') base = p.min;
-        else if (cheatAffixQualityMode === 'rand') {
-          const raw = p.min + Math.random() * (p.max - p.min);
-          base = p.unit === '%' ? Math.round(raw * 100) / 100 : Math.round(raw);
-        }
-        return { key: p.key, base };
-      });
+      affixes = rollItemAffixes(def, cheatAffixQualityMode, pickedKeys);
     }
     const res = addItemToStash(def.id, enh, affixes);
     if (res.ok) {
