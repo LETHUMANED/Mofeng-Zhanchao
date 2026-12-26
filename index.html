@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.1.8</title>
+<title>墨锋斩潮 v0.1.9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -397,9 +397,14 @@
     border-top: 1px solid rgba(28, 25, 23, 0.14);
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
     color: rgba(41, 37, 36, 0.78);
     font-size: 14px;
+  }
+  .menu-credits {
+    font-size: 13.5px;
+    letter-spacing: 2px;
+    color: rgba(41, 37, 36, 0.76);
   }
   .main-menu-screen .version-pill {
     padding: 2px 10px;
@@ -1430,7 +1435,8 @@
   </div>
 
   <div class="menu-footer">
-    <div class="version-pill" id="versionPill">v0.1.8</div>
+    <div class="menu-credits">特别鸣谢：蓝灯 · Gemini</div>
+    <div class="version-pill" id="versionPill">v0.1.9</div>
   </div>
 </div>
 
@@ -1557,11 +1563,12 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.1.8</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.1.9</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
     </div>
+    <div style="font-size:13px;color:rgba(231,222,203,0.68);letter-spacing:2px;margin:-4px 0 10px;">特别鸣谢：蓝灯 · Gemini</div>
     <button class="primary-btn" id="btnCloseSettings">返 回</button>
   </div>
 </div>
@@ -1745,7 +1752,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.1.8';
+  const GAME_VERSION = '0.1.9';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -3063,16 +3070,14 @@
 
     if (room.type === 'normal') {
       const numSoldiers = hasCenterSoldier ? 5 : 4;
-      const numArchers = 4;
+      const numArchers = 2;
       room.remainingToSpawn = Math.max(0, room.totalQuota - (numSoldiers + numArchers));
 
-      // 4 Symmetrical Archers posted at all 4 corners facing inward
-      const archerSpots = [
-        nudgeClearOfObstacle(room, cx - rx * 0.96, cy - ry * 0.94),
-        nudgeClearOfObstacle(room, cx + rx * 0.96, cy - ry * 0.94),
-        nudgeClearOfObstacle(room, cx - rx * 0.96, cy + ry * 0.94),
-        nudgeClearOfObstacle(room, cx + rx * 0.96, cy + ry * 0.94)
-      ];
+      // 2 Symmetrical Diagonal Archers (weakened archer ratio)
+      const diagFlip = room.id % 2 === 0;
+      const archerSpots = diagFlip
+        ? [nudgeClearOfObstacle(room, cx - rx * 0.96, cy - ry * 0.94), nudgeClearOfObstacle(room, cx + rx * 0.96, cy + ry * 0.94)]
+        : [nudgeClearOfObstacle(room, cx + rx * 0.96, cy - ry * 0.94), nudgeClearOfObstacle(room, cx - rx * 0.96, cy + ry * 0.94)];
       for (const ap of archerSpots) {
         const arch = spawnEnemyInRoom(room, ap.x, ap.y, 'archer', false);
         arch.facingAngle = Math.atan2(cy - ap.y, cx - ap.x);
@@ -3104,17 +3109,14 @@
       return;
     }
 
-    // Boss room symmetrical formation (2-3 Soldiers + 2 Archers)
-    const numSoldiers = hasCenterSoldier ? 3 : 2;
-    const numArchers = 2;
+    // Boss room symmetrical formation (3 Soldiers + 1 Archer)
+    const numSoldiers = 3;
+    const numArchers = 1;
     room.remainingToSpawn = Math.max(0, room.totalQuota - (numSoldiers + numArchers));
 
-    const aL = nudgeClearOfObstacle(room, cx - rx * 0.92, cy - ry * 0.92);
-    const aR = nudgeClearOfObstacle(room, cx + rx * 0.92, cy - ry * 0.92);
-    const archL = spawnEnemyInRoom(room, aL.x, aL.y, 'archer', false);
-    archL.facingAngle = Math.atan2(cy - aL.y, cx - aL.x); archL.baseFacing = archL.facingAngle;
-    const archR = spawnEnemyInRoom(room, aR.x, aR.y, 'archer', false);
-    archR.facingAngle = Math.atan2(cy - aR.y, cx - aR.x); archR.baseFacing = archR.facingAngle;
+    const aMid = nudgeClearOfObstacle(room, cx, cy - ry * 0.92);
+    const archM = spawnEnemyInRoom(room, aMid.x, aMid.y, 'archer', false);
+    archM.facingAngle = Math.atan2(cy - aMid.y, cx - aMid.x); archM.baseFacing = archM.facingAngle;
 
     const pOx = room.w * 0.14, pOy = room.h * 0.30;
     const routeL = [nudgeClearOfObstacle(room, cx - pOx, cy - pOy), nudgeClearOfObstacle(room, cx - pOx, cy + pOy)];
@@ -3128,13 +3130,11 @@
     sR.patrolRoute = routeR; sR.patrolIdx = 1; sR.patrolX = routeR[1].x; sR.patrolY = routeR[1].y; sR.patrolWait = 0.2;
     sR.facingAngle = -Math.PI * 0.5;
 
-    if (hasCenterSoldier) {
-      const hx = room.w * 0.26;
-      const routeC = [nudgeClearOfObstacle(room, cx - hx, cy), nudgeClearOfObstacle(room, cx + hx, cy)];
-      const sC = spawnEnemyInRoom(room, routeC[0].x, routeC[0].y, 'soldier', false);
-      sC.patrolRoute = routeC; sC.patrolIdx = 1; sC.patrolX = routeC[1].x; sC.patrolY = routeC[1].y; sC.patrolWait = 0.3;
-      sC.facingAngle = 0;
-    }
+    const hx = room.w * 0.26;
+    const routeC = [nudgeClearOfObstacle(room, cx - hx, cy), nudgeClearOfObstacle(room, cx + hx, cy)];
+    const sC = spawnEnemyInRoom(room, routeC[0].x, routeC[0].y, 'soldier', false);
+    sC.patrolRoute = routeC; sC.patrolIdx = 1; sC.patrolX = routeC[1].x; sC.patrolY = routeC[1].y; sC.patrolWait = 0.3;
+    sC.facingAngle = 0;
   }
 
   function spawnEnemyInRoom(room, ex, ey, type, alerted = true) {
@@ -3168,7 +3168,7 @@
       steerDir: Math.random() < 0.5 ? 1 : -1, stuckTimer: 0,
       patrolX: room.x + 68 + Math.random() * (room.w - 136), patrolY: room.y + 68 + Math.random() * (room.h - 136),
       patrolWait: 0.4 + Math.random() * 1.4, chatText: '', chatTimer: 0, chatCd: 4 + Math.random() * 6,
-      hitFlash: 0, freezeTimer: 0, rendStacks: 0, rendTimer: 0,
+      hitFlash: 0, freezeTimer: 0, spawnGrace: 1.0, rendStacks: 0, rendTimer: 0,
       specialCd: d.specialCd || (0.8 + Math.random() * 0.4), attackCd: 0.5 + Math.random() * 0.4,
       telegraph: null, dashTimer: 0, dashVx: 0, dashVy: 0, phaseStep: 0, orbitDir: Math.random() < 0.5 ? 1 : -1
     };
@@ -3177,9 +3177,38 @@
     return e;
   }
 
+  function teleportPlayerIntoRoom(room, silent = false) {
+    if (!room || !player) return;
+    const pad = player.r + 18;
+    const inside = (player.x >= room.x + pad && player.x <= room.x + room.w - pad && player.y >= room.y + pad && player.y <= room.y + room.h - pad);
+    if (inside) return;
+    let tx = room.cx, ty = room.cy;
+    const entryCorr = dungeon && dungeon.corridors.find(c => (c.aId === room.id && c.bId === room.parentId) || (c.bId === room.id && c.aId === room.parentId));
+    if (entryCorr) {
+      if (entryCorr.dir === 'h') {
+        tx = (entryCorr.x + entryCorr.w * 0.5 < room.cx) ? (room.x + pad + 26) : (room.x + room.w - pad - 26);
+        ty = room.cy;
+      } else {
+        tx = room.cx;
+        ty = (entryCorr.y + entryCorr.h * 0.5 < room.cy) ? (room.y + pad + 26) : (room.y + room.h - pad - 26);
+      }
+    }
+    const safePt = nudgeClearOfObstacle(room, tx, ty, player.r + 2);
+    player.x = safePt.x; player.y = safePt.y;
+    dungeon.currentRoomId = room.id;
+    room.visited = true; room.peeked = true; room.fogAlpha = 0;
+    if (!silent) {
+      vfx.push({ type: 'ring', x: player.x, y: player.y, r: 10, maxR: 72, color: '#fbbf24', life: 0.42, maxLife: 0.42, lineW: 3.5 });
+      addFloatText(player.x, player.y - 28, '封门集结 · 传送入阵！', '#d97706', 18);
+      showBanner('队友触发封门 · 已传送入阵并肩作战！', 1.7);
+    }
+    sendPlayerStateNow();
+  }
+
   function alertRoom(room) {
     if (!room || room.state !== 'stealth') return;
     room.state = 'combat'; room.spawnTimer = 1.1; dungeon.lockedRoomId = room.id;
+    teleportPlayerIntoRoom(room, true);
     const pad = player.r + 14;
     player.x = Math.max(room.x + pad, Math.min(room.x + room.w - pad, player.x));
     player.y = Math.max(room.y + pad, Math.min(room.y + room.h - pad, player.y));
@@ -3190,6 +3219,10 @@
         e.alerted = true; e.alertAnimTimer = 1.05; e.chatTimer = 0; e.chatText = '';
         vfx.push({ type: 'ring', x: e.x, y: e.y, r: 10, maxR: 52, color: '#b91c1c', life: 0.35, maxLife: 0.35, lineW: 3 });
       }
+    }
+    if (isCoopHost()) {
+      coopSend({ type: 'room_alert', roomId: room.id });
+      broadcastWorldSync();
     }
     updateHUD();
   }
@@ -3204,13 +3237,12 @@
   function spawnReinforcementBurst(room) {
     const canSpawn = Math.min(getMaxAliveCap() - getRoomEnemiesCount(room.id), room.remainingToSpawn, 3);
     if (canSpawn <= 0) return;
-    let shieldsInWave = 0;
-    const pad = 64;
+    let shieldsInWave = 0, archersInWave = 0;
     for (let i = 0; i < canSpawn; i++) {
       let type = 'soldier';
       const r = Math.random();
-      if (r < 0.28 && shieldsInWave < 2) { type = 'shield'; shieldsInWave++; }
-      else if (r < 0.56) type = 'archer';
+      if (r < 0.30 && shieldsInWave < 2) { type = 'shield'; shieldsInWave++; }
+      else if (r < 0.42 && archersInWave < 1) { type = 'archer'; archersInWave++; }
       const pt = findSafeRoomPoint(room, 18, 130);
       spawnTelegraphs.push({ roomId: room.id, x: pt.x, y: pt.y, type, life: 0.72, maxLife: 0.72 });
       room.remainingToSpawn--;
@@ -3658,6 +3690,10 @@
     addParticles(target.x, target.y, '#991b1b', 5, 170, '绝');
     addFloatText(target.x, target.y - 28, '潜行处决 · 无声', '#991b1b', 20);
 
+    // Co-op Guest: immediately report authoritative silent assassination to Host so enemy dies on BOTH sides!
+    if (isCoopGuest()) {
+      coopSend({ type: 'ally_stealth_kill', uid: target.uid });
+    }
     stealthKillState = { target, tx: target.x, ty: target.y, timer: 0, duration: 0.48, finished: false };
   }
 
@@ -3677,7 +3713,8 @@
         target.hp = 0;
         const idx = enemies.indexOf(target);
         if (idx >= 0) enemies.splice(idx, 1);
-        onEnemyDeath(target, true);
+        // Solo/Host processes authoritative death; Guest receives authoritative kill/rewards from Host!
+        if (!isCoopGuest()) onEnemyDeath(target, true);
       }
       lastTime = performance.now();
     }
@@ -3739,11 +3776,17 @@
 
   // --- Enemy Death & Room Progression ---
   function onEnemyDeath(e, silentKill = false) {
+    // Immediately purge dead enemy BEFORE skill modals or sync so dead Boss corpses NEVER linger or deal contact dmg!
+    e.hp = 0;
+    const deadIdx = enemies.indexOf(e);
+    if (deadIdx >= 0) enemies.splice(deadIdx, 1);
+
     addParticles(e.x, e.y, e.color, (e.type === 'boss' || e.type === 'miniboss' || e.type === 'demon') ? 24 : 8, 170);
     vfx.push({ type: 'ring', x: e.x, y: e.y, r: e.r * 0.5, maxR: e.r * 2.1, color: e.color, life: 0.24, maxLife: 0.24, lineW: 2 });
     grantPersonalKillRewards(e.type, e.x, e.y);
     if (isCoopHost()) {
       coopSend({ type: 'enemy_killed', uid: e.uid, eType: e.type, x: e.x, y: e.y, color: e.color, r: e.r });
+      broadcastWorldSync();
     }
 
     if (!dungeon) return;
@@ -4339,12 +4382,13 @@
       bossDefeated: !!dungeon.bossDefeated,
       stageCompleted: !!dungeon.stageCompleted,
       rooms: dungeon.rooms.map(r => ({ id: r.id, visited: r.visited, peeked: r.peeked, cleared: r.cleared, state: r.state, remainingToSpawn: r.remainingToSpawn, stairsOpen: r.stairsOpen })),
-      enemies: enemies.map(e => ({
+      enemies: enemies.filter(e => e.hp > 0).map(e => ({
         uid: e.uid, roomId: e.roomId, type: e.type, char: e.char,
         x: Math.round(e.x), y: Math.round(e.y), r: e.r,
         hp: Math.ceil(e.hp), maxHp: e.maxHp, shieldHp: Math.ceil(e.shieldHp || 0), maxShieldHp: e.maxShieldHp || 0,
         dmg: e.dmg, color: e.color, facingAngle: +(e.facingAngle || 0).toFixed(2), alerted: !!e.alerted,
-        tg: e.telegraph ? { kind: e.telegraph.kind, timer: +e.telegraph.timer.toFixed(2), maxTimer: e.telegraph.maxTimer, angle: +(e.telegraph.angle || 0).toFixed(2), range: e.telegraph.range || 0, arc: e.telegraph.arc || 0, width: e.telegraph.width || 0, label: e.telegraph.label || '' } : null
+        spawnGrace: +(e.spawnGrace || 0).toFixed(2),
+        tg: e.telegraph ? { kind: e.telegraph.kind, timer: +e.telegraph.timer.toFixed(2), maxTimer: e.telegraph.maxTimer, angle: +(e.telegraph.angle || 0).toFixed(2), range: e.telegraph.range || 0, arc: e.telegraph.arc || 0, width: e.telegraph.width || 0, count: e.telegraph.count || 0, label: e.telegraph.label || '' } : null
       })),
       eBullets: enemyBullets.map(b => ({ x: Math.round(b.x), y: Math.round(b.y), vx: Math.round(b.vx), vy: Math.round(b.vy), r: b.r, char: b.char, color: b.color, dmg: b.dmg, life: +b.life.toFixed(2), srcUid: b.srcUid }))
     });
@@ -4352,9 +4396,13 @@
 
   function applyWorldSyncFromHost(msg) {
     if (!isCoopGuest() || !dungeon || !msg) return;
+    const prevLocked = dungeon.lockedRoomId;
     dungeon.lockedRoomId = msg.lockedRoomId;
     dungeon.bossDefeated = !!msg.bossDefeated;
     dungeon.stageCompleted = !!msg.stageCompleted;
+    if (dungeon.lockedRoomId !== null && dungeon.rooms[dungeon.lockedRoomId]) {
+      teleportPlayerIntoRoom(dungeon.rooms[dungeon.lockedRoomId], prevLocked === dungeon.lockedRoomId);
+    }
     if (Array.isArray(msg.rooms)) {
       for (const sr of msg.rooms) {
         const localR = dungeon.rooms[sr.id];
@@ -4371,12 +4419,14 @@
       const prevByUid = new Map(enemies.map(e => [e.uid, e]));
       const nextEnemies = [];
       for (const se of msg.enemies) {
+        if (se.hp <= 0) continue;
         const ex = prevByUid.get(se.uid);
         if (ex) {
           ex.tx = se.x; ex.ty = se.y;
           ex.hp = se.hp; ex.maxHp = se.maxHp;
           ex.shieldHp = se.shieldHp; ex.maxShieldHp = se.maxShieldHp;
           ex.facingAngle = se.facingAngle; ex.alerted = se.alerted; ex.dmg = se.dmg;
+          ex.spawnGrace = se.spawnGrace !== undefined ? se.spawnGrace : (ex.spawnGrace || 0);
           ex.telegraph = se.tg ? { ...se.tg } : null;
           nextEnemies.push(ex);
         } else {
@@ -4386,7 +4436,7 @@
             hp: se.hp, maxHp: se.maxHp, shieldHp: se.shieldHp, maxShieldHp: se.maxShieldHp,
             speed: 90, dmg: se.dmg, color: se.color, kb: 0.2,
             facingAngle: se.facingAngle, alerted: se.alerted, hitFlash: 0, alertAnimTimer: 0,
-            heardTimer: 0, chatText: '', chatTimer: 0, freezeTimer: 0, rendStacks: 0, rendTimer: 0,
+            heardTimer: 0, chatText: '', chatTimer: 0, freezeTimer: 0, spawnGrace: se.spawnGrace !== undefined ? se.spawnGrace : 1.0, rendStacks: 0, rendTimer: 0,
             telegraph: se.tg ? { ...se.tg } : null
           });
         }
@@ -4399,14 +4449,17 @@
   }
 
   function updateGuestEnemySync(sdt) {
-    for (const e of enemies) {
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const e = enemies[i];
+      if (e.hp <= 0) { enemies.splice(i, 1); continue; }
       if (e.hitFlash > 0) e.hitFlash -= sdt;
+      if (e.spawnGrace > 0) e.spawnGrace = Math.max(0, e.spawnGrace - sdt);
       if (typeof e.tx === 'number' && typeof e.ty === 'number') {
         e.x += (e.tx - e.x) * Math.min(1, sdt * 16);
         e.y += (e.ty - e.y) * Math.min(1, sdt * 16);
       }
       if (e.telegraph && e.telegraph.timer > 0) e.telegraph.timer = Math.max(0, e.telegraph.timer - sdt);
-      if (e.alerted && !player.downed && dist2(player.x, player.y, e.x, e.y) <= (player.r + e.r - 3) ** 2) {
+      if (e.alerted && !(e.spawnGrace > 0) && !player.downed && dist2(player.x, player.y, e.x, e.y) <= (player.r + e.r - 3) ** 2) {
         hurtPlayer(e.dmg, e.x, e.y, e, e.uid);
       }
     }
@@ -4696,6 +4749,7 @@
       const e = enemies[i]; if (e.hp <= 0) { enemies.splice(i, 1); continue; }
       const room = dungeon.rooms[e.roomId]; if (!room) continue;
       if (e.hitFlash > 0) e.hitFlash -= sdt;
+      if (e.spawnGrace > 0) e.spawnGrace = Math.max(0, e.spawnGrace - sdt);
       if (e.alertAnimTimer > 0) e.alertAnimTimer -= sdt;
       if (e.heardTimer > 0) e.heardTimer -= sdt;
       if (e.rendTimer > 0) { e.rendTimer -= sdt; if (e.rendTimer <= 0) e.rendStacks = 0; }
@@ -4920,7 +4974,7 @@
         const sdx = e.x - o.x, sdy = e.y - o.y, minD = e.r + o.r, d2 = sdx * sdx + sdy * sdy;
         if (d2 > 0 && d2 < minD * minD) { const dist = Math.sqrt(d2), push = (minD - dist) * 0.35; moveEntityWalkable(e, (sdx / dist) * push, (sdy / dist) * push, e.roomId); }
       }
-      if (dist2(player.x, player.y, e.x, e.y) <= (player.r + e.r - 3) ** 2) hurtPlayer(e.dmg, e.x, e.y, e, e.uid);
+      if (e.hp > 0 && !(e.spawnGrace > 0) && dist2(player.x, player.y, e.x, e.y) <= (player.r + e.r - 3) ** 2) hurtPlayer(e.dmg, e.x, e.y, e, e.uid);
     }
   }
 
@@ -5645,24 +5699,47 @@
     }
   }
 
+  // Raycast telegraph distance so enemy aim lines, fan trajectories & dash lanes stop cleanly at walls & solid obstacles!
+  function castTelegraphRayDist(x, y, angle, maxDist, pad, room) {
+    if (!room) return maxDist;
+    const step = 6;
+    const dx = Math.cos(angle), dy = Math.sin(angle);
+    for (let d = step; d <= maxDist; d += step) {
+      const px = x + dx * d, py = y + dy * d;
+      if (px < room.x + pad || px > room.x + room.w - pad || py < room.y + pad || py > room.y + room.h - pad) {
+        return Math.max(0, d - step);
+      }
+      if (pointHitsObstacle(px, py, pad, room)) {
+        return Math.max(0, d - step);
+      }
+    }
+    return maxDist;
+  }
+
   function drawEnemyTelegraph(e) {
     const tg = e.telegraph;
     if (!tg) return;
+    const rm = dungeon ? dungeon.rooms[e.roomId] : null;
     const prog = Math.max(0, Math.min(1, 1 - tg.timer / tg.maxTimer));
     const pulse = 0.55 + 0.45 * Math.sin(elapsedTime * 28);
     ctx.save();
     if (tg.kind === 'aimLine') {
-      // Archer crimson-gold dotted aim sightline
-      const ex = e.x + Math.cos(tg.angle) * tg.range, ey = e.y + Math.sin(tg.angle) * tg.range;
+      // Archer crimson-gold dotted aim sightline clipped to forward wall / obstacle
+      const effLen = castTelegraphRayDist(e.x, e.y, tg.angle, tg.range, 4, rm);
+      const ex = e.x + Math.cos(tg.angle) * effLen, ey = e.y + Math.sin(tg.angle) * effLen;
       ctx.strokeStyle = `rgba(220, 38, 38, ${(0.35 + 0.55 * prog).toFixed(2)})`;
       ctx.lineWidth = 1.6 + prog * 2.2;
       ctx.setLineDash([8, 6]);
       ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(ex, ey); ctx.stroke();
       ctx.setLineDash([]);
+      if (effLen < tg.range - 2) {
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(ex, ey, 4, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 12 * (1 - prog) + 4, 0, Math.PI * 2); ctx.stroke();
     } else if (tg.kind === 'meleeArc' || tg.kind === 'shieldBash') {
-      // Soldier / Shield filling melee sector telegraph
+      // Soldier / Shield filling melee sector telegraph clipped inside room walls
+      if (rm) { ctx.beginPath(); ctx.rect(rm.x, rm.y, rm.w, rm.h); ctx.clip(); }
       const col = tg.kind === 'shieldBash' ? '2, 132, 199' : '185, 28, 28';
       ctx.fillStyle = `rgba(${col}, 0.14)`;
       ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.arc(e.x, e.y, tg.range, tg.angle - tg.arc, tg.angle + tg.arc); ctx.closePath(); ctx.fill();
@@ -5672,8 +5749,10 @@
       ctx.lineWidth = 2.2; ctx.setLineDash([6, 4]);
       ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.arc(e.x, e.y, tg.range, tg.angle - tg.arc, tg.angle + tg.arc); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
     } else if (tg.kind === 'bossDash') {
-      // Boss dash danger corridor + scrolling chevrons
-      const hw = (tg.width || e.r * 2) * 0.5, len = tg.range;
+      // Boss dash danger corridor truncated cleanly at forward wall / pillar!
+      const hw = (tg.width || e.r * 2) * 0.5;
+      const len = Math.max(e.r + 10, castTelegraphRayDist(e.x, e.y, tg.angle, tg.range, Math.min(18, e.r * 0.65), rm));
+      if (rm) { ctx.beginPath(); ctx.rect(rm.x, rm.y, rm.w, rm.h); ctx.clip(); }
       ctx.translate(e.x, e.y); ctx.rotate(tg.angle);
       ctx.fillStyle = 'rgba(185, 28, 28, 0.16)';
       ctx.fillRect(0, -hw, len, hw * 2);
@@ -5683,25 +5762,32 @@
       ctx.strokeRect(0, -hw, len, hw * 2); ctx.setLineDash([]);
       // Animated chevrons along lane
       ctx.strokeStyle = `rgba(253, 224, 71, ${(0.55 + 0.4 * pulse).toFixed(2)})`; ctx.lineWidth = 2.6;
+      const span = Math.max(24, len - 24);
       for (let k = 0; k < 4; k++) {
-        const cx = ((k * 52 + elapsedTime * 190) % (len - 24)) + 14;
+        const cx = ((k * 52 + elapsedTime * 190) % span) + 14;
+        if (cx + 8 > len) continue;
         ctx.beginPath(); ctx.moveTo(cx - 10, -hw * 0.52); ctx.lineTo(cx + 8, 0); ctx.lineTo(cx - 10, hw * 0.52); ctx.stroke();
       }
     } else if (tg.kind === 'bossFan') {
-      // Boss fan projectile trajectory warning lines
+      // Boss fan projectile trajectory warning lines individually clipped to forward walls / pillars!
       const count = tg.count || 3;
       for (let k = 0; k < count; k++) {
         const a = tg.angle + (k - (count - 1) / 2) * 0.22;
-        const ex = e.x + Math.cos(a) * tg.range, ey = e.y + Math.sin(a) * tg.range;
+        const effLen = castTelegraphRayDist(e.x, e.y, a, tg.range, 5, rm);
+        const ex = e.x + Math.cos(a) * effLen, ey = e.y + Math.sin(a) * effLen;
         ctx.strokeStyle = `rgba(185, 28, 28, ${(0.28 + 0.58 * prog).toFixed(2)})`;
         ctx.lineWidth = 2.2 + prog * 2.8;
         ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(ex, ey); ctx.stroke();
         ctx.strokeStyle = `rgba(253, 224, 71, ${(0.45 + 0.45 * prog).toFixed(2)})`;
         ctx.lineWidth = 1.2; ctx.setLineDash([8, 6]);
-        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(a) * tg.range * prog, e.y + Math.sin(a) * tg.range * prog); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(a) * effLen * prog, e.y + Math.sin(a) * effLen * prog); ctx.stroke(); ctx.setLineDash([]);
+        if (effLen < tg.range - 2) {
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(ex, ey, 3.6, 0, Math.PI * 2); ctx.fill();
+        }
       }
     } else if (tg.kind === 'bossSlam') {
-      // Boss radial AoE slam expanding warning circle
+      // Boss radial AoE slam expanding warning circle clipped inside room walls
+      if (rm) { ctx.beginPath(); ctx.rect(rm.x, rm.y, rm.w, rm.h); ctx.clip(); }
       ctx.fillStyle = 'rgba(185, 28, 28, 0.14)';
       ctx.beginPath(); ctx.arc(e.x, e.y, tg.range, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = `rgba(220, 38, 38, ${(0.26 + 0.28 * prog).toFixed(2)})`;
@@ -7926,6 +8012,21 @@
       }
     } else if (msg.type === 'ally_hit') {
       applyAllyHitFromGuest(msg);
+    } else if (msg.type === 'ally_stealth_kill' && isCoopHost() && dungeon) {
+      const tgt = enemies.find(e => e.uid === msg.uid && e.hp > 0);
+      if (tgt) {
+        SFX.katanaDraw(); SFX.slash();
+        vfx.push({ type: 'slash', x: tgt.x, y: tgt.y, angle: tgt.facingAngle, radius: 74, arc: 2.2, life: 0.32, maxLife: 0.32, color: '#991b1b', glyph: '绝' });
+        addFloatText(tgt.x, tgt.y - 28, '队友潜行处决 · 无声', '#991b1b', 18);
+        onEnemyDeath(tgt, true);
+      }
+    } else if (msg.type === 'room_alert' && isCoopGuest() && dungeon) {
+      const rm = dungeon.rooms[msg.roomId];
+      if (rm) {
+        rm.state = 'combat'; dungeon.lockedRoomId = rm.id;
+        teleportPlayerIntoRoom(rm, false);
+        SFX.alert(); SFX.doorSeal();
+      }
     } else if (msg.type === 'enemy_killed' && isCoopGuest()) {
       enemies = enemies.filter(e => e.uid !== msg.uid);
       addParticles(msg.x, msg.y, msg.color || '#f87171', (msg.eType === 'boss' || msg.eType === 'miniboss' || msg.eType === 'demon') ? 22 : 8, 170);
