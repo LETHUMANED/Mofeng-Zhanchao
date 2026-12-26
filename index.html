@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.2.2</title>
+<title>墨锋斩潮 v0.2.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -1136,7 +1136,7 @@
   }
   .seg-btn.active { background: #d97706; color: #161108; }
 
-  .upgrade-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0 10px; text-align: left; }
+  .upgrade-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0 10px; text-align: left; align-items: stretch; }
   .upgrade-branch-col {
     display: flex; flex-direction: column; gap: 7px; padding: 9px; border-radius: 10px;
     background: rgba(255, 248, 232, 0.03); border: 1px solid rgba(217, 174, 108, 0.22);
@@ -1148,23 +1148,28 @@
   .upgrade-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 10px; text-align: left; }
   .upgrade-card {
     display: flex; align-items: center; gap: 10px; width: 100%;
-    padding: 10px 12px; border-radius: 9px;
+    height: 84px; min-height: 84px; box-sizing: border-box;
+    padding: 8px 12px; border-radius: 9px;
     border: 1px solid rgba(217, 174, 108, 0.32);
     border-left: 3.5px solid var(--accent, #f5c451);
     background: rgba(255, 248, 232, 0.045);
     color: #f4ead5; cursor: pointer; text-align: left;
+    overflow: hidden;
   }
   .upgrade-card:hover { background: rgba(245, 196, 81, 0.10); }
-  .upgrade-info { flex: 1; min-width: 0; }
-  .upgrade-head { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
-  .upgrade-tag { font-size: 12px; padding: 1px 6px; border-radius: 4px; }
+  .upgrade-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+  .upgrade-head { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .upgrade-tag { font-size: 11.5px; padding: 1px 6px; border-radius: 4px; flex-shrink: 0; }
   .upgrade-tag.tag-basic { background: rgba(255, 126, 182, 0.22); color: #ff7eb6; }
   .upgrade-tag.tag-flash { background: rgba(253, 224, 71, 0.22); color: #fde047; }
   .upgrade-tag.tag-def { background: rgba(56, 189, 248, 0.22); color: #38bdf8; }
   .upgrade-tag.tag-off { background: rgba(251, 146, 60, 0.22); color: #fb923c; }
-  .upgrade-name { font-size: 18px; }
-  .upgrade-lv { margin-left: auto; font-size: 13px; color: #fde047; }
-  .upgrade-desc { font-size: 14px; color: rgba(241, 245, 249, 0.86); line-height: 1.5; }
+  .upgrade-name { font-size: 16.5px; flex-shrink: 0; }
+  .upgrade-lv { margin-left: auto; font-size: 12px; color: #fde047; flex-shrink: 0; }
+  .upgrade-desc {
+    font-size: 13px; color: rgba(241, 245, 249, 0.86); line-height: 1.38;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
   .val-hl { color: #fde047; }
 
   .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
@@ -1464,7 +1469,7 @@
 
   <div class="menu-footer">
     <div class="menu-credits">特别鸣谢：蓝灯 · Gemini</div>
-    <div class="version-pill" id="versionPill">v0.2.2</div>
+    <div class="version-pill" id="versionPill">v0.2.3</div>
   </div>
 </div>
 
@@ -1530,27 +1535,29 @@
     <h2 class="modal-title">江 湖 更 新 日 志</h2>
     <div class="changelog-list">
       <div class="changelog-item">
-        <div class="changelog-ver"><span>v0.2.2 · 修复背包添加装备弹窗</span><span>最新</span></div>
-        <div class="changelog-body">修复开启修改器「背包添加装备」开关后点击「+ 添加装备」无响应及 5★ 自选词条数据字段不匹配的问题。</div>
+        <div class="changelog-ver"><span>v0.2.3 · 技能视觉特效全面重制与界面统一</span><span>最新</span></div>
+        <div class="changelog-body">
+          · 全面重制所有玩家技能视觉特效，彻底去除文字贴图，改为独立水墨光影特效（裂空弧形剑气、旋转五瓣桃花刃、樱芒穿透剑光、弹反光球、旋转樱花陷阱与暗紫墨影分身）。<br>
+          · 统一升级选技界面双流派卡片高度与排版，所有技能选项大小整齐一致。
+        </div>
       </div>
       <div class="changelog-item">
         <div class="changelog-ver"><span>v0.2.1 · 双侠定名、34技10级满级重铸与五岳地板焕新</span><span>历史</span></div>
         <div class="changelog-body">
           · 双职业正式定名：重剑侠客「陆镇岳」与居合刺客「沈孤影」。<br>
           · 全部技能统一 10 级满级并实装【满级质变】，双流派全满级后不再弹出升级弹窗，悟道茶亭转为整场爬山有效的 3 选 1 临时增益。<br>
-          · 技能全面重铸：战士替换 4 技（金钟反震、崩山碎盾、战意沸腾、裂地断岳），固定护盾/回血全部改为最大生命百分比成长；刺客一闪改武器倍率并新增 5 技（暗影背刺、樱毒蚀骨、影步残身、断盾穿心、居合回风），重做连环瞬闪与斩风疾影。<br>
-          · 全敌怪移速降低 10 点（含 Boss 冲锋）；修改器发放装备改为开关，开启后在背包内直接显示「+ 添加装备」入口。<br>
-          · 全新代码重绘五岳主题普通房地板（错缝古青石砖、双层回纹框、如意云头、下沉青石莲华演武纹、淡雅「人类Zzz」水印，去除中央长方形）与五岳主题走廊装饰。
+          · 技能全面重铸：陆镇岳替换 4 技（金钟反震、崩山碎盾、战意沸腾、裂地断岳），护盾/回血改为最大生命百分比成长；沈孤影一闪改武器倍率并新增 5 技（暗影背刺、樱毒蚀骨、影步残身、断盾穿心、居合回风），重做连环瞬闪与斩风疾影。<br>
+          · 全敌怪移速降低 10 点（含 Boss 冲锋）；全新代码重绘五岳主题普通房地板与五岳主题走廊装饰。
         </div>
       </div>
       <div class="changelog-item">
         <div class="changelog-ver"><span>v0.2.0 · 终极五岳与神兵词条大更</span><span>历史</span></div>
         <div class="changelog-body">
           · 新增主界面更新日志；全部武器/技能/装备属性取消单字缩写，完整显示中文词条。<br>
-          · 五星神兵与圣甲实装 3 条互不相同随机主词条（随强化 +0~+25 同步成长，反伤最高 60%），刺客全面吃攻速；5★ 仅在 Lv.50 后通过三箱阁(10%)或斩魔(5%)掉落，游戏难度以 4★ 封顶。<br>
-          · 新增脱战「轻功疾行」（×1.85 跑图加速）；全员移速+10、双角色再+5；小地图进入相邻房前隐藏连通线。<br>
-          · 升级怪物房间网格 BFS 寻路（智能绕开屏风/柱子不卡墙）；将/王/魔出场自动避开玩家；每层随机多 1 间无害房；同场最多 2 盾 3 弓；暗杀额外 +80% 经验、第一山全探索稳上 10 级。<br>
-          · 重做五座山专属主色调地板与环境主题装饰（操作空间优先）；紫云古刹名字移至山左；重做刺客三段普攻华丽特效；多人联机扩展至最多 4 人并允许重复职业；作弊菜单新增本房一键秒杀与自定义装备词条发放。
+          · 五星神兵与圣甲实装 3 条互不相同随机主词条（随强化 +0~+25 同步成长，反伤最高 60%），沈孤影全面吃攻速；5★ 仅在 Lv.50 后通过三箱阁(10%)或斩魔(5%)掉落，游戏难度以 4★ 封顶。<br>
+          · 新增脱战「轻功疾行」（×1.85 跑图加速）；全员移速上调；小地图进入相邻房前隐藏连通线。<br>
+          · 升级怪物房间网格 BFS 寻路；将/王/魔出场自动避开玩家；每层随机多 1 间无害房；同场最多 2 盾 3 弓；暗杀额外 +80% 经验、第一山全探索稳上 10 级。<br>
+          · 重做五座山专属主色调地板与环境主题装饰；紫云古刹名字移至山左；重做三段普攻华丽特效；多人联机扩展至最多 4 人并允许重复职业。
         </div>
       </div>
       <div class="changelog-item">
@@ -1637,7 +1644,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.2.2</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.2.3</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -1778,6 +1785,16 @@
         </div>
         <button class="seg-btn" id="cheatEquipToggle">关</button>
       </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">4. 编辑角色等级</div>
+          <div class="setting-hint">直接调整当前存档等级（1 ~ 50 级）</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input type="number" id="cheatLevelInput" min="1" max="50" value="1" style="width:62px;padding:4px 6px;border-radius:6px;border:1px solid rgba(217,174,108,0.45);background:#12100e;color:#fde047;text-align:center;font-size:14px;">
+          <button class="seg-btn active" id="btnApplyCheatLevel">应 用</button>
+        </div>
+      </div>
     </div>
     <button class="primary-btn" id="btnCloseCheat">收 起</button>
   </div>
@@ -1872,7 +1889,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.2.2';
+  const GAME_VERSION = '0.2.3';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -3867,7 +3884,8 @@
     const blastR = 88;
     SFX.slash(); addShake(4);
     vfx.push({ type: 'ring', x: originE.x, y: originE.y, r: 10, maxR: blastR, color: '#f43f5e', life: 0.34, maxLife: 0.34, lineW: 3.6 });
-    addParticles(originE.x, originE.y, '#ff7eb6', 14, 210, '爆');
+    addParticles(originE.x, originE.y, '#ff7eb6', 14, 210, null, { kind: 'petal' });
+    addParticles(originE.x, originE.y, '#fde047', 8, 220, null, { kind: 'spark' });
     addFloatText(originE.x, originE.y - originE.r - 14, '爆樱蚀骨!', '#e11d48', 18);
     for (let j = enemies.length - 1; j >= 0; j--) {
       const oe = enemies[j];
@@ -4492,7 +4510,7 @@
 
     // Lv.10 Shadow Double-Hit Breakthrough: fire piercing sakura blade wave on bonus chain hits!
     if (extraChain > 0 && (player.skills.aDouble || 0) >= 10) {
-      bullets.push({ x: player.x + Math.cos(angle) * 18, y: player.y + Math.sin(angle) * 18, vx: Math.cos(angle) * 560, vy: Math.sin(angle) * 560, r: 14, char: '芒', color: '#c084fc', dmg: player.dmgBase * 0.85, pierce: 99, life: 0.55, hitSet: new Set() });
+      bullets.push({ kind: 'blade', x: player.x + Math.cos(angle) * 18, y: player.y + Math.sin(angle) * 18, vx: Math.cos(angle) * 560, vy: Math.sin(angle) * 560, r: 14, color: '#c084fc', dmg: player.dmgBase * 0.85, pierce: 99, life: 0.55, hitSet: new Set() });
     }
 
     const bsLv = Math.min(MAX_SKILL_LV, player.skills.aBackstab || 0);
@@ -4533,7 +4551,7 @@
             const pProb = Math.min(1.0, 0.40 + (pLv - 1) * 0.067);
             if (Math.random() < pProb) {
               const pd = player.dmgBase * (0.45 + (pLv - 1) * 0.08);
-              for (let p = 0; p < 4; p++) { const pa = Math.random() * Math.PI * 2; bullets.push({ x: ex, y: ey, vx: Math.cos(pa) * 520, vy: Math.sin(pa) * 520, r: 11, char: '桃', color: '#e11d48', dmg: pd, pierce: 999, life: 1.6, hitSet: new Set() }); }
+              for (let p = 0; p < 4; p++) { const pa = Math.random() * Math.PI * 2; bullets.push({ kind: 'peach', x: ex, y: ey, vx: Math.cos(pa) * 520, vy: Math.sin(pa) * 520, r: 11, color: '#e11d48', dmg: pd, pierce: 999, life: 1.6, hitSet: new Set() }); }
             }
           }
           if (player.skills.aSakuraMine > 0) {
@@ -4588,7 +4606,7 @@
     vfx.push({ type: 'ring', x: nx, y: ny, r: 14, maxR: 112, color: '#be185d', life: 0.38, maxLife: 0.38, lineW: 3.4 });
     addParticles(nx, ny, '#ff7eb6', 18, 250, null, { kind: 'petal', angle, spread: 2.2 });
     addParticles(nx, ny, '#fde047', 14, 280, null, { kind: 'spark', angle, spread: 1.5 });
-    addParticles(nx, ny, '#be185d', 5, 190, '樱');
+    addParticles(nx, ny, '#be185d', 10, 210, null, { kind: 'petal', angle, spread: 2.6 });
     addFloatText(nx, ny - 28, opts.isAutoChain ? `绝影连闪 ×${chain}` : (opts.isFreeFlash ? '连环瞬闪!' : `一闪 · ${chargeSec.toFixed(1)}s`), '#b45309', 19);
 
     const segDx = nx - ox, segDy = ny - oy, segLen2 = segDx * segDx + segDy * segDy || 1;
@@ -4763,7 +4781,7 @@
       const wDmg = player.dmgBase * (0.55 + (wLv - 1) * 0.10);
       const angles = wLv >= 10 ? [angle - 0.14, angle + 0.14] : [angle];
       for (const wa of angles) {
-        bullets.push({ x: player.x + Math.cos(wa) * 20, y: player.y + Math.sin(wa) * 20, vx: Math.cos(wa) * 500, vy: Math.sin(wa) * 500, r: 20 + wLv * 2, char: '气', color: '#ea580c', dmg: wDmg, pierce: 99, life: 0.52, hitSet: new Set() });
+        bullets.push({ kind: 'wave', x: player.x + Math.cos(wa) * 20, y: player.y + Math.sin(wa) * 20, vx: Math.cos(wa) * 500, vy: Math.sin(wa) * 500, r: 20 + wLv * 2, color: '#ea580c', dmg: wDmg, pierce: 99, life: 0.52, hitSet: new Set() });
       }
     }
   }
@@ -5470,7 +5488,8 @@
         // Shadow Step exploding ink clone (影步残身)
         SFX.slash(); addShake(4);
         vfx.push({ type: 'ring', x: v.x, y: v.y, r: 10, maxR: v.blastR, color: '#a855f7', life: 0.30, maxLife: 0.30, lineW: 3.4 });
-        addParticles(v.x, v.y, '#c084fc', 14, 190, '影');
+        addParticles(v.x, v.y, '#c084fc', 16, 200, null, { kind: 'petal' });
+        addParticles(v.x, v.y, '#fde047', 8, 220, null, { kind: 'spark' });
         for (let j = enemies.length - 1; j >= 0; j--) {
           const e = enemies[j];
           if (e.hp > 0 && dist2(v.x, v.y, e.x, e.y) <= (v.blastR + e.r) ** 2) {
@@ -5780,7 +5799,7 @@
         if (player.classId === 'warrior' && player.isBlocking && rfLv > 0 && Math.abs(normalizeAngle(Math.atan2(b.y - player.y, b.x - player.x) - player.aimAngle)) <= getWarriorDefHalfArc()) {
           SFX.parry(); addShake(3);
           const dmgMul = rfLv >= 10 ? 2.0 : 1.0;
-          bullets.push({ x: b.x, y: b.y, vx: -b.vx * 1.35, vy: -b.vy * 1.35, r: b.r + 3, char: '反', color: '#60a5fa', dmg: Math.max(player.dmgBase, Math.round(b.dmg * dmgMul)), pierce: 3, life: 1.8, hitSet: new Set() });
+          bullets.push({ kind: 'reflect', x: b.x, y: b.y, vx: -b.vx * 1.35, vy: -b.vy * 1.35, r: b.r + 3, color: '#60a5fa', dmg: Math.max(player.dmgBase, Math.round(b.dmg * dmgMul)), pierce: 3, life: 1.8, hitSet: new Set() });
           vfx.push({ type: 'ring', x: player.x, y: player.y, r: 8, maxR: 46, color: '#60a5fa', life: 0.22, maxLife: 0.22, lineW: 2.5 });
           addFloatText(player.x, player.y - 28, '弹反!', '#38bdf8', 17);
           enemyBullets.splice(i, 1);
@@ -7414,13 +7433,6 @@
           ctx.beginPath(); ctx.ellipse(0, 0, 7.5 * alpha + 1.5, 3.2 * alpha + 0.8, 0, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
-        if (v.glyph) {
-          if (dir < 0) ctx.scale(1, -1);
-          const gx = R * 0.74;
-          ctx.font = `900 22px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.strokeStyle = 'rgba(18, 12, 16, 0.9)'; ctx.lineWidth = 3.5; ctx.strokeText(v.glyph, gx, 0);
-          ctx.fillStyle = '#fff1f2'; ctx.fillText(v.glyph, gx, 0);
-        }
       } else if (v.type === 'assassinCross') {
         // Overhauled Assassin Hit 3 Finisher: Dramatic X-Shaped Twin Sakura-Gold Dimension Cross-Slash!
         const cx = v.x + Math.cos(v.angle) * (v.radius * 0.44);
@@ -7462,7 +7474,7 @@
           ctx.restore();
         });
 
-        // 8 Petals bursting radially around cross center
+        // 8 Petals bursting radially around cross center + luminous sakura blossom star
         ctx.globalAlpha = alpha;
         for (let k = 0; k < 8; k++) {
           const ka = v.angle + (Math.PI * 2 * k) / 8 + prog * 0.4;
@@ -7472,12 +7484,8 @@
           ctx.beginPath(); ctx.ellipse(0, 0, 8 * alpha + 1.5, 3.4 * alpha + 0.8, 0, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
-        if (v.glyph) {
-          ctx.globalAlpha = Math.min(1, alpha * 1.15);
-          ctx.font = `900 28px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.strokeStyle = 'rgba(18, 12, 16, 0.92)'; ctx.lineWidth = 4; ctx.strokeText(v.glyph, cx, cy);
-          ctx.fillStyle = '#fef08a'; ctx.fillText(v.glyph, cx, cy);
-        }
+        ctx.fillStyle = '#fffbeb'; ctx.shadowColor = '#fde047'; ctx.shadowBlur = 16;
+        ctx.beginPath(); ctx.arc(cx, cy, 8 * alpha + 2, 0, Math.PI * 2); ctx.fill();
       } else if (v.type === 'slash') {
         // Multi-Layered Painterly Ink-Dragon Crescent Blade Plume + Flame-Crest Petals!
         ctx.translate(v.x, v.y); ctx.rotate(v.angle);
@@ -7516,25 +7524,12 @@
         ctx.arc(-R * 0.04, 0, R - (6.5 * alpha + 1.5), halfA * 0.88, -halfA * 0.88, true);
         ctx.closePath(); ctx.fill();
 
-        // Layer 4: Sculpted Serrated Flame/Petal Plumes & Ink Splashes trailing along outer blade crest
+        // Layer 4: Sculpted Serrated Flame/Petal Plumes & Ink Splashes trailing along outer blade crest (pure VFX, no text!)
         ctx.shadowBlur = 0;
         for (let k = -3; k <= 3; k++) {
           const ba = k * (halfA * 0.27) + prog * 0.22;
           const bx = Math.cos(ba) * (R - 2), by = Math.sin(ba) * (R - 2);
-          drawFlamePetal(bx, by, ba + 0.55, (14 + (3 - Math.abs(k)) * 3) * alpha, 4.5 * alpha + 1, k % 2 === 0 ? baseCol : '#161310', '#fef08a');
-        }
-
-        // Layer 5: Glowing Calligraphic Seal Glyph inside Ink-Burst Halo
-        if (v.glyph) {
-          const gx = R * 0.74;
-          ctx.globalAlpha = Math.min(1, alpha * 1.15);
-          const gg = ctx.createRadialGradient(gx, 0, 2, gx, 0, 22);
-          gg.addColorStop(0, 'rgba(22, 19, 16, 0.72)'); gg.addColorStop(1, 'rgba(22, 19, 16, 0)');
-          ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(gx, 0, 22, 0, Math.PI * 2); ctx.fill();
-          ctx.font = `900 26px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.strokeStyle = 'rgba(18, 14, 12, 0.92)'; ctx.lineWidth = 4;
-          ctx.strokeText(v.glyph, gx, 0);
-          ctx.fillStyle = '#fef3c7'; ctx.fillText(v.glyph, gx, 0);
+          drawFlamePetal(bx, by, ba + 0.55, (15 + (3 - Math.abs(k)) * 3.5) * alpha, 4.8 * alpha + 1, k % 2 === 0 ? baseCol : '#161310', '#fef08a');
         }
       } else if (v.type === 'whirlwind') {
         // Dramatic Double-Tiered Flaming Ink-Dragon Tempest (Zero Plain Lines!)
@@ -7603,12 +7598,23 @@
         ctx.beginPath(); ctx.moveTo(-v.r * 0.75, 0); ctx.lineTo(v.r * 0.75, 0); ctx.stroke();
         ctx.restore();
       } else if (v.type === 'shadowClone') {
-        // Exploding Ink Shadow Clone (影步残身)
-        const pulse = 1 + (1 - alpha) * 0.35;
-        ctx.globalAlpha = Math.min(1, alpha * 1.4);
-        ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(v.x, v.y, 22 * pulse, 0, Math.PI * 2); ctx.stroke();
-        drawCharEntity(v.x, v.y, 15, '影', '#e9d5ff', '#a855f7', 12, 1.15);
+        // Swirling Ink-Shadow Phantom Vortex (影步残身 — pure VFX, no text!)
+        const pulse = 1 + (1 - alpha) * 0.45;
+        ctx.globalAlpha = Math.min(1, alpha * 1.35);
+        const vg = ctx.createRadialGradient(v.x, v.y, 2, v.x, v.y, 28 * pulse);
+        vg.addColorStop(0, 'rgba(233, 213, 255, 0.92)');
+        vg.addColorStop(0.42, 'rgba(168, 85, 247, 0.68)');
+        vg.addColorStop(0.78, 'rgba(24, 16, 36, 0.55)');
+        vg.addColorStop(1, 'rgba(24, 16, 36, 0)');
+        ctx.fillStyle = vg; ctx.beginPath(); ctx.arc(v.x, v.y, 28 * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2.4; ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.arc(v.x, v.y, 17 * pulse, 0, Math.PI * 2); ctx.stroke();
+        ctx.shadowBlur = 0;
+        for (let k = 0; k < 4; k++) {
+          const a = elapsedTime * 7.5 + (Math.PI * 0.5) * k;
+          const wx = v.x + Math.cos(a) * (16 * pulse), wy = v.y + Math.sin(a) * (16 * pulse);
+          drawFlamePetal(wx, wy, a + 1.2, 13, 4.2, '#a855f7', '#fff1f2');
+        }
       } else if (v.type === 'warriorAftershock') {
         const a0 = (v.angle || 0) - Math.PI * 0.5, a1 = (v.angle || 0) + Math.PI * 0.5;
         const ag = ctx.createRadialGradient(v.x, v.y, 8, v.x, v.y, v.radius);
@@ -7793,10 +7799,36 @@
       ctx.save(); ctx.strokeStyle = st.type === 'shield' ? '#0284c7' : '#b91c1c'; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.arc(st.x, st.y, 26 * (1 - p * 0.5), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     }
+    // Rotating 5-Petal Luminous Ink-Sakura Blossom Traps (pure VFX, no text!)
     for (const m of sakuraMines) {
-      ctx.save(); ctx.strokeStyle = '#be185d'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(m.x, m.y, m.r + Math.sin(m.pulse) * 2, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = '#be185d'; ctx.font = `700 15px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('樱', m.x, m.y); ctx.restore();
+      const pulse = 1 + Math.sin(m.pulse) * 0.10;
+      const rot = m.pulse * 0.35;
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      // Soft glowing crimson-sakura ground aura
+      const mg = ctx.createRadialGradient(0, 0, 2, 0, 0, m.r * 1.55 * pulse);
+      mg.addColorStop(0, 'rgba(255, 126, 182, 0.42)');
+      mg.addColorStop(0.65, 'rgba(190, 24, 93, 0.22)');
+      mg.addColorStop(1, 'rgba(190, 24, 93, 0)');
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(0, 0, m.r * 1.55 * pulse, 0, Math.PI * 2); ctx.fill();
+      // Dashed ink trigger ring
+      ctx.strokeStyle = 'rgba(190, 24, 93, 0.62)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, 0, m.r * pulse, 0, Math.PI * 2); ctx.stroke();
+      // 5 Sculpted Rotating Sakura Petals
+      ctx.rotate(rot);
+      for (let k = 0; k < 5; k++) {
+        ctx.save(); ctx.rotate((Math.PI * 2 * k) / 5);
+        ctx.fillStyle = k % 2 === 0 ? '#f472b6' : '#fb7185';
+        ctx.strokeStyle = '#881337'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, -2);
+        ctx.quadraticCurveTo(6.5 * pulse, -8 * pulse, 0, -14.5 * pulse);
+        ctx.quadraticCurveTo(-6.5 * pulse, -8 * pulse, 0, -2);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
     for (const d of drops) {
       if (d.type === 'potion') {
@@ -7834,7 +7866,60 @@
 
     drawEnemiesAndStealth();
 
-    for (const b of bullets) drawCharEntity(b.x, b.y, b.r * 0.72, b.char, b.color, b.color, 6);
+    // Bespoke Painterly Player Skill Projectiles (pure VFX, zero Chinese characters!)
+    for (const b of bullets) {
+      const ang = Math.atan2(b.vy, b.vx);
+      ctx.save(); ctx.translate(b.x, b.y);
+      if (b.kind === 'wave') {
+        // Warrior Sword-Qi Crescent Wave (裂空剑气)
+        ctx.rotate(ang);
+        const R = b.r * 1.15;
+        ctx.fillStyle = 'rgba(22, 16, 12, 0.55)';
+        ctx.beginPath(); ctx.arc(-4, 0, R + 4, -1.12, 1.12); ctx.arc(-R * 0.42, 0, R * 0.72, 1.0, -1.0, true); ctx.closePath(); ctx.fill();
+        const wg = ctx.createRadialGradient(-4, 0, R * 0.35, 0, 0, R + 2);
+        wg.addColorStop(0, 'rgba(234, 88, 12, 0)'); wg.addColorStop(0.55, '#ea580c'); wg.addColorStop(0.88, '#fde047'); wg.addColorStop(1, '#ffffff');
+        ctx.fillStyle = wg; ctx.shadowColor = '#f97316'; ctx.shadowBlur = 16;
+        ctx.beginPath(); ctx.arc(0, 0, R, -1.05, 1.05); ctx.arc(-R * 0.34, 0, R * 0.68, 0.96, -0.96, true); ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0; ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(1, 0, R, -0.88, 0.88); ctx.arc(-2, 0, R - 3.5, 0.84, -0.84, true); ctx.closePath(); ctx.fill();
+      } else if (b.kind === 'peach') {
+        // Spinning 5-Petal Luminous Peach Blossom Shuriken (桃花爆裂)
+        const spin = elapsedTime * 16 + b.x * 0.05;
+        const pg = ctx.createRadialGradient(0, 0, 2, 0, 0, b.r * 1.7);
+        pg.addColorStop(0, 'rgba(255, 241, 242, 0.85)'); pg.addColorStop(0.55, 'rgba(225, 29, 72, 0.45)'); pg.addColorStop(1, 'rgba(225, 29, 72, 0)');
+        ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(0, 0, b.r * 1.7, 0, Math.PI * 2); ctx.fill();
+        ctx.rotate(spin);
+        for (let k = 0; k < 5; k++) {
+          ctx.save(); ctx.rotate((Math.PI * 2 * k) / 5);
+          ctx.fillStyle = k % 2 === 0 ? '#fb7185' : '#fda4af';
+          ctx.shadowColor = '#e11d48'; ctx.shadowBlur = 8;
+          ctx.beginPath(); ctx.moveTo(0, -1); ctx.quadraticCurveTo(5.5, -6, 0, -b.r * 1.15); ctx.quadraticCurveTo(-5.5, -6, 0, -1); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+        ctx.shadowBlur = 0; ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+      } else if (b.kind === 'blade') {
+        // Piercing Violet-Gold Sakura Beam Lance (满级影刃连击樱芒)
+        ctx.rotate(ang);
+        const L = b.r * 1.85;
+        ctx.fillStyle = '#181024'; ctx.globalAlpha = 0.65;
+        ctx.beginPath(); ctx.moveTo(L, 0); ctx.lineTo(-L * 0.25, -8); ctx.lineTo(-L * 1.1, 0); ctx.lineTo(-L * 0.25, 8); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 1; ctx.fillStyle = '#c084fc'; ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 14;
+        ctx.beginPath(); ctx.moveTo(L * 0.95, 0); ctx.lineTo(-L * 0.2, -5.5); ctx.lineTo(-L * 0.95, 0); ctx.lineTo(-L * 0.2, 5.5); ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0; ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(L * 0.85, 0); ctx.lineTo(-L * 0.1, -2.4); ctx.lineTo(-L * 0.72, 0); ctx.lineTo(-L * 0.1, 2.4); ctx.closePath(); ctx.fill();
+      } else {
+        // Golden-Azure Counter-Deflected Bell Orb (金钟反震弹反)
+        ctx.rotate(ang);
+        const rg = ctx.createRadialGradient(0, 0, 2, 0, 0, b.r * 1.8);
+        rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.45, '#38bdf8'); rg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, b.r * 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(147, 197, 253, 0.55)';
+        ctx.beginPath(); ctx.moveTo(b.r, 0); ctx.lineTo(-b.r * 2.2, -b.r * 0.55); ctx.lineTo(-b.r * 1.5, 0); ctx.lineTo(-b.r * 2.2, b.r * 0.55); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#e0f2fe'; ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, b.r * 0.65, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
     for (const b of enemyBullets) drawCharEntity(b.x, b.y, b.r * 0.85, b.char, b.color, b.color, 6);
 
     drawAllies();
@@ -8875,6 +8960,8 @@
       cheatGodBtn.textContent = cheats.god ? '开' : '关'; cheatGodBtn.classList.toggle('active', cheats.god);
       cheatHudPanelBtn.textContent = cheats.hudPanel ? '开' : '关'; cheatHudPanelBtn.classList.toggle('active', cheats.hudPanel);
       if (cheatEquipToggleBtn) { cheatEquipToggleBtn.textContent = cheats.equipSpawner ? '开' : '关'; cheatEquipToggleBtn.classList.toggle('active', cheats.equipSpawner); }
+      const lvInput = document.getElementById('cheatLevelInput');
+      if (lvInput) lvInput.value = String(player ? (player.level || 1) : 1);
       cheatOverlay.classList.remove('hidden');
     }
   });
@@ -8886,6 +8973,34 @@
       cheatEquipToggleBtn.textContent = cheats.equipSpawner ? '开' : '关';
       cheatEquipToggleBtn.classList.toggle('active', cheats.equipSpawner);
       if (btnBagCheatEquip) btnBagCheatEquip.classList.toggle('hidden', !cheats.equipSpawner);
+    });
+  }
+  const btnApplyCheatLevel = document.getElementById('btnApplyCheatLevel');
+  if (btnApplyCheatLevel) {
+    btnApplyCheatLevel.addEventListener('click', () => {
+      if (!player) {
+        if (activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) hydratePlayerFromSlot(saveSlots[activeSlotIdx]);
+        else { alert('请先进入一个存档后再编辑等级！'); return; }
+      }
+      const lvInput = document.getElementById('cheatLevelInput');
+      const targetLv = Math.max(1, Math.min(MAX_PLAYER_LEVEL, parseInt(lvInput ? lvInput.value : '1', 10) || 1));
+      if (lvInput) lvInput.value = String(targetLv);
+      player.level = targetLv;
+      player.xp = 0;
+      recalcPlayerStats(player, false);
+      persistActiveSlot();
+      SFX.upgrade();
+      refreshMapTopBar();
+      updateHUD();
+      if (state === 'equip') renderEquipmentModal();
+      if (state === 'forge') renderForgeModal();
+      if (state === 'char_stats') renderCharStatsModal();
+      if (dungeon) {
+        vfx.push({ type: 'ring', x: player.x, y: player.y, r: 10, maxR: 120, color: '#fbbf24', life: 0.45, maxLife: 0.45, lineW: 4 });
+        showBanner(`角色等级已设为 Lv.${targetLv}！`, 1.6);
+      } else {
+        alert(`角色等级已成功调整为 Lv.${targetLv}！`);
+      }
     });
   }
   document.getElementById('btnCloseCheat').addEventListener('click', () => { cheatOverlay.classList.add('hidden'); state = cheatReturnState; });
