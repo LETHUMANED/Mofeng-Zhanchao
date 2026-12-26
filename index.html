@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.1.6</title>
+<title>墨锋斩潮 v0.1.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -829,17 +829,67 @@
   }
   .trait-reserved { color: #fbbf24; font-size: 11.5px; opacity: 0.88; margin-top: 2px; }
 
-  /* Equipment Upgrade Modal Shell (锻造台) */
-  .forge-banner {
-    padding: 16px 14px; margin: 10px 0 12px; border-radius: 10px;
-    background: radial-gradient(circle at center, rgba(185, 28, 28, 0.18), rgba(14, 12, 10, 0.65));
-    border: 1px dashed rgba(245, 196, 81, 0.45);
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  /* Equipment Upgrade Modal (兵甲锻造台 · 实装强化) */
+  .forge-panel {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 11px 13px; margin: 8px 0 10px; border-radius: 10px; text-align: left;
+    background: radial-gradient(circle at left center, rgba(185, 28, 28, 0.22), rgba(14, 12, 10, 0.72));
+    border: 1.5px solid rgba(245, 196, 81, 0.48);
   }
-  .forge-anvil-seal {
-    width: 54px; height: 54px; border-radius: 10px;
-    border: 2px solid rgba(251, 191, 36, 0.62); background: rgba(153, 27, 27, 0.25);
-    color: #fde047; font-size: 28px; display: flex; align-items: center; justify-content: center;
+  .forge-panel.empty-hint {
+    justify-content: center; text-align: center; color: rgba(231, 222, 203, 0.65); font-size: 13.5px;
+    border-style: dashed; border-color: rgba(217, 174, 108, 0.28);
+  }
+  .forge-stat-arrow { color: #4ade80; font-size: 13px; margin-top: 3px; }
+  .equip-enh-badge {
+    position: absolute; bottom: 16px; right: 4px;
+    padding: 0 4px; border-radius: 3px; font-size: 10.5px; line-height: 1.25;
+    background: rgba(180, 83, 9, 0.92); color: #fef3c7; border: 1px solid rgba(253, 224, 71, 0.65);
+  }
+  .equip-slot-card.forge-pick { cursor: pointer; transition: border-color 0.14s, background 0.14s; }
+  .equip-slot-card.forge-pick:hover { background: rgba(245, 196, 81, 0.12); }
+  .equip-slot-card.forge-selected { border-color: #fde047 !important; box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.42); background: rgba(245, 196, 81, 0.16); }
+  .eq-act-btn.enhance {
+    border-color: rgba(251, 191, 36, 0.75);
+    background: linear-gradient(135deg, rgba(180, 83, 9, 0.85), rgba(146, 64, 14, 0.92));
+    color: #fef9c3;
+  }
+  .eq-act-btn.enhance:hover:not(:disabled) { border-color: #fef08a; background: linear-gradient(135deg, #d97706, #b45309); }
+
+  /* Mobile Landscape Proportional UI Scaling (防止手机端UI过大遮挡视野) */
+  @media (max-width: 960px), (max-height: 560px) {
+    .hud-left { transform-origin: top left; transform: scale(0.76); }
+    .hud-center { transform-origin: top center; transform: scale(0.76); }
+    .hud-right-wrap { transform-origin: top right; transform: scale(0.74); }
+    .boss-hud-bar { transform-origin: top center; transform: translateX(-50%) scale(0.78); top: 44px; }
+    .action-float-wrap { transform-origin: bottom center; transform: translateX(-50%) scale(0.80); bottom: 14px; }
+    .equip-float-btn { transform-origin: center left; transform: translateY(-50%) scale(0.76); }
+    .stealth-btn { transform-origin: bottom left; transform: scale(0.76); }
+    .potion-btn { transform-origin: bottom right; transform: scale(0.76); }
+    .assassin-controls { transform-origin: bottom right; transform: scale(0.76); }
+    .warrior-controls { transform-origin: bottom right; transform: scale(0.76); }
+    .map-topbar { transform-origin: top left; transform: scale(0.78); width: calc(100% / 0.78 - 32px); }
+    .map-bottom-hint { transform-origin: bottom center; transform: translateX(-50%) scale(0.80); }
+    .modal-card { padding: 12px 14px; max-height: 94vh; }
+    .modal-title { font-size: 20px !important; }
+    .equip-stash-grid { grid-template-columns: repeat(6, 1fr); max-height: 145px; }
+    .equip-stash-cell { min-height: 62px; }
+    .equip-stash-cell img { width: 34px; height: 34px; }
+  }
+  @media (max-height: 430px) {
+    .hud-left { transform: scale(0.64); }
+    .hud-center { transform: scale(0.66); }
+    .hud-right-wrap { transform: scale(0.62); }
+    .boss-hud-bar { transform: translateX(-50%) scale(0.66); top: 36px; }
+    .action-float-wrap { transform: translateX(-50%) scale(0.68); bottom: 10px; }
+    .equip-float-btn { transform: translateY(-50%) scale(0.64); }
+    .stealth-btn { transform: scale(0.64); }
+    .potion-btn { transform: scale(0.64); }
+    .assassin-controls { transform: scale(0.64); }
+    .warrior-controls { transform: scale(0.64); }
+    .map-topbar { transform: scale(0.66); width: calc(100% / 0.66 - 32px); }
+    .map-bottom-hint { transform: translateX(-50%) scale(0.68); }
+    .equip-stash-grid { max-height: 112px; }
   }
 
   /* Right-Side Combat Controls (v0.0.4.8 Ink Style) */
@@ -1380,7 +1430,7 @@
   </div>
 
   <div class="menu-footer">
-    <div class="version-pill" id="versionPill">v0.1.6</div>
+    <div class="version-pill" id="versionPill">v0.1.7</div>
   </div>
 </div>
 
@@ -1507,7 +1557,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.1.6</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.1.7</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -1561,25 +1611,23 @@
   </div>
 </div>
 
-<!-- Stage-Select Equipment Upgrade Shell (兵甲锻造台) -->
+<!-- Stage-Select Equipment Upgrade Forge Modal (兵甲锻造台 · 铜币淬炼强化) -->
 <div class="overlay hidden" id="equipUpgradeOverlay">
-  <div class="modal-card" style="max-width:560px;">
-    <h2 class="modal-title" style="font-size:22px;">兵 甲 锻 造 台</h2>
+  <div class="modal-card" style="max-width:660px;padding:14px 18px;">
+    <h2 class="modal-title" style="font-size:21px;">兵 甲 锻 造 台</h2>
     <div class="equip-header-bar">
       <span id="forgeHeroMeta">重剑战士 · Lv.1</span>
       <span class="coin-pill">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#d97706" stroke="#78350f" stroke-width="1.6"/><circle cx="12" cy="12" r="8.2" fill="none" stroke="#fef3c7" stroke-width="0.9" opacity="0.8"/><rect x="8.8" y="8.8" width="6.4" height="6.4" rx="0.6" fill="#292524" stroke="#78350f" stroke-width="1.2"/></svg>
         <span id="forgeCopperText">0</span> 铜币
       </span>
+      <span style="font-size:12px;color:rgba(231,222,203,0.72);">100% 必成 · 1★~5★ 上限 +5~+25</span>
     </div>
-    <div class="equip-section-title">当前可预览穿戴装备</div>
+    <div class="equip-section-title"><span>点击选择要强化的当前穿戴装备</span></div>
     <div class="equip-equipped-grid" id="forgeEquippedGrid"></div>
-    <div class="forge-banner">
-      <div class="forge-anvil-seal">锻</div>
-      <div style="font-size:18px;color:#fde047;letter-spacing:3px;">锻造强化系统即将开放</div>
-      <div style="font-size:13.5px;color:rgba(231,222,203,0.76);line-height:1.5;">未来可在此消耗铜币淬炼神兵与护甲，敬请期待后续更新。</div>
-      <button class="secondary-btn" disabled style="max-width:220px;margin-top:4px;">淬 炼 强 化（未开放）</button>
-    </div>
+    <div class="forge-panel empty-hint" id="forgeTargetPanel">点击上方穿戴装备或下方行囊装备，消耗铜币淬炼强化（每级主属性 +5%）</div>
+    <div class="equip-section-title"><span>行囊装备（也可直接选中强化）</span></div>
+    <div class="equip-stash-grid" id="forgeStashGrid" style="max-height:150px;"></div>
     <button class="primary-btn" id="btnCloseForge">返 回 五 岳</button>
   </div>
 </div>
@@ -1694,7 +1742,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.1.6';
+  const GAME_VERSION = '0.1.7';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -1788,6 +1836,8 @@
   const forgeHeroMeta = document.getElementById('forgeHeroMeta');
   const forgeCopperText = document.getElementById('forgeCopperText');
   const forgeEquippedGrid = document.getElementById('forgeEquippedGrid');
+  const forgeTargetPanel = document.getElementById('forgeTargetPanel');
+  const forgeStashGrid = document.getElementById('forgeStashGrid');
   const charStatsOverlay = document.getElementById('charStatsOverlay');
   const charStatsHeader = document.getElementById('charStatsHeader');
   const charStatsGrid = document.getElementById('charStatsGrid');
@@ -1811,60 +1861,65 @@
   const MOUNTAINS = [
     {
       id: 0, name: '青岚竹峰', seal: '岚', subtitle: '翠竹飞瀑，持锋入阵',
-      layers: 3, playable: true,
+      layers: 3, playable: true, minLv: 1,
       u: 0.84, v: 0.67, labelU: 0.72, labelV: 0.56, accent: '#2c6e5b',
-      // Exact region from user's yellow reference outline (bottom-right bamboo peak, pavilions, bridge & stream)
+      theme: { floor0: '#f2ebda', floor1: '#e1d4bc', wall: '#24201c', pattern: 'rgba(44, 110, 91, 0.095)' },
       poly: [
         [0.84, 0.44], [0.89, 0.50], [0.92, 0.57], [0.99, 0.64], [0.99, 0.99],
         [0.52, 0.99], [0.58, 0.87], [0.64, 0.78], [0.71, 0.75], [0.70, 0.63],
         [0.75, 0.57], [0.80, 0.50]
       ],
-      layerTitles: ['竹径山门', '翠微古寨', '青岚绝顶']
+      layerTitles: ['竹径山门', '翠微古寨', '青岚绝顶'],
+      bossNames: ['青岚大殿', '虎踞金殿', '渊魔祭坛']
     },
     {
       id: 1, name: '寒霜雪堡', seal: '霜', subtitle: '孤雪雄关，寒刃凌风',
-      layers: 3, playable: false,
+      layers: 3, playable: true, minLv: 10,
       u: 0.17, v: 0.68, labelU: 0.30, labelV: 0.57, accent: '#3b82f6',
-      // Exact region from user's yellow reference outline (bottom-left snowy mountain, fortress, pine slope & stairs)
+      theme: { floor0: '#e9eff4', floor1: '#d2dde7', wall: '#1d2733', pattern: 'rgba(30, 64, 125, 0.095)' },
       poly: [
         [0.12, 0.42], [0.19, 0.51], [0.23, 0.59], [0.28, 0.65], [0.35, 0.72],
         [0.42, 0.78], [0.39, 0.99], [0.00, 0.99], [0.00, 0.61], [0.06, 0.52]
       ],
-      layerTitles: ['雪阶外城', '寒关内垒', '冰峰极顶']
+      layerTitles: ['雪阶外城', '寒关内垒', '冰峰极顶'],
+      bossNames: ['霜狼校殿', '玄冰戍堡', '极寒魔渊']
     },
     {
       id: 2, name: '紫云古刹', seal: '紫', subtitle: '紫雾缭绕，古刹藏锋',
-      layers: 3, playable: false,
+      layers: 3, playable: true, minLv: 20,
       u: 0.21, v: 0.27, labelU: 0.34, labelV: 0.17, accent: '#9333ea',
-      // Exact region from user's yellow reference outline (top-left purple summit, temple & stone steps)
+      theme: { floor0: '#efeaf4', floor1: '#dcd2e6', wall: '#281d33', pattern: 'rgba(107, 33, 168, 0.09)' },
       poly: [
         [0.21, 0.06], [0.25, 0.14], [0.29, 0.20], [0.35, 0.28], [0.34, 0.39],
         [0.30, 0.48], [0.19, 0.45], [0.11, 0.39], [0.06, 0.34], [0.10, 0.23], [0.16, 0.13]
       ],
-      layerTitles: ['山门牌坊', '紫云大殿', '后崖禅院']
+      layerTitles: ['山门牌坊', '紫云大殿', '后崖禅院'],
+      bossNames: ['紫云禅殿', '罗汉戒堂', '修罗魔刹']
     },
     {
       id: 3, name: '断剑孤崖', seal: '剑', subtitle: '巨剑镇峰，铁索凌空',
-      layers: 3, playable: false,
+      layers: 3, playable: true, minLv: 30,
       u: 0.81, v: 0.24, labelU: 0.69, labelV: 0.14, accent: '#d97706',
-      // Exact region from user's yellow reference outline (top-right giant sword peak, temple & zigzag cliff)
+      theme: { floor0: '#f3ebd8', floor1: '#e0cfa9', wall: '#2e2418', pattern: 'rgba(146, 64, 14, 0.095)' },
       poly: [
         [0.80, 0.06], [0.87, 0.10], [0.90, 0.20], [0.89, 0.36], [0.83, 0.41],
         [0.77, 0.45], [0.75, 0.34], [0.74, 0.21], [0.75, 0.13]
       ],
-      layerTitles: ['悬索古道', '孤崖剑阁', '天剑绝巅']
+      layerTitles: ['悬索古道', '孤崖剑阁', '天剑绝巅'],
+      bossNames: ['孤崖演剑台', '断锋剑冢', '天剑魔阙']
     },
     {
       id: 4, name: '赤霄圣殿', seal: '霄', subtitle: '朱墙九塔，万刃归宗',
-      layers: 3, playable: false,
+      layers: 3, playable: true, minLv: 50,
       u: 0.51, v: 0.45, labelU: 0.40, labelV: 0.16, accent: '#b91c1c',
-      // Exact region from user's yellow reference outline (central golden peak, pagoda, crimson palace & twin waterfalls)
+      theme: { floor0: '#f4e6de', floor1: '#e2c9bc', wall: '#31191a', pattern: 'rgba(153, 27, 27, 0.095)' },
       poly: [
         [0.55, 0.10], [0.62, 0.17], [0.66, 0.29], [0.70, 0.47], [0.70, 0.57],
         [0.64, 0.67], [0.57, 0.77], [0.49, 0.84], [0.41, 0.74], [0.33, 0.66],
         [0.30, 0.57], [0.36, 0.41], [0.41, 0.31], [0.43, 0.21], [0.49, 0.22]
       ],
-      layerTitles: ['飞瀑正阶', '赤霄主殿', '七层镇魔塔']
+      layerTitles: ['飞瀑正阶', '赤霄主殿', '七层镇魔塔'],
+      bossNames: ['赤霄金銮', '朱雀镇魔殿', '九霄太初魔座']
     }
   ];
 
@@ -1872,7 +1927,7 @@
   const CLASSES = {
     warrior: {
       id: 'warrior', char: '战', name: '重剑战士', color: '#f59e0b',
-      hp: 85, moveSpeed: 185, dmgBase: 5, fireRate: 1.12, critChance: 0.05, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
+      hp: 85, moveSpeed: 90, dmgBase: 5, fireRate: 1.12, critChance: 0.05, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
       weaponType: 'greatsword',
       weapons: ['玄铁重剑', '赤炎巨刃', '镇岳圣剑', '开天诛神'],
       desc: '双键操控：举盾防御/完美招架反击，点按重劈或长按1秒释放180°蓄力旋斩。',
@@ -1880,7 +1935,7 @@
     },
     assassin: {
       id: 'assassin', char: '刺', name: '居合刺客', color: '#ff7eb6',
-      hp: 50, moveSpeed: 232, dmgBase: 9, fireRate: 0.85, critChance: 0.08, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
+      hp: 50, moveSpeed: 100, dmgBase: 9, fireRate: 0.85, critChance: 0.08, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
       weaponType: 'katana',
       weapons: ['夜樱太刀', '紫电妖刀', '绯樱绝影', '天照·阎魔'],
       desc: '单键操控：点按三段连斩，长按收鞘无上限蓄力，2秒+瞬发拔刀「一闪」穿透破盾。',
@@ -1958,7 +2013,7 @@
     { id: 'gs_3_pojun',     slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 3, reqLv: 20, name: '破军玄金剑', dmg: 25, sell: 140, style: '',         desc: '暗金重甲纹刃，棱刺阔剑', vfx: '#a16207', vfx2: '#fde047', art: { shape: 'lance',       c1: '#44403c', c2: '#facc15', guard: '#a16207', gem: '#fef08a' } },
     { id: 'gs_4_zhenyue',   slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 4, reqLv: 30, name: '镇岳圣剑',   dmg: 36, sell: 260, style: '重劈流',   desc: '鎏金白玉圣纹，宽厚方脊', vfx: '#d97706', vfx2: '#fef08a', art: { shape: 'holy',        c1: '#fef3c7', c2: '#f59e0b', guard: '#d97706', gem: '#38bdf8' } },
     { id: 'gs_4_xiuluo',    slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 4, reqLv: 30, name: '修罗血煞刃', dmg: 31, sell: 260, style: '暴击流',   critChance: 0.14, critMult: 0.20, desc: '暗红煞铁锯刃，赤玉魔瞳', vfx: '#991b1b', vfx2: '#f43f5e', art: { shape: 'crimson_saw', c1: '#27272a', c2: '#e11d48', guard: '#7f1d1d', gem: '#ff2e55' } },
-    { id: 'gs_4_jilei',     slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 4, reqLv: 30, name: '疾雷奔云剑', dmg: 30, sell: 260, style: '攻速流',   atkSpd: 0.22, moveSpeed: 10, desc: '亮银雷纹窄重剑，紫晶格', vfx: '#7c3aed', vfx2: '#c4b5fd', art: { shape: 'lightning',   c1: '#e2e8f0', c2: '#a78bfa', guard: '#6d28d9', gem: '#e9d5ff' } },
+    { id: 'gs_4_jilei',     slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 4, reqLv: 30, name: '疾雷奔云剑', dmg: 30, sell: 260, style: '攻速流',   atkSpd: 0.22, desc: '亮银雷纹窄重剑，紫晶格', vfx: '#7c3aed', vfx2: '#c4b5fd', art: { shape: 'lightning',   c1: '#e2e8f0', c2: '#a78bfa', guard: '#6d28d9', gem: '#e9d5ff' } },
     { id: 'gs_4_liekong',   slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 4, reqLv: 30, name: '裂空阔岳剑', dmg: 32, sell: 260, style: '阔斩流',   reachMult: 0.20, desc: '巨幅扇形阔刃，青铜龙纹', vfx: '#0f766e', vfx2: '#5eead4', art: { shape: 'cleaver',     c1: '#115e59', c2: '#5eead4', guard: '#b45309', gem: '#fde047' } },
     { id: 'gs_5_kaitian',   slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 5, reqLv: 50, name: '开天诛神',   dmg: 52, sell: 600, style: '霸王破阵', critChance: 0.12, reachMult: 0.18, trait: '（预留·暂未实装）蓄力旋斩必触发天火余震', desc: '炽金天陨神铁，双龙盘脊', vfx: '#ea580c', vfx2: '#fde047', art: { shape: 'dragon_sun',  c1: '#fde047', c2: '#ff4d5a', guard: '#b91c1c', gem: '#ffffff' } },
     { id: 'gs_5_molong',    slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 5, reqLv: 50, name: '墨龙吞日剑', dmg: 46, sell: 600, style: '狂潮疾斩', atkSpd: 0.28, critMult: 0.35, trait: '（预留·暂未实装）完美格挡唤墨龙冲击波', desc: '太初玄墨玉刃，金鳞剑脊', vfx: '#1c1917', vfx2: '#fbbf24', art: { shape: 'ink_dragon',  c1: '#09090b', c2: '#fbbf24', guard: '#d97706', gem: '#f97316' } },
@@ -1974,26 +2029,26 @@
     { id: 'kt_3_leiming',   slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 3, reqLv: 20, name: '雷鸣一闪刃', dmg: 34, sell: 140, style: '',           desc: '黑金雷电锷，锋锐长直刃', vfx: '#ca8a04', vfx2: '#fef08a', art: { shape: 'thunder_kt',      c1: '#fef9c3', c2: '#eab308', saya: '#1c1917', trim: '#fde047' } },
     { id: 'kt_4_longyue',   slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 4, reqLv: 30, name: '胧月妖刀',   dmg: 48, sell: 260, style: '一闪重伤流', desc: '银紫雾面长刃，满月金锷', vfx: '#6d28d9', vfx2: '#e9d5ff', art: { shape: 'moon_kt',         c1: '#ede9fe', c2: '#7c3aed', saya: '#2e1065', trim: '#fde047' } },
     { id: 'kt_4_qianben',   slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 4, reqLv: 30, name: '千本落樱',   dmg: 42, sell: 260, style: '暴击流',     critChance: 0.16, critMult: 0.25, desc: '绯金雕花长鞘，樱晶透刃', vfx: '#be185d', vfx2: '#fde047', art: { shape: 'thousand_sakura', c1: '#fce7f3', c2: '#ec4899', saya: '#831843', trim: '#fde047' } },
-    { id: 'kt_4_jifeng',    slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 4, reqLv: 30, name: '疾风断魂刃', dmg: 40, sell: 260, style: '普攻疾影流', atkSpd: 0.25, moveSpeed: 14, desc: '轻羽玄钢细刀，风纹流线', vfx: '#0d9488', vfx2: '#99f6e4', art: { shape: 'wind_kt',         c1: '#ccfbf1', c2: '#14b8a6', saya: '#134e4a', trim: '#5eead4' } },
+    { id: 'kt_4_jifeng',    slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 4, reqLv: 30, name: '疾风断魂刃', dmg: 40, sell: 260, style: '普攻疾影流', atkSpd: 0.25, desc: '轻羽玄钢细刀，风纹流线', vfx: '#0d9488', vfx2: '#99f6e4', art: { shape: 'wind_kt',         c1: '#ccfbf1', c2: '#14b8a6', saya: '#134e4a', trim: '#5eead4' } },
     { id: 'kt_4_yingyue',   slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 4, reqLv: 30, name: '影月长太刀', dmg: 44, sell: 260, style: '延锋流',     reachMult: 0.22, desc: '加长野太刀身，玄铁暗纹', vfx: '#4c1d95', vfx2: '#a78bfa', art: { shape: 'nodachi',         c1: '#312e81', c2: '#c084fc', saya: '#0f172a', trim: '#a78bfa' } },
     { id: 'kt_5_yanmo',     slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 5, reqLv: 50, name: '天照·阎魔',  dmg: 68, sell: 600, style: '极意一闪',   critChance: 0.18, critMult: 0.35, trait: '（预留·暂未实装）一闪路径追加空间斩爆', desc: '漆黑阎魔鞘，炽金血纹妖刃', vfx: '#dc2626', vfx2: '#fde047', art: { shape: 'enma',            c1: '#18181b', c2: '#ef4444', saya: '#09090b', trim: '#fbbf24' } },
     { id: 'kt_5_jiuxiao',   slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 5, reqLv: 50, name: '九霄樱雷神刃', dmg: 60, sell: 600, style: '无间连斩', atkSpd: 0.30, reachMult: 0.20, trait: '（预留·暂未实装）普攻第三段必落樱雷', desc: '绯玉金雷神鞘，流光星辰刃', vfx: '#9333ea', vfx2: '#ff7eb6', art: { shape: 'celestial',       c1: '#fdf4ff', c2: '#d946ef', saya: '#581c87', trim: '#fde047' } },
 
-    // --- Universal Armors (全职业通用 · 14 种: 2 / 2 / 3 / 4 / 3) ---
-    { id: 'ar_1_buxan',     slot: 'armor', classId: 'all', star: 1, reqLv: 1,  name: '游侠布衫',     hp: 12,  def: 3,  sell: 12,  style: '',         desc: '素灰粗麻交领劲装，布带束腰', art: { shape: 'robe',           c1: '#78716c', c2: '#d6d3d1', trim: '#a8a29e' } },
-    { id: 'ar_1_pijia',     slot: 'armor', classId: 'all', star: 1, reqLv: 1,  name: '熟牛皮甲',     hp: 18,  def: 5,  sell: 18,  style: '',         desc: '褐黄厚牛皮护胸，铆钉皮肩', art: { shape: 'leather',        c1: '#92400e', c2: '#d97706', trim: '#fcd34d' } },
-    { id: 'ar_2_qinglan',   slot: 'armor', classId: 'all', star: 2, reqLv: 10, name: '青岚轻铠',     hp: 32,  def: 9,  sell: 48,  style: '',         desc: '竹青细鳞轻甲，墨布披肩', art: { shape: 'scale_jade',     c1: '#047857', c2: '#34d399', trim: '#a7f3d0' } },
-    { id: 'ar_2_xuantie',   slot: 'armor', classId: 'all', star: 2, reqLv: 10, name: '玄铁鳞甲',     hp: 42,  def: 12, sell: 58,  style: '',         desc: '乌铁重叠鱼鳞甲，铜护心镜', art: { shape: 'scale_iron',     c1: '#3f3f46', c2: '#71717a', trim: '#d97706' } },
-    { id: 'ar_3_cangyun',   slot: 'armor', classId: 'all', star: 3, reqLv: 20, name: '苍云宝甲',     hp: 62,  def: 16, sell: 110, style: '',         desc: '银蓝云纹精钢甲，丝绸战带', art: { shape: 'cloud_steel',    c1: '#0369a1', c2: '#7dd3fc', trim: '#e0f2fe' } },
-    { id: 'ar_3_jinsi',     slot: 'armor', classId: 'all', star: 3, reqLv: 20, name: '金丝软猬甲',   hp: 72,  def: 19, sell: 125, style: '',         desc: '织金软甲内衬，暗金刺纹', art: { shape: 'gold_silk',      c1: '#a16207', c2: '#fde047', trim: '#fef08a' } },
-    { id: 'ar_3_xuanwu',    slot: 'armor', classId: 'all', star: 3, reqLv: 20, name: '玄武镇岳甲',   hp: 84,  def: 22, sell: 140, style: '',         desc: '厚重青黑龟纹铁铠，金边肩甲', art: { shape: 'tortoise',       c1: '#1e3a3a', c2: '#0f766e', trim: '#fbbf24' } },
-    { id: 'ar_4_hanshuang', slot: 'armor', classId: 'all', star: 4, reqLv: 30, name: '寒霜玄冰铠',   hp: 105, def: 36, sell: 260, style: '铁壁流',   desc: '冰晶蓝银重铠，霜纹护领', art: { shape: 'ice_plate',      c1: '#0284c7', c2: '#bae6fd', trim: '#ffffff' } },
-    { id: 'ar_4_chixiao',   slot: 'armor', classId: 'all', star: 4, reqLv: 30, name: '赤霄血龙甲',   hp: 165, def: 24, sell: 260, style: '气血流',   desc: '朱红鎏金厚重龙铠，战气盎然', art: { shape: 'blood_dragon',   c1: '#991b1b', c2: '#ef4444', trim: '#fbbf24' } },
-    { id: 'ar_4_baihu',     slot: 'armor', classId: 'all', star: 4, reqLv: 30, name: '白虎御风甲',   hp: 95,  def: 24, sell: 260, style: '疾步流',   moveSpeed: 22, atkSpd: 0.10, desc: '素白银虎轻甲，飘逸羽肩', art: { shape: 'white_tiger',    c1: '#e2e8f0', c2: '#94a3b8', trim: '#38bdf8' } },
-    { id: 'ar_4_xiuluo',    slot: 'armor', classId: 'all', star: 4, reqLv: 30, name: '修罗狂战铠',   hp: 115, def: 25, sell: 260, style: '狂攻流',   critChance: 0.10, dmgMult: 0.12, desc: '黑红煞纹战铠，暗金棘肩', art: { shape: 'asura_plate',    c1: '#18181b', c2: '#dc2626', trim: '#f59e0b' } },
-    { id: 'ar_5_qilin',     slot: 'armor', classId: 'all', star: 5, reqLv: 50, name: '镇魔麒麟神铠', hp: 210, def: 52, sell: 600, style: '不动如山', trait: '（预留·暂未实装）每 12 秒生成坚壁护盾', desc: '鎏金瑞兽重铠，麒麟护心宝镜', art: { shape: 'qilin',          c1: '#b45309', c2: '#fde047', trim: '#fffbeb' } },
-    { id: 'ar_5_tianyi',    slot: 'armor', classId: 'all', star: 5, reqLv: 50, name: '苍穹金缕天衣', hp: 170, def: 38, sell: 600, style: '踏云绝影', moveSpeed: 30, atkSpd: 0.16, trait: '（预留·暂未实装）受击短暂隐身并提速', desc: '玉白金丝仙袍，云霞霓裳流光', art: { shape: 'celestial_robe', c1: '#f8fafc', c2: '#c084fc', trim: '#fde047' } },
-    { id: 'ar_5_shanhe',    slot: 'armor', classId: 'all', star: 5, reqLv: 50, name: '山河玄墨圣甲', hp: 195, def: 42, sell: 600, style: '墨锋破阵', critChance: 0.14, dmgMult: 0.18, trait: '（预留·暂未实装）击杀敌怪回复生命并叠威势', desc: '墨玉鎏金帝甲，山河浮雕披风', art: { shape: 'imperial_ink',   c1: '#0c0a09', c2: '#d97706', trim: '#fef08a' } }
+    // --- Universal Armors (全职业通用 · 14 种 · 生命增幅已降50%且移除移速) ---
+    { id: 'ar_1_buxan',     slot: 'armor', classId: 'all', star: 1, reqLv: 1,  name: '游侠布衫',     hp: 6,   def: 3,  sell: 12,  style: '',         desc: '素灰粗麻交领劲装，布带束腰', art: { shape: 'robe',           c1: '#78716c', c2: '#d6d3d1', trim: '#a8a29e' } },
+    { id: 'ar_1_pijia',     slot: 'armor', classId: 'all', star: 1, reqLv: 1,  name: '熟牛皮甲',     hp: 9,   def: 5,  sell: 18,  style: '',         desc: '褐黄厚牛皮护胸，铆钉皮肩', art: { shape: 'leather',        c1: '#92400e', c2: '#d97706', trim: '#fcd34d' } },
+    { id: 'ar_2_qinglan',   slot: 'armor', classId: 'all', star: 2, reqLv: 10, name: '青岚轻铠',     hp: 16,  def: 9,  sell: 48,  style: '',         desc: '竹青细鳞轻甲，墨布披肩', art: { shape: 'scale_jade',     c1: '#047857', c2: '#34d399', trim: '#a7f3d0' } },
+    { id: 'ar_2_xuantie',   slot: 'armor', classId: 'all', star: 2, reqLv: 10, name: '玄铁鳞甲',     hp: 21,  def: 12, sell: 58,  style: '',         desc: '乌铁重叠鱼鳞甲，铜护心镜', art: { shape: 'scale_iron',     c1: '#3f3f46', c2: '#71717a', trim: '#d97706' } },
+    { id: 'ar_3_cangyun',   slot: 'armor', classId: 'all', star: 3, reqLv: 20, name: '苍云宝甲',     hp: 31,  def: 16, sell: 110, style: '',         desc: '银蓝云纹精钢甲，丝绸战带', art: { shape: 'cloud_steel',    c1: '#0369a1', c2: '#7dd3fc', trim: '#e0f2fe' } },
+    { id: 'ar_3_jinsi',     slot: 'armor', classId: 'all', star: 3, reqLv: 20, name: '金丝软猬甲',   hp: 36,  def: 19, sell: 125, style: '',         desc: '织金软甲内衬，暗金刺纹', art: { shape: 'gold_silk',      c1: '#a16207', c2: '#fde047', trim: '#fef08a' } },
+    { id: 'ar_3_xuanwu',    slot: 'armor', classId: 'all', star: 3, reqLv: 20, name: '玄武镇岳甲',   hp: 42,  def: 22, sell: 140, style: '',         desc: '厚重青黑龟纹铁铠，金边肩甲', art: { shape: 'tortoise',       c1: '#1e3a3a', c2: '#0f766e', trim: '#fbbf24' } },
+    { id: 'ar_4_hanshuang', slot: 'armor', classId: 'all', star: 4, reqLv: 30, name: '寒霜玄冰铠',   hp: 53,  def: 36, sell: 260, style: '铁壁流',   desc: '冰晶蓝银重铠，霜纹护领', art: { shape: 'ice_plate',      c1: '#0284c7', c2: '#bae6fd', trim: '#ffffff' } },
+    { id: 'ar_4_chixiao',   slot: 'armor', classId: 'all', star: 4, reqLv: 30, name: '赤霄血龙甲',   hp: 83,  def: 24, sell: 260, style: '气血流',   desc: '朱红鎏金厚重龙铠，战气盎然', art: { shape: 'blood_dragon',   c1: '#991b1b', c2: '#ef4444', trim: '#fbbf24' } },
+    { id: 'ar_4_baihu',     slot: 'armor', classId: 'all', star: 4, reqLv: 30, name: '白虎御风甲',   hp: 48,  def: 24, sell: 260, style: '疾攻流',   atkSpd: 0.10, desc: '素白银虎轻甲，飘逸羽肩', art: { shape: 'white_tiger',    c1: '#e2e8f0', c2: '#94a3b8', trim: '#38bdf8' } },
+    { id: 'ar_4_xiuluo',    slot: 'armor', classId: 'all', star: 4, reqLv: 30, name: '修罗狂战铠',   hp: 58,  def: 25, sell: 260, style: '狂攻流',   critChance: 0.10, dmgMult: 0.12, desc: '黑红煞纹战铠，暗金棘肩', art: { shape: 'asura_plate',    c1: '#18181b', c2: '#dc2626', trim: '#f59e0b' } },
+    { id: 'ar_5_qilin',     slot: 'armor', classId: 'all', star: 5, reqLv: 50, name: '镇魔麒麟神铠', hp: 105, def: 52, sell: 600, style: '不动如山', trait: '（预留·暂未实装）每 12 秒生成坚壁护盾', desc: '鎏金瑞兽重铠，麒麟护心宝镜', art: { shape: 'qilin',          c1: '#b45309', c2: '#fde047', trim: '#fffbeb' } },
+    { id: 'ar_5_tianyi',    slot: 'armor', classId: 'all', star: 5, reqLv: 50, name: '苍穹金缕天衣', hp: 85,  def: 38, sell: 600, style: '踏云绝影', atkSpd: 0.16, trait: '（预留·暂未实装）受击短暂隐身并提速', desc: '玉白金丝仙袍，云霞霓裳流光', art: { shape: 'celestial_robe', c1: '#f8fafc', c2: '#c084fc', trim: '#fde047' } },
+    { id: 'ar_5_shanhe',    slot: 'armor', classId: 'all', star: 5, reqLv: 50, name: '山河玄墨圣甲', hp: 98,  def: 42, sell: 600, style: '墨锋破阵', critChance: 0.14, dmgMult: 0.18, trait: '（预留·暂未实装）击杀敌怪回复生命并叠威势', desc: '墨玉鎏金帝甲，山河浮雕披风', art: { shape: 'imperial_ink',   c1: '#0c0a09', c2: '#d97706', trim: '#fef08a' } }
   ];
 
   const ITEMS_DB = {};
@@ -2019,18 +2074,62 @@
   function getXpNeeded(lv) {
     return Math.round(65 + (lv - 1) * 42 + Math.pow(lv - 1, 2.08) * 9.5);
   }
-  function formatItemStatsText(def) {
+  function getMaxEnhanceLv(star) { return Math.max(5, Math.min(25, (star || 1) * 5)); }
+  function getEnhanceCost(star, curEnh = 0) { return Math.round(15 * (star || 1) + curEnh * 8 * (star || 1)); }
+  function getEnhancedItemStats(def, enhLv = 0) {
+    if (!def) return { dmg: 0, hp: 0, def: 0 };
+    const e = Math.max(0, Math.min(getMaxEnhanceLv(def.star), enhLv || 0));
+    if (def.slot === 'weapon') {
+      const dmg = e > 0 ? Math.max(def.dmg + e, Math.round(def.dmg * (1 + e * 0.05))) : def.dmg;
+      return { dmg, hp: 0, def: 0 };
+    }
+    const hp = e > 0 ? Math.max(def.hp + e, Math.round(def.hp * (1 + e * 0.05))) : def.hp;
+    const armDef = e > 0 ? Math.max(def.def + e, Math.round(def.def * (1 + e * 0.05))) : def.def;
+    return { dmg: 0, hp, def: armDef };
+  }
+  function getItemSellValue(def, enhLv = 0) {
+    if (!def) return 10;
+    const e = Math.max(0, Math.min(getMaxEnhanceLv(def.star), enhLv || 0));
+    let spent = 0;
+    for (let k = 0; k < e; k++) spent += getEnhanceCost(def.star, k);
+    return (def.sell || 10) + Math.round(spent * 0.40);
+  }
+  function formatItemStatsText(def, enhLv = 0) {
     if (!def) return '';
+    const st = getEnhancedItemStats(def, enhLv);
     const parts = [];
-    if (def.slot === 'weapon') parts.push(`伤害 ${def.dmg}`);
-    else { parts.push(`生命 +${def.hp}`); parts.push(`防御 +${def.def}`); }
+    if (def.slot === 'weapon') parts.push(`伤害 ${st.dmg}`);
+    else { parts.push(`生命 +${st.hp}`); parts.push(`防御 +${st.def}`); }
     if (def.critChance) parts.push(`暴击 +${Math.round(def.critChance * 100)}%`);
     if (def.critMult) parts.push(`暴伤 +${Math.round(def.critMult * 100)}%`);
     if (def.atkSpd) parts.push(`攻速 +${Math.round(def.atkSpd * 100)}%`);
-    if (def.moveSpeed) parts.push(`移速 +${def.moveSpeed}`);
     if (def.reachMult) parts.push(`范围 +${Math.round(def.reachMult * 100)}%`);
     if (def.dmgMult) parts.push(`伤害 +${Math.round(def.dmgMult * 100)}%`);
     return parts.join(' · ');
+  }
+  function isMountainUnlocked(mIdx) {
+    if (mIdx <= 0) return true;
+    const slot = activeSlotIdx >= 0 ? saveSlots[activeSlotIdx] : null;
+    const cleared = slot && Array.isArray(slot.clearedMountains) ? slot.clearedMountains : [];
+    return cleared.includes(mIdx - 1);
+  }
+  function getEnemyTierScales(effLv) {
+    const anchors = [
+      { lv: 1,  hp: 1.0,  dmg: 1.0 },
+      { lv: 10, hp: 2.8,  dmg: 2.0 },
+      { lv: 20, hp: 5.8,  dmg: 3.6 },
+      { lv: 30, hp: 10.5, dmg: 6.0 },
+      { lv: 50, hp: 18.0, dmg: 9.5 }
+    ];
+    const lv = Math.max(1, Math.min(50, effLv || 1));
+    for (let i = 0; i < anchors.length - 1; i++) {
+      const a = anchors[i], b = anchors[i + 1];
+      if (lv <= b.lv) {
+        const t = (lv - a.lv) / (b.lv - a.lv);
+        return { hp: a.hp + (b.hp - a.hp) * t, dmg: a.dmg + (b.dmg - a.dmg) * t };
+      }
+    }
+    return { hp: 18.0, dmg: 9.5 };
   }
 
   // --- Custom Procedural Weapon & Armor Icons (42 Unique Icons) & In-Hand Sprites (28 Unique Weapons) ---
@@ -2351,8 +2450,10 @@
       slot.xp = player.xp || 0;
       slot.copper = player.copper || 0;
       slot.equippedWeaponId = player.equippedWeaponId || DEFAULT_WEAPON_ID[player.classId];
+      slot.equippedWeaponEnhance = player.equippedWeaponEnhance || 0;
       slot.equippedArmorId = player.equippedArmorId || null;
-      slot.equipStash = Array.isArray(player.equipStash) ? player.equipStash.map(it => ({ uid: it.uid, itemId: it.itemId, locked: !!it.locked })) : [];
+      slot.equippedArmorEnhance = player.equippedArmorEnhance || 0;
+      slot.equipStash = Array.isArray(player.equipStash) ? player.equipStash.map(it => ({ uid: it.uid, itemId: it.itemId, locked: !!it.locked, enhance: it.enhance || 0 })) : [];
       slot.weaponTier = Math.max(0, (getEquippedWeapon(player).star || 1) - 1);
       slot.skills = { ...player.skills };
       slot.kills = Math.max(slot.kills || 0, kills);
@@ -2453,6 +2554,8 @@
     const cls = CLASSES[p.classId] || CLASSES.warrior;
     const wDef = getEquippedWeapon(p);
     const aDef = getEquippedArmor(p);
+    const wSt = getEnhancedItemStats(wDef, p.equippedWeaponEnhance || 0);
+    const aSt = aDef ? getEnhancedItemStats(aDef, p.equippedArmorEnhance || 0) : { hp: 0, def: 0 };
     const lv = Math.max(1, Math.min(MAX_PLAYER_LEVEL, p.level || 1));
     const lvGain = lv - 1;
     const prevMax = p.maxHp || cls.hp;
@@ -2460,17 +2563,17 @@
 
     p.level = lv;
     p.weaponTier = Math.max(0, (wDef.star || 1) - 1);
-    p.maxHp = Math.round(cls.hp + lvGain * (cls.id === 'warrior' ? 6 : 4) + (aDef ? (aDef.hp || 0) : 0));
+    p.maxHp = Math.round(cls.hp + lvGain * (cls.id === 'warrior' ? 6 : 4) + aSt.hp);
     if (preserveHpRatio) p.hp = Math.min(p.maxHp, Math.max(1, Math.round(p.maxHp * ratio)));
     else p.hp = p.maxHp;
 
-    p.dmgBase = (wDef.dmg || cls.dmgBase) + lvGain * 1;
+    p.dmgBase = (wSt.dmg || cls.dmgBase) + lvGain * 1;
     p.dmgMult = +(1 + (aDef && aDef.dmgMult ? aDef.dmgMult : 0)).toFixed(3);
-    p.defense = +((cls.defense || 0) + lvGain * 0.5 + (aDef ? (aDef.def || 0) : 0)).toFixed(1);
+    p.defense = +((cls.defense || 0) + lvGain * 0.5 + aSt.def).toFixed(1);
     p.critChance = Math.min(0.95, +(cls.critChance + lvGain * 0.004 + (wDef.critChance || 0) + (aDef && aDef.critChance ? aDef.critChance : 0) + (p.bellCritBonus || 0)).toFixed(4));
     p.critMult = +(1.50 + (wDef.critMult || 0)).toFixed(2);
     p.atkSpdMult = +(1 + (wDef.atkSpd || 0) + (aDef && aDef.atkSpd ? aDef.atkSpd : 0)).toFixed(3);
-    p.moveSpeed = Math.round(cls.moveSpeed + lvGain * 1 + (wDef.moveSpeed || 0) + (aDef && aDef.moveSpeed ? aDef.moveSpeed : 0));
+    p.moveSpeed = cls.moveSpeed;
     p.reachMult = +(1 + (wDef.reachMult || 0)).toFixed(3);
   }
 
@@ -2520,22 +2623,24 @@
     return rollEquipIdByExactStar(maxStar - 1);
   }
 
-  function addItemToStash(itemId) {
+  function addItemToStash(itemId, enhance = 0) {
     if (!player) return { ok: false, reason: 'no_player' };
     const def = getItemDef(itemId);
     if (!def) return { ok: false, reason: 'invalid' };
     if (!Array.isArray(player.equipStash)) player.equipStash = [];
     if (player.equipStash.length >= MAX_STASH_SLOTS) return { ok: false, reason: 'full', def };
-    const entry = { uid: `eq_${++nextItemUid}_${Math.random().toString(36).slice(2, 6)}`, itemId: def.id, locked: def.star >= 5 };
+    const clampedEnh = Math.max(0, Math.min(getMaxEnhanceLv(def.star), enhance || 0));
+    const entry = { uid: `eq_${++nextItemUid}_${Math.random().toString(36).slice(2, 6)}`, itemId: def.id, locked: def.star >= 5, enhance: clampedEnh };
     player.equipStash.push(entry);
     persistActiveSlot();
     return { ok: true, entry, def };
   }
 
-  function spawnGroundEquipDrop(x, y, itemId, pickupDelay = 0.25) {
+  function spawnGroundEquipDrop(x, y, itemId, pickupDelay = 0.25, enhance = 0) {
     const def = getItemDef(itemId);
     if (!def) return;
-    drops.push({ x, y, type: 'equip', itemId: def.id, star: def.star, color: STAR_META[def.star].color, life: 120, pickupDelay });
+    const clampedEnh = Math.max(0, Math.min(getMaxEnhanceLv(def.star), enhance || 0));
+    drops.push({ x, y, type: 'equip', itemId: def.id, enhance: clampedEnh, star: def.star, color: STAR_META[def.star].color, life: 120, pickupDelay });
   }
 
   function getJoyRadius() {
@@ -2585,7 +2690,9 @@
       berserkTimer: 0, invuln: 0, hitInvulnByEnemy: {}, isStealth: false, curActualSpeed: 0,
       potions: 0, potionCd: 0,
       equippedWeaponId: DEFAULT_WEAPON_ID[cls.id] || 'gs_1_xuantie',
+      equippedWeaponEnhance: 0,
       equippedArmorId: null,
+      equippedArmorEnhance: 0,
       equipStash: [],
       skills: {}
     };
@@ -2684,67 +2791,134 @@
   // =========================================================================
   function generateDungeonFloor(mountainIdx, floorNum) {
     const CELL_X = 820, CELL_Y = 640, CORR_W = 132;
-    const layouts = [
-      {
-        nodes: [
-          { id: 0, gx: 0, gy: 1, type: 'spawn',  name: '山门歇脚亭' },
-          { id: 1, gx: 1, gy: 1, type: 'normal', name: '竹影前庭' },
-          { id: 2, gx: 1, gy: 0, type: 'bell',   name: '古钟静心亭' },
-          { id: 3, gx: 1, gy: 2, type: 'spring', name: '灵泉回春池' },
-          { id: 4, gx: 2, gy: 1, type: 'normal', name: '演武荒院' },
-          { id: 5, gx: 2, gy: 2, type: 'normal', name: '幽廊哨所' },
-          { id: 6, gx: 2, gy: 3, type: 'apothecary', name: '济世药庐' },
-          { id: 7, gx: 3, gy: 1, type: 'normal', name: '镇岳外垣' },
-          { id: 8, gx: 3, gy: 2, type: 'shrine', name: '悟道茶亭' },
-          { id: 9, gx: 4, gy: 1, type: 'boss',   name: '青岚大殿' }
-        ],
-        edges: [[0,1],[1,2],[1,3],[1,4],[4,5],[5,6],[4,7],[7,8],[7,9]]
-      },
-      {
-        nodes: [
-          { id: 0, gx: 0, gy: 1, type: 'spawn',  name: '古寨驿亭' },
-          { id: 1, gx: 1, gy: 1, type: 'normal', name: '松涛校场' },
-          { id: 2, gx: 1, gy: 0, type: 'normal', name: '北坡暗哨' },
-          { id: 3, gx: 2, gy: 0, type: 'bell',   name: '青铜古钟台' },
-          { id: 4, gx: 2, gy: 1, type: 'spring', name: '翠微灵泉' },
-          { id: 5, gx: 2, gy: 2, type: 'normal', name: '南岭石阵' },
-          { id: 6, gx: 1, gy: 2, type: 'apothecary', name: '百草药阁' },
-          { id: 7, gx: 3, gy: 1, type: 'normal', name: '寨主前庭' },
-          { id: 8, gx: 3, gy: 0, type: 'shrine', name: '云雾禅亭' },
-          { id: 9, gx: 4, gy: 1, type: 'boss',   name: '虎踞金殿' }
-        ],
-        edges: [[0,1],[1,2],[2,3],[1,4],[4,5],[5,6],[4,7],[7,8],[7,9]]
-      },
-      {
-        nodes: [
-          { id: 0, gx: 0, gy: 1, type: 'spawn',  name: '绝顶石坪' },
-          { id: 1, gx: 1, gy: 1, type: 'normal', name: '寒云关隘' },
-          { id: 2, gx: 1, gy: 0, type: 'shrine', name: '听风悟道台' },
-          { id: 3, gx: 2, gy: 1, type: 'normal', name: '断魂长廊' },
-          { id: 4, gx: 2, gy: 0, type: 'normal', name: '北渊守卫厅' },
-          { id: 5, gx: 3, gy: 0, type: 'bell',   name: '听涛钟台' },
-          { id: 6, gx: 2, gy: 2, type: 'spring', name: '天池圣泉' },
-          { id: 7, gx: 3, gy: 1, type: 'normal', name: '镇魔前殿' },
-          { id: 8, gx: 3, gy: 2, type: 'apothecary', name: '丹鼎药房' },
-          { id: 9, gx: 4, gy: 1, type: 'boss',   name: '渊魔祭坛' }
-        ],
-        edges: [[0,1],[1,2],[1,3],[3,4],[4,5],[3,6],[3,7],[7,8],[7,9]]
-      }
+    const mt = MOUNTAINS[mountainIdx] || MOUNTAINS[0];
+    // Per mountain: +1 normal room AND +1 harmless room (M1: 4+4, M2: 5+5, M3: 6+6, M4: 7+7, M5: 8+8)
+    const normalCount = 4 + mountainIdx;
+    const harmlessCount = 4 + mountainIdx;
+    const totalNodes = 2 + normalCount + harmlessCount;
+
+    const normalNamePool = [
+      '竹影前庭', '演武荒院', '幽廊哨所', '镇岳外垣', '松涛校场', '北坡暗哨',
+      '南岭石阵', '寒云关隘', '断魂长廊', '玄铁武堂', '潜龙侧殿', '青石演阵',
+      '苍穹古驿', '铁甲戍厅', '墨渊回廊', '凌风剑阁'
     ];
+    const harmlessMeta = {
+      spring:     ['灵泉回春池', '翠微灵泉', '天池圣泉', '玉液寒泉'],
+      apothecary: ['济世药庐', '百草药阁', '丹鼎药房', '回春丹堂'],
+      shrine:     ['悟道茶亭', '云雾禅亭', '听风悟道台', '静室悟剑亭'],
+      bell:       ['古钟静心亭', '青铜古钟台', '听涛钟台', '镇魂古钟阁']
+    };
+    const spawnNames = ['山门歇脚亭', '雪阶驿亭', '古刹山门', '孤崖歇坪', '赤霄前亭'];
 
-    const tpl = layouts[(floorNum - 1) % layouts.length];
+    // Procedural random branching grid tree (shuffled every run! Boss can appear at ANY far branch!)
+    const occupied = new Map();
+    const nodes = [];
+    const edges = [];
+    const addNode = (gx, gy, parentIdx) => {
+      const id = nodes.length;
+      nodes.push({ id, gx, gy, deg: 0, dist: parentIdx >= 0 ? nodes[parentIdx].dist + 1 : 0, parent: parentIdx });
+      occupied.set(`${gx},${gy}`, id);
+      if (parentIdx >= 0) {
+        edges.push([parentIdx, id]);
+        nodes[parentIdx].deg++;
+        nodes[id].deg++;
+      }
+      return id;
+    };
+
+    // Node 0 = Spawn at (0,0); Node 1 = horizontal first neighbor so Floor 1 archway signboard fits cleanly!
+    addNode(0, 0, -1);
+    const firstDirX = Math.random() < 0.72 ? 1 : -1;
+    addNode(firstDirX, 0, 0);
+
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    let guardIter = 0;
+    while (nodes.length < totalNodes && guardIter < 400) {
+      guardIter++;
+      // Expand from existing non-spawn nodes (keep spawn clean with single entry corridor!)
+      const candidates = [];
+      for (let i = 1; i < nodes.length; i++) {
+        const nd = nodes[i];
+        if (nd.deg >= 3) continue;
+        for (const [dx, dy] of dirs) {
+          const nx = nd.gx + dx, ny = nd.gy + dy;
+          if (occupied.has(`${nx},${ny}`)) continue;
+          // Slight anti-clump check: prefer cells with fewer already-occupied neighbors
+          let adjCount = 0;
+          for (const [ax, ay] of dirs) if (occupied.has(`${nx + ax},${ny + ay}`)) adjCount++;
+          const weight = (adjCount <= 1 ? 5 : (adjCount === 2 ? 2 : 1)) + (nd.deg === 1 ? 2 : 0);
+          candidates.push({ parent: i, nx, ny, weight });
+        }
+      }
+      if (candidates.length === 0) break;
+      let totalW = 0; for (const c of candidates) totalW += c.weight;
+      let rPick = Math.random() * totalW, chosen = candidates[candidates.length - 1];
+      for (const c of candidates) { rPick -= c.weight; if (rPick <= 0) { chosen = c; break; } }
+      addNode(chosen.nx, chosen.ny, chosen.parent);
+    }
+
+    // Pick Boss Room from far leaf nodes (deg === 1, dist >= 2, and has at least 1 free adjacent grid cell for Floor 3 Chest Room!)
+    const hasFreeNeighbor = (nd) => dirs.some(([dx, dy]) => !occupied.has(`${nd.gx + dx},${nd.gy + dy}`));
+    const leafNodes = nodes.filter(nd => nd.id > 1 && nd.deg === 1 && hasFreeNeighbor(nd));
+    let bossPool = leafNodes.filter(nd => nd.dist >= 3);
+    if (bossPool.length === 0) bossPool = leafNodes;
+    if (bossPool.length === 0) bossPool = nodes.filter(nd => nd.id > 1 && hasFreeNeighbor(nd));
+    bossPool.sort((a, b) => b.dist - a.dist);
+    const topSlice = bossPool.slice(0, Math.max(1, Math.min(3, bossPool.length)));
+    const bossNode = topSlice[Math.floor(Math.random() * topSlice.length)];
+
+    // Assign room types: 0=spawn, 1=normal (first combat hall), bossNode=boss, rest randomly distributed among remaining normal & harmless
+    const typeById = new Array(nodes.length).fill('normal');
+    typeById[0] = 'spawn';
+    typeById[1] = 'normal';
+    typeById[bossNode.id] = 'boss';
+
+    const restIds = nodes.filter(nd => nd.id !== 0 && nd.id !== 1 && nd.id !== bossNode.id).map(nd => nd.id);
+    for (let i = restIds.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = restIds[i]; restIds[i] = restIds[j]; restIds[j] = tmp;
+    }
+    const harmlessTypes = ['spring', 'apothecary', 'shrine', 'bell'];
+    const harmlessDeck = [...harmlessTypes];
+    while (harmlessDeck.length < harmlessCount) harmlessDeck.push(harmlessTypes[Math.floor(Math.random() * harmlessTypes.length)]);
+    for (let i = harmlessDeck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = harmlessDeck[i]; harmlessDeck[i] = harmlessDeck[j]; harmlessDeck[j] = tmp;
+    }
+    // Prefer placing harmless rooms slightly more often on leaves, normal rooms on corridors, while still shuffled!
+    const leafRest = restIds.filter(id => nodes[id].deg === 1);
+    const midRest = restIds.filter(id => nodes[id].deg > 1);
+    const orderedRest = [...leafRest, ...midRest];
+    for (let i = 0; i < orderedRest.length; i++) {
+      const id = orderedRest[i];
+      if (i < harmlessDeck.length) typeById[id] = harmlessDeck[i];
+      else typeById[id] = 'normal';
+    }
+
+    const shuffledNormals = [...normalNamePool].sort(() => Math.random() - 0.5);
+    let normIdx = 0;
+    const hCountUsed = { spring: 0, apothecary: 0, shrine: 0, bell: 0 };
+
     const quota = getHiddenRoomQuota();
-
-    const rooms = tpl.nodes.map((n) => {
-      const w = n.type === 'boss' ? 820 : (n.type === 'normal' ? 640 : 500);
-      const h = n.type === 'boss' ? 600 : (n.type === 'normal' ? 460 : 380);
+    const rooms = nodes.map((n) => {
+      const rType = typeById[n.id];
+      let rName = '古院';
+      if (rType === 'spawn') rName = spawnNames[mountainIdx % spawnNames.length];
+      else if (rType === 'boss') rName = (mt.bossNames && mt.bossNames[floorNum - 1]) ? mt.bossNames[floorNum - 1] : `${mt.name}大殿`;
+      else if (rType === 'normal') rName = shuffledNormals[(normIdx++) % shuffledNormals.length];
+      else {
+        const arr = harmlessMeta[rType] || ['歇脚亭'];
+        rName = arr[(hCountUsed[rType]++) % arr.length];
+      }
+      const w = rType === 'boss' ? 820 : (rType === 'normal' ? 640 : 500);
+      const h = rType === 'boss' ? 600 : (rType === 'normal' ? 460 : 380);
       const cx = n.gx * CELL_X, cy = n.gy * CELL_Y;
-      const isCombat = (n.type === 'normal' || n.type === 'boss');
+      const isCombat = (rType === 'normal' || rType === 'boss');
       const r = {
-        id: n.id, gx: n.gx, gy: n.gy, type: n.type, name: n.name,
+        id: n.id, gx: n.gx, gy: n.gy, type: rType, name: rName,
         x: cx - w / 2, y: cy - h / 2, w, h, cx, cy,
-        visited: n.type === 'spawn', peeked: n.type === 'spawn',
-        fogAlpha: n.type === 'spawn' ? 0 : 1,
+        visited: rType === 'spawn', peeked: rType === 'spawn',
+        fogAlpha: rType === 'spawn' ? 0 : 1,
         cleared: !isCombat,
         state: isCombat ? 'stealth' : 'safe',
         totalQuota: isCombat ? quota : 0, remainingToSpawn: 0, spawnTimer: 0,
@@ -2755,7 +2929,7 @@
       return r;
     });
 
-    const corridors = tpl.edges.map(([aId, bId], idx) => {
+    const corridors = edges.map(([aId, bId], idx) => {
       const a = rooms[aId], b = rooms[bId];
       if (a.gy === b.gy) {
         const left = a.cx < b.cx ? a : b, right = a.cx < b.cx ? b : a;
@@ -2899,20 +3073,25 @@
 
   function spawnEnemyInRoom(room, ex, ey, type, alerted = true) {
     const diffHp = runDifficulty === 'easy' ? 0.82 : (runDifficulty === 'hard' ? 1.28 : 1.0);
-    const floorScale = (1 + currentMountainIdx * 0.45 + (currentFloor - 1) * 0.32) * diffHp;
-    const dmgScale = 1 + currentMountainIdx * 0.12 + (currentFloor - 1) * 0.08;
+    const mt = MOUNTAINS[currentMountainIdx] || MOUNTAINS[0];
+    const effLv = Math.max(mt.minLv || 1, player ? (player.level || 1) : 1);
+    const tierSc = getEnemyTierScales(effLv);
+    const floorHpMult = currentFloor <= 1 ? 1.0 : (currentFloor === 2 ? 1.28 : 1.58);
+    const floorDmgMult = currentFloor <= 1 ? 1.0 : (currentFloor === 2 ? 1.12 : 1.25);
+    const hpScale = tierSc.hp * floorHpMult * diffHp;
+    const dmgScale = tierSc.dmg * floorDmgMult;
     const defs = {
-      soldier:  { char: '兵', r: 15, hp: 18 * floorScale,  spd: 86, dmg: 7,  color: '#f87171', kb: 0.90 },
-      archer:   { char: '弓', r: 15, hp: 14 * floorScale,  spd: 76, dmg: 9,  color: '#38bdf8', kb: 0.92, specialCd: 2.0 },
-      shield:   { char: '盾', r: 18, hp: 22 * floorScale,  spd: 50, dmg: 10, color: '#60a5fa', kb: 0.28, shieldHp: Math.round(28 * floorScale) },
-      miniboss: { char: '将', r: 25, hp: 95 * floorScale,  spd: 86, dmg: 24, color: '#fb923c', kb: 0.20, specialCd: 2.2 },
-      boss:     { char: '王', r: 32, hp: 205 * floorScale, spd: 82, dmg: 32, color: '#f5c451', kb: 0.12, specialCd: 1.9 },
-      demon:    { char: '魔', r: 35, hp: 280 * floorScale, spd: 88, dmg: 40, color: '#f43f5e', kb: 0.08, specialCd: 1.6 }
+      soldier:  { char: '兵', r: 15, hp: 18 * hpScale,  spd: 80, dmg: 7,  color: '#f87171', kb: 0.90 },
+      archer:   { char: '弓', r: 15, hp: 14 * hpScale,  spd: 70, dmg: 9,  color: '#38bdf8', kb: 0.92, specialCd: 2.0 },
+      shield:   { char: '盾', r: 18, hp: 22 * hpScale,  spd: 60, dmg: 10, color: '#60a5fa', kb: 0.28, shieldHp: Math.round(28 * hpScale) },
+      miniboss: { char: '将', r: 25, hp: 95 * hpScale,  spd: 80, dmg: 24, color: '#fb923c', kb: 0.20, specialCd: 2.2 },
+      boss:     { char: '王', r: 32, hp: 205 * hpScale, spd: 80, dmg: 32, color: '#f5c451', kb: 0.12, specialCd: 1.9 },
+      demon:    { char: '魔', r: 35, hp: 280 * hpScale, spd: 80, dmg: 40, color: '#f43f5e', kb: 0.08, specialCd: 1.6 }
     };
     const d = defs[type] || defs.soldier;
     const coopBossMult = (coop.active && (type === 'miniboss' || type === 'boss' || type === 'demon')) ? 2 : 1;
     const finalHp = Math.round(d.hp * coopBossMult);
-    const finalDmg = type === 'shield' ? 10 : Math.round(d.dmg * dmgScale);
+    const finalDmg = Math.max(1, Math.round(d.dmg * dmgScale));
 
     const e = {
       uid: nextEnemyUid++, roomId: room.id, type, char: d.char, x: ex, y: ey, vx: 0, vy: 0, r: d.r,
@@ -3426,28 +3605,38 @@
     const xpGain = Math.max(1, Math.round((baseXpMap[e.type] || 6) * floorXpMult * mtXpMult));
     grantPlayerXp(xpGain);
 
-    // Drop Rules: Normal mobs = Blood Vials only (11%); Miniboss = 1~3 Blood Vials; Boss = 30% Equip; Demon = 100% Equip
+    // Copper Coin Kill Rewards (scales with mountain)
+    const mtCoinScale = 1 + currentMountainIdx;
+    let coinGain = 0;
+    if (e.type === 'demon') coinGain = (80 + Math.floor(Math.random() * 41)) * mtCoinScale;
+    else if (e.type === 'boss') coinGain = (35 + Math.floor(Math.random() * 21)) * mtCoinScale;
+    else if (e.type === 'miniboss') coinGain = (12 + Math.floor(Math.random() * 9)) * mtCoinScale;
+    else coinGain = (1 + Math.floor(Math.random() * 3)) * mtCoinScale;
+    player.copper = (player.copper || 0) + coinGain;
+    if (coinGain >= 10) addFloatText(e.x, e.y - 16, `+${coinGain} 铜币`, '#fbbf24', 15);
+
+    // Drop Rules: Normal mobs = Blood Vials only (5%); Miniboss = 1~2 Blood Vials; Boss = 30% Equip; Demon = 100% Equip
     if (e.type === 'miniboss') {
-      const potCnt = 1 + Math.floor(Math.random() * 3);
+      const potCnt = 1 + Math.floor(Math.random() * 2);
       for (let k = 0; k < potCnt; k++) {
         const ang = (Math.PI * 2 * k) / potCnt + Math.random() * 0.4;
         drops.push({ x: e.x + Math.cos(ang) * 20, y: e.y + Math.sin(ang) * 20, type: 'potion', char: '瓶', color: '#dc2626', life: 28 });
       }
-      addFloatText(e.x, e.y - 26, `悍将掉落 ${potCnt} 瓶血瓶！`, '#b91c1c', 16);
+      addFloatText(e.x, e.y - 28, `悍将掉落 ${potCnt} 瓶血瓶！`, '#b91c1c', 16);
     } else if (e.type === 'boss') {
       if (Math.random() < 0.30) {
         const eqId = rollWeightedEquipId(player.level || 1);
         const eqDef = getItemDef(eqId);
-        spawnGroundEquipDrop(e.x, e.y, eqId, 0.35);
+        spawnGroundEquipDrop(e.x, e.y, eqId, 0.35, 0);
         if (eqDef) addFloatText(e.x, e.y - 32, `妖王掉落 ${STAR_META[eqDef.star].label} ${eqDef.name}！`, STAR_META[eqDef.star].color, 18);
       }
     } else if (e.type === 'demon') {
       const eqId = rollWeightedEquipId(player.level || 1);
       const eqDef = getItemDef(eqId);
-      spawnGroundEquipDrop(e.x, e.y, eqId, 0.35);
+      spawnGroundEquipDrop(e.x, e.y, eqId, 0.35, 0);
       if (eqDef) addFloatText(e.x, e.y - 34, `渊魔必掉 ${STAR_META[eqDef.star].label} ${eqDef.name}！`, STAR_META[eqDef.star].color, 19);
     } else {
-      if (Math.random() < 0.11) drops.push({ x: e.x, y: e.y, type: 'potion', char: '瓶', color: '#dc2626', life: 22 });
+      if (Math.random() < 0.05) drops.push({ x: e.x, y: e.y, type: 'potion', char: '瓶', color: '#dc2626', life: 22 });
     }
 
     if (!dungeon) return;
@@ -3513,12 +3702,16 @@
 
   function spawnPostDemonChestRoom(bossRoom) {
     if (!dungeon || dungeon.rooms.some(r => r.type === 'chest')) return;
-    const CELL_X = 820, CORR_W = 132;
+    const CELL_X = 820, CELL_Y = 640, CORR_W = 132;
     const w = 520, h = 400;
-    const cx = bossRoom.cx + CELL_X, cy = bossRoom.cy;
+    const occSet = new Set(dungeon.rooms.map(r => `${r.gx},${r.gy}`));
+    const candidates = [[1, 0, '右'], [0, -1, '北'], [0, 1, '南'], [-1, 0, '左']];
+    let pick = candidates.find(([dx, dy]) => !occSet.has(`${bossRoom.gx + dx},${bossRoom.gy + dy}`)) || candidates[0];
+    const ngx = bossRoom.gx + pick[0], ngy = bossRoom.gy + pick[1];
+    const cx = ngx * CELL_X, cy = ngy * CELL_Y;
     const newId = dungeon.rooms.length;
     const chestRoom = {
-      id: newId, gx: bossRoom.gx + 1, gy: bossRoom.gy, type: 'chest', name: '秘藏三箱阁', parentId: bossRoom.id,
+      id: newId, gx: ngx, gy: ngy, type: 'chest', name: '秘藏三箱阁', parentId: bossRoom.id,
       x: cx - w / 2, y: cy - h / 2, w, h, cx, cy,
       visited: false, peeked: true, fogAlpha: 0.55, cleared: true, state: 'safe',
       totalQuota: 0, remainingToSpawn: 0, spawnTimer: 0,
@@ -3534,11 +3727,24 @@
     };
     chestRoom.obstacles = buildRoomObstacles(chestRoom);
     dungeon.rooms.push(chestRoom);
-    dungeon.corridors.push({
-      id: dungeon.corridors.length, aId: bossRoom.id, bId: newId, dir: 'h',
-      x: bossRoom.x + bossRoom.w - 6, y: bossRoom.cy - CORR_W / 2,
-      w: (chestRoom.x + 6) - (bossRoom.x + bossRoom.w - 6), h: CORR_W
-    });
+    if (pick[1] === 0) {
+      const left = bossRoom.cx < chestRoom.cx ? bossRoom : chestRoom;
+      const right = bossRoom.cx < chestRoom.cx ? chestRoom : bossRoom;
+      dungeon.corridors.push({
+        id: dungeon.corridors.length, aId: bossRoom.id, bId: newId, dir: 'h',
+        x: left.x + left.w - 6, y: bossRoom.cy - CORR_W / 2,
+        w: (right.x + 6) - (left.x + left.w - 6), h: CORR_W
+      });
+    } else {
+      const top = bossRoom.cy < chestRoom.cy ? bossRoom : chestRoom;
+      const bot = bossRoom.cy < chestRoom.cy ? chestRoom : bossRoom;
+      dungeon.corridors.push({
+        id: dungeon.corridors.length, aId: bossRoom.id, bId: newId, dir: 'v',
+        x: bossRoom.cx - CORR_W / 2, y: top.y + top.h - 6,
+        w: CORR_W, h: (bot.y + 6) - (top.y + top.h - 6)
+      });
+    }
+    return pick[2];
   }
 
   function finishBossRoomClear(room) {
@@ -3548,7 +3754,7 @@
       room.stairsOpen = true; SFX.upgrade(); showBanner(`妖王伏诛 · 登阶之路已开`, 2.2);
     } else {
       dungeon.stageCompleted = true;
-      spawnPostDemonChestRoom(room);
+      const chestDirLabel = spawnPostDemonChestRoom(room) || '旁';
       if (activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) {
         const cleared = saveSlots[activeSlotIdx].clearedMountains || [];
         if (!cleared.includes(currentMountainIdx)) cleared.push(currentMountainIdx);
@@ -3556,7 +3762,8 @@
         persistActiveSlot();
       }
       SFX.upgrade();
-      showBanner(`渊魔伏诛 · 右侧秘藏宝阁已启！`, 2.6);
+      const nextMt = MOUNTAINS[currentMountainIdx + 1];
+      showBanner(`渊魔伏诛 · ${chestDirLabel}侧秘藏宝阁已启${nextMt ? ` · 解锁「${nextMt.name}」` : ''}！`, 2.8);
       btnLeaveStage.classList.remove('hidden');
     }
     updateHUD();
@@ -4160,12 +4367,13 @@
           updatePotionBtnUI();
           drops.splice(i, 1);
         } else if (d.type === 'equip') {
-          const res = addItemToStash(d.itemId);
+          const res = addItemToStash(d.itemId, d.enhance || 0);
           if (res.ok) {
             const sm = STAR_META[res.def.star];
+            const enhTxt = (d.enhance || 0) > 0 ? ` +${d.enhance}` : '';
             SFX.upgrade();
             vfx.push({ type: 'ring', x: d.x, y: d.y, r: 8, maxR: 54, color: sm.color, life: 0.38, maxLife: 0.38, lineW: 3 });
-            addFloatText(player.x, player.y - 28, `拾取 ${sm.label} ${res.def.name}${res.def.star >= 5 ? ' (已自动锁定)' : ''}`, sm.color, 17);
+            addFloatText(player.x, player.y - 28, `拾取 ${sm.label} ${res.def.name}${enhTxt}${res.def.star >= 5 ? ' (已自动锁定)' : ''}`, sm.color, 17);
             drops.splice(i, 1);
           } else if (res.reason === 'full' && !(d.warnCd > 0)) {
             d.warnCd = 2.0;
@@ -4340,7 +4548,7 @@
             }
             e.attackCd = isShield ? 1.45 : 1.05;
           } else if (tg.kind === 'bossDash') {
-            e.dashTimer = 0.42; const spd = e.type === 'demon' ? 430 : 365;
+            e.dashTimer = 0.42; const spd = e.type === 'demon' ? 280 : 240;
             e.dashVx = Math.cos(tg.angle) * spd; e.dashVy = Math.sin(tg.angle) * spd;
             SFX.katanaDraw(); addShake(6);
             vfx.push({ type: 'dimLine', x: e.x + Math.cos(tg.angle) * 95, y: e.y + Math.sin(tg.angle) * 95, angle: tg.angle, len: 210, color: e.color, life: 0.34, maxLife: 0.34 });
@@ -4608,10 +4816,11 @@
       if (!vis.litRoomIds.has(r.id) && !vis.adjRoomIds.has(r.id)) continue;
       const isBoss = r.type === 'boss';
       const isLocked = dungeon.lockedRoomId === r.id;
+      const mtTheme = (MOUNTAINS[currentMountainIdx] && MOUNTAINS[currentMountainIdx].theme) ? MOUNTAINS[currentMountainIdx].theme : { floor0: '#f2ebda', floor1: '#e1d4bc', wall: '#24201c', pattern: 'rgba(92, 68, 44, 0.085)' };
 
       // Thick Architectural Dark-Ink Masonry Outer Wall
       ctx.save();
-      ctx.fillStyle = isBoss ? '#2c1618' : '#24201c';
+      ctx.fillStyle = isBoss ? '#2c1618' : mtTheme.wall;
       ctx.fillRect(r.x - wallT, r.y - wallT, r.w + wallT * 2, r.h + wallT * 2);
       ctx.strokeStyle = isBoss ? 'rgba(217, 119, 6, 0.62)' : 'rgba(217, 174, 108, 0.38)';
       ctx.lineWidth = 1.8;
@@ -4622,13 +4831,13 @@
         .forEach(([bx, by]) => { ctx.fillRect(bx, by, cSize, cSize); ctx.strokeRect(bx, by, cSize, cSize); });
       ctx.restore();
 
-      // Room Warm Aged Xuan-Stone & Patterned Jianghu Palace Floor (NO checkerboard grid, NO blue corner dots!)
+      // Room Mountain-Themed Xuan-Stone & Patterned Jianghu Palace Floor
       ctx.save();
       const floorGrad = ctx.createRadialGradient(r.cx, r.cy, 24, r.cx, r.cy, Math.max(r.w, r.h) * 0.68);
       if (isBoss) { floorGrad.addColorStop(0, '#f0e4d2'); floorGrad.addColorStop(1, '#dfd0b8'); }
       else if (r.type === 'spring' || r.type === 'apothecary') { floorGrad.addColorStop(0, '#eaf2ec'); floorGrad.addColorStop(1, '#d8e4da'); }
       else if (r.type === 'chest') { floorGrad.addColorStop(0, '#f3ebd4'); floorGrad.addColorStop(1, '#e2d4b4'); }
-      else { floorGrad.addColorStop(0, '#f2ebda'); floorGrad.addColorStop(1, '#e1d4bc'); }
+      else { floorGrad.addColorStop(0, mtTheme.floor0); floorGrad.addColorStop(1, mtTheme.floor1); }
       ctx.fillStyle = floorGrad;
       ctx.fillRect(r.x, r.y, r.w, r.h);
 
@@ -4636,7 +4845,7 @@
       ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
 
       // 1. Subtle Inlaid Chinese Cloud-Petal Brocade Medallions across the floor (海棠云纹地砖图案)
-      ctx.strokeStyle = isBoss ? 'rgba(153, 27, 27, 0.08)' : 'rgba(92, 68, 44, 0.085)';
+      ctx.strokeStyle = isBoss ? 'rgba(153, 27, 27, 0.08)' : mtTheme.pattern;
       ctx.lineWidth = 1.2;
       const stepX = 112, stepY = 112;
       for (let px = r.cx - Math.ceil(r.w / stepX) * stepX; px <= r.cx + r.w; px += stepX) {
@@ -5925,7 +6134,8 @@
       miniCtx.lineWidth = isCur ? 3 : 1.5; miniCtx.strokeRect(rx, ry, rw, rh);
       if (r.visited || r.type === 'boss') {
         miniCtx.fillStyle = r.type === 'boss' ? '#fda4af' : '#f4ead5';
-        miniCtx.font = `700 16px ${FONT_JH}`; miniCtx.textAlign = 'center'; miniCtx.textBaseline = 'middle';
+        const mFont = Math.max(11, Math.min(16, Math.round(Math.min(rw, rh) * 0.62)));
+        miniCtx.font = `700 ${mFont}px ${FONT_JH}`; miniCtx.textAlign = 'center'; miniCtx.textBaseline = 'middle';
         miniCtx.fillText(icons[r.type] || '房', rx + rw / 2, ry + rh / 2 + 1);
       }
     }
@@ -5988,7 +6198,8 @@
         }
         ctx.font = `700 12px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         ctx.strokeStyle = 'rgba(18,14,12,0.88)'; ctx.lineWidth = 3;
-        const lbl = def ? `${sm.label} ${def.name}` : '兵甲';
+        const enhTxt = (d.enhance || 0) > 0 ? `+${d.enhance}` : '';
+        const lbl = def ? `${sm.label} ${def.name}${enhTxt}` : '兵甲';
         ctx.strokeText(lbl, d.x, d.y + 18 + bob);
         ctx.fillStyle = sm.color;
         ctx.fillText(lbl, d.x, d.y + 18 + bob);
@@ -6125,6 +6336,7 @@
       const ly = imgY + (m.labelV !== undefined ? m.labelV : m.v) * imgH;
       const pts = (m.poly || []).map(([pu, pv]) => [imgX + pu * imgW, imgY + pv * imgH]);
       const isCleared = clearedSet.has(m.id);
+      const isUnlocked = m.playable && isMountainUnlocked(idx);
       const isHover = mapHoverId === m.id;
       mountainHitboxes.push({ id: m.id, pts, plaque: { x: lx - 56, y: ly - 18, w: 112, h: 36 } });
 
@@ -6136,7 +6348,7 @@
         pts.forEach(([x, y], i) => (i === 0 ? wmCtx.moveTo(x, y) : wmCtx.lineTo(x, y)));
         wmCtx.closePath();
         const sg = wmCtx.createRadialGradient(cx, cy, 12, cx, cy, Math.max(imgW, imgH) * 0.22);
-        sg.addColorStop(0, m.playable ? 'rgba(254, 240, 138, 0.24)' : 'rgba(255, 255, 255, 0.14)');
+        sg.addColorStop(0, isUnlocked ? 'rgba(254, 240, 138, 0.24)' : 'rgba(255, 255, 255, 0.14)');
         sg.addColorStop(1, 'rgba(255, 255, 255, 0.02)');
         wmCtx.fillStyle = sg; wmCtx.fill();
         wmCtx.restore();
@@ -6151,25 +6363,28 @@
       wmCtx.strokeStyle = isHover ? 'rgba(255, 250, 232, 0.94)' : 'rgba(244, 238, 224, 0.84)';
       wmCtx.lineWidth = 4.5;
       wmCtx.strokeText(m.name, lx, ly + lift);
-      wmCtx.fillStyle = isHover ? (m.playable ? '#7f1d1d' : '#1c1917') : (m.playable ? '#161310' : 'rgba(41, 37, 36, 0.72)');
+      wmCtx.fillStyle = isHover ? (isUnlocked ? '#7f1d1d' : '#1c1917') : (isUnlocked ? '#161310' : 'rgba(41, 37, 36, 0.62)');
       wmCtx.fillText(m.name, lx, ly + lift);
 
-      // Tiny unobtrusive cinnabar seal beside the calligraphy name ('破' if cleared, '一'..'五' seal stamp)
+      // Tiny unobtrusive cinnabar seal beside the calligraphy name ('破' if cleared, seal if unlocked, '锁' if locked)
       const sealX = lx + wmCtx.measureText(m.name).width * 0.5 + 14;
       const sealY = ly + lift;
-      wmCtx.fillStyle = isCleared ? '#991b1b' : (m.playable ? '#b91c1c' : 'rgba(120, 113, 108, 0.65)');
+      wmCtx.fillStyle = isCleared ? '#991b1b' : (isUnlocked ? '#b91c1c' : 'rgba(120, 113, 108, 0.65)');
       wmCtx.strokeStyle = 'rgba(254, 243, 199, 0.88)'; wmCtx.lineWidth = 1.2;
       wmCtx.fillRect(sealX - 9, sealY - 9, 18, 18); wmCtx.strokeRect(sealX - 9, sealY - 9, 18, 18);
       wmCtx.fillStyle = '#fef9eb'; wmCtx.font = `700 12px ${FONT_JH}`;
-      wmCtx.fillText(isCleared ? '破' : m.seal, sealX, sealY + 0.5);
+      wmCtx.fillText(isCleared ? '破' : (isUnlocked ? m.seal : '锁'), sealX, sealY + 0.5);
 
       // Subtle status hint underneath ONLY when hovered
       if (isHover) {
         wmCtx.font = `700 13px ${FONT_JH}`;
         wmCtx.strokeStyle = 'rgba(255, 250, 232, 0.92)'; wmCtx.lineWidth = 3.2;
-        const sub = isCleared ? '已破 · 点击重游' : (m.playable ? `第 ${idx + 1} 关 · 点击入局` : `第 ${idx + 1} 关 · 暂未开放`);
+        const prevName = idx > 0 ? MOUNTAINS[idx - 1].name : '';
+        const sub = isCleared
+          ? `已破 · 推荐Lv.${m.minLv}+ · 点击重游`
+          : (isUnlocked ? `第 ${idx + 1} 关 · 推荐Lv.${m.minLv}+ · 点击入局` : `需先破「${prevName}」解锁`);
         wmCtx.strokeText(sub, lx, ly + 20);
-        wmCtx.fillStyle = isCleared ? '#15803d' : (m.playable ? '#991b1b' : '#57534e');
+        wmCtx.fillStyle = isCleared ? '#15803d' : (isUnlocked ? '#991b1b' : '#57534e');
         wmCtx.fillText(sub, lx, ly + 20);
       }
       wmCtx.restore();
@@ -6202,8 +6417,9 @@
 
     const cls = CLASSES[player.classId];
     const wDef = getEquippedWeapon(player), wSm = STAR_META[wDef.star];
+    const wEnh = player.equippedWeaponEnhance || 0;
     classBadge.textContent = cls.name; classBadge.style.color = cls.color;
-    weaponNameEl.textContent = `${wSm.label} ${wDef.name}`;
+    weaponNameEl.textContent = `${wSm.label} ${wDef.name}${wEnh > 0 ? ` +${wEnh}` : ''}`;
     weaponNameEl.style.color = wSm.color;
     regenHudEl.textContent = player.hpRegen > 0 ? `回复 ${player.hpRegen}/秒` : '';
 
@@ -6286,7 +6502,8 @@
         const newSlot = {
           classId: cls.id, difficulty: selectedRunDifficulty,
           level: 1, xp: 0, copper: 0,
-          equippedWeaponId: DEFAULT_WEAPON_ID[cls.id], equippedArmorId: null, equipStash: [],
+          equippedWeaponId: DEFAULT_WEAPON_ID[cls.id], equippedWeaponEnhance: 0,
+          equippedArmorId: null, equippedArmorEnhance: 0, equipStash: [],
           weaponTier: 0, skills: {}, clearedMountains: [], kills: 0, starterSkillPicked: false, updatedAt: Date.now()
         };
         saveSlots[activeSlotIdx] = newSlot; saveStorage(SAVE_SLOTS_KEY, saveSlots);
@@ -6301,7 +6518,8 @@
     if (!player) return;
     const cls = CLASSES[player.classId];
     const wDef = getEquippedWeapon(player);
-    mapSaveInfo.textContent = `档位 ${activeSlotIdx + 1} · ${cls.name} · Lv.${player.level || 1} · ${STAR_META[wDef.star].label}${wDef.name}`;
+    const wEnh = player.equippedWeaponEnhance || 0;
+    mapSaveInfo.textContent = `档位 ${activeSlotIdx + 1} · ${cls.name} · Lv.${player.level || 1} · ${STAR_META[wDef.star].label}${wDef.name}${wEnh > 0 ? `+${wEnh}` : ''}`;
     if (mapCopperText) mapCopperText.textContent = String(player.copper || 0);
   }
 
@@ -6313,12 +6531,20 @@
     player.copper = Math.max(0, slot.copper || 0);
     const savedW = getItemDef(slot.equippedWeaponId);
     player.equippedWeaponId = (savedW && savedW.slot === 'weapon' && savedW.classId === player.classId) ? savedW.id : DEFAULT_WEAPON_ID[player.classId];
+    const wDef = getItemDef(player.equippedWeaponId);
+    player.equippedWeaponEnhance = Math.max(0, Math.min(getMaxEnhanceLv(wDef.star), slot.equippedWeaponEnhance || 0));
     const savedA = getItemDef(slot.equippedArmorId);
     player.equippedArmorId = (savedA && savedA.slot === 'armor') ? savedA.id : null;
+    player.equippedArmorEnhance = savedA ? Math.max(0, Math.min(getMaxEnhanceLv(savedA.star), slot.equippedArmorEnhance || 0)) : 0;
     player.equipStash = Array.isArray(slot.equipStash)
       ? slot.equipStash.filter(it => it && getItemDef(it.itemId)).map(it => {
           const d = getItemDef(it.itemId);
-          return { uid: it.uid || `eq_${++nextItemUid}`, itemId: d.id, locked: d.star >= 5 ? (it.locked !== false) : !!it.locked };
+          return {
+            uid: it.uid || `eq_${++nextItemUid}`,
+            itemId: d.id,
+            locked: d.star >= 5 ? (it.locked !== false) : !!it.locked,
+            enhance: Math.max(0, Math.min(getMaxEnhanceLv(d.star), it.enhance || 0))
+          };
         })
       : [];
     player.skills = { ...(slot.skills || {}) };
@@ -6331,13 +6557,22 @@
     hideAllOverlays(); state = 'map';
     refreshMapTopBar();
     const clearedCnt = (slot.clearedMountains || []).length;
-    mapBottomHint.textContent = clearedCnt > 0 ? `已破 ${clearedCnt}/5 山 · 点击「青岚竹峰」可重游历练` : `点击「青岚竹峰」启程入局 · 每一座山峰皆为一关`;
+    const nextMt = MOUNTAINS[Math.min(MOUNTAINS.length - 1, clearedCnt)];
+    mapBottomHint.textContent = clearedCnt >= MOUNTAINS.length
+      ? `五岳尽破 (${clearedCnt}/5) · 任选山峰再赴江湖（怪物随等级动态成长）`
+      : `已破 ${clearedCnt}/5 山 · 下一目标：「${nextMt.name}」（推荐Lv.${nextMt.minLv}+）`;
     mapOverlay.classList.remove('hidden'); syncClassControls();
   }
 
   function enterMountainStage(mountainIdx) {
     const mt = MOUNTAINS[mountainIdx];
     if (!mt || !mt.playable) { SFX.block(); mapBottomHint.textContent = `「${mt ? mt.name : ''}」迷雾未散，敬请期待后续更新`; return; }
+    if (!isMountainUnlocked(mountainIdx)) {
+      SFX.block();
+      const prevMt = MOUNTAINS[mountainIdx - 1];
+      mapBottomHint.textContent = `「${mt.name}」尚未解锁 · 请先通关「${prevMt ? prevMt.name : '上一关'}」`;
+      return;
+    }
     currentMountainIdx = mountainIdx; currentFloor = 1; elapsedTime = 0;
     player.bellCritBonus = 0;
     recalcPlayerStats(player, false);
@@ -6410,39 +6645,101 @@
     btnReroll.classList.add('hidden'); btnCloseCheatUpgrade.classList.remove('hidden'); renderCheatSkillList(); upgradeOverlay.classList.remove('hidden');
   }
 
-  function buildEquippedCardsHTML(allowUnequip = true) {
-    const cls = CLASSES[player.classId];
+  let forgeSelectedTarget = { kind: 'weapon' };
+
+  function resolveForgeTarget(target) {
+    if (!player || !target) return null;
+    if (target.kind === 'weapon') {
+      const def = getEquippedWeapon(player);
+      return { kind: 'weapon', def, enhance: player.equippedWeaponEnhance || 0, label: '当前穿戴武器' };
+    }
+    if (target.kind === 'armor') {
+      const def = getEquippedArmor(player);
+      if (!def) return null;
+      return { kind: 'armor', def, enhance: player.equippedArmorEnhance || 0, label: '当前穿戴护甲' };
+    }
+    if (target.kind === 'stash') {
+      const entry = (player.equipStash || []).find(it => it.uid === target.uid);
+      if (!entry) return null;
+      const def = getItemDef(entry.itemId);
+      if (!def) return null;
+      return { kind: 'stash', uid: entry.uid, entry, def, enhance: entry.enhance || 0, label: '行囊中装备' };
+    }
+    return null;
+  }
+
+  function enhanceTargetItem(target) {
+    const info = resolveForgeTarget(target);
+    if (!info) { SFX.block(); return false; }
+    const maxEnh = getMaxEnhanceLv(info.def.star);
+    if (info.enhance >= maxEnh) { SFX.block(); return false; }
+    const cost = getEnhanceCost(info.def.star, info.enhance);
+    if ((player.copper || 0) < cost) { SFX.block(); return false; }
+
+    player.copper -= cost;
+    if (info.kind === 'weapon') {
+      player.equippedWeaponEnhance = info.enhance + 1;
+      recalcPlayerStats(player, true);
+    } else if (info.kind === 'armor') {
+      player.equippedArmorEnhance = info.enhance + 1;
+      recalcPlayerStats(player, true);
+    } else if (info.kind === 'stash' && info.entry) {
+      info.entry.enhance = info.enhance + 1;
+    }
+    persistActiveSlot();
+    SFX.upgrade();
+    refreshMapTopBar();
+    updateHUD();
+    if (state === 'equip') renderEquipmentModal();
+    if (state === 'forge') renderForgeModal();
+    return true;
+  }
+
+  function buildEquippedCardsHTML(mode = 'equip') {
     const wDef = getEquippedWeapon(player), wSm = STAR_META[wDef.star];
+    const wEnh = player.equippedWeaponEnhance || 0, wMax = getMaxEnhanceLv(wDef.star);
+    const wCost = getEnhanceCost(wDef.star, wEnh);
     const aDef = getEquippedArmor(player), aSm = aDef ? STAR_META[aDef.star] : null;
+    const aEnh = aDef ? (player.equippedArmorEnhance || 0) : 0, aMax = aDef ? getMaxEnhanceLv(aDef.star) : 5;
+    const aCost = aDef ? getEnhanceCost(aDef.star, aEnh) : 0;
+    const isForge = mode === 'forge';
+    const wSelCls = isForge ? (' forge-pick' + (forgeSelectedTarget && forgeSelectedTarget.kind === 'weapon' ? ' forge-selected' : '')) : '';
+    const aSelCls = isForge && aDef ? (' forge-pick' + (forgeSelectedTarget && forgeSelectedTarget.kind === 'armor' ? ' forge-selected' : '')) : '';
+
     return `
-      <div class="equip-slot-card" style="border-color:${wSm.border}">
+      <div class="equip-slot-card${wSelCls}" id="${isForge ? 'forgePickWeapon' : 'equipCardWeapon'}" style="border-color:${wSm.border}">
         <div class="equip-slot-icon" style="border-color:${wSm.border}"><img src="${getItemIconUrl(wDef.id)}" alt="${wDef.name}"></div>
         <div style="min-width:0;flex:1;">
           <div class="equip-slot-type">
             <span>武器</span>
             <span class="star-tag" style="background:${wSm.bg};color:${wSm.color}">${wSm.label}</span>
+            <span style="color:#fde047;">+${wEnh}/${wMax}</span>
             ${wDef.style ? `<span style="color:#fde68a;">【${wDef.style}】</span>` : ''}
           </div>
-          <div class="equip-slot-name" style="color:${wSm.color}">${wDef.name}</div>
-          <div class="equip-slot-desc">${formatItemStatsText(wDef)}</div>
+          <div class="equip-slot-name" style="color:${wSm.color}">${wDef.name}${wEnh > 0 ? ` +${wEnh}` : ''}</div>
+          <div class="equip-slot-desc">${formatItemStatsText(wDef, wEnh)}</div>
           ${wDef.trait ? `<div class="trait-reserved">${wDef.trait}</div>` : ''}
         </div>
+        ${!isForge ? `<button class="eq-act-btn enhance" id="btnEnhEquipWeapon" style="padding:3px 8px;font-size:12px;" ${(wEnh >= wMax || (player.copper || 0) < wCost) ? 'disabled' : ''}>${wEnh >= wMax ? '满强' : `强化-${wCost}`}</button>` : ''}
       </div>
-      <div class="equip-slot-card${aDef ? '' : ' empty'}" style="${aDef ? `border-color:${aSm.border}` : ''}">
+      <div class="equip-slot-card${aDef ? '' : ' empty'}${aSelCls}" id="${isForge ? 'forgePickArmor' : 'equipCardArmor'}" style="${aDef ? `border-color:${aSm.border}` : ''}">
         <div class="equip-slot-icon" style="${aDef ? `border-color:${aSm.border}` : ''}">
           ${aDef ? `<img src="${getItemIconUrl(aDef.id)}" alt="${aDef.name}">` : `<span style="font-size:22px;color:#78716c;">甲</span>`}
         </div>
         <div style="min-width:0;flex:1;">
           <div class="equip-slot-type">
             <span>护甲</span>
-            ${aDef ? `<span class="star-tag" style="background:${aSm.bg};color:${aSm.color}">${aSm.label}</span>` : ''}
+            ${aDef ? `<span class="star-tag" style="background:${aSm.bg};color:${aSm.color}">${aSm.label}</span><span style="color:#fde047;">+${aEnh}/${aMax}</span>` : ''}
             ${aDef && aDef.style ? `<span style="color:#fde68a;">【${aDef.style}】</span>` : ''}
           </div>
-          <div class="equip-slot-name" style="color:${aDef ? aSm.color : '#a8a29e'}">${aDef ? aDef.name : '未穿戴护甲'}</div>
-          <div class="equip-slot-desc">${aDef ? formatItemStatsText(aDef) : '全职业通用 · 可从行囊穿戴'}</div>
+          <div class="equip-slot-name" style="color:${aDef ? aSm.color : '#a8a29e'}">${aDef ? `${aDef.name}${aEnh > 0 ? ` +${aEnh}` : ''}` : '未穿戴护甲'}</div>
+          <div class="equip-slot-desc">${aDef ? formatItemStatsText(aDef, aEnh) : '全职业通用 · 可从行囊穿戴'}</div>
           ${aDef && aDef.trait ? `<div class="trait-reserved">${aDef.trait}</div>` : ''}
         </div>
-        ${(aDef && allowUnequip) ? `<button class="equip-unequip-btn" id="btnUnequipArmor">卸下</button>` : ''}
+        ${(!isForge && aDef) ? `<div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;">
+          <button class="eq-act-btn enhance" id="btnEnhEquipArmor" style="padding:3px 8px;font-size:12px;" ${(aEnh >= aMax || (player.copper || 0) < aCost) ? 'disabled' : ''}>${aEnh >= aMax ? '满强' : `强化-${aCost}`}</button>
+          <button class="equip-unequip-btn" id="btnUnequipArmor">卸下</button>
+        </div>` : ''}
       </div>`;
   }
 
@@ -6466,16 +6763,94 @@
   function openForgeModal() {
     if (!player) return;
     state = 'forge';
-    const cls = CLASSES[player.classId];
-    forgeHeroMeta.textContent = `${cls.name} · Lv.${player.level || 1} / ${MAX_PLAYER_LEVEL}`;
-    forgeCopperText.textContent = String(player.copper || 0);
-    forgeEquippedGrid.innerHTML = buildEquippedCardsHTML(false);
+    forgeSelectedTarget = { kind: 'weapon' };
+    renderForgeModal();
     equipUpgradeOverlay.classList.remove('hidden');
   }
   function closeForgeModal() {
     equipUpgradeOverlay.classList.add('hidden');
     state = 'map';
     refreshMapTopBar();
+  }
+
+  function renderForgeModal() {
+    if (!player) return;
+    const cls = CLASSES[player.classId];
+    forgeHeroMeta.textContent = `${cls.name} · Lv.${player.level || 1} / ${MAX_PLAYER_LEVEL}`;
+    forgeCopperText.textContent = String(player.copper || 0);
+    forgeEquippedGrid.innerHTML = buildEquippedCardsHTML('forge');
+
+    const pickW = document.getElementById('forgePickWeapon');
+    if (pickW) pickW.addEventListener('click', () => { forgeSelectedTarget = { kind: 'weapon' }; SFX.sheathClick(); renderForgeModal(); });
+    const pickA = document.getElementById('forgePickArmor');
+    if (pickA && player.equippedArmorId) pickA.addEventListener('click', () => { forgeSelectedTarget = { kind: 'armor' }; SFX.sheathClick(); renderForgeModal(); });
+
+    // Selected target anvil preview panel
+    const info = resolveForgeTarget(forgeSelectedTarget);
+    if (!info) {
+      forgeTargetPanel.className = 'forge-panel empty-hint';
+      forgeTargetPanel.innerHTML = '点击上方穿戴装备或下方行囊装备，消耗铜币淬炼强化（每级主属性 +5%）';
+    } else {
+      const def = info.def, sm = STAR_META[def.star];
+      const curEnh = info.enhance, maxEnh = getMaxEnhanceLv(def.star);
+      const isMax = curEnh >= maxEnh;
+      const cost = getEnhanceCost(def.star, curEnh);
+      const canAfford = (player.copper || 0) >= cost;
+      const curSt = getEnhancedItemStats(def, curEnh);
+      const nxtSt = getEnhancedItemStats(def, curEnh + 1);
+      const previewDiff = isMax
+        ? '已达该星级最高强化上限'
+        : (def.slot === 'weapon'
+          ? `强化预览：伤害 ${curSt.dmg} → ${nxtSt.dmg}`
+          : `强化预览：生命 +${curSt.hp} → +${nxtSt.hp} · 防御 +${curSt.def} → +${nxtSt.def}`);
+
+      forgeTargetPanel.className = 'forge-panel';
+      forgeTargetPanel.style.borderColor = sm.border;
+      forgeTargetPanel.innerHTML = `
+        <div class="equip-detail-left">
+          <div class="equip-slot-icon" style="border-color:${sm.border}"><img src="${getItemIconUrl(def.id)}" alt="${def.name}"></div>
+          <div style="min-width:0;flex:1;">
+            <div class="equip-slot-type">
+              <span class="star-tag" style="background:${sm.bg};color:${sm.color}">${sm.label}</span>
+              <span>${info.label}</span>
+              <span style="color:#fde047;">强化 +${curEnh} / +${maxEnh}</span>
+            </div>
+            <div class="equip-slot-name" style="color:${sm.color}">${def.name}${curEnh > 0 ? ` +${curEnh}` : ''}</div>
+            <div class="equip-slot-desc">${formatItemStatsText(def, curEnh)}</div>
+            <div class="forge-stat-arrow">${previewDiff}</div>
+          </div>
+        </div>
+        <div style="flex-shrink:0;">
+          <button class="eq-act-btn enhance" id="btnDoForgeEnhance" style="padding:8px 14px;font-size:14.5px;" ${(isMax || !canAfford) ? 'disabled' : ''}>
+            ${isMax ? '已 满 级' : (canAfford ? `淬炼强化 (-${cost} 铜币)` : `铜币不足 (${cost})`)}
+          </button>
+        </div>`;
+      const doBtn = document.getElementById('btnDoForgeEnhance');
+      if (doBtn) doBtn.addEventListener('click', () => enhanceTargetItem(forgeSelectedTarget));
+    }
+
+    // Stash selector inside Forge
+    const stash = player.equipStash || [];
+    forgeStashGrid.innerHTML = '';
+    if (stash.length === 0) {
+      forgeStashGrid.innerHTML = `<div style="grid-column:1/-1;padding:14px;color:rgba(231,222,203,0.45);font-size:13px;">行囊中暂无未装备兵甲</div>`;
+    } else {
+      stash.forEach(entry => {
+        const def = getItemDef(entry.itemId), sm = STAR_META[def.star];
+        const isSel = forgeSelectedTarget && forgeSelectedTarget.kind === 'stash' && forgeSelectedTarget.uid === entry.uid;
+        const cell = document.createElement('div');
+        cell.className = 'equip-stash-cell filled' + (isSel ? ' selected' : '');
+        cell.style.borderColor = sm.border;
+        cell.innerHTML = `
+          <span class="equip-cell-star" style="color:${sm.color}">${sm.label}</span>
+          ${entry.locked ? `<span class="equip-cell-lock">🔒</span>` : ''}
+          ${(entry.enhance || 0) > 0 ? `<span class="equip-enh-badge">+${entry.enhance}</span>` : ''}
+          <img src="${getItemIconUrl(def.id)}" alt="${def.name}">
+          <span class="equip-cell-name" style="color:${sm.color}">${def.name}</span>`;
+        cell.addEventListener('click', () => { forgeSelectedTarget = { kind: 'stash', uid: entry.uid }; SFX.sheathClick(); renderForgeModal(); });
+        forgeStashGrid.appendChild(cell);
+      });
+    }
   }
 
   function equipStashEntry(uid) {
@@ -6489,17 +6864,19 @@
     if ((player.level || 1) < def.reqLv) { SFX.block(); return; }
 
     if (def.slot === 'weapon') {
-      const prevWId = player.equippedWeaponId;
+      const prevWId = player.equippedWeaponId, prevWEnh = player.equippedWeaponEnhance || 0;
       const prevDef = getItemDef(prevWId);
       player.equippedWeaponId = def.id;
+      player.equippedWeaponEnhance = entry.enhance || 0;
       player.equipStash.splice(idx, 1);
-      if (prevDef) player.equipStash.splice(idx, 0, { uid: `eq_${++nextItemUid}`, itemId: prevDef.id, locked: prevDef.star >= 5 });
+      if (prevDef) player.equipStash.splice(idx, 0, { uid: `eq_${++nextItemUid}`, itemId: prevDef.id, locked: prevDef.star >= 5, enhance: prevWEnh });
     } else {
-      const prevAId = player.equippedArmorId;
+      const prevAId = player.equippedArmorId, prevAEnh = player.equippedArmorEnhance || 0;
       const prevDef = prevAId ? getItemDef(prevAId) : null;
       player.equippedArmorId = def.id;
+      player.equippedArmorEnhance = entry.enhance || 0;
       player.equipStash.splice(idx, 1);
-      if (prevDef) player.equipStash.splice(idx, 0, { uid: `eq_${++nextItemUid}`, itemId: prevDef.id, locked: prevDef.star >= 5 });
+      if (prevDef) player.equipStash.splice(idx, 0, { uid: `eq_${++nextItemUid}`, itemId: prevDef.id, locked: prevDef.star >= 5, enhance: prevAEnh });
     }
     selectedStashUid = null;
     recalcPlayerStats(player, true);
@@ -6513,8 +6890,10 @@
     if (!player || !player.equippedArmorId) return;
     if (player.equipStash.length >= MAX_STASH_SLOTS) { SFX.block(); return; }
     const aDef = getItemDef(player.equippedArmorId);
+    const aEnh = player.equippedArmorEnhance || 0;
     player.equippedArmorId = null;
-    if (aDef) player.equipStash.push({ uid: `eq_${++nextItemUid}`, itemId: aDef.id, locked: aDef.star >= 5 });
+    player.equippedArmorEnhance = 0;
+    if (aDef) player.equipStash.push({ uid: `eq_${++nextItemUid}`, itemId: aDef.id, locked: aDef.star >= 5, enhance: aEnh });
     recalcPlayerStats(player, true);
     persistActiveSlot();
     SFX.sheathClick();
@@ -6529,7 +6908,7 @@
     const entry = player.equipStash[idx];
     if (entry.locked) { SFX.block(); return; }
     const def = getItemDef(entry.itemId);
-    const val = def ? (def.sell || 10) : 10;
+    const val = getItemSellValue(def, entry.enhance || 0);
     player.equipStash.splice(idx, 1);
     player.copper = (player.copper || 0) + val;
     selectedStashUid = null;
@@ -6545,7 +6924,7 @@
     player.equipStash = player.equipStash.filter((entry) => {
       const def = getItemDef(entry.itemId);
       if (!def || entry.locked || !batchSellStars[def.star]) return true;
-      totalGain += (def.sell || 10);
+      totalGain += getItemSellValue(def, entry.enhance || 0);
       soldCount++;
       return false;
     });
@@ -6567,18 +6946,19 @@
     if (entry.locked) { SFX.block(); return; }
     const def = getItemDef(entry.itemId);
     if (!def) return;
+    const enhLv = entry.enhance || 0;
     player.equipStash.splice(idx, 1);
     selectedStashUid = null;
     const dx = player.x + Math.cos(player.aimAngle) * 34;
     const dy = player.y + Math.sin(player.aimAngle) * 34;
     const pos = clampDashToWalkable(player.x, player.y, dx, dy, 12);
-    spawnGroundEquipDrop(pos.x, pos.y, def.id, 1.4);
+    spawnGroundEquipDrop(pos.x, pos.y, def.id, 1.4, enhLv);
     if (coop.connected && coop.conn) {
-      try { coop.conn.send({ type: 'drop_item', itemId: def.id, x: pos.x, y: pos.y }); } catch (_) {}
+      try { coop.conn.send({ type: 'drop_item', itemId: def.id, enhance: enhLv, x: pos.x, y: pos.y }); } catch (_) {}
     }
     persistActiveSlot();
     SFX.sheathClick();
-    addFloatText(pos.x, pos.y - 24, `丢弃 ${STAR_META[def.star].label} ${def.name}`, STAR_META[def.star].color, 16);
+    addFloatText(pos.x, pos.y - 24, `丢弃 ${STAR_META[def.star].label} ${def.name}${enhLv > 0 ? ` +${enhLv}` : ''}`, STAR_META[def.star].color, 16);
     renderEquipmentModal();
   }
 
@@ -6589,15 +6969,19 @@
     equipHeroMeta.textContent = `${cls.name} · Lv.${player.level || 1} / ${MAX_PLAYER_LEVEL}`;
     equipCopperText.textContent = String(player.copper || 0);
     equipBagCount.textContent = `行囊 ${stash.length} / ${MAX_STASH_SLOTS}`;
-    equipEquippedGrid.innerHTML = buildEquippedCardsHTML(true);
+    equipEquippedGrid.innerHTML = buildEquippedCardsHTML('equip');
+    const btnEnhW = document.getElementById('btnEnhEquipWeapon');
+    if (btnEnhW) btnEnhW.addEventListener('click', () => enhanceTargetItem({ kind: 'weapon' }));
+    const btnEnhA = document.getElementById('btnEnhEquipArmor');
+    if (btnEnhA) btnEnhA.addEventListener('click', () => enhanceTargetItem({ kind: 'armor' }));
     const btnUneq = document.getElementById('btnUnequipArmor');
     if (btnUneq) btnUneq.addEventListener('click', unequipArmorToStash);
 
-    // Batch sell preview calculation
+    // Batch sell preview calculation (includes 40% enhance refund)
     let batchCount = 0, batchCopper = 0;
     stash.forEach(entry => {
       const d = getItemDef(entry.itemId);
-      if (d && !entry.locked && batchSellStars[d.star]) { batchCount++; batchCopper += (d.sell || 10); }
+      if (d && !entry.locked && batchSellStars[d.star]) { batchCount++; batchCopper += getItemSellValue(d, entry.enhance || 0); }
     });
     batchSellPills.querySelectorAll('.star-filter-btn').forEach(btn => {
       const s = Number(btn.dataset.star);
@@ -6607,13 +6991,17 @@
     btnBatchSell.textContent = batchCount > 0 ? `一键贩卖 ${batchCount} 件 (+${batchCopper} 铜币)` : `一键贩卖未锁定 (0 铜币)`;
     btnBatchSell.disabled = batchCount === 0;
 
-    // Selected Item Detail Inspector
+    // Selected Item Detail Inspector (with direct Enhance button!)
     const selEntry = selectedStashUid ? stash.find(it => it.uid === selectedStashUid) : null;
     if (!selEntry) {
       equipDetailBox.className = 'equip-detail-box empty-hint';
-      equipDetailBox.innerHTML = '点击行囊中任意兵甲查看属性、穿戴、锁定、贩卖或丢弃到地上';
+      equipDetailBox.innerHTML = '点击行囊中任意兵甲查看属性、强化、穿戴、锁定、贩卖或丢弃到地上';
     } else {
       const def = getItemDef(selEntry.itemId), sm = STAR_META[def.star];
+      const enhLv = selEntry.enhance || 0, maxEnh = getMaxEnhanceLv(def.star);
+      const enhCost = getEnhanceCost(def.star, enhLv);
+      const canEnhance = enhLv < maxEnh && (player.copper || 0) >= enhCost;
+      const sellVal = getItemSellValue(def, enhLv);
       const classOk = def.slot === 'armor' || def.classId === player.classId;
       const lvOk = (player.level || 1) >= def.reqLv;
       const canEquip = classOk && lvOk;
@@ -6630,21 +7018,24 @@
             <div class="equip-slot-type">
               <span class="star-tag" style="background:${sm.bg};color:${sm.color}">${sm.label}</span>
               <span>${roleTag}</span>
+              <span style="color:#fde047;">+${enhLv}/${maxEnh}</span>
               <span style="color:${lvOk ? '#a7f3d0' : '#fca5a5'}">需Lv.${def.reqLv}</span>
               ${def.style ? `<span style="color:#fde68a;">【${def.style}】</span>` : ''}
             </div>
-            <div class="equip-slot-name" style="color:${sm.color}">${def.name}${selEntry.locked ? ' 🔒' : ''}</div>
-            <div class="equip-slot-desc">${formatItemStatsText(def)} · ${def.desc}</div>
+            <div class="equip-slot-name" style="color:${sm.color}">${def.name}${enhLv > 0 ? ` +${enhLv}` : ''}${selEntry.locked ? ' 🔒' : ''}</div>
+            <div class="equip-slot-desc">${formatItemStatsText(def, enhLv)} · ${def.desc}</div>
             ${def.trait ? `<div class="trait-reserved">${def.trait}</div>` : ''}
           </div>
         </div>
         <div class="equip-detail-actions">
           <button class="eq-act-btn primary" id="btnEqUse" ${canEquip ? '' : 'disabled'}>${equipLbl}</button>
+          <button class="eq-act-btn enhance" id="btnEqEnhance" ${canEnhance ? '' : 'disabled'}>${enhLv >= maxEnh ? '已满强' : `强化 -${enhCost}`}</button>
           <button class="eq-act-btn" id="btnEqLock">${selEntry.locked ? '解锁' : '锁定'}</button>
-          <button class="eq-act-btn sell" id="btnEqSell" ${selEntry.locked ? 'disabled' : ''}>贩卖 +${def.sell}</button>
+          <button class="eq-act-btn sell" id="btnEqSell" ${selEntry.locked ? 'disabled' : ''}>贩卖 +${sellVal}</button>
           <button class="eq-act-btn drop" id="btnEqDrop" ${canDrop ? '' : 'disabled'} title="${equipReturnState !== 'playing' ? '仅地牢内可丢弃' : (selEntry.locked ? '已锁定不可丢弃' : '丢到地上供队友拾取')}">丢弃到地上</button>
         </div>`;
       document.getElementById('btnEqUse').addEventListener('click', () => equipStashEntry(selEntry.uid));
+      document.getElementById('btnEqEnhance').addEventListener('click', () => enhanceTargetItem({ kind: 'stash', uid: selEntry.uid }));
       document.getElementById('btnEqLock').addEventListener('click', () => { selEntry.locked = !selEntry.locked; persistActiveSlot(); SFX.sheathClick(); renderEquipmentModal(); });
       document.getElementById('btnEqSell').addEventListener('click', () => sellSingleStashEntry(selEntry.uid));
       document.getElementById('btnEqDrop').addEventListener('click', () => dropStashEntryToGround(selEntry.uid));
@@ -6663,6 +7054,7 @@
         cell.innerHTML = `
           <span class="equip-cell-star" style="color:${sm.color}">${sm.label}</span>
           ${entry.locked ? `<span class="equip-cell-lock">🔒</span>` : ''}
+          ${(entry.enhance || 0) > 0 ? `<span class="equip-enh-badge">+${entry.enhance}</span>` : ''}
           <img src="${getItemIconUrl(def.id)}" alt="${def.name}">
           <span class="equip-cell-name" style="color:${sm.color}">${def.name}</span>`;
         cell.addEventListener('click', () => {
@@ -7051,8 +7443,9 @@
       if (def) {
         const px = typeof msg.x === 'number' ? msg.x : (player ? player.x + 28 : 0);
         const py = typeof msg.y === 'number' ? msg.y : (player ? player.y : 0);
-        spawnGroundEquipDrop(px, py, def.id, 0.25);
-        addFloatText(px, py - 26, `队友丢出 ${STAR_META[def.star].label} ${def.name}！`, STAR_META[def.star].color, 17);
+        const enhLv = msg.enhance || 0;
+        spawnGroundEquipDrop(px, py, def.id, 0.25, enhLv);
+        addFloatText(px, py - 26, `队友丢出 ${STAR_META[def.star].label} ${def.name}${enhLv > 0 ? ` +${enhLv}` : ''}！`, STAR_META[def.star].color, 17);
       }
     }
   }
