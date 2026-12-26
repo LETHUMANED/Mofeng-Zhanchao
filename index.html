@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.2.5</title>
+<title>墨锋斩潮 v0.2.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -1470,7 +1470,7 @@
 
   <div class="menu-footer">
     <div class="menu-credits">特别鸣谢：蓝灯 · Gemini</div>
-    <div class="version-pill" id="versionPill">v0.2.5</div>
+    <div class="version-pill" id="versionPill">v0.2.6</div>
   </div>
 </div>
 
@@ -1536,7 +1536,15 @@
     <h2 class="modal-title">江 湖 更 新 日 志</h2>
     <div class="changelog-list">
       <div class="changelog-item">
-        <div class="changelog-ver"><span>v0.2.5 · 武器特效清空与自定义序列帧接口</span><span>最新</span></div>
+        <div class="changelog-ver"><span>v0.2.6 · 全42件兵甲高清材质与28把武器专属特效实装</span><span>最新</span></div>
+        <div class="changelog-body">
+          · 全部 42 件兵甲（14 把重剑、14 把太刀、14 件护甲）全面换装高清手绘质感图标与手持武器材质。<br>
+          · 14 把太刀实现「出鞘刀身 / 入鞘刀鞘」双形态分离显示：平时挥砍持出鞘刀身，长按收鞘蓄力自动切换刀鞘蓄势。<br>
+          · 全部 28 把武器实装专属独立特效：24 把 1★~4★ 武器各自拥有专属普攻、旋斩/十字斩、蓄力光环与护盾/居合特效；4 把 5★ 神兵（开天诛神、墨龙吞日剑、天照·阎魔、九霄樱雷神刃）实装全套 6 帧原画序列帧动画特效！
+        </div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-ver"><span>v0.2.5 · 武器特效清空与自定义序列帧接口</span><span>历史</span></div>
         <div class="changelog-body">移除全部默认硬编码武器挥砍与蓄力特效，预留自定义序列帧特效插槽，便于接入全新手绘/动画特效素材。</div>
       </div>
       <div class="changelog-item">
@@ -1649,7 +1657,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.2.5</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.2.6</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -1908,7 +1916,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.2.5';
+  const GAME_VERSION = '0.2.6';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -2605,6 +2613,92 @@
     g.restore();
   }
 
+  // =========================================================================
+  // --- EXTERNAL HIGH-RES ASSET LOADER (42 Item Textures + 14 Split Katana Blades/Sheaths + 28 Bespoke Weapon VFX!)
+  // =========================================================================
+  const GS_1_4_IDS = ['gs_1_xuantie','gs_1_qinggang','gs_2_hanshuang','gs_2_huben','gs_2_mozhu','gs_3_chiyan','gs_3_canglan','gs_3_pojun','gs_4_zhenyue','gs_4_xiuluo','gs_4_jilei','gs_4_liekong'];
+  const KT_1_4_IDS = ['kt_1_yeying','kt_1_qingzhu','kt_2_shuangye','kt_2_liuying','kt_2_zidian','kt_3_feiying','kt_3_youlan','kt_3_leiming','kt_4_longyue','kt_4_qianben','kt_4_jifeng','kt_4_yingyue'];
+  const AR_1_5_IDS = ['ar_1_buxan','ar_1_pijia','ar_2_qinglan','ar_2_xuantie','ar_3_cangyun','ar_3_jinsi','ar_3_xuanwu','ar_4_hanshuang','ar_4_chixiao','ar_4_baihu','ar_4_xiuluo','ar_5_qilin','ar_5_tianyi','ar_5_shanhe'];
+  const W5_IDS     = ['gs_5_kaitian','gs_5_molong','kt_5_yanmo','kt_5_jiuxiao'];
+
+  const ASSET_IMGS = {};
+  function loadAssetImage(key, relPath, onReady = null) {
+    const img = new Image();
+    img.onload = () => {
+      img._ok = true;
+      if (onReady) onReady();
+    };
+    img.onerror = () => { img._ok = false; };
+    img.src = relPath;
+    ASSET_IMGS[key] = img;
+    return img;
+  }
+
+  function invalidateItemCachesAndRefreshUI() {
+    for (const k in itemIconCanvasCache) delete itemIconCanvasCache[k];
+    for (const k in itemIconUrlCache) delete itemIconUrlCache[k];
+    for (const k in weaponSpriteCache) delete weaponSpriteCache[k];
+    for (const k in weaponSheathedCache) delete weaponSheathedCache[k];
+    if (state === 'equip') renderEquipmentModal();
+    if (state === 'forge') renderForgeModal();
+    if (state === 'map') refreshMapTopBar();
+  }
+
+  function initExternalAssets() {
+    // 1. Equipment & Weapon Atlases (Icons + Split Katana Blades/Sheaths!)
+    loadAssetImage('items_gs_1_4',         'assets/items_gs_1_4.png',         invalidateItemCachesAndRefreshUI);
+    loadAssetImage('items_kt_1_4',         'assets/items_kt_1_4.png',         invalidateItemCachesAndRefreshUI);
+    loadAssetImage('items_kt_1_4_blades',  'assets/items_kt_1_4_blades.png',  invalidateItemCachesAndRefreshUI);
+    loadAssetImage('items_kt_1_4_sheaths', 'assets/items_kt_1_4_sheaths.png', invalidateItemCachesAndRefreshUI);
+    loadAssetImage('items_ar_1_5',         'assets/items_ar_1_5.png',         invalidateItemCachesAndRefreshUI);
+    loadAssetImage('items_w5',             'assets/items_w5.png',             invalidateItemCachesAndRefreshUI);
+    loadAssetImage('items_kt5_blades',     'assets/items_kt5_blades.png',     invalidateItemCachesAndRefreshUI);
+    loadAssetImage('items_kt5_sheaths',    'assets/items_kt5_sheaths.png',    invalidateItemCachesAndRefreshUI);
+
+    // 2. 1★~4★ Per-Weapon VFX Atlases (6 cols x 2 rows = 12 bespoke weapon VFX per atlas!)
+    ['vfx_gs_basic','vfx_gs_spin','vfx_gs_charge','vfx_gs_block','vfx_kt_basic','vfx_kt_cross','vfx_kt_iaido','vfx_kt_charge']
+      .forEach(k => loadAssetImage(k, `assets/${k}.png`));
+
+    // 3. 5★ 6-Frame Animated Sprite Sheets (18 bespoke sheets across 4 legendary weapons!)
+    [
+      'vfx_gs_5_kaitian_basic','vfx_gs_5_kaitian_spin','vfx_gs_5_kaitian_charge','vfx_gs_5_kaitian_block',
+      'vfx_gs_5_molong_basic','vfx_gs_5_molong_spin','vfx_gs_5_molong_charge','vfx_gs_5_molong_block',
+      'vfx_kt_5_jiuxiao_combo1','vfx_kt_5_jiuxiao_combo2','vfx_kt_5_jiuxiao_combo3','vfx_kt_5_jiuxiao_charge','vfx_kt_5_jiuxiao_iaido',
+      'vfx_kt_5_yanmo_combo1','vfx_kt_5_yanmo_combo2','vfx_kt_5_yanmo_combo3','vfx_kt_5_yanmo_charge','vfx_kt_5_yanmo_iaido'
+    ].forEach(k => loadAssetImage(k, `assets/${k}.png`));
+  }
+
+  function getItemAtlasSlice(itemId, mode = 'icon') {
+    // mode: 'icon' | 'blade' | 'sheath'
+    const gsIdx = GS_1_4_IDS.indexOf(itemId);
+    if (gsIdx >= 0) {
+      const img = ASSET_IMGS.items_gs_1_4;
+      if (img && img._ok) return { img, sx: (gsIdx % 6) * 192, sy: Math.floor(gsIdx / 6) * 192, sw: 192, sh: 192 };
+    }
+    const ktIdx = KT_1_4_IDS.indexOf(itemId);
+    if (ktIdx >= 0) {
+      const key = mode === 'blade' ? 'items_kt_1_4_blades' : (mode === 'sheath' ? 'items_kt_1_4_sheaths' : 'items_kt_1_4');
+      const img = ASSET_IMGS[key] || ASSET_IMGS.items_kt_1_4;
+      if (img && img._ok) return { img, sx: (ktIdx % 6) * 192, sy: Math.floor(ktIdx / 6) * 192, sw: 192, sh: 192 };
+    }
+    const arIdx = AR_1_5_IDS.indexOf(itemId);
+    if (arIdx >= 0) {
+      const img = ASSET_IMGS.items_ar_1_5;
+      if (img && img._ok) return { img, sx: (arIdx % 7) * 192, sy: Math.floor(arIdx / 7) * 192, sw: 192, sh: 192 };
+    }
+    const w5Idx = W5_IDS.indexOf(itemId);
+    if (w5Idx >= 0) {
+      if (w5Idx >= 2 && (mode === 'blade' || mode === 'sheath')) {
+        const key = mode === 'blade' ? 'items_kt5_blades' : 'items_kt5_sheaths';
+        const img = ASSET_IMGS[key];
+        if (img && img._ok) return { img, sx: (w5Idx - 2) * 192, sy: 0, sw: 192, sh: 192 };
+      }
+      const img = ASSET_IMGS.items_w5;
+      if (img && img._ok) return { img, sx: w5Idx * 192, sy: 0, sw: 192, sh: 192 };
+    }
+    return null;
+  }
+
   function getWeaponInHandSprite(itemId, sheathed = false) {
     const def = getItemDef(itemId) || ITEMS_DB.gs_1_xuantie;
     const cache = sheathed ? weaponSheathedCache : weaponSpriteCache;
@@ -2612,9 +2706,20 @@
     const c = document.createElement('canvas');
     c.width = 150; c.height = 150;
     const g = c.getContext('2d');
-    g.translate(75, 75);
-    if (def.weaponType === 'katana') drawKatanaVector(g, def, sheathed, 1.0);
-    else drawGreatswordVector(g, def, 1.0);
+    const slice = getItemAtlasSlice(def.id, def.weaponType === 'katana' ? (sheathed ? 'sheath' : 'blade') : 'icon');
+    if (slice) {
+      // All weapon atlas art is oriented bottom-left -> top-right (-45 deg). Rotate +45 deg so hilt sits left & tip points dead-right (0 deg)!
+      g.save();
+      g.translate(82, 75);
+      g.rotate(Math.PI * 0.25);
+      const sz = def.weaponType === 'greatsword' ? 114 : (sheathed ? 104 : 112);
+      g.drawImage(slice.img, slice.sx, slice.sy, slice.sw, slice.sh, -sz * 0.5, -sz * 0.5, sz, sz);
+      g.restore();
+    } else {
+      g.translate(75, 75);
+      if (def.weaponType === 'katana') drawKatanaVector(g, def, sheathed, 1.0);
+      else drawGreatswordVector(g, def, 1.0);
+    }
     cache[def.id] = c;
     return c;
   }
@@ -2625,49 +2730,82 @@
     if (itemIconCanvasCache[def.id]) return itemIconCanvasCache[def.id];
     const sm = STAR_META[def.star];
     const c = document.createElement('canvas');
-    c.width = 64; c.height = 64;
+    c.width = 96; c.height = 96;
     const g = c.getContext('2d');
 
     // Star-tinted Jianghu emblem backdrop
-    const bg = g.createRadialGradient(32, 32, 4, 32, 32, 34);
+    const bg = g.createRadialGradient(48, 48, 6, 48, 48, 52);
     bg.addColorStop(0, sm.bg);
     bg.addColorStop(1, 'rgba(14, 12, 10, 0.92)');
     g.fillStyle = bg;
-    g.fillRect(0, 0, 64, 64);
-    g.strokeStyle = sm.border; g.lineWidth = 2;
-    g.strokeRect(2, 2, 60, 60);
+    g.fillRect(0, 0, 96, 96);
+    g.strokeStyle = sm.border; g.lineWidth = 2.6;
+    g.strokeRect(2.5, 2.5, 91, 91);
 
-    // Subtle 5★ radiance ring
     if (def.star >= 5) {
-      g.strokeStyle = 'rgba(253, 224, 71, 0.45)'; g.lineWidth = 1.2;
-      g.beginPath(); g.arc(32, 32, 24, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = 'rgba(253, 224, 71, 0.45)'; g.lineWidth = 1.6;
+      g.beginPath(); g.arc(48, 48, 38, 0, Math.PI * 2); g.stroke();
     }
 
-    if (def.slot === 'weapon') {
+    const slice = getItemAtlasSlice(def.id, 'icon');
+    if (slice) {
+      g.drawImage(slice.img, slice.sx, slice.sy, slice.sw, slice.sh, 6, 6, 84, 84);
+    } else if (def.slot === 'weapon') {
       g.save();
-      g.translate(28, 36);
+      g.translate(42, 54);
       g.rotate(-Math.PI * 0.25);
-      if (def.weaponType === 'katana') drawKatanaVector(g, def, false, 0.56);
-      else drawGreatswordVector(g, def, 0.55);
+      if (def.weaponType === 'katana') drawKatanaVector(g, def, false, 0.84);
+      else drawGreatswordVector(g, def, 0.82);
       g.restore();
     } else {
-      drawArmorIconVector(g, def);
+      g.save(); g.scale(1.5, 1.5); drawArmorIconVector(g, def); g.restore();
     }
 
     itemIconCanvasCache[def.id] = c;
     return c;
   }
 
+  function getItemIconHtml(itemId) {
+    const def = getItemDef(itemId);
+    if (!def) return '';
+    const gsIdx = GS_1_4_IDS.indexOf(def.id);
+    if (gsIdx >= 0) {
+      const c = gsIdx % 6, r = Math.floor(gsIdx / 6);
+      return `<div style="width:100%;height:100%;background-image:url('assets/items_gs_1_4.png');background-size:600% 200%;background-position:${(c / 5 * 100).toFixed(2)}% ${r * 100}%;background-repeat:no-repeat;"></div>`;
+    }
+    const ktIdx = KT_1_4_IDS.indexOf(def.id);
+    if (ktIdx >= 0) {
+      const c = ktIdx % 6, r = Math.floor(ktIdx / 6);
+      return `<div style="width:100%;height:100%;background-image:url('assets/items_kt_1_4.png');background-size:600% 200%;background-position:${(c / 5 * 100).toFixed(2)}% ${r * 100}%;background-repeat:no-repeat;"></div>`;
+    }
+    const arIdx = AR_1_5_IDS.indexOf(def.id);
+    if (arIdx >= 0) {
+      const c = arIdx % 7, r = Math.floor(arIdx / 7);
+      return `<div style="width:100%;height:100%;background-image:url('assets/items_ar_1_5.png');background-size:700% 200%;background-position:${(c / 6 * 100).toFixed(2)}% ${r * 100}%;background-repeat:no-repeat;"></div>`;
+    }
+    const w5Idx = W5_IDS.indexOf(def.id);
+    if (w5Idx >= 0) {
+      return `<div style="width:100%;height:100%;background-image:url('assets/items_w5.png');background-size:400% 100%;background-position:${(w5Idx / 3 * 100).toFixed(2)}% 0%;background-repeat:no-repeat;"></div>`;
+    }
+    return `<img src="${getItemIconUrl(def.id)}" alt="${def.name}">`;
+  }
+
   function getItemIconUrl(itemId) {
     if (itemIconUrlCache[itemId]) return itemIconUrlCache[itemId];
     const c = getItemIconCanvas(itemId);
     if (!c) return '';
-    const url = c.toDataURL('image/png');
-    itemIconUrlCache[itemId] = url;
-    return url;
+    try {
+      const url = c.toDataURL('image/png');
+      itemIconUrlCache[itemId] = url;
+      return url;
+    } catch (_) {
+      // Fallback if local file:// canvas becomes tainted: return empty and use canvas directly where possible
+      return '';
+    }
   }
 
   function initWeaponSprites() {
+    initExternalAssets();
     ALL_ITEMS_LIST.forEach((it) => {
       getItemIconUrl(it.id);
       if (it.slot === 'weapon') {
@@ -4469,23 +4607,38 @@
   // =========================================================================
   // --- ASSASSIN & WARRIOR COMBAT LOGIC
   // =========================================================================
-  // --- Custom Weapon VFX Sprite-Sheet Registry (All default hardcoded weapon VFX removed; plug custom PNG/WebP horizontal sprite sheets here!) ---
-  const CUSTOM_WEAPON_VFX = {
-    warrior_basic:   null, // { img, frames: 6, fw: 256, fh: 256, anchorX: 0.5, anchorY: 0.5, dur: 0.24, scale: 1 }
-    warrior_spin:    null,
-    warrior_charge:  null,
-    warrior_block:   null,
-    assassin_combo1: null,
-    assassin_combo2: null,
-    assassin_combo3: null,
-    assassin_iaido:  null, // { img, frames: 6, fw: 512, fh: 256, anchorX: 0.125, anchorY: 0.5, dur: 0.34, scale: 1 }
-    assassin_charge: null
-  };
-  function spawnCustomWeaponVfx(slotKey, x, y, angle, scale = 1, dur = null, flipY = false) {
-    const spec = CUSTOM_WEAPON_VFX[slotKey];
-    if (!spec || !spec.img || !spec.img.complete) return;
-    const life = dur || spec.dur || 0.26;
-    vfx.push({ type: 'customSheet', slotKey, x, y, angle, scale: scale * (spec.scale || 1), flipY: !!flipY, life, maxLife: life });
+  // --- Bespoke Per-Weapon VFX Resolver & Spawner (24 x 1★~4★ Single-Frame Dynamic VFX + 4 x 5★ 6-Frame Animated Sprite Sheets!) ---
+  function getWeaponVfxResource(weaponId, action) {
+    // action: 'basic' | 'spin' | 'charge' | 'block' | 'combo1' | 'combo2' | 'combo3' | 'iaido'
+    // 1. Check 5★ 6-Frame Animated Sprite Sheet first!
+    const sheetKey = `vfx_${weaponId}_${action}`;
+    const sheetImg = ASSET_IMGS[sheetKey];
+    if (sheetImg && sheetImg._ok) {
+      const isIaido = action === 'iaido';
+      return { animated: true, img: sheetImg, frames: 6, fw: isIaido ? 384 : 256, fh: 256, isIaido };
+    }
+    // 2. Check 1★~4★ Greatsword Atlas (6x2, 256x256 per cell)
+    const gsIdx = GS_1_4_IDS.indexOf(weaponId);
+    if (gsIdx >= 0) {
+      const mapA = { basic: 'vfx_gs_basic', spin: 'vfx_gs_spin', charge: 'vfx_gs_charge', block: 'vfx_gs_block' };
+      const img = ASSET_IMGS[mapA[action] || 'vfx_gs_basic'];
+      if (img && img._ok) return { animated: false, img, sx: (gsIdx % 6) * 256, sy: Math.floor(gsIdx / 6) * 256, sw: 256, sh: 256, action };
+    }
+    // 3. Check 1★~4★ Katana Atlas (6x2, 256x256 per cell)
+    const ktIdx = KT_1_4_IDS.indexOf(weaponId);
+    if (ktIdx >= 0) {
+      const mapA = { combo1: 'vfx_kt_basic', combo2: 'vfx_kt_basic', combo3: 'vfx_kt_cross', iaido: 'vfx_kt_iaido', charge: 'vfx_kt_charge' };
+      const img = ASSET_IMGS[mapA[action] || 'vfx_kt_basic'];
+      if (img && img._ok) return { animated: false, img, sx: (ktIdx % 6) * 256, sy: Math.floor(ktIdx / 6) * 256, sw: 256, sh: 256, action, isIaido: action === 'iaido' };
+    }
+    return null;
+  }
+
+  function spawnWeaponActionVfx(action, x, y, angle, size = 180, dur = 0.26, flipY = false, extra = null) {
+    const wId = player ? (player.equippedWeaponId || DEFAULT_WEAPON_ID[player.classId]) : 'gs_1_xuantie';
+    const v = { type: 'weaponArtVfx', weaponId: wId, action, x, y, angle, size, flipY: !!flipY, life: dur, maxLife: dur, ...(extra || {}) };
+    vfx.push(v);
+    if (isCoopLive()) coopSend({ type: 'p_vfx', fromId: coop.myId, kind: 'weaponArtVfx', weaponId: wId, action, x: Math.round(x), y: Math.round(y), angle: +(angle || 0).toFixed(2), size: Math.round(size), flipY: !!flipY, life: dur, len: extra && extra.len ? Math.round(extra.len) : 0 });
   }
 
   function spawnSakuraMine(x, y, dmg, armTimer = 0.18) { sakuraMines.push({ x, y, r: 16, blastR: 56, dmg, life: 14, armTimer, pulse: Math.random() * Math.PI * 2 }); }
@@ -4536,8 +4689,10 @@
       addFloatText(player.x, player.y - 32, '影步残身!', '#a855f7', 16);
     }
 
-    const comboSlots = ['assassin_combo1', 'assassin_combo2', 'assassin_combo3'];
-    spawnCustomWeaponVfx(comboSlots[player.comboStep], player.x, player.y, angle, radius / 110, player.comboStep === 2 ? 0.28 : 0.24, player.swingDir < 0);
+    const comboActs = ['combo1', 'combo2', 'combo3'];
+    const cAct = comboActs[player.comboStep];
+    const vSize = Math.max(150, radius * 2.15);
+    spawnWeaponActionVfx(cAct, player.x, player.y, angle, vSize, player.comboStep === 2 ? 0.30 : 0.25, player.comboStep === 1);
 
     // Lv.10 Shadow Double-Hit Breakthrough: fire piercing sakura blade wave on bonus chain hits!
     if (extraChain > 0 && (player.skills.aDouble || 0) >= 10) {
@@ -4603,7 +4758,7 @@
     SFX.katanaDraw(); addShake(4); player.weaponSwingAnim = 0.28; player.swingDir *= -1;
     const wDef = getEquippedWeapon(player);
     const radius = (40 + Math.min(5, player.skills.aReach || 0) * 8) * PX_PER_UNIT * (player.reachMult || 1);
-    spawnCustomWeaponVfx('assassin_combo1', player.x, player.y, angle, radius / 110, 0.26, player.swingDir < 0);
+    spawnWeaponActionVfx('combo1', player.x, player.y, angle, Math.max(150, radius * 2.1), 0.26, player.swingDir < 0);
     for (let j = enemies.length - 1; j >= 0; j--) {
       const e = enemies[j], dx = e.x - player.x, dy = e.y - player.y;
       if (Math.hypot(dx, dy) <= radius + e.r && Math.abs(normalizeAngle(Math.atan2(dy, dx) - angle)) <= 1.15) {
@@ -4625,7 +4780,7 @@
 
     player.x = nx; player.y = ny; player.invuln = Math.max(player.invuln, 0.55); player.weaponSwingAnim = 0.34;
     addShake(Math.min(14, 7 + extraSec * 1.8));
-    spawnCustomWeaponVfx('assassin_iaido', ox, oy, angle, Math.max(0.75, actualDist / 360), 0.34, false);
+    spawnWeaponActionVfx('iaido', (ox + nx) * 0.5, (oy + ny) * 0.5, angle, Math.max(175, actualDist * 0.58), 0.38, false, { len: Math.max(210, actualDist + 90) });
     addFloatText(nx, ny - 28, opts.isAutoChain ? `绝影连闪 ×${chain}` : (opts.isFreeFlash ? '连环瞬闪!' : `一闪 · ${chargeSec.toFixed(1)}s`), '#b45309', 19);
 
     const segDx = nx - ox, segDy = ny - oy, segLen2 = segDx * segDx + segDy * segDy || 1;
@@ -4740,7 +4895,7 @@
     const radius = getWarriorBasicRadius() + (empowered ? 2 * PX_PER_UNIT : 0);
     const wDef = getEquippedWeapon(player), vTier = getWeaponVisualTier(), arc = 2.05 + Math.min(3, vTier) * 0.08;
     const col = fromShield ? '#6d28d9' : (isBonusHit ? (wDef.vfx2 || '#b45309') : (wDef.vfx || '#1c1917'));
-    spawnCustomWeaponVfx('warrior_basic', player.x, player.y, angle, radius / 95, 0.24, player.swingDir < 0);
+    spawnWeaponActionVfx('basic', player.x, player.y, angle, Math.max(165, radius * 2.25), 0.26, player.swingDir < 0);
 
     // Shield Break buff (崩山碎盾) consumption
     const sbLv = Math.min(MAX_SKILL_LV, player.skills.wShieldBreak || 0);
@@ -4789,7 +4944,7 @@
     player.warriorSpinStartAngle = angle; player.warriorSpinDmgMult = dmgBonusMult;
     player.fireCd = Math.max(player.fireCd, spinDur - 0.02);
     SFX.heavySwing(); SFX.slash(); addShake(6);
-    spawnCustomWeaponVfx('warrior_spin', player.x, player.y, angle, getWarriorSpinRadius() / 110, spinDur, false);
+    spawnWeaponActionVfx('spin', player.x, player.y, angle, Math.max(200, getWarriorSpinRadius() * 2.35), spinDur, false);
     addFloatText(player.x, player.y - 28, label, '#b45309', 18);
     if (player.skills.wWave > 0) {
       const wLv = Math.min(MAX_SKILL_LV, player.skills.wWave);
@@ -6986,26 +7141,42 @@
       ctx.moveTo(player.r + 18, 0); ctx.lineTo(player.r + 8.5, -5.5); ctx.lineTo(player.r + 11, 0); ctx.lineTo(player.r + 8.5, 5.5); ctx.closePath();
       ctx.fill(); ctx.restore();
 
-      // 2. Warrior Charge-Up: Default weapon aura removed (plays custom sheet if loaded!)
-      if (player.classId === 'warrior' && player.isWarriorCharging && CUSTOM_WEAPON_VFX.warrior_charge) {
-        const sp = CUSTOM_WEAPON_VFX.warrior_charge;
-        if (sp.img && sp.img.complete) {
-          const fi = Math.floor(elapsedTime * (sp.fps || 14)) % sp.frames;
-          ctx.save(); ctx.translate(player.x, player.y); ctx.rotate(player.aimAngle);
-          ctx.drawImage(sp.img, fi * sp.fw, 0, sp.fw, sp.fh, -sp.fw * (sp.anchorX || 0.5) * (sp.scale || 1), -sp.fh * (sp.anchorY || 0.5) * (sp.scale || 1), sp.fw * (sp.scale || 1), sp.fh * (sp.scale || 1));
+      // 2. Warrior Charge-Up — Bespoke Per-Weapon Charge Aura (1★~4★ Rotating Ring / 5★ 6-Frame Animated Aura!)
+      if (player.classId === 'warrior' && player.isWarriorCharging) {
+        const wId = player.equippedWeaponId || 'gs_1_xuantie';
+        const res = getWeaponVfxResource(wId, 'charge');
+        const pct = Math.min(1, player.warriorChargeTime / 1.0), ready = pct >= 1;
+        if (res) {
+          const sz = (ready ? 132 : 96 + pct * 30) * (1 + Math.sin(elapsedTime * 10) * 0.04);
+          ctx.save(); ctx.translate(player.x, player.y);
+          ctx.globalAlpha = 0.78 + pct * 0.22;
+          if (res.animated) {
+            const fi = Math.floor(elapsedTime * (ready ? 14 : 10)) % res.frames;
+            ctx.drawImage(res.img, fi * res.fw, 0, res.fw, res.fh, -sz * 0.5, -sz * 0.5, sz, sz);
+          } else {
+            ctx.rotate(elapsedTime * (ready ? 3.8 : 2.1));
+            ctx.drawImage(res.img, res.sx, res.sy, res.sw, res.sh, -sz * 0.5, -sz * 0.5, sz, sz);
+          }
           ctx.restore();
         }
       }
 
-      // 3. Warrior Shield Blocking — Minimal Clean Functional Arc (or custom sheet if loaded!)
+      // 3. Warrior Shield Blocking — Bespoke Per-Weapon Shield Barrier (1★~4★ Custom Shield / 5★ 6-Frame Animated Barrier!)
       if (player.classId === 'warrior' && player.isBlocking) {
+        const wId = player.equippedWeaponId || 'gs_1_xuantie';
+        const res = getWeaponVfxResource(wId, 'block');
         const isParry = player.blockTime <= getWarriorParryWin();
         const halfArc = getWarriorDefHalfArc(), shieldR = player.r + 14;
         ctx.save(); ctx.translate(player.x, player.y); ctx.rotate(player.aimAngle);
-        if (CUSTOM_WEAPON_VFX.warrior_block && CUSTOM_WEAPON_VFX.warrior_block.img && CUSTOM_WEAPON_VFX.warrior_block.img.complete) {
-          const sp = CUSTOM_WEAPON_VFX.warrior_block;
-          const fi = Math.floor(elapsedTime * (sp.fps || 14)) % sp.frames;
-          ctx.drawImage(sp.img, fi * sp.fw, 0, sp.fw, sp.fh, -sp.fw * (sp.anchorX || 0.5) * (sp.scale || 1), -sp.fh * (sp.anchorY || 0.5) * (sp.scale || 1), sp.fw * (sp.scale || 1), sp.fh * (sp.scale || 1));
+        if (res) {
+          const sz = isParry ? 116 : 102;
+          ctx.globalAlpha = isParry ? 1.0 : 0.88;
+          if (res.animated) {
+            const fi = Math.floor(elapsedTime * 12) % res.frames;
+            ctx.drawImage(res.img, fi * res.fw, 0, res.fw, res.fh, -sz * 0.36, -sz * 0.5, sz, sz);
+          } else {
+            ctx.drawImage(res.img, res.sx, res.sy, res.sw, res.sh, -sz * 0.25, -sz * 0.5, sz, sz);
+          }
         } else {
           ctx.strokeStyle = isParry ? 'rgba(253, 224, 71, 0.72)' : 'rgba(56, 189, 248, 0.62)';
           ctx.lineWidth = 3;
@@ -7014,13 +7185,22 @@
         ctx.restore();
       }
 
-      // 4. Assassin Sheath Charge: Default weapon lightning removed (plays custom sheet if loaded!)
+      // 4. Assassin Sheath Charge — Bespoke Per-Weapon Sheath Aura (1★~4★ Rotating Ring / 5★ 6-Frame Animated Aura!)
       if (player.classId === 'assassin' && player.isSheathed) {
-        if (CUSTOM_WEAPON_VFX.assassin_charge && CUSTOM_WEAPON_VFX.assassin_charge.img && CUSTOM_WEAPON_VFX.assassin_charge.img.complete) {
-          const sp = CUSTOM_WEAPON_VFX.assassin_charge;
-          const fi = Math.floor(elapsedTime * (sp.fps || 14)) % sp.frames;
+        const wId = player.equippedWeaponId || 'kt_1_yeying';
+        const res = getWeaponVfxResource(wId, 'charge');
+        const aReady = player.sheathTime >= 2.0, pct = Math.min(1, player.sheathTime / 2.0);
+        if (res) {
+          const sz = (aReady ? 136 : 92 + pct * 36) * (1 + Math.sin(elapsedTime * 11) * 0.04);
           ctx.save(); ctx.translate(player.x, player.y);
-          ctx.drawImage(sp.img, fi * sp.fw, 0, sp.fw, sp.fh, -sp.fw * (sp.anchorX || 0.5) * (sp.scale || 1), -sp.fh * (sp.anchorY || 0.5) * (sp.scale || 1), sp.fw * (sp.scale || 1), sp.fh * (sp.scale || 1));
+          ctx.globalAlpha = 0.76 + pct * 0.24;
+          if (res.animated) {
+            const fi = Math.floor(elapsedTime * (aReady ? 15 : 10)) % res.frames;
+            ctx.drawImage(res.img, fi * res.fw, 0, res.fw, res.fh, -sz * 0.5, -sz * 0.5, sz, sz);
+          } else {
+            ctx.rotate(elapsedTime * (aReady ? 4.4 : 2.3));
+            ctx.drawImage(res.img, res.sx, res.sy, res.sw, res.sh, -sz * 0.5, -sz * 0.5, sz, sz);
+          }
           ctx.restore();
         }
         if (player.skills.fSlow > 0) {
@@ -7241,14 +7421,51 @@
       const alpha = Math.max(0, Math.min(1, v.life / v.maxLife));
       const prog = 1 - alpha;
       ctx.save();
-      if (v.type === 'customSheet') {
-        const sp = CUSTOM_WEAPON_VFX[v.slotKey];
-        if (sp && sp.img && sp.img.complete) {
-          const fi = Math.min(sp.frames - 1, Math.floor(prog * sp.frames));
-          const dw = sp.fw * (v.scale || 1), dh = sp.fh * (v.scale || 1);
-          ctx.translate(v.x, v.y); ctx.rotate(v.angle || 0);
+      if (v.type === 'weaponArtVfx') {
+        const res = getWeaponVfxResource(v.weaponId, v.action);
+        if (res) {
+          ctx.translate(v.x, v.y);
+          ctx.rotate(v.angle || 0);
           if (v.flipY) ctx.scale(1, -1);
-          ctx.drawImage(sp.img, fi * sp.fw, 0, sp.fw, sp.fh, -dw * (sp.anchorX || 0.5), -dh * (sp.anchorY || 0.5), dw, dh);
+          if (res.animated) {
+            // 5★ 6-Frame Original Sprite Sheet Playback!
+            const fi = Math.min(res.frames - 1, Math.floor(prog * res.frames));
+            if (res.isIaido) {
+              const dw = Math.max(240, v.len || 320), dh = dw * (res.fh / res.fw) * 0.92;
+              ctx.globalAlpha = Math.min(1, alpha * 1.45);
+              ctx.drawImage(res.img, fi * res.fw, 0, res.fw, res.fh, -dw * 0.5, -dh * 0.5, dw, dh);
+            } else {
+              const sz = (v.size || 200) * (v.action === 'spin' ? 1.15 : 1.05);
+              ctx.globalAlpha = Math.min(1, alpha * 1.5);
+              const shiftX = (v.action === 'combo3') ? sz * 0.24 : sz * 0.14;
+              ctx.drawImage(res.img, fi * res.fw, 0, res.fw, res.fh, -sz * 0.5 + shiftX, -sz * 0.5, sz, sz);
+            }
+          } else {
+            // 1★~4★ Per-Weapon Single-Frame Art with Dynamic Sweep / Pop / Pierce Animation!
+            const fade = alpha < 0.35 ? (alpha / 0.35) : 1.0;
+            ctx.globalAlpha = Math.min(1, fade);
+            if (v.action === 'iaido') {
+              const dw = Math.max(220, v.len || 280);
+              const dh = Math.min(170, dw * 0.48) * (0.78 + 0.28 * Math.sin(Math.min(1, prog * 2.2) * Math.PI * 0.5));
+              const stretch = Math.min(1, prog * 4.5);
+              ctx.drawImage(res.img, res.sx, res.sy, res.sw, res.sh, -dw * 0.5, -dh * 0.5, dw * stretch, dh);
+            } else if (v.action === 'combo3') {
+              const pop = prog < 0.25 ? (0.45 + (prog / 0.25) * 0.72) : (1.17 + (prog - 0.25) * 0.12);
+              const sz = (v.size || 180) * 0.95 * pop;
+              ctx.drawImage(res.img, res.sx, res.sy, res.sw, res.sh, sz * 0.22 - sz * 0.5, -sz * 0.5, sz, sz);
+            } else if (v.action === 'spin') {
+              const sw = -0.55 + prog * 1.15;
+              const sz = (v.size || 220) * (0.85 + 0.25 * Math.sin(prog * Math.PI));
+              ctx.rotate(sw);
+              ctx.drawImage(res.img, res.sx, res.sy, res.sw, res.sh, -sz * 0.36, -sz * 0.5, sz, sz);
+            } else {
+              // Basic sword / katana slash sweep
+              const sw = -0.38 + prog * 0.76;
+              const sz = (v.size || 175) * (0.78 + 0.30 * Math.min(1, prog * 2.8));
+              ctx.rotate(sw);
+              ctx.drawImage(res.img, res.sx, res.sy, res.sw, res.sh, -sz * 0.34, -sz * 0.5, sz, sz);
+            }
+          }
         }
       } else if (v.type === 'ring') {
         // Sculpted Ink-Splash & Golden Lotus Shockwave Band (NO thin plain line!)
@@ -8432,7 +8649,7 @@
 
     return `
       <div class="equip-slot-card${wSelCls}" id="${isForge ? 'forgePickWeapon' : 'equipCardWeapon'}" style="border-color:${wSm.border}">
-        <div class="equip-slot-icon" style="border-color:${wSm.border}"><img src="${getItemIconUrl(wDef.id)}" alt="${wDef.name}"></div>
+        <div class="equip-slot-icon" style="border-color:${wSm.border}">${getItemIconHtml(wDef.id)}</div>
         <div style="min-width:0;flex:1;">
           <div class="equip-slot-type">
             <span>武器</span>
@@ -8449,7 +8666,7 @@
       </div>
       <div class="equip-slot-card${aDef ? '' : ' empty'}${aSelCls}" id="${isForge ? 'forgePickArmor' : 'equipCardArmor'}" style="${aDef ? `border-color:${aSm.border}` : ''}">
         <div class="equip-slot-icon" style="${aDef ? `border-color:${aSm.border}` : ''}">
-          ${aDef ? `<img src="${getItemIconUrl(aDef.id)}" alt="${aDef.name}">` : `<span style="font-size:22px;color:#78716c;">甲</span>`}
+          ${aDef ? getItemIconHtml(aDef.id) : `<span style="font-size:22px;color:#78716c;">甲</span>`}
         </div>
         <div style="min-width:0;flex:1;">
           <div class="equip-slot-type">
@@ -8535,7 +8752,7 @@
       forgeTargetPanel.style.borderColor = sm.border;
       forgeTargetPanel.innerHTML = `
         <div class="equip-detail-left">
-          <div class="equip-slot-icon" style="border-color:${sm.border}"><img src="${getItemIconUrl(def.id)}" alt="${def.name}"></div>
+          <div class="equip-slot-icon" style="border-color:${sm.border}">${getItemIconHtml(def.id)}</div>
           <div style="min-width:0;flex:1;">
             <div class="equip-slot-type">
               <span class="star-tag" style="background:${sm.bg};color:${sm.color}">${sm.label}</span>
@@ -8573,7 +8790,7 @@
           <span class="equip-cell-star" style="color:${sm.color}">${sm.label}</span>
           ${entry.locked ? `<span class="equip-cell-lock">🔒</span>` : ''}
           ${(entry.enhance || 0) > 0 ? `<span class="equip-enh-badge">+${entry.enhance}</span>` : ''}
-          <img src="${getItemIconUrl(def.id)}" alt="${def.name}">
+          <div style="width:42px;height:42px;">${getItemIconHtml(def.id)}</div>
           <span class="equip-cell-name" style="color:${sm.color}">${def.name}</span>`;
         cell.addEventListener('click', () => { forgeSelectedTarget = { kind: 'stash', uid: entry.uid }; SFX.sheathClick(); renderForgeModal(); });
         forgeStashGrid.appendChild(cell);
@@ -8747,7 +8964,7 @@
       equipDetailBox.style.borderColor = sm.border;
       equipDetailBox.innerHTML = `
         <div class="equip-detail-left">
-          <div class="equip-slot-icon" style="border-color:${sm.border}"><img src="${getItemIconUrl(def.id)}" alt="${def.name}"></div>
+          <div class="equip-slot-icon" style="border-color:${sm.border}">${getItemIconHtml(def.id)}</div>
           <div style="min-width:0;flex:1;">
             <div class="equip-slot-type">
               <span class="star-tag" style="background:${sm.bg};color:${sm.color}">${sm.label}</span>
@@ -8790,7 +9007,7 @@
           <span class="equip-cell-star" style="color:${sm.color}">${sm.label}</span>
           ${entry.locked ? `<span class="equip-cell-lock">🔒</span>` : ''}
           ${(entry.enhance || 0) > 0 ? `<span class="equip-enh-badge">+${entry.enhance}</span>` : ''}
-          <img src="${getItemIconUrl(def.id)}" alt="${def.name}">
+          <div style="width:42px;height:42px;">${getItemIconHtml(def.id)}</div>
           <span class="equip-cell-name" style="color:${sm.color}">${def.name}</span>`;
         cell.addEventListener('click', () => {
           selectedStashUid = (selectedStashUid === entry.uid) ? null : entry.uid;
@@ -9452,7 +9669,11 @@
       }
     } else if (msg.type === 'p_vfx' && dungeon) {
       if (msg.fromId !== coop.myId) {
-        vfx.push({ type: msg.kind || 'slash', variant: msg.variant || 0, swingDir: msg.swingDir || 1, x: msg.x, y: msg.y, angle: msg.angle || 0, radius: msg.radius || 60, arc: msg.arc || 1.8, len: msg.len || 100, color: msg.color || '#38bdf8', color2: msg.color2 || '#be185d', glyph: msg.glyph || '', life: msg.life || 0.24, maxLife: msg.life || 0.24 });
+        if (msg.kind === 'weaponArtVfx') {
+          vfx.push({ type: 'weaponArtVfx', weaponId: msg.weaponId || 'gs_1_xuantie', action: msg.action || 'basic', x: msg.x, y: msg.y, angle: msg.angle || 0, size: msg.size || 180, flipY: !!msg.flipY, len: msg.len || 0, life: msg.life || 0.26, maxLife: msg.life || 0.26 });
+        } else {
+          vfx.push({ type: msg.kind || 'slash', variant: msg.variant || 0, swingDir: msg.swingDir || 1, x: msg.x, y: msg.y, angle: msg.angle || 0, radius: msg.radius || 60, arc: msg.arc || 1.8, len: msg.len || 100, color: msg.color || '#38bdf8', color2: msg.color2 || '#be185d', glyph: msg.glyph || '', life: msg.life || 0.24, maxLife: msg.life || 0.24 });
+        }
       }
       if (coop.role === 'host' && senderPeerId) coopSend(msg, senderPeerId);
     } else if (msg.type === 'world_sync') {
