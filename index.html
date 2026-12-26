@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.1.5</title>
+<title>墨锋斩潮 v0.1.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -488,6 +488,22 @@
     border-color: rgba(153, 27, 27, 0.48);
     color: #7f1d1d;
     background: linear-gradient(180deg, rgba(254, 243, 199, 0.92), rgba(246, 232, 206, 0.90));
+  }
+  .map-top-btn.coop {
+    border-color: rgba(30, 58, 95, 0.48);
+    color: #1e3a5f;
+    background: linear-gradient(180deg, rgba(235, 244, 252, 0.92), rgba(220, 232, 244, 0.90));
+  }
+  .coop-save-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 11px; margin-bottom: 7px; border-radius: 8px;
+    background: rgba(245, 196, 81, 0.08); border: 1px solid rgba(217, 174, 108, 0.38);
+  }
+  .coop-save-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .coop-save-glyph {
+    width: 34px; height: 34px; border-radius: 7px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 19px;
+    background: rgba(0, 0, 0, 0.48); border: 1px solid rgba(217, 174, 108, 0.4);
   }
 
   .weapon-line { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #fef3c7; }
@@ -1364,15 +1380,15 @@
   </div>
 
   <div class="menu-footer">
-    <div class="version-pill" id="versionPill">v0.1.5</div>
+    <div class="version-pill" id="versionPill">v0.1.6</div>
   </div>
 </div>
 
 <!-- 6-Slot Save Select Overlay -->
 <div class="overlay hidden" id="saveOverlay">
   <div class="modal-card" style="max-width:680px;">
-    <h2 class="modal-title">选 择 存 档</h2>
-    <p class="modal-sub" style="margin-bottom:6px;">六个江湖行囊，点击空档新建角色，点击已有存档进入五岳选关</p>
+    <h2 class="modal-title" id="saveOverlayTitle">选 择 存 档</h2>
+    <p class="modal-sub" id="saveOverlaySub" style="margin-bottom:6px;">六个江湖行囊，点击空档新建角色，点击已有存档进入五岳选关</p>
     <div class="save-grid" id="saveGrid"></div>
     <button class="secondary-btn" id="btnBackFromSaves" style="max-width:220px;margin:0 auto;">返 回 主 菜 单</button>
   </div>
@@ -1416,6 +1432,7 @@
         </div>
         <button class="map-top-btn" id="btnMapEquip">背包</button>
         <button class="map-top-btn forge" id="btnMapForge">装备升级</button>
+        <button class="map-top-btn coop" id="btnMapCoop">联机</button>
         <button class="icon-btn" id="btnMapSettings">设置</button>
       </div>
     </div>
@@ -1490,7 +1507,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.1.5</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.1.6</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -1631,16 +1648,19 @@
 
 <!-- Co-op Multiplayer Lobby Overlay -->
 <div class="overlay hidden" id="coopOverlay">
-  <div class="modal-card" style="max-width:500px;">
+  <div class="modal-card" style="max-width:520px;">
     <h2 class="modal-title" style="font-size:22px;">双 人 联 机 · 地 牢</h2>
-    <p class="modal-sub" style="margin-bottom:8px;">同场最大出怪翻倍（10只）· 携手共闯青岚山</p>
+    <p class="modal-sub" style="margin-bottom:8px;">携带所选存档出战 · 同场出怪翻倍（10只）· 经验与装备实时保存</p>
     <div class="coop-box">
-      <div class="setting-row" style="margin-bottom:6px;">
-        <div class="setting-label">我的职业</div>
-        <div class="seg-group" id="coopClassGroup">
-          <button class="seg-btn active" data-coopclass="warrior">战士「战」</button>
-          <button class="seg-btn" data-coopclass="assassin">刺客「刺」</button>
+      <div class="coop-save-card" id="coopSaveCard">
+        <div class="coop-save-left">
+          <div class="coop-save-glyph" id="coopSaveGlyph" style="color:#f59e0b;">战</div>
+          <div style="min-width:0;">
+            <div style="font-size:15.5px;color:#fef3c7;" id="coopSaveTitle">档位 1 · 重剑战士 · Lv.1</div>
+            <div style="font-size:12.5px;color:rgba(231,222,203,0.78);" id="coopSaveMeta">1★ 玄铁重剑 · 铜币 0</div>
+          </div>
         </div>
+        <button class="seg-btn active" id="btnCoopChangeSave" style="padding:4px 11px;flex-shrink:0;">换 档</button>
       </div>
       <div class="setting-row">
         <div class="setting-label">房间难度（房主）</div>
@@ -1666,7 +1686,7 @@
       </div>
     </div>
     <div class="coop-status" id="coopStatusText">支持局域网/公网浏览器直连</div>
-    <button class="secondary-btn" id="btnCoopBack" style="margin-top:8px;">返 回 主 菜 单</button>
+    <button class="secondary-btn" id="btnCoopBack" style="margin-top:8px;">返 回</button>
   </div>
 </div>
 
@@ -1674,7 +1694,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.1.5';
+  const GAME_VERSION = '0.1.6';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -1731,6 +1751,8 @@
 
   const startOverlay = document.getElementById('startOverlay');
   const saveOverlay = document.getElementById('saveOverlay');
+  const saveOverlayTitle = document.getElementById('saveOverlayTitle');
+  const saveOverlaySub = document.getElementById('saveOverlaySub');
   const saveGrid = document.getElementById('saveGrid');
   const classOverlay = document.getElementById('classOverlay');
   const classGrid = document.getElementById('classGrid');
@@ -2384,6 +2406,7 @@
   let speedIndex = 0, gameSpeed = 1;
   let viewW = window.innerWidth, viewH = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
   let state = 'start', settingsReturnState = 'start', cheatReturnState = 'start', equipReturnState = 'playing';
+  let saveSelectPurpose = 'solo', coopReturnState = 'start';
   let selectedStashUid = null, nextItemUid = 1;
   const batchSellStars = { 1: true, 2: false, 3: false, 4: false, 5: false };
   let animId = null, lastTime = 0, worldMapAnimT = 0;
@@ -6230,10 +6253,26 @@
           ev.stopPropagation();
           if (confirm(`确定删除档位 ${i + 1}（${cls.name}）吗？`)) { saveSlots[i] = null; saveStorage(SAVE_SLOTS_KEY, saveSlots); renderSaveSlots(); }
         });
-        div.addEventListener('click', () => { initAudio(); activeSlotIdx = i; loadSlotIntoWorldMap(slot); });
+        div.addEventListener('click', () => {
+          initAudio(); activeSlotIdx = i;
+          if (saveSelectPurpose === 'coop') openCoopLobbyForSlot(slot, coopReturnState);
+          else loadSlotIntoWorldMap(slot);
+        });
       }
       saveGrid.appendChild(div);
     }
+  }
+
+  function openSaveSelect(purpose = 'solo') {
+    saveSelectPurpose = purpose;
+    if (saveOverlayTitle) saveOverlayTitle.textContent = purpose === 'coop' ? '双 人 联 机 · 选 择 存 档' : '选 择 存 档';
+    if (saveOverlaySub) saveOverlaySub.textContent = purpose === 'coop'
+      ? '选择出战角色存档进入联机大厅（点击空档可新建角色，联机所得实时保存）'
+      : '六个江湖行囊，点击空档新建角色，点击已有存档进入五岳选关';
+    hideAllOverlays();
+    state = 'saves';
+    renderSaveSlots();
+    saveOverlay.classList.remove('hidden');
   }
 
   function buildClassSelectUI() {
@@ -6251,7 +6290,8 @@
           weaponTier: 0, skills: {}, clearedMountains: [], kills: 0, starterSkillPicked: false, updatedAt: Date.now()
         };
         saveSlots[activeSlotIdx] = newSlot; saveStorage(SAVE_SLOTS_KEY, saveSlots);
-        loadSlotIntoWorldMap(newSlot);
+        if (saveSelectPurpose === 'coop') openCoopLobbyForSlot(newSlot, coopReturnState);
+        else loadSlotIntoWorldMap(newSlot);
       });
       classGrid.appendChild(card);
     });
@@ -6265,7 +6305,7 @@
     if (mapCopperText) mapCopperText.textContent = String(player.copper || 0);
   }
 
-  function loadSlotIntoWorldMap(slot) {
+  function hydratePlayerFromSlot(slot) {
     runDifficulty = slot.difficulty || 'normal';
     player = createPlayer(slot.classId);
     player.level = Math.max(1, Math.min(MAX_PLAYER_LEVEL, slot.level || 1));
@@ -6284,7 +6324,10 @@
     player.skills = { ...(slot.skills || {}) };
     kills = slot.kills || 0;
     recalcPlayerStats(player, false);
+  }
 
+  function loadSlotIntoWorldMap(slot) {
+    hydratePlayerFromSlot(slot);
     hideAllOverlays(); state = 'map';
     refreshMapTopBar();
     const clearedCnt = (slot.clearedMountains || []).length;
@@ -6317,6 +6360,7 @@
 
   function leaveStageToMap() {
     persistActiveSlot();
+    teardownCoop();
     const mt = MOUNTAINS[currentMountainIdx];
     playJianghuTransition('归', '凯 旋 离 山', `已破 ${mt.name}，重返五岳山河图`, () => {
       dungeon = null; resetAllWeaponHolds();
@@ -6695,12 +6739,23 @@
     rotatePrompt.classList.add('dismissed');
   });
   document.getElementById('btnDismissRotate').addEventListener('click', () => rotatePrompt.classList.add('dismissed'));
-  document.getElementById('btnPlaySaves').addEventListener('click', () => { initAudio(); hideAllOverlays(); state = 'saves'; renderSaveSlots(); saveOverlay.classList.remove('hidden'); });
-  document.getElementById('btnBackFromSaves').addEventListener('click', () => { hideAllOverlays(); state = 'start'; startOverlay.classList.remove('hidden'); });
-  document.getElementById('btnBackFromClass').addEventListener('click', () => { hideAllOverlays(); state = 'saves'; renderSaveSlots(); saveOverlay.classList.remove('hidden'); });
-  document.getElementById('btnMapToSaves').addEventListener('click', () => { hideAllOverlays(); state = 'saves'; renderSaveSlots(); saveOverlay.classList.remove('hidden'); });
+  document.getElementById('btnPlaySaves').addEventListener('click', () => { initAudio(); openSaveSelect('solo'); });
+  document.getElementById('btnBackFromSaves').addEventListener('click', () => {
+    if (saveSelectPurpose === 'coop' && coopReturnState === 'map' && activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) {
+      loadSlotIntoWorldMap(saveSlots[activeSlotIdx]);
+    } else {
+      hideAllOverlays(); state = 'start'; startOverlay.classList.remove('hidden');
+    }
+  });
+  document.getElementById('btnBackFromClass').addEventListener('click', () => { openSaveSelect(saveSelectPurpose); });
+  document.getElementById('btnMapToSaves').addEventListener('click', () => { openSaveSelect('solo'); });
   document.getElementById('btnMapEquip').addEventListener('click', () => { if (state !== 'map') return; initAudio(); openEquipModal('map'); });
   document.getElementById('btnMapForge').addEventListener('click', () => { if (state !== 'map') return; initAudio(); openForgeModal(); });
+  document.getElementById('btnMapCoop').addEventListener('click', () => {
+    if (state !== 'map' || activeSlotIdx < 0 || !saveSlots[activeSlotIdx]) return;
+    initAudio(); persistActiveSlot();
+    openCoopLobbyForSlot(saveSlots[activeSlotIdx], 'map');
+  });
   document.getElementById('btnCloseForge').addEventListener('click', closeForgeModal);
   document.getElementById('btnMapSettings').addEventListener('click', () => { settingsReturnState = 'map'; settingsOverlay.classList.remove('hidden'); });
   document.getElementById('btnTutorial').addEventListener('click', () => { initAudio(); tutorialOverlay.classList.remove('hidden'); });
@@ -6745,13 +6800,13 @@
   document.getElementById('btnResume').addEventListener('click', closePauseModal);
   btnStealth.addEventListener('click', () => { initAudio(); toggleStealth(); });
   document.getElementById('btnExitToMap').addEventListener('click', () => {
-    pauseOverlay.classList.add('hidden'); persistActiveSlot(); dungeon = null;
+    pauseOverlay.classList.add('hidden'); persistActiveSlot(); teardownCoop(); dungeon = null;
     if (activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) loadSlotIntoWorldMap(saveSlots[activeSlotIdx]);
     else { hideAllOverlays(); state = 'start'; startOverlay.classList.remove('hidden'); syncClassControls(); }
   });
   document.getElementById('btnRetryStage').addEventListener('click', () => { gameOverOverlay.classList.add('hidden'); enterMountainStage(currentMountainIdx); });
   document.getElementById('btnGameOverMap').addEventListener('click', () => {
-    gameOverOverlay.classList.add('hidden'); dungeon = null;
+    gameOverOverlay.classList.add('hidden'); persistActiveSlot(); teardownCoop(); dungeon = null;
     if (activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) loadSlotIntoWorldMap(saveSlots[activeSlotIdx]);
     else { hideAllOverlays(); state = 'start'; startOverlay.classList.remove('hidden'); syncClassControls(); }
   });
@@ -6872,6 +6927,7 @@
       if (state === 'pause') { closePauseModal(); return; }
       if (state === 'equip') { closeEquipModal(); return; }
       if (state === 'forge') { closeForgeModal(); return; }
+      if (state === 'coop_lobby') { btnCoopBack.click(); return; }
       if (state === 'char_stats') { charStatsOverlay.classList.add('hidden'); state = 'playing'; lastTime = performance.now(); return; }
     }
     if (e.code === 'KeyI' && player) {
@@ -6894,22 +6950,101 @@
     if (e.code === 'KeyK' && player.classId === 'warrior') releaseWarriorDefPress();
   });
 
-  // --- Co-op P2P Lobby ---
-  const coopClassGroup = document.getElementById('coopClassGroup'), coopDiffGroup = document.getElementById('coopDiffGroup');
+  // --- Co-op P2P Lobby (Save-Slot First) ---
+  const coopDiffGroup = document.getElementById('coopDiffGroup');
+  const coopSaveGlyph = document.getElementById('coopSaveGlyph');
+  const coopSaveTitle = document.getElementById('coopSaveTitle');
+  const coopSaveMeta = document.getElementById('coopSaveMeta');
+  const btnCoopChangeSave = document.getElementById('btnCoopChangeSave');
+  const btnCoopBack = document.getElementById('btnCoopBack');
   const coopRoomCodeEl = document.getElementById('coopRoomCode'), btnCoopCreate = document.getElementById('btnCoopCreate');
   const btnCoopCopy = document.getElementById('btnCoopCopy'), btnCoopStart = document.getElementById('btnCoopStart');
   const coopJoinInput = document.getElementById('coopJoinInput'), btnCoopJoin = document.getElementById('btnCoopJoin'), coopStatusText = document.getElementById('coopStatusText');
 
-  function teardownCoop() { if (coop.conn) { try { coop.conn.close(); } catch (_) {} coop.conn = null; } if (coop.peer) { try { coop.peer.destroy(); } catch (_) {} coop.peer = null; } coop.active = false; coop.connected = false; coop.role = null; ally = null; }
-  document.getElementById('btnCoop').addEventListener('click', () => { initAudio(); hideAllOverlays(); state = 'coop_lobby'; coopOverlay.classList.remove('hidden'); });
-  document.getElementById('btnCoopBack').addEventListener('click', () => { teardownCoop(); hideAllOverlays(); state = 'start'; startOverlay.classList.remove('hidden'); });
-  coopClassGroup.querySelectorAll('.seg-btn').forEach(btn => btn.addEventListener('click', () => { coop.myClassId = btn.dataset.coopclass; coopClassGroup.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn)); }));
+  function teardownCoop() {
+    if (coop.conn) { try { coop.conn.close(); } catch (_) {} coop.conn = null; }
+    if (coop.peer) { try { coop.peer.destroy(); } catch (_) {} coop.peer = null; }
+    coop.active = false; coop.connected = false; coop.role = null; ally = null;
+  }
+
+  function resetCoopLobbyUI() {
+    coopRoomCodeEl.textContent = '----'; coopRoomCodeEl.classList.add('hidden');
+    btnCoopCopy.classList.add('hidden'); btnCoopStart.classList.add('hidden');
+    btnCoopStart.disabled = true; btnCoopStart.textContent = '等 待 队 友 加 入';
+    coopStatusText.textContent = '支持局域网/公网浏览器直连';
+  }
+
+  function renderCoopSaveSummary() {
+    if (!player) return;
+    const cls = CLASSES[player.classId] || CLASSES.warrior;
+    const wDef = getEquippedWeapon(player), aDef = getEquippedArmor(player);
+    coop.myClassId = cls.id;
+    coopSaveGlyph.textContent = cls.char;
+    coopSaveGlyph.style.color = cls.color;
+    coopSaveTitle.textContent = `档位 ${activeSlotIdx + 1} · ${cls.name} · Lv.${player.level || 1}`;
+    const armorTxt = aDef ? ` · ${STAR_META[aDef.star].label}${aDef.name}` : '';
+    coopSaveMeta.textContent = `${STAR_META[wDef.star].label}${wDef.name}${armorTxt} · 铜币 ${player.copper || 0}`;
+    coopDiffGroup.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.coopdiff === coop.diff));
+  }
+
+  function openCoopLobbyForSlot(slot, fromState = 'start') {
+    teardownCoop();
+    hydratePlayerFromSlot(slot);
+    coopReturnState = fromState;
+    coop.diff = slot.difficulty || 'normal';
+    resetCoopLobbyUI();
+    renderCoopSaveSummary();
+    btnCoopBack.textContent = fromState === 'map' ? '返 回 五 岳' : '返 回 主 菜 单';
+    hideAllOverlays();
+    if (fromState === 'map') mapOverlay.classList.remove('hidden');
+    state = 'coop_lobby';
+    coopOverlay.classList.remove('hidden');
+  }
+
+  function sendCoopHello() {
+    if (!coop.conn || !player) return;
+    try {
+      coop.conn.send({
+        type: 'hello',
+        classId: player.classId,
+        level: player.level || 1,
+        weaponId: player.equippedWeaponId
+      });
+    } catch (_) {}
+  }
+
+  document.getElementById('btnCoop').addEventListener('click', () => {
+    initAudio();
+    coopReturnState = 'start';
+    openSaveSelect('coop');
+  });
+  btnCoopChangeSave.addEventListener('click', () => {
+    initAudio(); teardownCoop();
+    openSaveSelect('coop');
+  });
+  btnCoopBack.addEventListener('click', () => {
+    teardownCoop();
+    if (coopReturnState === 'map' && activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) {
+      loadSlotIntoWorldMap(saveSlots[activeSlotIdx]);
+    } else {
+      hideAllOverlays(); state = 'start'; startOverlay.classList.remove('hidden');
+    }
+  });
   coopDiffGroup.querySelectorAll('.seg-btn').forEach(btn => btn.addEventListener('click', () => { coop.diff = btn.dataset.coopdiff; coopDiffGroup.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn)); }));
+
   function handleCoopDataMessage(msg) {
     if (!msg || !msg.type) return;
-    if (msg.type === 'start_dungeon') {
+    if (msg.type === 'hello') {
+      const pCls = CLASSES[msg.classId] || CLASSES.warrior;
+      const pW = getItemDef(msg.weaponId);
+      const pInfo = `${pCls.name} Lv.${msg.level || 1}${pW ? ` (${STAR_META[pW.star].label}${pW.name})` : ''}`;
+      coopStatusText.textContent = coop.role === 'host'
+        ? `队友已连接：${pInfo} · 房主可点击开始闯关`
+        : `已连接房主：${pInfo} · 等待房主发车`;
+    } else if (msg.type === 'start_dungeon') {
       runDifficulty = msg.diff || 'normal';
-      player = createPlayer(coop.myClassId);
+      if (!player && activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) hydratePlayerFromSlot(saveSlots[activeSlotIdx]);
+      if (!player) player = createPlayer(coop.myClassId);
       enterMountainStage(0);
     } else if (msg.type === 'drop_item' && dungeon && msg.itemId) {
       const def = getItemDef(msg.itemId);
@@ -6925,13 +7060,18 @@
     if (typeof Peer === 'undefined') { coopStatusText.textContent = 'PeerJS 离线，暂无法联机'; return; }
     teardownCoop(); const code = String(1000 + Math.floor(Math.random() * 9000));
     coop.role = 'host'; coop.roomCode = code; coopRoomCodeEl.textContent = code; coopRoomCodeEl.classList.remove('hidden');
-    btnCoopCopy.classList.remove('hidden'); btnCoopStart.classList.remove('hidden'); btnCoopStart.disabled = true;
+    btnCoopCopy.classList.remove('hidden'); btnCoopStart.classList.remove('hidden'); btnCoopStart.disabled = true; btnCoopStart.textContent = '等 待 队 友 加 入';
     coopStatusText.textContent = '正在创建 P2P 房间…';
     coop.peer = new Peer(COOP_PREFIX + code);
     coop.peer.on('open', () => { coopStatusText.textContent = `房间 ${code} 已开启，等待队友加入`; });
     coop.peer.on('connection', (conn) => {
       coop.conn = conn;
-      conn.on('open', () => { coop.connected = true; coop.active = true; btnCoopStart.disabled = false; btnCoopStart.textContent = '开 始 闯 关'; coopStatusText.textContent = '队友已连接！房主可点击开始闯关'; });
+      conn.on('open', () => {
+        coop.connected = true; coop.active = true;
+        btnCoopStart.disabled = false; btnCoopStart.textContent = '开 始 闯 关';
+        coopStatusText.textContent = '队友已连接！房主可点击开始闯关';
+        sendCoopHello();
+      });
       conn.on('data', handleCoopDataMessage);
     });
     coop.peer.on('error', () => { coopStatusText.textContent = '房间创建失败，请重试'; });
@@ -6944,15 +7084,26 @@
     coop.peer = new Peer();
     coop.peer.on('open', () => {
       const conn = coop.peer.connect(COOP_PREFIX + code); coop.conn = conn;
-      conn.on('open', () => { coop.connected = true; coop.active = true; coopStatusText.textContent = `已加入房间 ${code}，等待房主发车`; });
+      conn.on('open', () => {
+        coop.connected = true; coop.active = true;
+        coopStatusText.textContent = `已加入房间 ${code}，等待房主发车`;
+        sendCoopHello();
+      });
       conn.on('data', handleCoopDataMessage);
     });
   });
-  btnCoopStart.addEventListener('click', () => { if (!coop.connected) return; runDifficulty = coop.diff; player = createPlayer(coop.myClassId); if (coop.conn) coop.conn.send({ type: 'start_dungeon', diff: coop.diff }); enterMountainStage(0); });
+  btnCoopStart.addEventListener('click', () => {
+    if (!coop.connected) return;
+    runDifficulty = coop.diff;
+    if (!player && activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) hydratePlayerFromSlot(saveSlots[activeSlotIdx]);
+    if (!player) player = createPlayer(coop.myClassId);
+    if (coop.conn) coop.conn.send({ type: 'start_dungeon', diff: coop.diff });
+    enterMountainStage(0);
+  });
 
   function loop(now) {
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000)); lastTime = now;
-    if (state === 'map' || state === 'forge' || (state === 'equip' && equipReturnState === 'map')) renderWorldMap(dt);
+    if (state === 'map' || state === 'forge' || (state === 'equip' && equipReturnState === 'map') || (state === 'coop_lobby' && coopReturnState === 'map')) renderWorldMap(dt);
     else { update(dt); render(); }
     animId = requestAnimationFrame(loop);
   }
