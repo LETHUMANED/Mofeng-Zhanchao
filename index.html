@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.1.3</title>
+<title>墨锋斩潮 v0.1.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -189,9 +189,55 @@
   .menu-scenery-branch {
     position: absolute;
     top: 0; right: 0;
-    width: clamp(160px, 26vw, 320px);
+    width: clamp(180px, 28vw, 350px);
     height: auto;
-    opacity: 0.24;
+    opacity: 0.28;
+  }
+  .menu-scenery-bamboo-left {
+    position: absolute;
+    left: 0; bottom: 0;
+    width: clamp(140px, 20vw, 250px);
+    height: 76vh;
+    opacity: 0.25;
+  }
+  .menu-scenery-seal {
+    position: absolute;
+    top: max(20px, env(safe-area-inset-top) + 14px);
+    left: max(22px, env(safe-area-inset-left) + 18px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0.72;
+  }
+  .menu-scenery-seal-box {
+    width: 34px; height: 34px;
+    border: 2px solid #991b1b;
+    border-radius: 4px;
+    color: #991b1b;
+    background: rgba(153, 27, 27, 0.06);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .menu-scenery-verse {
+    writing-mode: vertical-rl;
+    font-size: 14px;
+    letter-spacing: 5px;
+    color: rgba(28, 25, 23, 0.45);
+  }
+  @keyframes petalFloat {
+    0% { transform: translate(0, -10px) rotate(0deg); opacity: 0; }
+    15% { opacity: 0.65; }
+    85% { opacity: 0.55; }
+    100% { transform: translate(-110px, 65vh) rotate(220deg); opacity: 0; }
+  }
+  .menu-petal {
+    position: absolute;
+    width: 10px; height: 6px;
+    border-radius: 80% 10% 80% 10%;
+    background: radial-gradient(circle at 30% 30%, #dc2626, #991b1b);
+    opacity: 0;
+    animation: petalFloat linear infinite;
   }
 
   .menu-stage {
@@ -348,10 +394,10 @@
     width: min(1040px, 100%);
     margin: 0 auto;
     padding: 8px 8px 2px;
-    border-top: 1px solid rgba(28, 25, 23, 0.16);
+    border-top: 1px solid rgba(28, 25, 23, 0.14);
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     color: rgba(41, 37, 36, 0.78);
     font-size: 14px;
   }
@@ -594,6 +640,33 @@
     border-radius: 999px; background: #991b1b; border: 1.5px solid #fde047;
     color: #fef3c7; font-size: 12px; display: flex; align-items: center; justify-content: center;
   }
+
+  /* Standalone Backpack Equipment Button (独立装备背包按钮) */
+  .equip-float-btn {
+    position: fixed;
+    left: max(16px, env(safe-area-inset-left, 16px));
+    top: 52%;
+    transform: translateY(-50%);
+    width: 60px;
+    height: 66px;
+    border-radius: 12px;
+    border: 1.8px solid rgba(217, 174, 108, 0.68);
+    background: linear-gradient(180deg, rgba(36, 28, 22, 0.90), rgba(18, 15, 12, 0.95));
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(254, 243, 199, 0.18);
+    color: #f4ead5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    z-index: 15;
+    transition: transform 0.12s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .equip-float-btn:hover { border-color: #fde047; box-shadow: 0 0 18px rgba(245, 196, 81, 0.36); }
+  .equip-float-btn:active { transform: translateY(-50%) scale(0.93); }
+  .equip-float-btn svg { width: 28px; height: 28px; display: block; }
+  .equip-float-btn span { font-size: 13px; letter-spacing: 2px; line-height: 1; color: #fde047; }
 
   /* Equipment Modal (兵甲行囊) */
   .equip-section-title {
@@ -972,7 +1045,6 @@
 
   <div class="hud-right-wrap">
     <div class="hud-right">
-      <button class="icon-btn" id="btnEquip">装备</button>
       <button class="icon-btn" id="btnStats">属性</button>
       <button class="icon-btn" id="btnSpeed">1x</button>
       <button class="icon-btn" id="btnMute">音效</button>
@@ -999,6 +1071,18 @@
   <button class="interact-btn hidden" id="btnInteract">交互 [E]</button>
   <button class="leave-stage-btn hidden" id="btnLeaveStage">离 开 关 卡</button>
 </div>
+
+<!-- Standalone Backpack Equipment Button -->
+<button class="equip-float-btn hidden" id="btnEquip" type="button" title="装备行囊 [I]">
+  <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M13 10V7.5C13 5.8 14.3 4.5 16 4.5H20C21.7 4.5 23 5.8 23 7.5V10" stroke="#d97706" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="7" y="10" width="22" height="21" rx="5" fill="#4a301e" stroke="#f5c451" stroke-width="2"/>
+    <path d="M7 17.5C7 17.5 12 20.5 18 20.5C24 20.5 29 17.5 29 17.5" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>
+    <rect x="15.5" y="17.5" width="5" height="6" rx="1.4" fill="#fde047" stroke="#24160e" stroke-width="1.2"/>
+    <path d="M11 25.5H25" stroke="rgba(254,243,199,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+  </svg>
+  <span>装备</span>
+</button>
 
 <!-- Blood Vial Button [R] -->
 <button class="potion-btn empty hidden" id="btnPotion" type="button">
@@ -1046,7 +1130,22 @@
 <div class="main-menu-screen" id="startOverlay">
   <div class="menu-scenery" aria-hidden="true">
     <div class="menu-scenery-sun"></div>
+    <div class="menu-scenery-seal">
+      <div class="menu-scenery-seal-box">墨</div>
+      <div class="menu-scenery-verse">一剑霜寒十九州</div>
+    </div>
     <div class="menu-scenery-mist-a"></div>
+    <svg class="menu-scenery-bamboo-left" viewBox="0 0 220 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M32,520 C36,410 44,300 62,180 C70,126 82,76 96,24" stroke="#1c1917" stroke-width="5" stroke-linecap="round"/>
+      <path d="M78,520 C80,430 88,336 108,220 C118,164 130,118 148,72" stroke="#1c1917" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M46,296 L74,290 M54,220 L80,214 M66,144 L92,138 M96,340 L122,334 M108,248 L134,242" stroke="#1c1917" stroke-width="2" stroke-linecap="round"/>
+      <path d="M62,180 C88,162 114,158 134,166 C112,174 88,178 62,180 Z" fill="#1c1917"/>
+      <path d="M74,132 C102,110 128,104 150,110 C124,122 98,128 74,132 Z" fill="#1c1917"/>
+      <path d="M54,226 C30,208 14,206 2,216 C22,222 38,226 54,226 Z" fill="#1c1917"/>
+      <path d="M110,234 C138,216 164,214 186,222 C160,232 136,236 110,234 Z" fill="#1c1917"/>
+      <path d="M126,160 C152,144 176,144 198,154 C172,160 148,162 126,160 Z" fill="#1c1917"/>
+      <path d="M90,348 C62,330 40,330 22,340 C46,346 68,350 90,348 Z" fill="#1c1917"/>
+    </svg>
     <svg class="menu-scenery-branch" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M360,18 C312,38 272,62 224,96 C192,118 164,132 128,142" stroke="#1c1917" stroke-width="4.5" stroke-linecap="round"/>
       <path d="M276,60 C252,44 226,38 198,42" stroke="#1c1917" stroke-width="2.6" stroke-linecap="round"/>
@@ -1056,12 +1155,31 @@
       <path d="M148,136 C126,128 108,134 94,146 C112,144 130,142 148,136 Z" fill="#1c1917"/>
       <path d="M168,128 C154,108 140,104 126,112 C142,118 156,124 168,128 Z" fill="#1c1917"/>
       <path d="M182,158 C164,166 154,178 148,192 C160,180 172,170 182,158 Z" fill="#1c1917"/>
+      <circle cx="242" cy="76" r="5" fill="#991b1b" opacity="0.82"/>
+      <circle cx="192" cy="48" r="4.2" fill="#b91c1c" opacity="0.78"/>
+      <circle cx="156" cy="130" r="4.8" fill="#991b1b" opacity="0.82"/>
+      <circle cx="182" cy="154" r="3.8" fill="#b91c1c" opacity="0.75"/>
+      <circle cx="296" cy="46" r="4.4" fill="#991b1b" opacity="0.78"/>
     </svg>
+    <div class="menu-petal" style="left:82%;top:8%;animation-duration:9s;animation-delay:0s;"></div>
+    <div class="menu-petal" style="left:68%;top:4%;animation-duration:11s;animation-delay:2.2s;"></div>
+    <div class="menu-petal" style="left:90%;top:14%;animation-duration:10s;animation-delay:4.5s;"></div>
+    <div class="menu-petal" style="left:54%;top:6%;animation-duration:12s;animation-delay:6.2s;"></div>
+    <div class="menu-petal" style="left:75%;top:12%;animation-duration:8.5s;animation-delay:3.1s;"></div>
     <svg class="menu-scenery-mountains" viewBox="0 0 1440 380" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M312,92 Q320,84 328,91 Q336,84 344,92" stroke="rgba(28,25,23,0.34)" stroke-width="2" fill="none" stroke-linecap="round"/>
       <path d="M356,108 Q362,102 368,107 Q374,102 380,108" stroke="rgba(28,25,23,0.28)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
       <path d="M282,112 Q287,107 292,111 Q297,107 302,112" stroke="rgba(28,25,23,0.22)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M1080,82 Q1088,74 1096,81 Q1104,74 1112,82" stroke="rgba(28,25,23,0.28)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
       <path d="M0,260 Q140,140 290,210 T610,168 T960,192 T1260,126 L1440,185 L1440,380 L0,380 Z" fill="rgba(42,37,32,0.11)"/>
+      <!-- Distant Cliffside Jianghu Pavilion Silhouette -->
+      <g fill="rgba(28,24,20,0.28)" transform="translate(1235,96)">
+        <path d="M2,22 Q25,8 48,22 L42,25 L8,25 Z"/>
+        <path d="M10,13 Q25,2 40,13 L36,16 L14,16 Z"/>
+        <rect x="14" y="25" width="3" height="12"/>
+        <rect x="33" y="25" width="3" height="12"/>
+        <rect x="11" y="36" width="28" height="4"/>
+      </g>
       <path d="M0,295 Q110,205 230,255 Q370,155 520,235 Q690,170 860,245 Q1040,150 1210,230 Q1330,180 1440,220 L1440,380 L0,380 Z" fill="rgba(28,24,20,0.19)"/>
       <path d="M0,335 Q160,245 340,315 Q540,260 760,330 Q990,250 1200,310 Q1330,275 1440,295 L1440,380 L0,380 Z" fill="rgba(20,17,14,0.32)"/>
     </svg>
@@ -1109,8 +1227,7 @@
   </div>
 
   <div class="menu-footer">
-    <div>山河地牢肉鸽 · 横屏水墨执剑</div>
-    <div class="version-pill" id="versionPill">v0.1.3</div>
+    <div class="version-pill" id="versionPill">v0.1.4</div>
   </div>
 </div>
 
@@ -1230,7 +1347,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.1.3</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.1.4</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -1371,7 +1488,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.1.3';
+  const GAME_VERSION = '0.1.4';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -1410,6 +1527,7 @@
   const btnInteract = document.getElementById('btnInteract');
   const btnLeaveStage = document.getElementById('btnLeaveStage');
   const stealthVignette = document.getElementById('stealthVignette');
+  const btnEquip = document.getElementById('btnEquip');
   const btnPotion = document.getElementById('btnPotion');
   const potionCountBadge = document.getElementById('potionCountBadge');
   const potionSubText = document.getElementById('potionSubText');
@@ -1530,7 +1648,7 @@
   const CLASSES = {
     warrior: {
       id: 'warrior', char: '战', name: '重剑战士', color: '#f59e0b',
-      hp: 85, moveSpeed: 185, dmgBase: 6, fireRate: 1.12, critChance: 0.05, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
+      hp: 85, moveSpeed: 185, dmgBase: 5, fireRate: 1.12, critChance: 0.05, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
       weaponType: 'greatsword',
       weapons: ['玄铁重剑', '赤炎巨刃', '镇岳圣剑', '开天诛神'],
       desc: '双键操控：举盾防御/完美招架反击，点按重劈或长按1秒释放180°蓄力旋斩。',
@@ -1538,7 +1656,7 @@
     },
     assassin: {
       id: 'assassin', char: '刺', name: '居合刺客', color: '#ff7eb6',
-      hp: 50, moveSpeed: 232, dmgBase: 10, fireRate: 0.85, critChance: 0.08, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
+      hp: 50, moveSpeed: 232, dmgBase: 9, fireRate: 0.85, critChance: 0.08, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
       weaponType: 'katana',
       weapons: ['夜樱太刀', '紫电妖刀', '绯樱绝影', '天照·阎魔'],
       desc: '单键操控：点按三段连斩，长按收鞘无上限蓄力，2秒+瞬发拔刀「一闪」穿透破盾。',
@@ -1811,27 +1929,27 @@
     };
   }
 
-  // --- Symmetrical Indoor Jianghu Obstacles + Silk-Gauze Canopy Stealth Cover (垂纱帷幔) ---
+  // --- Symmetrical Indoor Jianghu Obstacles (Max 2 Silk-Gauze Curtains in Combat Rooms ONLY; ZERO in Non-Combat Rooms!) ---
   function buildRoomObstacles(r) {
     const obs = [];
     const cx = r.cx, cy = r.cy;
     if (r.type === 'normal') {
       const pat = r.id % 3;
       if (pat === 0) {
-        // 4 symmetrical carved hall pillars + 2 flanking silk-gauze stealth canopies (垂纱帷幔) + 2 palace floor lanterns
+        // 4 carved hall pillars + 2 flanking silk-gauze stealth canopies + 2 palace floor lanterns
         const ox = r.w * 0.24, oy = r.h * 0.24;
         [[-ox, -oy], [ox, -oy], [-ox, oy], [ox, oy]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'pillar', x: cx + dx, y: cy + dy, r: 21 }));
         [[-r.w * 0.36, 0], [r.w * 0.36, 0]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + dx, y: cy + dy, r: 30 }));
         [[0, -r.h * 0.34], [0, r.h * 0.34]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'lantern', x: cx + dx, y: cy + dy, r: 14 }));
       } else if (pat === 1) {
-        // 2 symmetrical carved lattice screens (block LOS!) + 4 symmetrical indoor silk-gauze canopies + 2 side braziers
+        // 2 carved lattice screens (block LOS!) + 2 symmetrical indoor silk-gauze canopies + 2 side braziers
         obs.push({ shape: 'rect', kind: 'screen', x: cx - 64, y: cy - 104, w: 128, h: 20 });
         obs.push({ shape: 'rect', kind: 'screen', x: cx - 64, y: cy + 84,  w: 128, h: 20 });
-        [[-176, -104], [176, -104], [-176, 104], [176, 104]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + dx, y: cy + dy, r: 28 }));
-        obs.push({ shape: 'circle', kind: 'lantern', x: cx - 220, y: cy, r: 15 });
-        obs.push({ shape: 'circle', kind: 'lantern', x: cx + 220, y: cy, r: 15 });
+        [[-176, 0], [176, 0]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + dx, y: cy + dy, r: 29 }));
+        obs.push({ shape: 'circle', kind: 'lantern', x: cx - 220, y: cy - 122, r: 14 });
+        obs.push({ shape: 'circle', kind: 'lantern', x: cx + 220, y: cy + 122, r: 14 });
       } else {
-        // 2 symmetrical vertical screens + 2 center-flank silk-gauze canopies + 4 corner bronze incense censers (青铜香炉)
+        // 2 vertical screens + 2 center-flank silk-gauze canopies + 4 corner bronze incense censers
         obs.push({ shape: 'rect', kind: 'screen', x: cx - 138, y: cy - 58, w: 20, h: 116 });
         obs.push({ shape: 'rect', kind: 'screen', x: cx + 118, y: cy - 58, w: 20, h: 116 });
         [[0, -118], [0, 118]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + dx, y: cy + dy, r: 30 }));
@@ -1844,11 +1962,11 @@
       [[-r.w * 0.37, 0], [r.w * 0.37, 0]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + dx, y: cy + dy, r: 30 }));
       [[0, -r.h * 0.36], [0, r.h * 0.36]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'lantern', x: cx + dx, y: cy + dy, r: 15 }));
     } else if (r.type === 'spawn') {
+      // Non-combat resting pavilion: NO silk curtains; warm palace lanterns only
       const ox = r.w * 0.29, oy = r.h * 0.28;
       [[-ox, -oy], [ox, -oy], [-ox, oy], [ox, oy]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'lantern', x: cx + dx, y: cy + dy, r: 14 }));
-      [[-r.w * 0.36, 0], [0, -r.h * 0.34]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + dx, y: cy + dy, r: 26 }));
     } else {
-      // Harmless & Chest indoor rooms: 4 symmetrical bronze censers + 2 palace lanterns
+      // Harmless & Chest rooms: NO silk curtains; symmetrical bronze incense censers + warm palace lanterns
       const ox = r.w * 0.32, oy = r.h * 0.30;
       [[-ox, -oy], [ox, -oy], [-ox, oy], [ox, oy]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'urn', x: cx + dx, y: cy + dy, r: 15 }));
       [[-r.w * 0.35, 0], [r.w * 0.35, 0]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'lantern', x: cx + dx, y: cy + dy, r: 13 }));
@@ -3122,6 +3240,7 @@
     const playing = state === 'playing' && !!player;
     const inDungeonVis = playing || state === 'boss_intro' || state === 'execute' || state === 'berserk_rage' || state === 'zhanjue' || state === 'stealth_kill';
     hudTop.classList.toggle('hidden', !inDungeonVis);
+    btnEquip.classList.toggle('hidden', !playing);
     btnStealth.classList.toggle('hidden', !playing);
     btnPotion.classList.toggle('hidden', !playing);
     if (playing) updatePotionBtnUI();
@@ -3783,42 +3902,93 @@
         .forEach(([bx, by]) => { ctx.fillRect(bx, by, cSize, cSize); ctx.strokeRect(bx, by, cSize, cSize); });
       ctx.restore();
 
-      // Room Xuan-Paper / Palace Flagstone Floor
-      ctx.fillStyle = isBoss ? '#ebe0cf' : (r.type === 'spring' ? '#e3ede5' : (r.type === 'apothecary' ? '#e5ede7' : (r.type === 'chest' ? '#eee4cc' : '#efe8d8')));
+      // Room Warm Aged Xuan-Stone & Patterned Jianghu Palace Floor (NO checkerboard grid, NO blue corner dots!)
+      ctx.save();
+      const floorGrad = ctx.createRadialGradient(r.cx, r.cy, 24, r.cx, r.cy, Math.max(r.w, r.h) * 0.68);
+      if (isBoss) { floorGrad.addColorStop(0, '#f0e4d2'); floorGrad.addColorStop(1, '#dfd0b8'); }
+      else if (r.type === 'spring' || r.type === 'apothecary') { floorGrad.addColorStop(0, '#eaf2ec'); floorGrad.addColorStop(1, '#d8e4da'); }
+      else if (r.type === 'chest') { floorGrad.addColorStop(0, '#f3ebd4'); floorGrad.addColorStop(1, '#e2d4b4'); }
+      else { floorGrad.addColorStop(0, '#f2ebda'); floorGrad.addColorStop(1, '#e1d4bc'); }
+      ctx.fillStyle = floorGrad;
       ctx.fillRect(r.x, r.y, r.w, r.h);
 
-      // Decorated Alternating Antique Indoor Flagstone Tiles (subtle warm checkerboard masonry)
-      ctx.save();
-      const tileS = 64;
-      for (let gx = r.x; gx < r.x + r.w; gx += tileS) {
-        for (let gy = r.y; gy < r.y + r.h; gy += tileS) {
-          const ix = Math.floor((gx - r.x) / tileS), iy = Math.floor((gy - r.y) / tileS);
-          if ((ix + iy) % 2 === 0) {
-            ctx.fillStyle = isBoss ? 'rgba(127, 29, 29, 0.032)' : 'rgba(68, 56, 44, 0.036)';
-            ctx.fillRect(gx, gy, Math.min(tileS, r.x + r.w - gx), Math.min(tileS, r.y + r.h - gy));
+      // Clip intricate traditional brocade & lotus floor patterns inside the room floor
+      ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+
+      // 1. Subtle Inlaid Chinese Cloud-Petal Brocade Medallions across the floor (海棠云纹地砖图案)
+      ctx.strokeStyle = isBoss ? 'rgba(153, 27, 27, 0.08)' : 'rgba(92, 68, 44, 0.085)';
+      ctx.lineWidth = 1.2;
+      const stepX = 112, stepY = 112;
+      for (let px = r.cx - Math.ceil(r.w / stepX) * stepX; px <= r.cx + r.w; px += stepX) {
+        for (let py = r.cy - Math.ceil(r.h / stepY) * stepY; py <= r.cy + r.h; py += stepY) {
+          // 4-lobe Chinese begonia / cloud rosette (海棠纹)
+          ctx.beginPath();
+          for (let k = 0; k < 4; k++) {
+            const a = (Math.PI * 0.5) * k;
+            ctx.moveTo(px + Math.cos(a) * 14 + 14, py + Math.sin(a) * 14);
+            ctx.arc(px + Math.cos(a) * 14, py + Math.sin(a) * 14, 14, 0, Math.PI * 2);
           }
+          ctx.stroke();
+          // Connecting diamond filigree between rosettes
+          ctx.beginPath();
+          ctx.moveTo(px, py - 34); ctx.lineTo(px + 34, py); ctx.lineTo(px, py + 34); ctx.lineTo(px - 34, py); ctx.closePath();
+          ctx.stroke();
         }
       }
-      ctx.strokeStyle = 'rgba(28, 25, 23, 0.075)'; ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let gx = r.x + tileS; gx < r.x + r.w; gx += tileS) { ctx.moveTo(gx, r.y); ctx.lineTo(gx, r.y + r.h); }
-      for (let gy = r.y + tileS; gy < r.y + r.h; gy += tileS) { ctx.moveTo(r.x, gy); ctx.lineTo(r.x + r.w, gy); }
-      ctx.stroke();
 
-      // Inlaid Dark-Wood & Gold Indoor Hall Border Runner (室内回廊地框)
+      // 2. Stepped Double Inlaid Rosewood & Antique Gold Floor Frame (双层回纹雕花地框)
       const ins = 22;
-      ctx.strokeStyle = isBoss ? 'rgba(153, 27, 27, 0.28)' : 'rgba(87, 65, 44, 0.22)'; ctx.lineWidth = 2.2;
+      ctx.strokeStyle = isBoss ? 'rgba(153, 27, 27, 0.30)' : 'rgba(87, 65, 44, 0.24)'; ctx.lineWidth = 2.4;
       ctx.strokeRect(r.x + ins, r.y + ins, r.w - ins * 2, r.h - ins * 2);
-      ctx.strokeStyle = isBoss ? 'rgba(217, 119, 6, 0.28)' : 'rgba(180, 138, 72, 0.20)'; ctx.lineWidth = 1.0;
-      ctx.strokeRect(r.x + ins + 5, r.y + ins + 5, r.w - (ins + 5) * 2, r.h - (ins + 5) * 2);
+      ctx.strokeStyle = isBoss ? 'rgba(217, 119, 6, 0.34)' : 'rgba(180, 138, 72, 0.26)'; ctx.lineWidth = 1.2;
+      ctx.strokeRect(r.x + ins + 6, r.y + ins + 6, r.w - (ins + 6) * 2, r.h - (ins + 6) * 2);
 
-      // Woven Jianghu Silk Hall Carpet / Inlaid Floor Rug in center of chamber
-      const rugW = r.w * (isBoss ? 0.54 : 0.44), rugH = r.h * (isBoss ? 0.48 : 0.40);
-      ctx.fillStyle = isBoss ? 'rgba(153, 27, 27, 0.13)' : (r.type === 'apothecary' ? 'rgba(16, 128, 92, 0.10)' : (r.type === 'shrine' ? 'rgba(107, 33, 168, 0.08)' : 'rgba(120, 82, 46, 0.085)'));
+      // Ornate Cloud-Scroll Corner Inlays (如意云头角花)
+      const corners = [
+        [r.x + ins + 6, r.y + ins + 6, 1, 1],
+        [r.x + r.w - ins - 6, r.y + ins + 6, -1, 1],
+        [r.x + ins + 6, r.y + r.h - ins - 6, 1, -1],
+        [r.x + r.w - ins - 6, r.y + r.h - ins - 6, -1, -1]
+      ];
+      ctx.strokeStyle = isBoss ? 'rgba(153, 27, 27, 0.32)' : 'rgba(120, 82, 46, 0.28)'; ctx.lineWidth = 1.6;
+      for (const [cx0, cy0, sx, sy] of corners) {
+        ctx.beginPath();
+        ctx.moveTo(cx0, cy0 + sy * 24);
+        ctx.quadraticCurveTo(cx0 + sx * 12, cy0 + sy * 24, cx0 + sx * 12, cy0 + sy * 12);
+        ctx.quadraticCurveTo(cx0 + sx * 24, cy0 + sy * 12, cx0 + sx * 24, cy0);
+        ctx.stroke();
+        ctx.fillStyle = isBoss ? 'rgba(180, 83, 9, 0.24)' : 'rgba(120, 82, 46, 0.20)';
+        ctx.beginPath(); ctx.arc(cx0 + sx * 10, cy0 + sy * 10, 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 3. Central Woven Imperial / Martial Silk Hall Carpet + Carved 8-Petal Stone Lotus Medallion (莲华地徽)
+      const rugW = r.w * (isBoss ? 0.56 : 0.46), rugH = r.h * (isBoss ? 0.50 : 0.42);
+      const rugGrad = ctx.createRadialGradient(r.cx, r.cy, 16, r.cx, r.cy, Math.max(rugW, rugH) * 0.6);
+      if (isBoss) { rugGrad.addColorStop(0, 'rgba(153, 27, 27, 0.18)'); rugGrad.addColorStop(1, 'rgba(127, 29, 29, 0.08)'); }
+      else if (r.type === 'apothecary' || r.type === 'spring') { rugGrad.addColorStop(0, 'rgba(16, 128, 92, 0.13)'); rugGrad.addColorStop(1, 'rgba(16, 128, 92, 0.05)'); }
+      else { rugGrad.addColorStop(0, 'rgba(120, 82, 46, 0.13)'); rugGrad.addColorStop(1, 'rgba(120, 82, 46, 0.05)'); }
+      ctx.fillStyle = rugGrad;
       ctx.fillRect(r.cx - rugW * 0.5, r.cy - rugH * 0.5, rugW, rugH);
-      ctx.strokeStyle = isBoss ? 'rgba(217, 119, 6, 0.36)' : 'rgba(120, 82, 46, 0.22)'; ctx.lineWidth = 1.6;
+      ctx.strokeStyle = isBoss ? 'rgba(217, 119, 6, 0.42)' : 'rgba(120, 82, 46, 0.28)'; ctx.lineWidth = 1.8;
       ctx.strokeRect(r.cx - rugW * 0.5, r.cy - rugH * 0.5, rugW, rugH);
-      ctx.strokeRect(r.cx - rugW * 0.5 + 6, r.cy - rugH * 0.5 + 6, rugW - 12, rugH - 12);
+      ctx.strokeRect(r.cx - rugW * 0.5 + 7, r.cy - rugH * 0.5 + 7, rugW - 14, rugH - 14);
+
+      // 8-Petal Carved Lotus Floor Medallion in Center
+      const medR = isBoss ? 128 : 78;
+      ctx.strokeStyle = isBoss ? 'rgba(180, 83, 9, 0.26)' : 'rgba(92, 68, 44, 0.18)';
+      ctx.fillStyle = isBoss ? 'rgba(217, 119, 6, 0.06)' : 'rgba(120, 82, 46, 0.045)';
+      ctx.lineWidth = 1.5;
+      for (let k = 0; k < 8; k++) {
+        const a = (Math.PI * 2 * k) / 8;
+        ctx.save(); ctx.translate(r.cx, r.cy); ctx.rotate(a);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(medR * 0.48, -medR * 0.24, medR, 0);
+        ctx.quadraticCurveTo(medR * 0.48, medR * 0.24, 0, 0);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(r.cx, r.cy, medR * 1.06, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
 
       // Soft inner wall shadow cast onto floor
@@ -3831,35 +4001,36 @@
       ctx.fillStyle = leftSh; ctx.fillRect(r.x, r.y, 22, r.h);
       ctx.restore();
 
-      // Indoor Wall Furnishings (non-blocking perimeter decor: hanging scrolls, weapon racks & corner porcelain vases)
+      // Rich Indoor Architectural Furnishings (hanging landscape scrolls, carved weapon racks, red palace wall lanterns & rosewood corner pilasters)
       ctx.save();
-      // Twin hanging ink-wash scrolls mounted along top wall (left & right of center)
+      // Top-wall Twin Hanging Ink-Landscape Scrolls + Cinnabar Calligraphy Couplets (山水挂轴 + 朱红对联)
       [-r.w * 0.28, r.w * 0.28].forEach(ox => {
-        const sx = r.cx + ox - 24, sy = r.y + 4;
-        ctx.fillStyle = '#3b2619'; ctx.fillRect(sx - 3, sy, 54, 4);
-        ctx.fillStyle = '#f4ead5'; ctx.strokeStyle = '#78522a'; ctx.lineWidth = 1.2;
-        ctx.fillRect(sx, sy + 4, 48, 13); ctx.strokeRect(sx, sy + 4, 48, 13);
-        ctx.strokeStyle = 'rgba(28, 25, 23, 0.45)'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(sx + 6, sy + 13); ctx.quadraticCurveTo(sx + 18, sy + 6, sx + 28, sy + 12); ctx.quadraticCurveTo(sx + 36, sy + 7, sx + 43, sy + 13); ctx.stroke();
+        const sx = r.cx + ox - 28, sy = r.y + 3;
+        ctx.fillStyle = '#3b2619'; ctx.fillRect(sx - 4, sy, 64, 4);
+        ctx.fillStyle = '#f5eedc'; ctx.strokeStyle = '#78522a'; ctx.lineWidth = 1.2;
+        ctx.fillRect(sx, sy + 4, 56, 14); ctx.strokeRect(sx, sy + 4, 56, 14);
+        ctx.strokeStyle = 'rgba(28, 25, 23, 0.48)'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(sx + 6, sy + 14); ctx.quadraticCurveTo(sx + 18, sy + 6, sx + 30, sy + 13); ctx.quadraticCurveTo(sx + 40, sy + 7, sx + 50, sy + 14); ctx.stroke();
+        // Flanking crimson couplet strips
+        ctx.fillStyle = '#8b1d1d';
+        ctx.fillRect(sx - 9, sy + 4, 5, 13); ctx.fillRect(sx + 60, sy + 4, 5, 13);
       });
-      // Indoor carved side wooden tables / weapon racks flush against bottom corners
-      [[r.x + 36, r.y + r.h - 14], [r.x + r.w - 84, r.y + r.h - 14]].forEach(([tx, ty]) => {
-        ctx.fillStyle = '#4a301e'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 1.4;
-        ctx.fillRect(tx, ty, 48, 10); ctx.strokeRect(tx, ty, 48, 10);
-        ctx.fillStyle = '#d97706'; ctx.fillRect(tx + 8, ty + 3, 32, 3);
+      // Bottom-wall Carved Weapon Racks (刀剑兵器架) & Lacquered Incense Tables (朱漆长案)
+      [[r.x + 42, r.y + r.h - 15], [r.x + r.w - 102, r.y + r.h - 15]].forEach(([tx, ty]) => {
+        ctx.fillStyle = '#4a2b18'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 1.4;
+        ctx.fillRect(tx, ty, 60, 11); ctx.strokeRect(tx, ty, 60, 11);
+        ctx.fillStyle = '#d97706'; ctx.fillRect(tx + 8, ty + 2.5, 44, 2.2);
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(tx + 12, ty + 6.5, 36, 1.8);
       });
-      // Blue-and-white porcelain floor vases (青花瓷瓶) tucked into the 4 inner corners
-      [[r.x + 15, r.y + 15], [r.x + r.w - 15, r.y + 15], [r.x + 15, r.y + r.h - 15], [r.x + r.w - 15, r.y + r.h - 15]].forEach(([vx, vy]) => {
-        ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(vx, vy, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#1d4ed8'; ctx.beginPath(); ctx.arc(vx, vy, 2.8, 0, Math.PI * 2); ctx.fill();
+      // Warm Glowing Crimson-Gold Corner Wall Lanterns (四隅宫灯, replacing the blue dots!)
+      [[r.x + 15, r.y + 15], [r.x + r.w - 15, r.y + 15], [r.x + 15, r.y + r.h - 15], [r.x + r.w - 15, r.y + r.h - 15]].forEach(([lx, ly]) => {
+        const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, 28);
+        lg.addColorStop(0, 'rgba(245, 158, 11, 0.24)'); lg.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, ly, 28, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#7f1d1d'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(lx, ly, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(lx, ly, 2.6, 0, Math.PI * 2); ctx.fill();
       });
-      // Courtyard concentric inlaid stone compass ring in normal rooms
-      if (r.type === 'normal') {
-        ctx.strokeStyle = 'rgba(28, 25, 23, 0.11)'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(r.cx, r.cy, 88, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.arc(r.cx, r.cy, 108, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-      }
       ctx.restore();
 
       // Traditional Jianghu Corner Fretwork Accent (回纹角饰)
@@ -4432,171 +4603,215 @@
       ctx.moveTo(player.r + 18, 0); ctx.lineTo(player.r + 8.5, -5.5); ctx.lineTo(player.r + 11, 0); ctx.lineTo(player.r + 8.5, 5.5); ctx.closePath();
       ctx.fill(); ctx.restore();
 
-      // 2. Upgraded Warrior 180° Charge-Up Aura: Swirling Molten-Gold Ink Vortex, Rune Rings & Converging Blade Sparks!
+      // 2. Warrior 180° Charge-Up — Zero Plain Lines! Multi-Layered Molten-Lotus Flame & Ink-Plume Aura!
       if (player.classId === 'warrior' && player.isWarriorCharging) {
         const spinR = getWarriorSpinRadius(), pct = Math.min(1, player.warriorChargeTime / 1.0), ready = pct >= 1;
         const a0 = player.aimAngle - Math.PI * 0.5, a1 = player.aimAngle + Math.PI * 0.5;
-        ctx.save();
-        // Rich radial gradient 180° charge sector preview
-        const secG = ctx.createRadialGradient(player.x, player.y, player.r * 0.5, player.x, player.y, spinR * Math.max(0.15, pct));
-        secG.addColorStop(0, ready ? 'rgba(253, 224, 71, 0.36)' : 'rgba(251, 146, 60, 0.24)');
-        secG.addColorStop(0.7, ready ? 'rgba(217, 119, 6, 0.26)' : 'rgba(234, 88, 12, 0.16)');
-        secG.addColorStop(1, ready ? 'rgba(185, 28, 28, 0.14)' : 'rgba(234, 88, 12, 0.04)');
-        ctx.fillStyle = secG;
-        ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.arc(player.x, player.y, spinR * pct, a0, a1); ctx.closePath(); ctx.fill();
+        const curR = Math.max(12, spinR * pct);
 
-        // Outer target outline + animated sweeping ripple arc
-        ctx.strokeStyle = ready ? 'rgba(217, 119, 6, 0.90)' : 'rgba(234, 88, 12, 0.52)';
-        ctx.lineWidth = ready ? 2.8 : 1.7; ctx.setLineDash(ready ? [] : [7, 5]);
-        ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.arc(player.x, player.y, spinR, a0, a1); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
-        ctx.strokeStyle = ready ? '#fde047' : '#f97316'; ctx.lineWidth = ready ? 3.8 : 2.4;
+        // Ground 180° Molten Ink-Cloud Sector + Sculpted Flame-Crest Petals along the advancing rim
+        ctx.save();
+        const outerG = ctx.createRadialGradient(player.x, player.y, player.r * 0.6, player.x, player.y, spinR);
+        outerG.addColorStop(0, 'rgba(217, 119, 6, 0.04)');
+        outerG.addColorStop(0.85, ready ? 'rgba(217, 119, 6, 0.16)' : 'rgba(234, 88, 12, 0.09)');
+        outerG.addColorStop(1, ready ? 'rgba(185, 28, 28, 0.28)' : 'rgba(234, 88, 12, 0.16)');
+        ctx.fillStyle = outerG;
+        ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.arc(player.x, player.y, spinR, a0, a1); ctx.closePath(); ctx.fill();
+
+        const secG = ctx.createRadialGradient(player.x, player.y, player.r * 0.4, player.x, player.y, curR);
+        secG.addColorStop(0, ready ? 'rgba(254, 240, 138, 0.46)' : 'rgba(251, 146, 60, 0.30)');
+        secG.addColorStop(0.65, ready ? 'rgba(234, 88, 12, 0.32)' : 'rgba(217, 119, 6, 0.18)');
+        secG.addColorStop(1, ready ? 'rgba(153, 27, 27, 0.24)' : 'rgba(180, 83, 9, 0.08)');
+        ctx.fillStyle = secG;
+        ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.arc(player.x, player.y, curR, a0, a1); ctx.closePath(); ctx.fill();
+
+        // Sculpted tapered golden crescent crest sweeping along the advancing charge rim
+        ctx.fillStyle = ready ? 'rgba(253, 224, 71, 0.82)' : 'rgba(251, 146, 60, 0.62)';
         if (ready) { ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 18; }
-        ctx.beginPath(); ctx.arc(player.x, player.y, spinR * pct, a0, a1); ctx.stroke();
-        // Animated inner energy pulse ring sweeping outward
-        const waveR = spinR * ((elapsedTime * (ready ? 2.2 : 1.4)) % 1) * pct;
-        ctx.shadowBlur = 0; ctx.strokeStyle = ready ? 'rgba(255, 251, 235, 0.65)' : 'rgba(253, 186, 116, 0.45)'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(player.x, player.y, Math.max(8, waveR), a0 + 0.12, a1 - 0.12); ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, curR, a0, a1);
+        ctx.arc(player.x, player.y, Math.max(4, curR - (ready ? 10 : 6)), a1, a0, true);
+        ctx.closePath(); ctx.fill();
+
+        // Sculpted flame-tongue plumes blooming along the 180° arc rim
+        const crestCount = ready ? 7 : 5;
+        for (let k = 0; k < crestCount; k++) {
+          const fa = a0 + ((k + 0.5) / crestCount) * Math.PI;
+          const fx = player.x + Math.cos(fa) * curR, fy = player.y + Math.sin(fa) * curR;
+          const fLen = (ready ? 18 : 11) + Math.sin(elapsedTime * 16 + k * 1.7) * 4;
+          drawFlamePetal(fx, fy, fa, fLen, ready ? 7 : 4.5, ready ? 'rgba(249, 115, 22, 0.78)' : 'rgba(234, 88, 12, 0.58)', '#fef08a');
+        }
         ctx.restore();
 
-        // Multi-layered Swirling Ink & Molten-Gold Converging Aura around Warrior
+        // Multi-Layered Blooming Ink-Lotus & Molten-Gold Flame Aura around Warrior (Zero Plain Lines!)
         ctx.save(); ctx.translate(player.x, player.y);
-        const auraR = player.r + (ready ? 44 : 30 + pct * 12);
-        const grad = ctx.createRadialGradient(0, 0, player.r * 0.3, 0, 0, auraR);
-        grad.addColorStop(0, ready ? 'rgba(253, 224, 71, 0.48)' : 'rgba(251, 146, 60, 0.30)');
-        grad.addColorStop(0.55, ready ? 'rgba(185, 28, 28, 0.22)' : 'rgba(234, 88, 12, 0.14)');
-        grad.addColorStop(1, 'rgba(185, 28, 28, 0)');
+        const auraR = player.r + (ready ? 50 : 32 + pct * 14);
+        const grad = ctx.createRadialGradient(0, 0, player.r * 0.25, 0, 0, auraR);
+        grad.addColorStop(0, ready ? 'rgba(254, 240, 138, 0.54)' : 'rgba(251, 146, 60, 0.34)');
+        grad.addColorStop(0.5, ready ? 'rgba(220, 38, 38, 0.28)' : 'rgba(217, 119, 6, 0.16)');
+        grad.addColorStop(1, 'rgba(22, 19, 16, 0)');
         ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, auraR, 0, Math.PI * 2); ctx.fill();
 
-        // 6 Inward-Spiraling Flame-Gold & Dark-Ink Energy Ribbons
-        for (let k = 0; k < 6; k++) {
-          const ph = (elapsedTime * (ready ? 2.4 : 1.6) + k / 6) % 1;
+        // Outer Tier: 8 Swirling Charcoal-Ink & Crimson Smoke Plumes
+        for (let k = 0; k < 8; k++) {
+          const ang = (Math.PI * 2 * k) / 8 - elapsedTime * (ready ? 3.2 : 1.8);
+          const dist = player.r + (ready ? 18 : 12) + Math.sin(elapsedTime * 9 + k) * 3;
+          const pLen = (ready ? 26 : 16 + pct * 8);
+          drawFlamePetal(Math.cos(ang) * dist, Math.sin(ang) * dist, ang + 0.65, pLen, ready ? 10 : 7, k % 2 === 0 ? 'rgba(22, 19, 16, 0.55)' : 'rgba(153, 27, 27, 0.58)', 'rgba(249, 115, 22, 0.42)');
+        }
+        // Inner Tier: 10 Rotating Molten-Gold Lotus Flame Tongues
+        for (let k = 0; k < 10; k++) {
+          const ang = (Math.PI * 2 * k) / 10 + elapsedTime * (ready ? 4.8 : 2.6);
+          const dist = player.r + 7 + Math.sin(elapsedTime * 14 + k * 1.4) * 2.5;
+          const pLen = (ready ? 22 : 12 + pct * 8);
+          drawFlamePetal(Math.cos(ang) * dist, Math.sin(ang) * dist, ang - 0.35, pLen, ready ? 7.5 : 5.2, ready ? 'rgba(245, 158, 11, 0.86)' : 'rgba(234, 88, 12, 0.72)', '#fffbeb');
+        }
+        // 8 Luminous Golden Ember Orbs spiraling inward into the blade
+        for (let k = 0; k < 8; k++) {
+          const ph = (elapsedTime * (ready ? 2.2 : 1.5) + k / 8) % 1;
           const inv = 1 - ph;
-          const rStart = player.r + 8 + inv * (ready ? 38 : 28);
-          const aStart = (Math.PI * 2 * k) / 6 + elapsedTime * (ready ? 4.4 : 2.6) + inv * 1.1;
-          const rEnd = Math.max(player.r + 3, rStart - 16);
-          const aEnd = aStart + 0.48;
-          ctx.strokeStyle = k % 3 === 0 ? `rgba(22, 19, 16, ${(Math.sin(ph * Math.PI) * 0.65).toFixed(2)})` : (ready ? `rgba(253, 224, 71, ${(Math.sin(ph * Math.PI) * 0.92).toFixed(2)})` : `rgba(249, 115, 22, ${(Math.sin(ph * Math.PI) * 0.85).toFixed(2)})`);
-          ctx.lineWidth = k % 3 === 0 ? 2.6 : (ready ? 2.8 : 2.1); ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(aStart) * rStart, Math.sin(aStart) * rStart);
-          ctx.quadraticCurveTo(Math.cos((aStart + aEnd) * 0.5) * (rStart - 4), Math.sin((aStart + aEnd) * 0.5) * (rStart - 4), Math.cos(aEnd) * rEnd, Math.sin(aEnd) * rEnd);
-          ctx.stroke();
+          const r = player.r + 6 + inv * (ready ? 42 : 30);
+          const ang = (Math.PI * 2 * k) / 8 + elapsedTime * 3.8 + inv * 1.8;
+          const ox = Math.cos(ang) * r, oy = Math.sin(ang) * r;
+          const orbR = (ready ? 4.2 : 3.0) * Math.sin(ph * Math.PI);
+          ctx.fillStyle = k % 2 === 0 ? '#fef08a' : '#fb923c';
+          ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.arc(ox, oy, Math.max(0.6, orbR), 0, Math.PI * 2); ctx.fill();
         }
-
-        // Counter-rotating Ornate Rune Rings + Cardinal Ticks
-        ctx.save(); ctx.rotate(elapsedTime * (ready ? 4.8 : 2.4));
-        ctx.strokeStyle = ready ? '#fde047' : '#ea580c'; ctx.lineWidth = ready ? 2.8 : 2;
-        ctx.shadowColor = ready ? '#f59e0b' : '#ea580c'; ctx.shadowBlur = ready ? 14 : 6;
-        ctx.setLineDash([14, 7]); ctx.beginPath(); ctx.arc(0, 0, player.r + 14 + Math.sin(elapsedTime * 14) * 2, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]);
-        for (let k = 0; k < 4; k++) {
-          const ta = (Math.PI * 0.5) * k;
-          ctx.beginPath(); ctx.moveTo(Math.cos(ta) * (player.r + 11), Math.sin(ta) * (player.r + 11)); ctx.lineTo(Math.cos(ta) * (player.r + 22), Math.sin(ta) * (player.r + 22)); ctx.stroke();
-        }
-        ctx.restore();
-
-        ctx.save(); ctx.rotate(-elapsedTime * (ready ? 6.2 : 3.2));
-        ctx.strokeStyle = ready ? '#b91c1c' : 'rgba(180, 83, 9, 0.72)'; ctx.lineWidth = 2.0; ctx.setLineDash([8, 10]);
-        ctx.beginPath(); ctx.arc(0, 0, player.r + 24, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.shadowBlur = 0;
+        // Orbiting Crimson-Gold Martial Seals ('势' & '霸') inside blooming ink halos when fully charged
         if (ready) {
-          // Orbiting Martial Seals ('势' & '霸') + sparks when fully charged!
           const seals = ['势', '霸'];
           for (let k = 0; k < 2; k++) {
-            const sa = k * Math.PI;
-            const sx = Math.cos(sa) * (player.r + 28), sy = Math.sin(sa) * (player.r + 28);
-            ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 2.4;
-            ctx.font = `900 13px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            const sa = -elapsedTime * 3.4 + k * Math.PI;
+            const sx = Math.cos(sa) * (player.r + 32), sy = Math.sin(sa) * (player.r + 32);
+            const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, 14);
+            sg.addColorStop(0, 'rgba(153, 27, 27, 0.85)'); sg.addColorStop(1, 'rgba(153, 27, 27, 0)');
+            ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 14, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2.4;
+            ctx.font = `900 14px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.strokeText(seals[k], sx, sy); ctx.fillText(seals[k], sx, sy);
           }
         }
         ctx.restore();
-        ctx.restore();
       }
 
-      // 3. Warrior Full Shield Blocking & Parry Fan Cone (Restored from v0.0.4.8!)
+      // 3. Upgraded Warrior Shield Blocking & Parry — Ornate Layered Crystalline Energy Barrier!
       if (player.classId === 'warrior' && player.isBlocking) {
         const isParry = player.blockTime <= getWarriorParryWin(), flash = player.blockFlashTimer > 0;
-        const halfArc = getWarriorDefHalfArc(), shieldR = player.r + 14;
+        const halfArc = getWarriorDefHalfArc(), shieldR = player.r + 16;
         ctx.save(); ctx.translate(player.x, player.y); ctx.rotate(player.aimAngle);
-        ctx.fillStyle = isParry ? 'rgba(245, 196, 81, 0.30)' : (flash ? 'rgba(56, 189, 248, 0.35)' : 'rgba(2, 132, 199, 0.16)');
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, shieldR + 10, -halfArc, halfArc); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = isParry ? '#d97706' : (flash ? '#f59e0b' : '#0284c7');
-        ctx.lineWidth = isParry ? 7 : 5.5; ctx.lineCap = 'round';
-        ctx.shadowColor = isParry ? '#f59e0b' : '#0284c7'; ctx.shadowBlur = isParry ? 18 : 10;
-        ctx.beginPath(); ctx.arc(0, 0, shieldR, -halfArc, halfArc); ctx.stroke();
-        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(0, 0, shieldR - 4, -halfArc * 0.8, halfArc * 0.8); ctx.stroke();
-        ctx.shadowBlur = 0; ctx.fillStyle = isParry ? '#92400e' : '#0369a1';
-        ctx.font = `900 15px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(isParry ? '格' : '盾', shieldR + 12, 0);
+        const bg = ctx.createRadialGradient(0, 0, player.r * 0.4, 0, 0, shieldR + 14);
+        bg.addColorStop(0, 'rgba(255,255,255,0)');
+        bg.addColorStop(0.65, isParry ? 'rgba(253, 224, 71, 0.28)' : 'rgba(56, 189, 248, 0.22)');
+        bg.addColorStop(1, isParry ? 'rgba(217, 119, 6, 0.48)' : 'rgba(2, 132, 199, 0.42)');
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, shieldR + 12, -halfArc, halfArc); ctx.closePath(); ctx.fill();
+
+        // Sculpted Thick Crescent Energy Wall
+        ctx.fillStyle = isParry ? 'rgba(253, 224, 71, 0.92)' : (flash ? 'rgba(254, 240, 138, 0.92)' : 'rgba(56, 189, 248, 0.88)');
+        ctx.shadowColor = isParry ? '#f59e0b' : '#0284c7'; ctx.shadowBlur = isParry ? 20 : 14;
+        ctx.beginPath();
+        ctx.arc(0, 0, shieldR + 5, -halfArc, halfArc);
+        ctx.arc(0, 0, shieldR - 4, halfArc, -halfArc, true);
+        ctx.closePath(); ctx.fill();
+
+        // Inner incandescent crest + lotus shield petals along rim
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, 0, shieldR + 2, -halfArc * 0.82, halfArc * 0.82);
+        ctx.arc(0, 0, shieldR - 1, halfArc * 0.82, -halfArc * 0.82, true);
+        ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0;
+        for (let k = -1; k <= 1; k++) {
+          const pa = k * halfArc * 0.55;
+          drawFlamePetal(Math.cos(pa) * (shieldR + 4), Math.sin(pa) * (shieldR + 4), pa, 11, 4.5, isParry ? '#f59e0b' : '#0284c7', '#ffffff');
+        }
+        ctx.fillStyle = isParry ? '#fef08a' : '#e0f2fe'; ctx.strokeStyle = '#0c1929'; ctx.lineWidth = 3;
+        ctx.font = `900 16px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.strokeText(isParry ? '格' : '盾', shieldR + 14, 0); ctx.fillText(isParry ? '格' : '盾', shieldR + 14, 0);
         ctx.restore();
       }
 
-      // 4. Assassin Sheath Charge — Pure Crackling Lightning Effect Only!
+      // 4. Upgraded Assassin Sheath Charge — Complex Branching Fractal Plasma Lightning Only!
       if (player.classId === 'assassin' && player.isSheathed) {
         const aReady = player.sheathTime >= 2.0, aRoot = player.sheathTime >= 3.5;
         const pct = Math.min(1, player.sheathTime / 2.0);
         const boltCount = aRoot ? 8 : (aReady ? 6 : 4);
         ctx.save(); ctx.translate(player.x, player.y);
         for (let k = 0; k < boltCount; k++) {
-          const ang = elapsedTime * (aRoot ? 6.8 : (aReady ? 5.2 : 3.4)) + (Math.PI * 2 * k) / boltCount;
-          const r1 = player.r + 7;
-          const r2 = player.r + (aRoot ? 34 : (aReady ? 27 : 18 + pct * 8)) + (k % 2) * 5 + Math.sin(elapsedTime * 26 + k * 2.1) * 3;
-          const midA1 = ang + (k % 2 === 0 ? 0.26 : -0.26);
-          const midA2 = ang + (k % 2 === 0 ? -0.16 : 0.16);
-          const rMid1 = r1 + (r2 - r1) * 0.38, rMid2 = r1 + (r2 - r1) * 0.72;
-          const mainCol = aRoot ? (k % 2 === 0 ? '#fde047' : '#fb7185') : (aReady ? (k % 2 === 0 ? '#fde047' : '#ff7eb6') : (k % 2 === 0 ? '#c084fc' : '#ff7eb6'));
-          ctx.strokeStyle = mainCol;
-          ctx.lineWidth = aReady ? 2.4 : 1.8;
-          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-          ctx.shadowColor = mainCol; ctx.shadowBlur = aReady ? 14 : 8;
+          const seed = Math.floor(elapsedTime * 18) + k * 13;
+          const ang1 = elapsedTime * (aRoot ? 5.6 : (aReady ? 4.2 : 2.8)) + (Math.PI * 2 * k) / boltCount;
+          const ang2 = ang1 + (aReady ? 0.95 : 0.72);
+          const r1 = player.r + 6 + (k % 2) * 4;
+          const r2 = player.r + (aRoot ? 40 : (aReady ? 32 : 20 + pct * 9)) + Math.sin(elapsedTime * 22 + k * 2.3) * 5;
+          const x1 = Math.cos(ang1) * r1, y1 = Math.sin(ang1) * r1;
+          const x2 = Math.cos(ang2) * r2, y2 = Math.sin(ang2) * r2;
+          const mainCol = aRoot ? (k % 2 === 0 ? '#fde047' : '#fb7185') : (aReady ? (k % 2 === 0 ? '#fde047' : '#ff7eb6') : (k % 2 === 0 ? '#c084fc' : '#f472b6'));
+          drawBranchingPlasmaBolt(x1, y1, x2, y2, mainCol, '#ffffff', aReady ? 10 : 7, aReady ? 2.4 : 1.7, aReady ? 2 : 1, seed);
+          // Electric plasma spark cluster at tip
+          const sr = (aReady ? 5.5 : 3.5);
+          ctx.fillStyle = '#ffffff'; ctx.shadowColor = mainCol; ctx.shadowBlur = 10;
           ctx.beginPath();
-          ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
-          ctx.lineTo(Math.cos(midA1) * rMid1, Math.sin(midA1) * rMid1);
-          ctx.lineTo(Math.cos(midA2) * rMid2, Math.sin(midA2) * rMid2);
-          ctx.lineTo(Math.cos(ang + 0.06) * r2, Math.sin(ang + 0.06) * r2);
-          ctx.stroke();
-          // Crisp bright white inner lightning filament when ready
-          if (aReady) {
-            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.0; ctx.shadowBlur = 0;
-            ctx.stroke();
-          }
+          ctx.moveTo(x2, y2 - sr); ctx.lineTo(x2 + 1.3, y2 - 1.3); ctx.lineTo(x2 + sr, y2); ctx.lineTo(x2 + 1.3, y2 + 1.3);
+          ctx.lineTo(x2, y2 + sr); ctx.lineTo(x2 - 1.3, y2 + 1.3); ctx.lineTo(x2 - sr, y2); ctx.lineTo(x2 - 1.3, y2 - 1.3);
+          ctx.closePath(); ctx.fill();
         }
         ctx.restore();
 
         if (player.skills.fSlow > 0) {
-          ctx.save(); ctx.fillStyle = 'rgba(2, 132, 199, 0.08)'; ctx.strokeStyle = 'rgba(2, 132, 199, 0.48)';
-          ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(player.x, player.y, 40 * PX_PER_UNIT, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+          ctx.save();
+          const fg = ctx.createRadialGradient(player.x, player.y, player.r, player.x, player.y, 40 * PX_PER_UNIT);
+          fg.addColorStop(0, 'rgba(56, 189, 248, 0.02)'); fg.addColorStop(0.85, 'rgba(2, 132, 199, 0.12)'); fg.addColorStop(1, 'rgba(56, 189, 248, 0.28)');
+          ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(player.x, player.y, 40 * PX_PER_UNIT, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
         }
         if (aReady) {
           const previewDist = 195 + (player.sheathTime - 2.0) * 115;
-          ctx.save(); ctx.strokeStyle = 'rgba(180, 83, 9, 0.55)'; ctx.lineWidth = 2.6; ctx.setLineDash([8, 6]);
-          ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.lineTo(player.x + Math.cos(player.aimAngle) * previewDist, player.y + Math.sin(player.aimAngle) * previewDist); ctx.stroke(); ctx.restore();
+          const ex = player.x + Math.cos(player.aimAngle) * previewDist, ey = player.y + Math.sin(player.aimAngle) * previewDist;
+          ctx.save();
+          drawBranchingPlasmaBolt(player.x, player.y, ex, ey, aRoot ? '#fde047' : '#ff7eb6', '#fffbeb', 6, 1.5, 0, Math.floor(elapsedTime * 16));
+          ctx.restore();
         }
       }
 
       drawPlayerWeapon();
 
-      // 5. Aegis Shield Ring, Musou Ring & Berserk Rage Aura (Restored from v0.0.4.8!)
+      // 5. Painterly Aegis Shield Petals, Musou Golden-Dragon Plumes & Berserk Inferno Lotus Aura
       if (player.shieldHp > 0) {
-        ctx.save(); ctx.strokeStyle = 'rgba(16, 185, 129, 0.9)'; ctx.lineWidth = 2.8;
-        ctx.beginPath(); ctx.arc(player.x, player.y, player.r + 7, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.translate(player.x, player.y);
+        const sg = ctx.createRadialGradient(0, 0, player.r * 0.6, 0, 0, player.r + 14);
+        sg.addColorStop(0, 'rgba(16, 185, 129, 0)'); sg.addColorStop(0.7, 'rgba(52, 211, 153, 0.25)'); sg.addColorStop(1, 'rgba(16, 185, 129, 0.55)');
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, player.r + 12, 0, Math.PI * 2); ctx.fill();
+        for (let k = 0; k < 6; k++) {
+          const a = elapsedTime * 2.2 + (Math.PI * 2 * k) / 6;
+          drawFlamePetal(Math.cos(a) * (player.r + 8), Math.sin(a) * (player.r + 8), a + 1.1, 10, 3.8, 'rgba(16, 185, 129, 0.85)', '#d1fae5');
+        }
+        ctx.restore();
       }
       if (player.musouTimer > 0) {
-        ctx.save(); ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(player.x, player.y, player.r + 12 + Math.sin(elapsedTime * 14) * 2.5, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.translate(player.x, player.y);
+        for (let k = 0; k < 8; k++) {
+          const a = elapsedTime * 4.4 + (Math.PI * 2 * k) / 8;
+          drawFlamePetal(Math.cos(a) * (player.r + 12), Math.sin(a) * (player.r + 12), a + 0.8, 16, 5.5, 'rgba(245, 158, 11, 0.88)', '#fef9c3');
+        }
+        ctx.restore();
       }
       if (pBrkRatio > 0) {
         ctx.save(); ctx.translate(player.x, player.y);
-        const bg = ctx.createRadialGradient(0, 0, pDrawR * 0.3, 0, 0, pDrawR + 30);
-        bg.addColorStop(0, 'rgba(185, 28, 28, 0.42)'); bg.addColorStop(0.6, 'rgba(234, 88, 12, 0.22)'); bg.addColorStop(1, 'rgba(185, 28, 28, 0)');
-        ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, pDrawR + 30, 0, Math.PI * 2); ctx.fill();
-        ctx.rotate(elapsedTime * 6.5); ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 3.5; ctx.setLineDash([14, 8]);
-        ctx.beginPath(); ctx.arc(0, 0, pDrawR + 10 + Math.sin(elapsedTime * 18) * 2.5, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        const bg = ctx.createRadialGradient(0, 0, pDrawR * 0.3, 0, 0, pDrawR + 40);
+        bg.addColorStop(0, 'rgba(220, 38, 38, 0.48)'); bg.addColorStop(0.55, 'rgba(234, 88, 12, 0.26)'); bg.addColorStop(1, 'rgba(185, 28, 28, 0)');
+        ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, pDrawR + 40, 0, Math.PI * 2); ctx.fill();
+        for (let k = 0; k < 12; k++) {
+          const a = elapsedTime * 5.2 + (Math.PI * 2 * k) / 12;
+          drawFlamePetal(Math.cos(a) * (pDrawR + 10), Math.sin(a) * (pDrawR + 10), a + 0.55, 24, 8.5, k % 2 === 0 ? 'rgba(185, 28, 28, 0.88)' : 'rgba(22, 19, 16, 0.62)', '#fde047');
+        }
         for (let k = 0; k < 4; k++) {
-          const ka = (Math.PI * 2 * k) / 4; ctx.fillStyle = k % 2 === 0 ? '#d97706' : '#b91c1c';
-          ctx.font = `900 14px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('狂', Math.cos(ka) * (pDrawR + 20), Math.sin(ka) * (pDrawR + 20));
+          const ka = elapsedTime * 4.5 + (Math.PI * 2 * k) / 4;
+          ctx.fillStyle = k % 2 === 0 ? '#fde047' : '#ef4444'; ctx.strokeStyle = '#240808'; ctx.lineWidth = 2.6;
+          ctx.font = `900 15px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.strokeText('狂', Math.cos(ka) * (pDrawR + 26), Math.sin(ka) * (pDrawR + 26));
+          ctx.fillText('狂', Math.cos(ka) * (pDrawR + 26), Math.sin(ka) * (pDrawR + 26));
         }
         ctx.restore();
       }
@@ -4697,202 +4912,271 @@
     ctx.restore();
   }
 
+  // --- Sculpted Painterly VFX Helpers (Flame-Lotus Petals & Branching Fractal Plasma Lightning) ---
+  function drawFlamePetal(x, y, ang, len, wid, fillCol, innerCol = null) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(ang);
+    ctx.fillStyle = fillCol;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(len * 0.45, -wid, len, 0);
+    ctx.quadraticCurveTo(len * 0.45, wid, 0, 0);
+    ctx.closePath(); ctx.fill();
+    if (innerCol) {
+      ctx.fillStyle = innerCol;
+      ctx.beginPath();
+      ctx.moveTo(len * 0.14, 0);
+      ctx.quadraticCurveTo(len * 0.46, -wid * 0.42, len * 0.78, 0);
+      ctx.quadraticCurveTo(len * 0.46, wid * 0.42, len * 0.14, 0);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawBranchingPlasmaBolt(x1, y1, x2, y2, mainCol, coreCol, jitter = 10, width = 2.4, branches = 2, seed = 1) {
+    const segs = 6;
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    const pts = [[x1, y1]];
+    for (let i = 1; i < segs; i++) {
+      const t = i / segs;
+      const hash = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453;
+      const r = (hash - Math.floor(hash)) * 2 - 1;
+      const env = Math.sin(t * Math.PI);
+      pts.push([x1 + dx * t + nx * r * jitter * env, y1 + dy * t + ny * r * jitter * env]);
+    }
+    pts.push([x2, y2]);
+
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    // Soft outer plasma glow sheath
+    ctx.strokeStyle = mainCol; ctx.globalAlpha *= 0.42; ctx.lineWidth = width * 2.8;
+    ctx.shadowColor = mainCol; ctx.shadowBlur = 16;
+    ctx.beginPath(); pts.forEach(([px, py], i) => i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)); ctx.stroke();
+
+    // Vivid plasma body
+    ctx.globalAlpha = Math.min(1, ctx.globalAlpha * 2.4);
+    ctx.strokeStyle = mainCol; ctx.lineWidth = width;
+    ctx.stroke();
+
+    // Incandescent white ionized core
+    ctx.shadowBlur = 0; ctx.strokeStyle = coreCol || '#ffffff'; ctx.lineWidth = Math.max(0.8, width * 0.45);
+    ctx.stroke();
+
+    // Organic forked secondary lightning tendrils
+    if (branches > 0) {
+      for (let b = 0; b < branches; b++) {
+        const idx = 2 + (b * 2) % (segs - 2);
+        const [bx, by] = pts[idx];
+        const baseA = Math.atan2(dy, dx) + (b % 2 === 0 ? 0.55 : -0.55);
+        const bLen = len * (0.34 + (b % 2) * 0.14);
+        const mx = bx + Math.cos(baseA + 0.18) * bLen * 0.52, my = by + Math.sin(baseA + 0.18) * bLen * 0.52;
+        const ex = bx + Math.cos(baseA) * bLen, ey = by + Math.sin(baseA) * bLen;
+        ctx.strokeStyle = mainCol; ctx.lineWidth = Math.max(1.0, width * 0.65); ctx.shadowColor = mainCol; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(mx, my); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.7; ctx.shadowBlur = 0; ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
   function drawVFX() {
     for (const v of vfx) {
       const alpha = Math.max(0, Math.min(1, v.life / v.maxLife));
       const prog = 1 - alpha;
       ctx.save();
       if (v.type === 'ring') {
-        const curR = Math.max(2, v.r + (v.maxR - v.r) * (1 - Math.pow(alpha, 1.4)));
-        // Outer dark-ink brush echo
-        ctx.globalAlpha = alpha * 0.45; ctx.strokeStyle = '#161310'; ctx.lineWidth = (v.lineW || 2.5) + 3.2;
-        ctx.beginPath(); ctx.arc(v.x, v.y, curR, 0, Math.PI * 2); ctx.stroke();
-        // Primary glowing shockwave ring
-        ctx.globalAlpha = alpha; ctx.strokeStyle = v.color; ctx.lineWidth = (v.lineW || 2.5) * (0.6 + 0.6 * alpha);
-        ctx.shadowColor = v.color; ctx.shadowBlur = 12;
-        ctx.beginPath(); ctx.arc(v.x, v.y, curR, 0, Math.PI * 2); ctx.stroke();
-        // Inner secondary dashed echo ring
-        ctx.shadowBlur = 0; ctx.globalAlpha = alpha * 0.62; ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 1.4;
-        ctx.setLineDash([8, 10]); ctx.beginPath(); ctx.arc(v.x, v.y, curR * 0.78, prog * 2, prog * 2 + Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-        // Radial ink-spark burst droplets
-        ctx.fillStyle = v.color;
-        for (let k = 0; k < 6; k++) {
-          const ka = (Math.PI * 2 * k) / 6 + prog * 0.7;
-          ctx.beginPath(); ctx.arc(v.x + Math.cos(ka) * (curR + 4), v.y + Math.sin(ka) * (curR + 4), 2.2 * alpha, 0, Math.PI * 2); ctx.fill();
+        // Sculpted Ink-Splash & Golden Lotus Shockwave Band (NO thin plain line!)
+        const curR = Math.max(4, v.r + (v.maxR - v.r) * (1 - Math.pow(alpha, 1.45)));
+        const bandW = Math.max(4, (v.lineW || 3) * 2.6 * alpha + 2);
+        const innerR = Math.max(1, curR - bandW);
+
+        // Outer feathered charcoal-ink splash band
+        ctx.globalAlpha = alpha * 0.55; ctx.fillStyle = '#161310';
+        ctx.beginPath(); ctx.arc(v.x, v.y, curR + 4, 0, Math.PI * 2); ctx.arc(v.x, v.y, Math.max(1, innerR - 2), 0, Math.PI * 2, true); ctx.fill();
+
+        // Vivid gradient shockwave crest band
+        ctx.globalAlpha = alpha * 0.92;
+        const rg = ctx.createRadialGradient(v.x, v.y, innerR, v.x, v.y, curR + 2);
+        rg.addColorStop(0, 'rgba(255,255,255,0)'); rg.addColorStop(0.55, v.color); rg.addColorStop(1, '#fffbeb');
+        ctx.fillStyle = rg; ctx.shadowColor = v.color; ctx.shadowBlur = 14;
+        ctx.beginPath(); ctx.arc(v.x, v.y, curR, 0, Math.PI * 2); ctx.arc(v.x, v.y, innerR, 0, Math.PI * 2, true); ctx.fill();
+
+        // 10 Sculpted Splash-Petal Droplets bursting around the shockwave perimeter
+        ctx.shadowBlur = 0;
+        for (let k = 0; k < 10; k++) {
+          const ka = (Math.PI * 2 * k) / 10 + prog * 0.5;
+          drawFlamePetal(v.x + Math.cos(ka) * (curR - 1), v.y + Math.sin(ka) * (curR - 1), ka, 10 * alpha + 3, 3.6 * alpha + 1, k % 2 === 0 ? v.color : '#161310', '#fffbeb');
         }
       } else if (v.type === 'slash') {
-        // Multi-layered Painterly Crescent Ink-Blade Wave!
+        // Multi-Layered Painterly Ink-Dragon Crescent Blade Plume + Flame-Crest Petals!
         ctx.translate(v.x, v.y); ctx.rotate(v.angle);
         const baseCol = v.color || '#b91c1c';
         const halfA = v.arc * 0.5;
-        const R = v.radius * (0.94 + 0.08 * prog);
-        const innerR = R * (0.52 + 0.24 * prog);
+        const R = v.radius * (0.92 + 0.10 * prog);
+        const innerR = R * (0.46 + 0.28 * prog);
 
-        // Layer 1: Dark ink-wash dry-brush outer sweep
-        ctx.globalAlpha = alpha * 0.52;
+        // Layer 1: Wide Dark Charcoal Ink-Wash Dragon-Wing Tail Plume
+        ctx.globalAlpha = alpha * 0.62;
         ctx.fillStyle = '#161310';
         ctx.beginPath();
-        ctx.arc(0, 0, R + 5, -halfA * 1.04, halfA * 1.04);
-        ctx.arc(-R * 0.16, 0, innerR * 0.92, halfA * 0.96, -halfA * 0.96, true);
+        ctx.arc(0, 0, R + 9, -halfA * 1.06, halfA * 1.06);
+        ctx.arc(-R * 0.22, 0, innerR * 0.86, halfA * 0.96, -halfA * 0.96, true);
         ctx.closePath(); ctx.fill();
 
-        // Layer 2: Vivid tapered crescent blade wave with molten gradient
+        // Layer 2: Rich Multi-Stop Saturated Crescent Blade Body
         ctx.globalAlpha = Math.min(1, alpha * 1.25);
-        const grad = ctx.createRadialGradient(0, 0, innerR * 0.7, 0, 0, R);
+        const grad = ctx.createRadialGradient(0, 0, innerR * 0.65, 0, 0, R + 2);
         grad.addColorStop(0, 'rgba(255,255,255,0)');
-        grad.addColorStop(0.45, baseCol + 'aa');
-        grad.addColorStop(0.84, baseCol);
-        grad.addColorStop(1, '#fffbeb');
+        grad.addColorStop(0.38, baseCol + '99');
+        grad.addColorStop(0.78, baseCol);
+        grad.addColorStop(0.95, '#fde047');
+        grad.addColorStop(1, '#ffffff');
         ctx.fillStyle = grad;
-        ctx.shadowColor = baseCol; ctx.shadowBlur = 18;
+        ctx.shadowColor = baseCol; ctx.shadowBlur = 20;
         ctx.beginPath();
         ctx.arc(0, 0, R, -halfA, halfA);
-        ctx.arc(-R * 0.14, 0, innerR, halfA * 0.92, -halfA * 0.92, true);
+        ctx.arc(-R * 0.16, 0, innerR, halfA * 0.90, -halfA * 0.90, true);
         ctx.closePath(); ctx.fill();
 
-        // Layer 3: Razor-sharp incandescent leading edge + trailing wind ribbons
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.6 * alpha + 0.8; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.arc(0, 0, R - 1, -halfA * 0.92, halfA * 0.92); ctx.stroke();
-        ctx.shadowBlur = 0;
-        ctx.globalAlpha = alpha * 0.75; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(0, 0, R * 0.84, -halfA * 0.75 + prog * 0.3, halfA * 0.85); ctx.stroke();
-        ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.0; ctx.setLineDash([14, 10]);
-        ctx.beginPath(); ctx.arc(0, 0, R * 0.68, -halfA * 0.8, halfA * 0.7); ctx.stroke(); ctx.setLineDash([]);
+        // Layer 3: Sculpted Incandescent Leading Edge Blade Crescent (tapered filled crescent, not raw stroke!)
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, 0, R + 1, -halfA * 0.92, halfA * 0.92);
+        ctx.arc(-R * 0.04, 0, R - (6.5 * alpha + 1.5), halfA * 0.88, -halfA * 0.88, true);
+        ctx.closePath(); ctx.fill();
 
-        // Layer 4: Scattered ink-splash & spark beads along outer rim
-        ctx.fillStyle = '#fffbeb';
-        for (let k = -2; k <= 2; k++) {
-          const ba = k * (halfA * 0.34) + prog * 0.18;
-          const br = R + 6 + Math.abs(k) * 3;
-          ctx.beginPath(); ctx.arc(Math.cos(ba) * br, Math.sin(ba) * br, (2.6 - Math.abs(k) * 0.35) * alpha, 0, Math.PI * 2); ctx.fill();
+        // Layer 4: Sculpted Serrated Flame/Petal Plumes & Ink Splashes trailing along outer blade crest
+        ctx.shadowBlur = 0;
+        for (let k = -3; k <= 3; k++) {
+          const ba = k * (halfA * 0.27) + prog * 0.22;
+          const bx = Math.cos(ba) * (R - 2), by = Math.sin(ba) * (R - 2);
+          drawFlamePetal(bx, by, ba + 0.55, (14 + (3 - Math.abs(k)) * 3) * alpha, 4.5 * alpha + 1, k % 2 === 0 ? baseCol : '#161310', '#fef08a');
         }
 
-        // Layer 5: Calligraphic seal glyph with dark ink halo
+        // Layer 5: Glowing Calligraphic Seal Glyph inside Ink-Burst Halo
         if (v.glyph) {
+          const gx = R * 0.74;
           ctx.globalAlpha = Math.min(1, alpha * 1.15);
+          const gg = ctx.createRadialGradient(gx, 0, 2, gx, 0, 22);
+          gg.addColorStop(0, 'rgba(22, 19, 16, 0.72)'); gg.addColorStop(1, 'rgba(22, 19, 16, 0)');
+          ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(gx, 0, 22, 0, Math.PI * 2); ctx.fill();
           ctx.font = `900 26px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.strokeStyle = 'rgba(18, 14, 12, 0.85)'; ctx.lineWidth = 4;
-          ctx.strokeText(v.glyph, R * 0.76, 0);
-          ctx.fillStyle = '#fef3c7'; ctx.fillText(v.glyph, R * 0.76, 0);
+          ctx.strokeStyle = 'rgba(18, 14, 12, 0.92)'; ctx.lineWidth = 4;
+          ctx.strokeText(v.glyph, gx, 0);
+          ctx.fillStyle = '#fef3c7'; ctx.fillText(v.glyph, gx, 0);
         }
       } else if (v.type === 'whirlwind') {
-        // Multi-layered Dragon-Gold & Ink-Calligraphy 180° Tempest!
+        // Dramatic Double-Tiered Flaming Ink-Dragon Tempest (Zero Plain Lines!)
         ctx.translate(v.x, v.y); ctx.rotate(v.angle || 0);
-        const vis = Math.min(1, alpha * 2.2);
+        const vis = Math.min(1, alpha * 2.1);
         const R = v.radius;
-        const sweepA = -Math.PI * 0.5 + prog * Math.PI * 2.4;
 
-        // Soft molten tempest fill
-        const grad = ctx.createRadialGradient(0, 0, R * 0.12, 0, 0, R);
-        grad.addColorStop(0, `rgba(253, 224, 71, ${(0.34 * vis).toFixed(3)})`);
-        grad.addColorStop(0.62, `rgba(234, 88, 12, ${(0.24 * vis).toFixed(3)})`);
-        grad.addColorStop(1, `rgba(185, 28, 28, ${(0.08 * vis).toFixed(3)})`);
+        // Layer 1: Deep Molten-Crimson Ink Tempest Base
+        const grad = ctx.createRadialGradient(0, 0, R * 0.10, 0, 0, R);
+        grad.addColorStop(0, `rgba(254, 240, 138, ${(0.42 * vis).toFixed(3)})`);
+        grad.addColorStop(0.55, `rgba(234, 88, 12, ${(0.30 * vis).toFixed(3)})`);
+        grad.addColorStop(0.85, `rgba(153, 27, 27, ${(0.24 * vis).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(22, 19, 16, ${(0.14 * vis).toFixed(3)})`);
         ctx.fillStyle = grad;
         ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, -Math.PI * 0.5, Math.PI * 0.5); ctx.closePath(); ctx.fill();
 
-        // 3 Staggered sweeping golden-crimson & ink ribbons inside the 180° arc
-        ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 16;
-        ctx.strokeStyle = `rgba(245, 158, 11, ${(0.95 * vis).toFixed(3)})`; ctx.lineWidth = 5; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.arc(0, 0, R, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
+        // Layer 2: Twin Overlapping Sculpted Dragon-Flame Crescent Plumes sweeping across the 180° arc
+        ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 18;
+        ctx.fillStyle = `rgba(253, 224, 71, ${(0.88 * vis).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(0, 0, R + 2, -Math.PI * 0.5, Math.PI * 0.5);
+        ctx.arc(-R * 0.14, 0, R * 0.78, Math.PI * 0.46, -Math.PI * 0.46, true);
+        ctx.closePath(); ctx.fill();
 
-        ctx.strokeStyle = `rgba(255, 251, 235, ${(0.92 * vis).toFixed(3)})`; ctx.lineWidth = 2.8;
-        ctx.beginPath(); ctx.arc(0, 0, R * 0.88, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
-
-        // Dry-brush dark ink tornado streaks
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = `rgba(22, 19, 16, ${(0.58 * vis).toFixed(3)})`; ctx.lineWidth = 3.2; ctx.setLineDash([22, 12]);
-        ctx.beginPath(); ctx.arc(0, 0, R * 0.72, -Math.PI * 0.48, Math.PI * 0.48); ctx.stroke();
-        ctx.strokeStyle = `rgba(185, 28, 28, ${(0.75 * vis).toFixed(3)})`; ctx.lineWidth = 2.4; ctx.setLineDash([16, 10]);
-        ctx.beginPath(); ctx.arc(0, 0, R * 0.52, -Math.PI * 0.44, Math.PI * 0.44); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = `rgba(22, 19, 16, ${(0.48 * vis).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(0, 0, R * 0.74, -Math.PI * 0.46, Math.PI * 0.46);
+        ctx.arc(-R * 0.12, 0, R * 0.56, Math.PI * 0.42, -Math.PI * 0.42, true);
+        ctx.closePath(); ctx.fill();
 
-        // Rotating ember sparks along the arc
-        for (let k = 0; k < 7; k++) {
-          const sa = -Math.PI * 0.46 + ((k / 6 + prog * 1.4) % 1) * Math.PI * 0.92;
-          const sr = R * (0.64 + (k % 3) * 0.16);
-          ctx.fillStyle = k % 2 === 0 ? '#fef08a' : '#f97316';
-          ctx.beginPath(); ctx.arc(Math.cos(sa) * sr, Math.sin(sa) * sr, 3.2 * vis, 0, Math.PI * 2); ctx.fill();
+        // Layer 3: 10 Orbiting Sculpted Flame-Lotus Tongues & Ink Plumes inside the vortex
+        for (let k = 0; k < 10; k++) {
+          const sa = -Math.PI * 0.46 + ((k / 9 + prog * 1.5) % 1) * Math.PI * 0.92;
+          const sr = R * (0.52 + (k % 3) * 0.22);
+          drawFlamePetal(Math.cos(sa) * sr, Math.sin(sa) * sr, sa + 1.1, 20 * vis, 6.5 * vis, k % 3 === 0 ? 'rgba(22, 19, 16, 0.72)' : 'rgba(249, 115, 22, 0.90)', '#fef08a');
         }
       } else if (v.type === 'innerPulse') {
         const halfA = v.halfArc || Math.PI, baseA = v.angle || 0;
-        const curR = v.radius * (0.42 + 0.58 * prog);
-        ctx.fillStyle = v.color; ctx.globalAlpha = alpha * 0.22;
-        ctx.beginPath(); if (halfA < Math.PI) ctx.moveTo(v.x, v.y); ctx.arc(v.x, v.y, v.radius, baseA - halfA, baseA + halfA); if (halfA < Math.PI) ctx.closePath(); ctx.fill();
-        // Expanding concentric shockwave ripples + radial shock rays
-        ctx.globalAlpha = alpha * 0.92; ctx.strokeStyle = v.color; ctx.lineWidth = 4.2 * alpha + 1; ctx.shadowColor = v.color; ctx.shadowBlur = 16;
-        ctx.beginPath(); ctx.arc(v.x, v.y, curR, baseA - halfA, baseA + halfA); ctx.stroke();
-        ctx.strokeStyle = '#fffbeb'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(v.x, v.y, curR * 0.82, baseA - halfA * 0.9, baseA + halfA * 0.9); ctx.stroke();
-        ctx.shadowBlur = 0; ctx.globalAlpha = alpha * 0.55; ctx.strokeStyle = '#161310'; ctx.lineWidth = 1.6;
+        const curR = v.radius * (0.38 + 0.62 * prog);
+        const bandW = Math.max(8, 22 * alpha);
+        const pg = ctx.createRadialGradient(v.x, v.y, Math.max(1, curR - bandW), v.x, v.y, curR + 4);
+        pg.addColorStop(0, 'rgba(255,255,255,0)'); pg.addColorStop(0.65, v.color); pg.addColorStop(1, '#fffbeb');
+        ctx.globalAlpha = alpha * 0.88; ctx.fillStyle = pg; ctx.shadowColor = v.color; ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(v.x, v.y, curR, baseA - halfA, baseA + halfA);
+        ctx.arc(v.x, v.y, Math.max(1, curR - bandW), baseA + halfA, baseA - halfA, true);
+        ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0;
         for (let k = -2; k <= 2; k++) {
-          const ra = baseA + (k / 2.5) * halfA;
-          ctx.beginPath(); ctx.moveTo(v.x + Math.cos(ra) * curR * 0.45, v.y + Math.sin(ra) * curR * 0.45);
-          ctx.lineTo(v.x + Math.cos(ra) * curR, v.y + Math.sin(ra) * curR); ctx.stroke();
+          const ra = baseA + (k / 2.6) * halfA;
+          drawFlamePetal(v.x + Math.cos(ra) * curR, v.y + Math.sin(ra) * curR, ra, 15 * alpha, 5 * alpha, v.color, '#fffbeb');
         }
       } else if (v.type === 'warriorAftershock') {
         const a0 = (v.angle || 0) - Math.PI * 0.5, a1 = (v.angle || 0) + Math.PI * 0.5;
-        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.4; ctx.setLineDash([8, 5]);
-        ctx.beginPath(); ctx.moveTo(v.x, v.y); ctx.arc(v.x, v.y, v.radius, a0, a1); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = 'rgba(217, 119, 6, 0.22)'; ctx.beginPath(); ctx.moveTo(v.x, v.y); ctx.arc(v.x, v.y, v.radius * prog, a0, a1); ctx.closePath(); ctx.fill();
-        // Ground ink-earth fissure cracks radiating inside telegraph
-        ctx.strokeStyle = 'rgba(22, 19, 16, 0.65)'; ctx.lineWidth = 1.8;
+        const ag = ctx.createRadialGradient(v.x, v.y, 8, v.x, v.y, v.radius);
+        ag.addColorStop(0, 'rgba(253, 224, 71, 0.36)'); ag.addColorStop(0.7, 'rgba(217, 119, 6, 0.24)'); ag.addColorStop(1, 'rgba(153, 27, 27, 0.30)');
+        ctx.fillStyle = ag;
+        ctx.beginPath(); ctx.moveTo(v.x, v.y); ctx.arc(v.x, v.y, v.radius * prog, a0, a1); ctx.closePath(); ctx.fill();
+        // Sculpted jagged dark-ink magma fissures blooming outward
         for (let k = -2; k <= 2; k++) {
           const fa = (v.angle || 0) + k * 0.42;
-          ctx.beginPath(); ctx.moveTo(v.x, v.y);
-          ctx.lineTo(v.x + Math.cos(fa + 0.08) * v.radius * 0.45 * prog, v.y + Math.sin(fa + 0.08) * v.radius * 0.45 * prog);
-          ctx.lineTo(v.x + Math.cos(fa) * v.radius * 0.92 * prog, v.y + Math.sin(fa) * v.radius * 0.92 * prog);
-          ctx.stroke();
+          drawFlamePetal(v.x + Math.cos(fa) * 14, v.y + Math.sin(fa) * 14, fa, v.radius * 0.86 * prog, 5.5, 'rgba(22, 19, 16, 0.62)', 'rgba(253, 224, 71, 0.72)');
         }
       } else if (v.type === 'dimLine') {
-        // Gorgeous Diamond-Tapered Dimensional Slash with Ink Rift & Crackling Lightning!
+        // Lush Dimensional Ink-Nebula Tear + Fractal Branching Plasma Lightning + Twin Lotus Star-Flares!
         ctx.translate(v.x, v.y); ctx.rotate(v.angle);
-        const halfL = v.len * 0.56;
-        const thick = (9.5 * alpha + 2.2);
+        const halfL = v.len * 0.58;
+        const thick = 11.5 * alpha + 2.8;
 
-        // Layer 1: Dark ink void rift underneath
-        ctx.globalAlpha = alpha * 0.72; ctx.fillStyle = '#161310';
+        // Layer 1: Wide Charcoal-Ink Dimensional Tear Silhouette
+        ctx.globalAlpha = alpha * 0.78; ctx.fillStyle = '#161310';
         ctx.beginPath();
-        ctx.moveTo(-halfL * 1.06, 0); ctx.quadraticCurveTo(0, -thick * 1.45, halfL * 1.06, 0);
-        ctx.quadraticCurveTo(0, thick * 1.45, -halfL * 1.06, 0); ctx.closePath(); ctx.fill();
+        ctx.moveTo(-halfL * 1.08, 0); ctx.quadraticCurveTo(0, -thick * 1.65, halfL * 1.08, 0);
+        ctx.quadraticCurveTo(0, thick * 1.65, -halfL * 1.08, 0); ctx.closePath(); ctx.fill();
 
-        // Layer 2: Vivid tapered diamond energy blade
-        ctx.globalAlpha = alpha; ctx.fillStyle = v.color; ctx.shadowColor = v.color; ctx.shadowBlur = 22;
+        // Layer 2: Luminous Molten-Nebula Diamond Core
+        ctx.globalAlpha = alpha;
+        const dg = ctx.createLinearGradient(-halfL, 0, halfL, 0);
+        dg.addColorStop(0, 'rgba(255,255,255,0)'); dg.addColorStop(0.22, v.color); dg.addColorStop(0.5, '#fde047'); dg.addColorStop(0.78, v.color); dg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = dg; ctx.shadowColor = v.color; ctx.shadowBlur = 24;
         ctx.beginPath();
         ctx.moveTo(-halfL, 0); ctx.quadraticCurveTo(0, -thick, halfL, 0);
         ctx.quadraticCurveTo(0, thick, -halfL, 0); ctx.closePath(); ctx.fill();
 
-        // Layer 3: Incandescent pure white core filament
+        // Layer 3: Pure Incandescent White Core Filament
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.moveTo(-halfL * 0.88, 0); ctx.quadraticCurveTo(0, -thick * 0.42, halfL * 0.88, 0);
-        ctx.quadraticCurveTo(0, thick * 0.42, -halfL * 0.88, 0); ctx.closePath(); ctx.fill();
+        ctx.moveTo(-halfL * 0.90, 0); ctx.quadraticCurveTo(0, -thick * 0.42, halfL * 0.90, 0);
+        ctx.quadraticCurveTo(0, thick * 0.42, -halfL * 0.90, 0); ctx.closePath(); ctx.fill();
 
-        // Layer 4: Crackling lightning arcs + star glint at center
-        ctx.shadowBlur = 10; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(-halfL * 0.65, 0);
-        for (let s = 1; s <= 5; s++) {
-          const sx = -halfL * 0.65 + (halfL * 1.3 * s) / 6;
-          const sy = ((s % 2 === 0 ? 1 : -1) * (8 + Math.sin(elapsedTime * 45 + s * 3) * 6)) * alpha;
-          ctx.lineTo(sx, sy);
-        }
-        ctx.lineTo(halfL * 0.65, 0); ctx.stroke();
+        // Layer 4: Twin Branching Fractal Plasma Bolts crackling along the dimensional cut!
+        drawBranchingPlasmaBolt(-halfL * 0.78, 0, halfL * 0.78, 0, '#fde047', '#ffffff', 14 * alpha, 2.0, 2, Math.floor(elapsedTime * 24));
 
-        // Center 4-point star flare
-        const starR = 14 * alpha;
-        ctx.fillStyle = '#fffbeb';
+        // Layer 5: 8-Point Lotus Star Flare at Center
+        const starR = 19 * alpha;
+        ctx.fillStyle = '#fffbeb'; ctx.shadowColor = v.color; ctx.shadowBlur = 18;
         ctx.beginPath();
-        ctx.moveTo(0, -starR); ctx.lineTo(3 * alpha, -3 * alpha); ctx.lineTo(starR * 1.6, 0); ctx.lineTo(3 * alpha, 3 * alpha);
-        ctx.lineTo(0, starR); ctx.lineTo(-3 * alpha, 3 * alpha); ctx.lineTo(-starR * 1.6, 0); ctx.lineTo(-3 * alpha, -3 * alpha);
+        ctx.moveTo(0, -starR); ctx.lineTo(3.5 * alpha, -3.5 * alpha); ctx.lineTo(starR * 1.9, 0); ctx.lineTo(3.5 * alpha, 3.5 * alpha);
+        ctx.lineTo(0, starR); ctx.lineTo(-3.5 * alpha, 3.5 * alpha); ctx.lineTo(-starR * 1.9, 0); ctx.lineTo(-3.5 * alpha, -3.5 * alpha);
         ctx.closePath(); ctx.fill();
       } else if (v.type === 'skyBolt') {
-        ctx.globalAlpha = alpha; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 8 * alpha + 2; ctx.shadowColor = '#0284c7'; ctx.shadowBlur = 22;
-        ctx.beginPath(); ctx.moveTo(v.x, v.y - 360);
-        const pts = [[v.x, v.y - 360]];
-        for (let s = 1; s < 7; s++) { const px = v.x + (Math.random() - 0.5) * 38, py = v.y - 360 + 360 * (s / 7); pts.push([px, py]); ctx.lineTo(px, py); }
-        pts.push([v.x, v.y]); ctx.lineTo(v.x, v.y); ctx.stroke();
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3 * alpha + 1;
-        ctx.beginPath(); pts.forEach(([px, py], idx) => idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)); ctx.stroke();
-        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(v.x, v.y, 26 * (1 - alpha * 0.5), 0, Math.PI * 2); ctx.stroke();
+        // Full Branching Fractal Celestial Thunderbolt + Sculpted Ground Impact Bloom!
+        ctx.globalAlpha = alpha;
+        drawBranchingPlasmaBolt(v.x, v.y - 380, v.x, v.y, '#38bdf8', '#ffffff', 24, 4.5 * alpha + 1.5, 3, Math.floor(elapsedTime * 28));
+        const ig = ctx.createRadialGradient(v.x, v.y, 4, v.x, v.y, 42 * (1 - alpha * 0.4));
+        ig.addColorStop(0, '#ffffff'); ig.addColorStop(0.45, 'rgba(56, 189, 248, 0.65)'); ig.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(v.x, v.y, 42 * (1 - alpha * 0.4), 0, Math.PI * 2); ctx.fill();
+        for (let k = 0; k < 6; k++) {
+          const ka = (Math.PI * 2 * k) / 6 + prog;
+          drawFlamePetal(v.x, v.y, ka, 26 * alpha + 8, 6 * alpha, '#38bdf8', '#ffffff');
+        }
       }
       ctx.restore();
     }
