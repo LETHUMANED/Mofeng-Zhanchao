@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.1.9</title>
+<title>墨锋斩潮 v0.2.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -378,14 +378,40 @@
     color: #1e3a5f;
   }
   .menu-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
-  .menu-row-2 .menu-action-btn {
+  .menu-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
+  .menu-row-2 .menu-action-btn, .menu-row-3 .menu-action-btn {
     border-left-width: 1px;
     border-radius: 12px;
     background: rgba(250, 245, 234, 0.76);
-    font-size: 18px;
-    letter-spacing: 4px;
-    text-indent: 4px;
-    padding: 10px 8px;
+    font-size: 16.5px;
+    letter-spacing: 3px;
+    text-indent: 3px;
+    padding: 10px 6px;
+  }
+  .changelog-list {
+    display: flex; flex-direction: column; gap: 8px;
+    max-height: 54vh; overflow-y: auto; text-align: left; margin: 10px 0 12px; padding-right: 4px;
+  }
+  .changelog-item {
+    padding: 9px 12px; border-radius: 8px;
+    background: rgba(255, 248, 232, 0.045); border: 1px solid rgba(217, 174, 108, 0.24);
+  }
+  .changelog-ver { font-size: 16px; color: #fde047; margin-bottom: 3px; display: flex; justify-content: space-between; }
+  .changelog-body { font-size: 13.5px; color: rgba(244, 234, 213, 0.86); line-height: 1.55; }
+  .affix-pill-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .affix-pill {
+    display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11.5px;
+    background: rgba(251, 191, 36, 0.16); border: 1px solid rgba(251, 191, 36, 0.42); color: #fef08a;
+  }
+  .cheat-select {
+    width: 100%; padding: 6px 8px; border-radius: 6px;
+    border: 1px solid rgba(217, 174, 108, 0.42); background: rgba(14, 12, 10, 0.92);
+    color: #fef3c7; font-size: 14px; font-family: var(--font-jianghu);
+  }
+  .char-stat-item {
+    display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border-radius: 8px;
+    background: rgba(255, 248, 232, 0.045); border: 1px solid rgba(217, 174, 108, 0.22);
+    border-left: 3px solid var(--sc, #d97706);
   }
 
   .menu-footer {
@@ -955,7 +981,7 @@
     backdrop-filter: blur(6px);
     z-index: 35;
   }
-  #settingsOverlay, #tutorialOverlay, #cheatOverlay { z-index: 55; }
+  #settingsOverlay, #tutorialOverlay, #changelogOverlay, #cheatOverlay, #cheatEquipOverlay { z-index: 55; }
   .modal-card {
     width: 100%; max-width: 560px;
     background: linear-gradient(180deg, rgba(24, 21, 18, 0.96), rgba(16, 14, 12, 0.98));
@@ -1243,6 +1269,7 @@
     <div class="skill-strip" id="skillStrip"></div>
     <div class="hud-cheat-bar hidden" id="hudCheatBar">
       <button class="hud-cheat-btn" id="btnHudCheatSkill">无限选技能</button>
+      <button class="hud-cheat-btn" id="btnHudCheatKillRoom" style="border-color:rgba(248,113,113,0.75);color:#fecaca;">一键秒杀本房</button>
     </div>
   </div>
 
@@ -1426,9 +1453,10 @@
 
     <div class="menu-panel">
       <button class="menu-action-btn primary" id="btnPlaySaves">开 始 游 戏</button>
-      <button class="menu-action-btn coop" id="btnCoop">双 人 联 机</button>
-      <div class="menu-row-2">
+      <button class="menu-action-btn coop" id="btnCoop">多 人 联 机 (1~4人)</button>
+      <div class="menu-row-3">
         <button class="menu-action-btn" id="btnTutorial">游 戏 教 程</button>
+        <button class="menu-action-btn" id="btnChangelog">更 新 日 志</button>
         <button class="menu-action-btn" id="btnSettings">系 统 设 置</button>
       </div>
     </div>
@@ -1436,7 +1464,7 @@
 
   <div class="menu-footer">
     <div class="menu-credits">特别鸣谢：蓝灯 · Gemini</div>
-    <div class="version-pill" id="versionPill">v0.1.9</div>
+    <div class="version-pill" id="versionPill">v0.2.0</div>
   </div>
 </div>
 
@@ -1493,6 +1521,38 @@
       </div>
     </div>
     <div class="map-bottom-hint" id="mapBottomHint">点击「青岚竹峰」启程入局 · 每一座山峰皆为一关</div>
+  </div>
+</div>
+
+<!-- Changelog Overlay (更新日志) -->
+<div class="overlay hidden" id="changelogOverlay">
+  <div class="modal-card" style="max-width:580px;">
+    <h2 class="modal-title">江 湖 更 新 日 志</h2>
+    <div class="changelog-list">
+      <div class="changelog-item">
+        <div class="changelog-ver"><span>v0.2.0 · 终极五岳与神兵词条大更</span><span>最新</span></div>
+        <div class="changelog-body">
+          · 新增主界面更新日志；全部武器/技能/装备属性取消单字缩写，完整显示中文词条。<br>
+          · 五星神兵与圣甲实装 3 条互不相同随机主词条（随强化 +0~+25 同步成长，反伤最高 60%），刺客全面吃攻速；5★ 仅在 Lv.50 后通过三箱阁(10%)或斩魔(5%)掉落，游戏难度以 4★ 封顶。<br>
+          · 新增脱战「轻功疾行」（×1.85 跑图加速）；全员移速+10、双角色再+5；小地图进入相邻房前隐藏连通线。<br>
+          · 升级怪物房间网格 BFS 寻路（智能绕开屏风/柱子不卡墙）；将/王/魔出场自动避开玩家；每层随机多 1 间无害房；同场最多 2 盾 3 弓；暗杀额外 +80% 经验、第一山全探索稳上 10 级。<br>
+          · 重做五座山专属主色调地板与环境主题装饰（操作空间优先）；紫云古刹名字移至山左；重做刺客三段普攻华丽特效；多人联机扩展至最多 4 人并允许重复职业；作弊菜单新增本房一键秒杀与自定义装备词条发放。
+        </div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-ver"><span>v0.1.9 · 联机修复与墙体预警</span><span>历史</span></div>
+        <div class="changelog-body">修复联机客机暗杀、封门自动集结传送、击杀 Boss 后尸体残留问题；敌怪出生 1 秒无接触伤害；敌方预警射线遇墙截断；削弱弓箭手占比；新增特别鸣谢。</div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-ver"><span>v0.1.8 · 房主选图与倒地救援</span><span>历史</span></div>
+        <div class="changelog-body">实现房主权威同图同屏联机、五岳选图同步开局、每人一份独立掉落与倒地 5 秒点按救援半血复活。</div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-ver"><span>v0.1.5 ~ v0.1.7 · 兵甲强化与五岳全开</span><span>历史</span></div>
+        <div class="changelog-body">实装 42 件兵甲库与独立图标、50 级经验成长、铜币强化（+5~+25）、五岳全关顺序解锁、随机分支地牢与手机横屏 UI 等比缩放。</div>
+      </div>
+    </div>
+    <button class="primary-btn" id="btnCloseChangelog">合 上 卷 轴</button>
   </div>
 </div>
 
@@ -1563,7 +1623,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.1.9</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.2.0</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -1691,21 +1751,66 @@
       </div>
       <div class="setting-row">
         <div>
-          <div class="setting-label">2. 无限选择技能</div>
-          <div class="setting-hint">开启左上角无限选技能入口</div>
+          <div class="setting-label">2. 局内快捷修改栏</div>
+          <div class="setting-hint">开启左上角无限选技能 &amp; 一键秒杀本房</div>
         </div>
         <button class="seg-btn" id="cheatHudPanel">关</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">3. 发放指定装备与词条</div>
+          <div class="setting-hint">自选任意 1★~5★ 兵甲、强化与 3 条词条</div>
+        </div>
+        <button class="seg-btn active" id="btnOpenCheatEquip">打 开</button>
       </div>
     </div>
     <button class="primary-btn" id="btnCloseCheat">收 起</button>
   </div>
 </div>
 
-<!-- Co-op Multiplayer Lobby Overlay -->
+<!-- Cheat Gear & Affix Spawner Modal -->
+<div class="overlay hidden" id="cheatEquipOverlay">
+  <div class="modal-card" style="max-width:480px;">
+    <h2 class="modal-title" style="color:#fde047;font-size:21px;">发 放 指 定 兵 甲</h2>
+    <div class="settings-list">
+      <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:5px;">
+        <div class="setting-label">选择武器 / 护甲（42 种全库）</div>
+        <select class="cheat-select" id="cheatItemSelect"></select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">强化等级</div>
+          <div class="setting-hint" id="cheatEnhHint">+0 / 上限 +5</div>
+        </div>
+        <input type="number" id="cheatEnhInput" min="0" max="25" value="0" style="width:74px;padding:5px;border-radius:6px;border:1px solid rgba(217,174,108,0.45);background:#12100e;color:#fde047;text-align:center;font-size:15px;">
+      </div>
+      <div id="cheatAffixSection" class="hidden" style="display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:8px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.35);">
+        <div style="font-size:14px;color:#fde047;">5★ 专属 3 条主词条（互不重复）</div>
+        <select class="cheat-select" id="cheatAffix1"></select>
+        <select class="cheat-select" id="cheatAffix2"></select>
+        <select class="cheat-select" id="cheatAffix3"></select>
+        <div class="setting-row" style="padding:4px 6px;">
+          <div class="setting-label" style="font-size:13.5px;">词条品质</div>
+          <div class="seg-group" id="cheatAffixQuality">
+            <button class="seg-btn" data-q="min">保底</button>
+            <button class="seg-btn" data-q="rand">随机</button>
+            <button class="seg-btn active" data-q="max">极品满值</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="primary-btn" id="btnGrantCheatEquip">发 放 至 行 囊</button>
+      <button class="secondary-btn" id="btnCloseCheatEquip">返 回</button>
+    </div>
+  </div>
+</div>
+
+<!-- Co-op Multiplayer Lobby Overlay (Up to 4 Players, Duplicate Classes Allowed!) -->
 <div class="overlay hidden" id="coopOverlay">
-  <div class="modal-card" style="max-width:520px;">
-    <h2 class="modal-title" style="font-size:22px;">双 人 联 机 · 地 牢</h2>
-    <p class="modal-sub" style="margin-bottom:8px;">携带所选存档出战 · 同场出怪翻倍（10只）· 经验与装备实时保存</p>
+  <div class="modal-card" style="max-width:540px;">
+    <h2 class="modal-title" style="font-size:22px;">多 人 联 机 · 至 多 四 人</h2>
+    <p class="modal-sub" style="margin-bottom:8px;">携带所选存档出战 · 支持重复职业 · 同图同步与每人独立掉落</p>
     <div class="coop-box">
       <div class="coop-save-card" id="coopSaveCard">
         <div class="coop-save-left">
@@ -1752,7 +1857,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.1.9';
+  const GAME_VERSION = '0.2.0';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -1825,6 +1930,7 @@
   const jhSub = document.getElementById('jhSub');
 
   const tutorialOverlay = document.getElementById('tutorialOverlay');
+  const changelogOverlay = document.getElementById('changelogOverlay');
   const settingsOverlay = document.getElementById('settingsOverlay');
   const upgradeOverlay = document.getElementById('upgradeOverlay');
   const upgradeHeading = document.getElementById('upgradeHeading');
@@ -1857,6 +1963,7 @@
   const gameOverSub = document.getElementById('gameOverSub');
   const gameOverStats = document.getElementById('gameOverStats');
   const cheatOverlay = document.getElementById('cheatOverlay');
+  const cheatEquipOverlay = document.getElementById('cheatEquipOverlay');
   const coopOverlay = document.getElementById('coopOverlay');
 
   const btnSpeed = document.getElementById('btnSpeed');
@@ -1873,7 +1980,7 @@
       id: 0, name: '青岚竹峰', seal: '岚', subtitle: '翠竹飞瀑，持锋入阵',
       layers: 3, playable: true, minLv: 1,
       u: 0.84, v: 0.67, labelU: 0.72, labelV: 0.56, accent: '#2c6e5b',
-      theme: { floor0: '#f2ebda', floor1: '#e1d4bc', wall: '#24201c', pattern: 'rgba(44, 110, 91, 0.095)' },
+      theme: { kind: 'bamboo', floor0: '#e2efe4', floor1: '#c6decb', wall: '#182b22', pattern: 'rgba(22, 101, 52, 0.14)', rug0: 'rgba(22, 101, 52, 0.14)', rug1: 'rgba(22, 101, 52, 0.04)', trim: 'rgba(52, 211, 153, 0.36)', lantern: '#10b981' },
       poly: [
         [0.84, 0.44], [0.89, 0.50], [0.92, 0.57], [0.99, 0.64], [0.99, 0.99],
         [0.52, 0.99], [0.58, 0.87], [0.64, 0.78], [0.71, 0.75], [0.70, 0.63],
@@ -1886,7 +1993,7 @@
       id: 1, name: '寒霜雪堡', seal: '霜', subtitle: '孤雪雄关，寒刃凌风',
       layers: 3, playable: true, minLv: 10,
       u: 0.17, v: 0.68, labelU: 0.30, labelV: 0.57, accent: '#3b82f6',
-      theme: { floor0: '#e9eff4', floor1: '#d2dde7', wall: '#1d2733', pattern: 'rgba(30, 64, 125, 0.095)' },
+      theme: { kind: 'frost', floor0: '#e4eff7', floor1: '#c4d8e8', wall: '#182536', pattern: 'rgba(3, 105, 161, 0.15)', rug0: 'rgba(14, 165, 233, 0.14)', rug1: 'rgba(14, 165, 233, 0.04)', trim: 'rgba(125, 211, 252, 0.45)', lantern: '#38bdf8' },
       poly: [
         [0.12, 0.42], [0.19, 0.51], [0.23, 0.59], [0.28, 0.65], [0.35, 0.72],
         [0.42, 0.78], [0.39, 0.99], [0.00, 0.99], [0.00, 0.61], [0.06, 0.52]
@@ -1897,8 +2004,8 @@
     {
       id: 2, name: '紫云古刹', seal: '紫', subtitle: '紫雾缭绕，古刹藏锋',
       layers: 3, playable: true, minLv: 20,
-      u: 0.21, v: 0.27, labelU: 0.34, labelV: 0.17, accent: '#9333ea',
-      theme: { floor0: '#efeaf4', floor1: '#dcd2e6', wall: '#281d33', pattern: 'rgba(107, 33, 168, 0.09)' },
+      u: 0.21, v: 0.27, labelU: 0.075, labelV: 0.24, accent: '#9333ea',
+      theme: { kind: 'temple', floor0: '#ece4f4', floor1: '#d3c4e3', wall: '#281836', pattern: 'rgba(107, 33, 168, 0.14)', rug0: 'rgba(147, 51, 234, 0.14)', rug1: 'rgba(147, 51, 234, 0.04)', trim: 'rgba(192, 132, 252, 0.42)', lantern: '#c084fc' },
       poly: [
         [0.21, 0.06], [0.25, 0.14], [0.29, 0.20], [0.35, 0.28], [0.34, 0.39],
         [0.30, 0.48], [0.19, 0.45], [0.11, 0.39], [0.06, 0.34], [0.10, 0.23], [0.16, 0.13]
@@ -1910,7 +2017,7 @@
       id: 3, name: '断剑孤崖', seal: '剑', subtitle: '巨剑镇峰，铁索凌空',
       layers: 3, playable: true, minLv: 30,
       u: 0.81, v: 0.24, labelU: 0.69, labelV: 0.14, accent: '#d97706',
-      theme: { floor0: '#f3ebd8', floor1: '#e0cfa9', wall: '#2e2418', pattern: 'rgba(146, 64, 14, 0.095)' },
+      theme: { kind: 'cliff', floor0: '#f1e7d0', floor1: '#dac69c', wall: '#2e2214', pattern: 'rgba(146, 64, 14, 0.15)', rug0: 'rgba(217, 119, 6, 0.14)', rug1: 'rgba(217, 119, 6, 0.04)', trim: 'rgba(251, 191, 36, 0.44)', lantern: '#f59e0b' },
       poly: [
         [0.80, 0.06], [0.87, 0.10], [0.90, 0.20], [0.89, 0.36], [0.83, 0.41],
         [0.77, 0.45], [0.75, 0.34], [0.74, 0.21], [0.75, 0.13]
@@ -1922,7 +2029,7 @@
       id: 4, name: '赤霄圣殿', seal: '霄', subtitle: '朱墙九塔，万刃归宗',
       layers: 3, playable: true, minLv: 50,
       u: 0.51, v: 0.45, labelU: 0.40, labelV: 0.16, accent: '#b91c1c',
-      theme: { floor0: '#f4e6de', floor1: '#e2c9bc', wall: '#31191a', pattern: 'rgba(153, 27, 27, 0.095)' },
+      theme: { kind: 'palace', floor0: '#f3e1d6', floor1: '#ddbeb0', wall: '#331518', pattern: 'rgba(153, 27, 27, 0.15)', rug0: 'rgba(185, 28, 28, 0.16)', rug1: 'rgba(185, 28, 28, 0.05)', trim: 'rgba(253, 224, 71, 0.48)', lantern: '#ef4444' },
       poly: [
         [0.55, 0.10], [0.62, 0.17], [0.66, 0.29], [0.70, 0.47], [0.70, 0.57],
         [0.64, 0.67], [0.57, 0.77], [0.49, 0.84], [0.41, 0.74], [0.33, 0.66],
@@ -1937,7 +2044,7 @@
   const CLASSES = {
     warrior: {
       id: 'warrior', char: '战', name: '重剑战士', color: '#f59e0b',
-      hp: 85, moveSpeed: 125, dmgBase: 5, fireRate: 1.12, critChance: 0.05, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
+      hp: 85, moveSpeed: 140, dmgBase: 5, fireRate: 1.12, critChance: 0.05, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
       weaponType: 'greatsword',
       weapons: ['玄铁重剑', '赤炎巨刃', '镇岳圣剑', '开天诛神'],
       desc: '双键操控：举盾防御/完美招架反击，点按重劈或长按1秒释放180°蓄力旋斩。',
@@ -1945,7 +2052,7 @@
     },
     assassin: {
       id: 'assassin', char: '刺', name: '居合刺客', color: '#ff7eb6',
-      hp: 50, moveSpeed: 135, dmgBase: 9, fireRate: 0.85, critChance: 0.08, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
+      hp: 50, moveSpeed: 150, dmgBase: 9, fireRate: 0.85, critChance: 0.08, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
       weaponType: 'katana',
       weapons: ['夜樱太刀', '紫电妖刀', '绯樱绝影', '天照·阎魔'],
       desc: '单键操控：点按三段连斩，长按收鞘无上限蓄力，2秒+瞬发拔刀「一闪」穿透破盾。',
@@ -2104,17 +2211,74 @@
     for (let k = 0; k < e; k++) spent += getEnhanceCost(def.star, k);
     return (def.sell || 10) + Math.round(spent * 0.40);
   }
+  // --- 5-Star Random 3-Distinct-Affix System (Scales with Enhance +0 -> +25; Thorns max 60%) ---
+  const WEAPON_AFFIX_POOL = {
+    atkSpd:     { key: 'atkSpd',     name: '攻击速度', min: 4,  max: 8,  mult25: 2.50, unit: '%', scale: 0.01 },
+    dmgPct:     { key: 'dmgPct',     name: '攻击伤害', min: 5,  max: 10, mult25: 3.00, unit: '%', scale: 0.01 },
+    critChance: { key: 'critChance', name: '暴击率',   min: 3,  max: 6,  mult25: 2.67, unit: '%', scale: 0.01 },
+    critMult:   { key: 'critMult',   name: '暴击伤害', min: 10, max: 20, mult25: 2.50, unit: '%', scale: 0.01 },
+    reachMult:  { key: 'reachMult',  name: '攻击范围', min: 5,  max: 10, mult25: 2.50, unit: '%', scale: 0.01 },
+    knockback:  { key: 'knockback',  name: '击退效果', min: 15, max: 30, mult25: 2.50, unit: '%', scale: 0.01 }
+  };
+  const ARMOR_AFFIX_POOL = {
+    defPct:     { key: 'defPct',     name: '防御力',   min: 4,  max: 8,  mult25: 3.00, unit: '%', scale: 0.01 },
+    hpPct:      { key: 'hpPct',      name: '生命值',   min: 5,  max: 10, mult25: 3.00, unit: '%', scale: 0.01 },
+    moveSpeed:  { key: 'moveSpeed',  name: '移动速度', min: 6,  max: 12, mult25: 2.50, unit: '',  scale: 1 },
+    thorns:     { key: 'thorns',     name: '反伤比例', min: 12, max: 24, mult25: 2.50, unit: '%', scale: 0.01, cap: 60 }
+  };
+  function getAffixPoolForSlot(slot) { return slot === 'armor' ? ARMOR_AFFIX_POOL : WEAPON_AFFIX_POOL; }
+  function rollItemAffixes(def, quality = 'rand', customKeys = null) {
+    if (!def || def.star < 5) return [];
+    const pool = getAffixPoolForSlot(def.slot);
+    const allKeys = Object.keys(pool);
+    let chosenKeys = [];
+    if (Array.isArray(customKeys) && customKeys.length > 0) {
+      for (const k of customKeys) if (pool[k] && !chosenKeys.includes(k)) chosenKeys.push(k);
+    }
+    const rem = allKeys.filter(k => !chosenKeys.includes(k)).sort(() => Math.random() - 0.5);
+    while (chosenKeys.length < 3 && rem.length > 0) chosenKeys.push(rem.shift());
+    return chosenKeys.slice(0, 3).map(k => {
+      const m = pool[k];
+      let baseVal = m.min;
+      if (quality === 'max') baseVal = m.max;
+      else if (quality === 'min') baseVal = m.min;
+      else baseVal = +(m.min + Math.random() * (m.max - m.min)).toFixed(1);
+      return { key: k, baseVal };
+    });
+  }
+  function getAffixScaledVal(slot, af, enhLv = 0) {
+    const pool = getAffixPoolForSlot(slot);
+    const m = pool[af && af.key];
+    if (!m) return 0;
+    const e = Math.max(0, Math.min(25, enhLv || 0));
+    let v = (af.baseVal || m.min) * (1 + (e / 25) * (m.mult25 - 1));
+    if (m.cap !== undefined) v = Math.min(m.cap, v);
+    return +v.toFixed(1);
+  }
+  function formatAffixSingle(slot, af, enhLv = 0) {
+    const pool = getAffixPoolForSlot(slot);
+    const m = pool[af && af.key];
+    if (!m) return '';
+    const v = getAffixScaledVal(slot, af, enhLv);
+    const numStr = Number.isInteger(v) ? String(v) : v.toFixed(1).replace(/\.0$/, '');
+    return `${m.name} +${numStr}${m.unit}`;
+  }
+  function renderAffixPillsHTML(def, affixes, enhLv = 0) {
+    if (!def || def.star < 5 || !Array.isArray(affixes) || affixes.length === 0) return '';
+    return `<div class="affix-pill-list">${affixes.map(af => `<span class="affix-pill">${formatAffixSingle(def.slot, af, enhLv)}</span>`).join('')}</div>`;
+  }
+
   function formatItemStatsText(def, enhLv = 0) {
     if (!def) return '';
     const st = getEnhancedItemStats(def, enhLv);
     const parts = [];
-    if (def.slot === 'weapon') parts.push(`伤害 ${st.dmg}`);
-    else { parts.push(`生命 +${st.hp}`); parts.push(`防御 +${st.def}`); }
-    if (def.critChance) parts.push(`暴击 +${Math.round(def.critChance * 100)}%`);
-    if (def.critMult) parts.push(`暴伤 +${Math.round(def.critMult * 100)}%`);
-    if (def.atkSpd) parts.push(`攻速 +${Math.round(def.atkSpd * 100)}%`);
-    if (def.reachMult) parts.push(`范围 +${Math.round(def.reachMult * 100)}%`);
-    if (def.dmgMult) parts.push(`伤害 +${Math.round(def.dmgMult * 100)}%`);
+    if (def.slot === 'weapon') parts.push(`攻击伤害 ${st.dmg}`);
+    else { parts.push(`生命值 +${st.hp}`); parts.push(`防御力 +${st.def}`); }
+    if (def.critChance) parts.push(`暴击率 +${Math.round(def.critChance * 100)}%`);
+    if (def.critMult) parts.push(`暴击伤害 +${Math.round(def.critMult * 100)}%`);
+    if (def.atkSpd) parts.push(`攻击速度 +${Math.round(def.atkSpd * 100)}%`);
+    if (def.reachMult) parts.push(`攻击范围 +${Math.round(def.reachMult * 100)}%`);
+    if (def.dmgMult) parts.push(`攻击伤害 +${Math.round(def.dmgMult * 100)}%`);
     return parts.join(' · ');
   }
   function isMountainUnlocked(mIdx) {
@@ -2123,13 +2287,14 @@
     const cleared = slot && Array.isArray(slot.clearedMountains) ? slot.clearedMountains : [];
     return cleared.includes(mIdx - 1);
   }
+  // Difficulty curve capped around 4-star gear so 5-star is luxurious icing on the cake (锦上添花)
   function getEnemyTierScales(effLv) {
     const anchors = [
       { lv: 1,  hp: 1.0,  dmg: 1.0 },
-      { lv: 10, hp: 2.8,  dmg: 2.0 },
-      { lv: 20, hp: 5.8,  dmg: 3.6 },
-      { lv: 30, hp: 10.5, dmg: 6.0 },
-      { lv: 50, hp: 18.0, dmg: 9.5 }
+      { lv: 10, hp: 2.5,  dmg: 1.85 },
+      { lv: 20, hp: 4.8,  dmg: 3.1 },
+      { lv: 30, hp: 8.2,  dmg: 4.8 },
+      { lv: 50, hp: 11.2, dmg: 6.2 }
     ];
     const lv = Math.max(1, Math.min(50, effLv || 1));
     for (let i = 0; i < anchors.length - 1; i++) {
@@ -2139,7 +2304,7 @@
         return { hp: a.hp + (b.hp - a.hp) * t, dmg: a.dmg + (b.dmg - a.dmg) * t };
       }
     }
-    return { hp: 18.0, dmg: 9.5 };
+    return { hp: 11.2, dmg: 6.2 };
   }
 
   // --- Custom Procedural Weapon & Armor Icons (42 Unique Icons) & In-Hand Sprites (28 Unique Weapons) ---
@@ -2461,9 +2626,11 @@
       slot.copper = player.copper || 0;
       slot.equippedWeaponId = player.equippedWeaponId || DEFAULT_WEAPON_ID[player.classId];
       slot.equippedWeaponEnhance = player.equippedWeaponEnhance || 0;
+      slot.equippedWeaponAffixes = Array.isArray(player.equippedWeaponAffixes) ? player.equippedWeaponAffixes.map(a => ({ ...a })) : [];
       slot.equippedArmorId = player.equippedArmorId || null;
       slot.equippedArmorEnhance = player.equippedArmorEnhance || 0;
-      slot.equipStash = Array.isArray(player.equipStash) ? player.equipStash.map(it => ({ uid: it.uid, itemId: it.itemId, locked: !!it.locked, enhance: it.enhance || 0 })) : [];
+      slot.equippedArmorAffixes = Array.isArray(player.equippedArmorAffixes) ? player.equippedArmorAffixes.map(a => ({ ...a })) : [];
+      slot.equipStash = Array.isArray(player.equipStash) ? player.equipStash.map(it => ({ uid: it.uid, itemId: it.itemId, locked: !!it.locked, enhance: it.enhance || 0, affixes: Array.isArray(it.affixes) ? it.affixes.map(a => ({ ...a })) : [] })) : [];
       slot.weaponTier = Math.max(0, (getEquippedWeapon(player).star || 1) - 1);
       slot.skills = { ...player.skills };
       slot.kills = Math.max(slot.kills || 0, kills);
@@ -2548,18 +2715,54 @@
   const joyMove = { id: null, baseX: 96, baseY: 300, knobX: 96, knobY: 300, vx: 0, vy: 0, radius: 52, active: false };
 
   const COOP_PREFIX = 'mofeng-dungeon-v1-';
-  const coop = { active: false, role: null, peer: null, conn: null, roomCode: '', myClassId: 'warrior', diff: 'normal', connected: false, stateTimer: 0, worldTimer: 0 };
-  let ally = null;
-  function isCoopLive() { return !!(coop.active && coop.connected && coop.conn); }
+  const COOP_MAX_PLAYERS = 4;
+  const ALLY_COLORS = ['#38bdf8', '#4ade80', '#c084fc', '#fb923c'];
+  const coop = { active: false, role: null, peer: null, conns: new Map(), hostConn: null, myId: 'P1', roomCode: '', myClassId: 'warrior', diff: 'normal', connected: false, stateTimer: 0, worldTimer: 0, roster: [] };
+  const allies = new Map();
+  function isCoopLive() {
+    if (!coop.active || !coop.connected) return false;
+    return coop.role === 'host' ? coop.conns.size > 0 : !!coop.hostConn;
+  }
   function isCoopHost() { return isCoopLive() && coop.role === 'host'; }
   function isCoopGuest() { return isCoopLive() && coop.role === 'guest'; }
-  function coopSend(msg) { if (coop.connected && coop.conn) { try { coop.conn.send(msg); } catch (_) {} } }
+  function getCoopPlayerCount() {
+    if (!isCoopLive()) return 1;
+    const n = coop.role === 'host' ? (1 + coop.conns.size) : Math.max(2, 1 + allies.size);
+    return Math.max(1, Math.min(COOP_MAX_PLAYERS, n));
+  }
+  function isAllPlayersDowned() {
+    if (!player || !player.downed) return false;
+    for (const a of allies.values()) { if (a && !a.downed) return false; }
+    return true;
+  }
+  function coopSend(msg, excludePeerId = null) {
+    if (!coop.connected) return;
+    if (coop.role === 'host') {
+      for (const [pid, c] of coop.conns.entries()) {
+        if (excludePeerId && pid === excludePeerId) continue;
+        try { if (c && c.open) c.send(msg); } catch (_) {}
+      }
+    } else if (coop.hostConn) {
+      try { if (coop.hostConn.open) coop.hostConn.send(msg); } catch (_) {}
+    }
+  }
+  function coopSendTo(peerId, msg) {
+    if (coop.role === 'host') {
+      const c = coop.conns.get(peerId);
+      try { if (c && c.open) c.send(msg); } catch (_) {}
+    } else if (coop.hostConn) {
+      try { if (coop.hostConn.open) coop.hostConn.send(msg); } catch (_) {}
+    }
+  }
   function sendCoopVfx(v) {
     if (!isCoopLive() || !v) return;
-    coopSend({ type: 'p_vfx', kind: v.type, x: Math.round(v.x), y: Math.round(v.y), angle: +(v.angle || 0).toFixed(2), radius: Math.round(v.radius || 0), arc: +(v.arc || 0).toFixed(2), len: Math.round(v.len || 0), color: v.color || '#d97706', glyph: v.glyph || '', life: v.life || 0.24 });
+    coopSend({ type: 'p_vfx', fromId: coop.myId, kind: v.type, variant: v.variant || 0, swingDir: v.swingDir || 1, x: Math.round(v.x), y: Math.round(v.y), angle: +(v.angle || 0).toFixed(2), radius: Math.round(v.radius || 0), arc: +(v.arc || 0).toFixed(2), len: Math.round(v.len || 0), color: v.color || '#d97706', color2: v.color2 || '#be185d', glyph: v.glyph || '', life: v.life || 0.24 });
   }
 
-  function getMaxAliveCap() { return coop.active ? 10 : 5; }
+  function getMaxAliveCap() {
+    const caps = [5, 5, 8, 10, 12];
+    return caps[getCoopPlayerCount()] || 5;
+  }
   function getHiddenRoomQuota() { return 15 + currentMountainIdx * 5; }
   function getWeaponVisualTier(tier = null) {
     if (tier !== null && tier !== undefined) return Math.min(4, Math.max(0, tier));
@@ -2572,27 +2775,49 @@
     const cls = CLASSES[p.classId] || CLASSES.warrior;
     const wDef = getEquippedWeapon(p);
     const aDef = getEquippedArmor(p);
-    const wSt = getEnhancedItemStats(wDef, p.equippedWeaponEnhance || 0);
-    const aSt = aDef ? getEnhancedItemStats(aDef, p.equippedArmorEnhance || 0) : { hp: 0, def: 0 };
+    const wEnh = p.equippedWeaponEnhance || 0;
+    const aEnh = p.equippedArmorEnhance || 0;
+    const wSt = getEnhancedItemStats(wDef, wEnh);
+    const aSt = aDef ? getEnhancedItemStats(aDef, aEnh) : { hp: 0, def: 0 };
     const lv = Math.max(1, Math.min(MAX_PLAYER_LEVEL, p.level || 1));
     const lvGain = lv - 1;
     const prevMax = p.maxHp || cls.hp;
     const ratio = prevMax > 0 ? Math.min(1, Math.max(0, (p.hp || prevMax) / prevMax)) : 1;
 
+    // Aggregate 5-star weapon & armor main affixes (scaled with enhance level!)
+    const afW = { atkSpd: 0, dmgPct: 0, critChance: 0, critMult: 0, reachMult: 0, knockback: 0 };
+    if (wDef.star >= 5 && Array.isArray(p.equippedWeaponAffixes)) {
+      for (const af of p.equippedWeaponAffixes) {
+        const m = WEAPON_AFFIX_POOL[af.key];
+        if (m) afW[af.key] += getAffixScaledVal('weapon', af, wEnh) * m.scale;
+      }
+    }
+    const afA = { defPct: 0, hpPct: 0, moveSpeed: 0, thorns: 0 };
+    if (aDef && aDef.star >= 5 && Array.isArray(p.equippedArmorAffixes)) {
+      for (const af of p.equippedArmorAffixes) {
+        const m = ARMOR_AFFIX_POOL[af.key];
+        if (m) afA[af.key] += getAffixScaledVal('armor', af, aEnh) * m.scale;
+      }
+    }
+
     p.level = lv;
     p.weaponTier = Math.max(0, (wDef.star || 1) - 1);
-    p.maxHp = Math.round(cls.hp + lvGain * (cls.id === 'warrior' ? 6 : 4) + aSt.hp);
+    const baseMaxHp = cls.hp + lvGain * (cls.id === 'warrior' ? 6 : 4) + aSt.hp;
+    p.maxHp = Math.round(baseMaxHp * (1 + afA.hpPct));
     if (preserveHpRatio) p.hp = Math.min(p.maxHp, Math.max(1, Math.round(p.maxHp * ratio)));
     else p.hp = p.maxHp;
 
     p.dmgBase = (wSt.dmg || cls.dmgBase) + lvGain * 1;
-    p.dmgMult = +(1 + (aDef && aDef.dmgMult ? aDef.dmgMult : 0)).toFixed(3);
-    p.defense = +((cls.defense || 0) + lvGain * 0.5 + aSt.def).toFixed(1);
-    p.critChance = Math.min(0.95, +(cls.critChance + lvGain * 0.004 + (wDef.critChance || 0) + (aDef && aDef.critChance ? aDef.critChance : 0) + (p.bellCritBonus || 0)).toFixed(4));
-    p.critMult = +(1.50 + (wDef.critMult || 0)).toFixed(2);
-    p.atkSpdMult = +(1 + (wDef.atkSpd || 0) + (aDef && aDef.atkSpd ? aDef.atkSpd : 0)).toFixed(3);
-    p.moveSpeed = cls.moveSpeed;
-    p.reachMult = +(1 + (wDef.reachMult || 0)).toFixed(3);
+    p.dmgMult = +(1 + (aDef && aDef.dmgMult ? aDef.dmgMult : 0) + afW.dmgPct).toFixed(3);
+    const baseDef = (cls.defense || 0) + lvGain * 0.5 + aSt.def;
+    p.defense = +(baseDef * (1 + afA.defPct)).toFixed(1);
+    p.critChance = Math.min(0.95, +(cls.critChance + lvGain * 0.004 + (wDef.critChance || 0) + (aDef && aDef.critChance ? aDef.critChance : 0) + afW.critChance + (p.bellCritBonus || 0)).toFixed(4));
+    p.critMult = +(1.50 + (wDef.critMult || 0) + afW.critMult).toFixed(2);
+    p.atkSpdMult = +(1 + (wDef.atkSpd || 0) + (aDef && aDef.atkSpd ? aDef.atkSpd : 0) + afW.atkSpd).toFixed(3);
+    p.moveSpeed = Math.round(cls.moveSpeed + afA.moveSpeed);
+    p.reachMult = +(1 + (wDef.reachMult || 0) + afW.reachMult).toFixed(3);
+    p.knockbackMult = +(1 + afW.knockback).toFixed(3);
+    p.thornsPct = Math.min(0.60, +afA.thorns.toFixed(3));
   }
 
   function grantPlayerXp(amount) {
@@ -2629,9 +2854,9 @@
   }
 
   function rollWeightedEquipId(lv = 1) {
-    const maxStar = getMaxUnlockedStar(lv);
+    // 5-star NEVER drops from normal weighted pool! Max normal pool star is capped at 4-star!
+    const maxStar = Math.min(4, getMaxUnlockedStar(lv));
     if (maxStar <= 1) return rollEquipIdByExactStar(1);
-    // 40% current unlocked tier, 60% lower unlocked tiers (weighted toward higher lower tiers)
     if (Math.random() < 0.40) return rollEquipIdByExactStar(maxStar);
     let totalW = 0;
     const weights = [];
@@ -2641,24 +2866,26 @@
     return rollEquipIdByExactStar(maxStar - 1);
   }
 
-  function addItemToStash(itemId, enhance = 0) {
+  function addItemToStash(itemId, enhance = 0, affixes = null) {
     if (!player) return { ok: false, reason: 'no_player' };
     const def = getItemDef(itemId);
     if (!def) return { ok: false, reason: 'invalid' };
     if (!Array.isArray(player.equipStash)) player.equipStash = [];
     if (player.equipStash.length >= MAX_STASH_SLOTS) return { ok: false, reason: 'full', def };
     const clampedEnh = Math.max(0, Math.min(getMaxEnhanceLv(def.star), enhance || 0));
-    const entry = { uid: `eq_${++nextItemUid}_${Math.random().toString(36).slice(2, 6)}`, itemId: def.id, locked: def.star >= 5, enhance: clampedEnh };
+    const finalAffixes = def.star >= 5 ? (Array.isArray(affixes) && affixes.length >= 3 ? affixes.map(a => ({ ...a })) : rollItemAffixes(def)) : [];
+    const entry = { uid: `eq_${++nextItemUid}_${Math.random().toString(36).slice(2, 6)}`, itemId: def.id, locked: def.star >= 5, enhance: clampedEnh, affixes: finalAffixes };
     player.equipStash.push(entry);
     persistActiveSlot();
     return { ok: true, entry, def };
   }
 
-  function spawnGroundEquipDrop(x, y, itemId, pickupDelay = 0.25, enhance = 0) {
+  function spawnGroundEquipDrop(x, y, itemId, pickupDelay = 0.25, enhance = 0, affixes = null) {
     const def = getItemDef(itemId);
     if (!def) return;
     const clampedEnh = Math.max(0, Math.min(getMaxEnhanceLv(def.star), enhance || 0));
-    drops.push({ x, y, type: 'equip', itemId: def.id, enhance: clampedEnh, star: def.star, color: STAR_META[def.star].color, life: 120, pickupDelay });
+    const finalAffixes = def.star >= 5 ? (Array.isArray(affixes) && affixes.length >= 3 ? affixes.map(a => ({ ...a })) : rollItemAffixes(def)) : [];
+    drops.push({ x, y, type: 'equip', itemId: def.id, enhance: clampedEnh, affixes: finalAffixes, star: def.star, color: STAR_META[def.star].color, life: 120, pickupDelay });
   }
 
   function getJoyRadius() {
@@ -2710,8 +2937,11 @@
       potions: 0, potionCd: 0,
       equippedWeaponId: DEFAULT_WEAPON_ID[cls.id] || 'gs_1_xuantie',
       equippedWeaponEnhance: 0,
+      equippedWeaponAffixes: [],
       equippedArmorId: null,
       equippedArmorEnhance: 0,
+      equippedArmorAffixes: [],
+      knockbackMult: 1, thornsPct: 0, isQinggong: false,
       equipStash: [],
       skills: {}
     };
@@ -2719,49 +2949,78 @@
     return p;
   }
 
-  // --- Symmetrical Indoor Jianghu Obstacles (Max 2 Silk-Gauze Curtains in Combat Rooms ONLY; ZERO in Non-Combat Rooms!) ---
-  function buildRoomObstacles(r) {
+  // --- Open-Space Mountain-Themed Indoor Obstacles (操作空间 > 美观 >>> 对称; Max 2 Curtains in Combat Rooms ONLY) ---
+  function buildRoomObstacles(r, mIdx = currentMountainIdx) {
     const obs = [];
     const cx = r.cx, cy = r.cy;
+    const mtTheme = (MOUNTAINS[mIdx] && MOUNTAINS[mIdx].theme) ? MOUNTAINS[mIdx].theme : { kind: 'bamboo' };
+    const mKind = mtTheme.kind || 'bamboo';
+    const propByMount = { bamboo: 'bamboo_pot', frost: 'ice_crystal', temple: 'urn', cliff: 'sword_stele', palace: 'crimson_pillar' };
+    const sigProp = propByMount[mKind] || 'pillar';
+    const hw = r.w * 0.5, hh = r.h * 0.5;
+
     if (r.type === 'normal') {
-      const pat = r.id % 3;
+      // Wide-open central fighting floor! Obstacles sit along flanks/corners for stealth & kiting without choking movement.
+      const pat = (r.id + mIdx) % 4;
       if (pat === 0) {
-        // 4 carved hall pillars + 2 flanking silk-gauze stealth canopies + 2 palace floor lanterns
-        const ox = r.w * 0.24, oy = r.h * 0.24;
-        [[-ox, -oy], [ox, -oy], [-ox, oy], [ox, oy]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'pillar', x: cx + dx, y: cy + dy, r: 21 }));
-        [[-r.w * 0.36, 0], [r.w * 0.36, 0]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + dx, y: cy + dy, r: 30 }));
-        [[0, -r.h * 0.34], [0, r.h * 0.34]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'lantern', x: cx + dx, y: cy + dy, r: 14 }));
+        obs.push({ shape: 'circle', kind: sigProp, x: cx - hw * 0.66, y: cy - hh * 0.62, r: 17 });
+        obs.push({ shape: 'circle', kind: sigProp, x: cx + hw * 0.68, y: cy + hh * 0.60, r: 17 });
+        obs.push({ shape: 'circle', kind: 'lantern', x: cx + hw * 0.72, y: cy - hh * 0.64, r: 13 });
+        obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx - hw * 0.56, y: cy + hh * 0.24, r: 28 });
+        obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + hw * 0.54, y: cy - hh * 0.18, r: 28 });
       } else if (pat === 1) {
-        // 2 carved lattice screens (block LOS!) + 2 symmetrical indoor silk-gauze canopies + 2 side braziers
-        obs.push({ shape: 'rect', kind: 'screen', x: cx - 64, y: cy - 104, w: 128, h: 20 });
-        obs.push({ shape: 'rect', kind: 'screen', x: cx - 64, y: cy + 84,  w: 128, h: 20 });
-        [[-176, 0], [176, 0]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + dx, y: cy + dy, r: 29 }));
-        obs.push({ shape: 'circle', kind: 'lantern', x: cx - 220, y: cy - 122, r: 14 });
-        obs.push({ shape: 'circle', kind: 'lantern', x: cx + 220, y: cy + 122, r: 14 });
+        // One short offset lattice screen on an edge + open center
+        obs.push({ shape: 'rect', kind: 'screen', x: cx - 54, y: cy - hh * 0.56, w: 108, h: 16 });
+        obs.push({ shape: 'circle', kind: sigProp, x: cx - hw * 0.68, y: cy + hh * 0.60, r: 17 });
+        obs.push({ shape: 'circle', kind: sigProp, x: cx + hw * 0.66, y: cy + hh * 0.56, r: 17 });
+        obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx - hw * 0.60, y: cy - hh * 0.14, r: 28 });
+        obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + hw * 0.60, y: cy + hh * 0.16, r: 28 });
+      } else if (pat === 2) {
+        obs.push({ shape: 'rect', kind: 'screen', x: cx + hw * 0.42, y: cy - 48, w: 16, h: 96 });
+        obs.push({ shape: 'circle', kind: sigProp, x: cx - hw * 0.66, y: cy - hh * 0.58, r: 17 });
+        obs.push({ shape: 'circle', kind: 'lantern', x: cx - hw * 0.64, y: cy + hh * 0.62, r: 13 });
+        obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx - hw * 0.22, y: cy - hh * 0.52, r: 28 });
+        obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + hw * 0.18, y: cy + hh * 0.54, r: 28 });
       } else {
-        // 2 vertical screens + 2 center-flank silk-gauze canopies + 4 corner bronze incense censers
-        obs.push({ shape: 'rect', kind: 'screen', x: cx - 138, y: cy - 58, w: 20, h: 116 });
-        obs.push({ shape: 'rect', kind: 'screen', x: cx + 118, y: cy - 58, w: 20, h: 116 });
-        [[0, -118], [0, 118]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + dx, y: cy + dy, r: 30 }));
-        [[-205, -138], [205, -138], [-205, 138], [205, 138]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'urn', x: cx + dx, y: cy + dy, r: 16 }));
+        obs.push({ shape: 'circle', kind: sigProp, x: cx - hw * 0.68, y: cy - hh * 0.56, r: 17 });
+        obs.push({ shape: 'circle', kind: sigProp, x: cx + hw * 0.68, y: cy - hh * 0.56, r: 17 });
+        obs.push({ shape: 'circle', kind: 'lantern', x: cx - hw * 0.66, y: cy + hh * 0.64, r: 13 });
+        obs.push({ shape: 'circle', kind: 'lantern', x: cx + hw * 0.66, y: cy + hh * 0.64, r: 13 });
+        obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx - hw * 0.58, y: cy + hh * 0.08, r: 28 });
+        obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + hw * 0.58, y: cy - hh * 0.08, r: 28 });
       }
     } else if (r.type === 'boss') {
-      // 4 grand crimson-lacquered palace pillars + 2 flanking crimson-silk canopies + 2 palace braziers
-      const ox = r.w * 0.29, oy = r.h * 0.28;
-      [[-ox, -oy], [ox, -oy], [-ox, oy], [ox, oy]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'crimson_pillar', x: cx + dx, y: cy + dy, r: 24 }));
-      [[-r.w * 0.37, 0], [r.w * 0.37, 0]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + dx, y: cy + dy, r: 30 }));
-      [[0, -r.h * 0.36], [0, r.h * 0.36]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'lantern', x: cx + dx, y: cy + dy, r: 15 }));
+      // Grand spacious Boss Hall: perimeter pillars far near corners so Boss dashes & kiting have huge room!
+      const ox = hw * 0.72, oy = hh * 0.68;
+      [[-ox, -oy], [ox, -oy], [-ox, oy], [ox, oy]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: mKind === 'frost' ? 'ice_crystal' : (mKind === 'cliff' ? 'sword_stele' : 'crimson_pillar'), x: cx + dx, y: cy + dy, r: 20 }));
+      [[-hw * 0.72, 0], [hw * 0.72, 0]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + dx, y: cy + dy, r: 28 }));
     } else if (r.type === 'spawn') {
-      // Non-combat resting pavilion: NO silk curtains; warm palace lanterns only
-      const ox = r.w * 0.29, oy = r.h * 0.28;
-      [[-ox, -oy], [ox, -oy], [-ox, oy], [ox, oy]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'lantern', x: cx + dx, y: cy + dy, r: 14 }));
+      const ox = hw * 0.68, oy = hh * 0.64;
+      [[-ox, -oy], [ox, -oy], [-ox, oy], [ox, oy]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'lantern', x: cx + dx, y: cy + dy, r: 13 }));
     } else {
-      // Harmless & Chest rooms: NO silk curtains; symmetrical bronze incense censers + warm palace lanterns
-      const ox = r.w * 0.32, oy = r.h * 0.30;
-      [[-ox, -oy], [ox, -oy], [-ox, oy], [ox, oy]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'urn', x: cx + dx, y: cy + dy, r: 15 }));
-      [[-r.w * 0.35, 0], [r.w * 0.35, 0]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'lantern', x: cx + dx, y: cy + dy, r: 13 }));
+      // Harmless & Chest rooms: ZERO silk curtains; spacious corners with mountain signature decor
+      const ox = hw * 0.70, oy = hh * 0.66;
+      [[-ox, -oy], [ox, -oy], [-ox, oy], [ox, oy]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: sigProp === 'crimson_pillar' ? 'urn' : sigProp, x: cx + dx, y: cy + dy, r: 15 }));
     }
     return obs;
+  }
+
+  // Precompute 24px Navigation Grid per room for robust BFS pathfinding around obstacles
+  function buildRoomNavGrid(r) {
+    const cell = 24;
+    const cols = Math.max(4, Math.floor(r.w / cell));
+    const rows = Math.max(4, Math.floor(r.h / cell));
+    const blocked = new Uint8Array(cols * rows);
+    for (let gy = 0; gy < rows; gy++) {
+      for (let gx = 0; gx < cols; gx++) {
+        const wx = r.x + (gx + 0.5) * cell;
+        const wy = r.y + (gy + 0.5) * cell;
+        if (wx < r.x + 18 || wx > r.x + r.w - 18 || wy < r.y + 18 || wy > r.y + r.h - 18 || pointHitsObstacle(wx, wy, 17, r)) {
+          blocked[gy * cols + gx] = 1;
+        }
+      }
+    }
+    r.navGrid = { cell, cols, rows, blocked };
   }
 
   function pointHitsObstacle(x, y, radius, room) {
@@ -2811,9 +3070,9 @@
   function generateDungeonFloor(mountainIdx, floorNum) {
     const CELL_X = 820, CELL_Y = 640, CORR_W = 132;
     const mt = MOUNTAINS[mountainIdx] || MOUNTAINS[0];
-    // Per mountain: +1 normal room AND +1 harmless room (M1: 4+4, M2: 5+5, M3: 6+6, M4: 7+7, M5: 8+8)
+    // Per mountain: +1 normal room AND +1 harmless room; +1 bonus random harmless room per floor (M1: 4+5, M2: 5+6, ...)
     const normalCount = 4 + mountainIdx;
-    const harmlessCount = 4 + mountainIdx;
+    const harmlessCount = 5 + mountainIdx;
     const totalNodes = 2 + normalCount + harmlessCount;
 
     const normalNamePool = [
@@ -2944,7 +3203,8 @@
         minibossSpawned: false, bossSpawned: false, used: false, stairsOpen: false,
         chests: null, chestPicked: false, winningChestIdx: -1, obstacles: []
       };
-      r.obstacles = buildRoomObstacles(r);
+      r.obstacles = buildRoomObstacles(r, mountainIdx);
+      buildRoomNavGrid(r);
       return r;
     });
 
@@ -3010,13 +3270,17 @@
     if (!payload || !Array.isArray(payload.rooms)) return;
     currentMountainIdx = payload.mountainIdx || 0;
     currentFloor = payload.floorNum || 1;
-    const rooms = payload.rooms.map(r => ({
-      ...r,
-      spawnTimer: 0,
-      chestPicked: false,
-      winningChestIdx: r.chests ? Math.floor(Math.random() * r.chests.length) : -1,
-      obstacles: (r.obstacles || []).map(o => ({ ...o }))
-    }));
+    const rooms = payload.rooms.map(r => {
+      const rm = {
+        ...r,
+        spawnTimer: 0,
+        chestPicked: false,
+        winningChestIdx: r.chests ? Math.floor(Math.random() * r.chests.length) : -1,
+        obstacles: (r.obstacles || []).map(o => ({ ...o }))
+      };
+      buildRoomNavGrid(rm);
+      return rm;
+    });
     const corridors = (payload.corridors || []).map(c => ({ ...c }));
     dungeon = { mountainIdx: currentMountainIdx, floorNum: currentFloor, rooms, corridors, currentRoomId: 0, lockedRoomId: null, bossDefeated: false, stageCompleted: false };
     enemies = (payload.enemies || []).map(e => ({
@@ -3147,15 +3411,17 @@
     const hpScale = tierSc.hp * floorHpMult * diffHp;
     const dmgScale = tierSc.dmg * floorDmgMult;
     const defs = {
-      soldier:  { char: '兵', r: 15, hp: 18 * hpScale,  spd: 100, dmg: 7,  color: '#f87171', kb: 0.90 },
-      archer:   { char: '弓', r: 15, hp: 14 * hpScale,  spd: 90,  dmg: 9,  color: '#38bdf8', kb: 0.92, specialCd: 2.0 },
-      shield:   { char: '盾', r: 18, hp: 22 * hpScale,  spd: 80,  dmg: 10, color: '#60a5fa', kb: 0.28, shieldHp: Math.round(28 * hpScale) },
-      miniboss: { char: '将', r: 25, hp: 95 * hpScale,  spd: 100, dmg: 24, color: '#fb923c', kb: 0.20, specialCd: 2.2 },
-      boss:     { char: '王', r: 32, hp: 205 * hpScale, spd: 100, dmg: 32, color: '#f5c451', kb: 0.12, specialCd: 1.9 },
-      demon:    { char: '魔', r: 35, hp: 280 * hpScale, spd: 100, dmg: 40, color: '#f43f5e', kb: 0.08, specialCd: 1.6 }
+      soldier:  { char: '兵', r: 15, hp: 18 * hpScale,  spd: 110, dmg: 7,  color: '#f87171', kb: 0.90 },
+      archer:   { char: '弓', r: 15, hp: 14 * hpScale,  spd: 100, dmg: 9,  color: '#38bdf8', kb: 0.92, specialCd: 2.0 },
+      shield:   { char: '盾', r: 18, hp: 22 * hpScale,  spd: 90,  dmg: 10, color: '#60a5fa', kb: 0.28, shieldHp: Math.round(28 * hpScale) },
+      miniboss: { char: '将', r: 25, hp: 95 * hpScale,  spd: 110, dmg: 24, color: '#fb923c', kb: 0.20, specialCd: 2.2 },
+      boss:     { char: '王', r: 32, hp: 205 * hpScale, spd: 110, dmg: 32, color: '#f5c451', kb: 0.12, specialCd: 1.9 },
+      demon:    { char: '魔', r: 35, hp: 280 * hpScale, spd: 110, dmg: 40, color: '#f43f5e', kb: 0.08, specialCd: 1.6 }
     };
     const d = defs[type] || defs.soldier;
-    const coopBossMult = (coop.active && (type === 'miniboss' || type === 'boss' || type === 'demon')) ? 2 : 1;
+    const pCnt = getCoopPlayerCount();
+    const bossScales = [1.0, 1.8, 2.6, 3.4];
+    const coopBossMult = (type === 'miniboss' || type === 'boss' || type === 'demon') ? bossScales[Math.min(3, pCnt - 1)] : 1;
     const finalHp = Math.round(d.hp * coopBossMult);
     const finalDmg = Math.max(1, Math.round(d.dmg * dmgScale));
 
@@ -3237,12 +3503,16 @@
   function spawnReinforcementBurst(room) {
     const canSpawn = Math.min(getMaxAliveCap() - getRoomEnemiesCount(room.id), room.remainingToSpawn, 3);
     if (canSpawn <= 0) return;
-    let shieldsInWave = 0, archersInWave = 0;
+    // Strictly enforce room-wide alive + pending caps: MAX 2 Shields, MAX 3 Archers in any room!
+    let curShields = enemies.filter(e => e.roomId === room.id && e.hp > 0 && e.type === 'shield').length
+      + spawnTelegraphs.filter(t => t.roomId === room.id && t.type === 'shield').length;
+    let curArchers = enemies.filter(e => e.roomId === room.id && e.hp > 0 && e.type === 'archer').length
+      + spawnTelegraphs.filter(t => t.roomId === room.id && t.type === 'archer').length;
     for (let i = 0; i < canSpawn; i++) {
       let type = 'soldier';
       const r = Math.random();
-      if (r < 0.30 && shieldsInWave < 2) { type = 'shield'; shieldsInWave++; }
-      else if (r < 0.42 && archersInWave < 1) { type = 'archer'; archersInWave++; }
+      if (r < 0.30 && curShields < 2) { type = 'shield'; curShields++; }
+      else if (r < 0.42 && curArchers < 3) { type = 'archer'; curArchers++; }
       const pt = findSafeRoomPoint(room, 18, 130);
       spawnTelegraphs.push({ roomId: room.id, x: pt.x, y: pt.y, type, life: 0.72, maxLife: 0.72 });
       room.remainingToSpawn--;
@@ -3359,6 +3629,95 @@
     return { x: tmp.x, y: tmp.y };
   }
 
+  function hasClearMoveLine(x1, y1, x2, y2, pad, room) {
+    if (!room || !room.obstacles || room.obstacles.length === 0) return true;
+    const dist = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.max(3, Math.min(18, Math.ceil(dist / 22)));
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      if (pointHitsObstacle(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, pad, room)) return false;
+    }
+    return true;
+  }
+
+  // Upgraded Grid BFS Pathfinding: smoothly routes monsters around screens/pillars without stalling
+  function computeGridPathAngle(e, targetX, targetY, room) {
+    const baseAng = Math.atan2(targetY - e.y, targetX - e.x);
+    if (!room) return baseAng;
+    const pad = Math.min(20, Math.max(12, (e.r || 16) * 0.78));
+    if (hasClearMoveLine(e.x, e.y, targetX, targetY, pad, room)) {
+      e._pathAng = baseAng;
+      e._pathTimer = 0.08;
+      return baseAng;
+    }
+    if ((e._pathTimer || 0) > 0 && typeof e._pathAng === 'number') {
+      return e._pathAng;
+    }
+    if (!room.navGrid) buildRoomNavGrid(room);
+    const ng = room.navGrid;
+    const { cell, cols, rows, blocked } = ng;
+    const clampG = (v, lim) => Math.max(0, Math.min(lim - 1, v));
+    let sx = clampG(Math.floor((e.x - room.x) / cell), cols);
+    let sy = clampG(Math.floor((e.y - room.y) / cell), rows);
+    let tx = clampG(Math.floor((targetX - room.x) / cell), cols);
+    let ty = clampG(Math.floor((targetY - room.y) / cell), rows);
+    const findNearestOpen = (gx, gy) => {
+      if (!blocked[gy * cols + gx]) return [gx, gy];
+      for (let rad = 1; rad <= 3; rad++) {
+        for (let dy = -rad; dy <= rad; dy++) {
+          for (let dx = -rad; dx <= rad; dx++) {
+            const nx = gx + dx, ny = gy + dy;
+            if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && !blocked[ny * cols + nx]) return [nx, ny];
+          }
+        }
+      }
+      return [gx, gy];
+    };
+    [sx, sy] = findNearestOpen(sx, sy);
+    [tx, ty] = findNearestOpen(tx, ty);
+    const sIdx = sy * cols + sx, tIdx = ty * cols + tx;
+    if (sIdx === tIdx) { e._pathAng = baseAng; e._pathTimer = 0.14; return baseAng; }
+
+    // Reverse BFS from target -> start so the first neighbor of start gives the shortest path!
+    const total = cols * rows;
+    const parent = new Int32Array(total).fill(-1);
+    const queue = new Int32Array(total);
+    let head = 0, tail = 0;
+    queue[tail++] = tIdx;
+    parent[tIdx] = tIdx;
+    const dirs8 = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+    let found = false;
+    while (head < tail) {
+      const cur = queue[head++];
+      if (cur === sIdx) { found = true; break; }
+      const cx = cur % cols, cy = (cur / cols) | 0;
+      for (let d = 0; d < 8; d++) {
+        const nx = cx + dirs8[d][0], ny = cy + dirs8[d][1];
+        if (nx < 0 || nx >= cols || ny < 0 || ny >= rows) continue;
+        const nIdx = ny * cols + nx;
+        if (parent[nIdx] !== -1 || blocked[nIdx]) continue;
+        // Prevent corner clipping on diagonal steps
+        if (d >= 4 && (blocked[cy * cols + nx] || blocked[ny * cols + cx])) continue;
+        parent[nIdx] = cur;
+        queue[tail++] = nIdx;
+      }
+    }
+    let chosenAng = baseAng;
+    if (found) {
+      // Advance 2 steps along path for smoother turns
+      let stepIdx = parent[sIdx];
+      if (stepIdx !== tIdx && parent[stepIdx] !== -1) stepIdx = parent[stepIdx];
+      const wx = room.x + ((stepIdx % cols) + 0.5) * cell;
+      const wy = room.y + (((stepIdx / cols) | 0) + 0.5) * cell;
+      chosenAng = Math.atan2(wy - e.y, wx - e.x);
+    } else {
+      chosenAng = computeSteeredAngle(e, targetX, targetY, room);
+    }
+    e._pathAng = chosenAng;
+    e._pathTimer = 0.18;
+    return chosenAng;
+  }
+
   function computeSteeredAngle(e, targetX, targetY, room) {
     const baseAng = Math.atan2(targetY - e.y, targetX - e.x);
     const probeD = e.r + 24;
@@ -3446,7 +3805,8 @@
   // --- Damage Dealing (With Shield Soldier Frontal Shield Bar) ---
   function dealDamage(enemy, rawDmg, kbX = 0, kbY = 0, allowCrit = true, tagColor = null, byAlly = false, srcX = null, srcY = null) {
     if (enemy.hp <= 0) return false;
-    const atk = (byAlly && ally) ? ally : player;
+    const firstAlly = allies.values().next().value || null;
+    const atk = (byAlly && firstAlly) ? firstAlly : player;
     if (!enemy.alerted && dungeon) {
       const rm = dungeon.rooms[enemy.roomId];
       if (rm && rm.state === 'stealth') alertRoom(rm);
@@ -3491,8 +3851,9 @@
       }
     }
 
+    const kbMul = atk.knockbackMult || 1;
     enemy.hp -= dmg; enemy.hitFlash = 0.11;
-    enemy.vx += kbX * enemy.kb; enemy.vy += kbY * enemy.kb;
+    enemy.vx += kbX * enemy.kb * kbMul; enemy.vy += kbY * enemy.kb * kbMul;
     addFloatText(enemy.x, enemy.y - enemy.r * 0.5, isCrit ? `暴${dmg}` : `${dmg}`, isCrit ? '#b45309' : (tagColor || '#161310'), isCrit ? 19 : 15);
 
     if (atk.berserkTimer > 0 && !(atk.noHealTimer > 0) && atk.hp < atk.maxHp) {
@@ -3537,16 +3898,58 @@
     }
   }
 
+  // --- Safe Boss Spawn Point (NEVER overlap any player!) ---
+  function findSafeBossSpawnPoint(room, bossR = 34) {
+    const players = [];
+    if (player && !player.downed) players.push(player);
+    if (typeof allies !== 'undefined' && allies instanceof Map) {
+      for (const a of allies.values()) if (a && !a.downed) players.push(a);
+    } else if (typeof ally !== 'undefined' && ally && !ally.downed) {
+      players.push(ally);
+    }
+    const minDist = bossR + 72;
+    const isSafe = (x, y) => {
+      if (x < room.x + bossR + 28 || x > room.x + room.w - bossR - 28 || y < room.y + bossR + 28 || y > room.y + room.h - bossR - 28) return false;
+      if (pointHitsObstacle(x, y, bossR + 8, room)) return false;
+      for (const p of players) {
+        if (Math.hypot(p.x - x, p.y - y) < minDist) return false;
+      }
+      return true;
+    };
+    if (isSafe(room.cx, room.cy)) return { x: room.cx, y: room.cy };
+    // Spiral candidate search around room center
+    for (const rad of [90, 145, 200, 255]) {
+      for (let k = 0; k < 12; k++) {
+        const a = (Math.PI * 2 * k) / 12;
+        const tx = room.cx + Math.cos(a) * rad, ty = room.cy + Math.sin(a) * rad;
+        if (isSafe(tx, ty)) return { x: tx, y: ty };
+      }
+    }
+    // Fallback: farthest valid point from nearest player
+    let best = { x: room.cx, y: room.cy }, bestScore = -1;
+    for (let i = 0; i < 24; i++) {
+      const tx = room.x + bossR + 32 + Math.random() * Math.max(20, room.w - (bossR + 32) * 2);
+      const ty = room.y + bossR + 32 + Math.random() * Math.max(20, room.h - (bossR + 32) * 2);
+      if (pointHitsObstacle(tx, ty, bossR + 6, room)) continue;
+      let nearest = Infinity;
+      for (const p of players) nearest = Math.min(nearest, Math.hypot(p.x - tx, p.y - ty));
+      if (nearest > bestScore) { bestScore = nearest; best = { x: tx, y: ty }; }
+    }
+    return best;
+  }
+
   // --- Boss Intro, Execution & Easter Eggs ---
   function startBossIntro(room, kind) {
     zhanjueState = null;
     state = 'boss_intro'; resetAllWeaponHolds(); syncClassControls(); enemyBullets = [];
     const cfgMap = {
-      miniboss: { title: '悍 将 破 阵 · 将', banner: '悍将破阵', c1: '#ea580c', c2: '#d97706', glyph: '将', dur: 1.45 },
-      boss:     { title: '妖 王 降 临 · 王', banner: '妖王降临', c1: '#b45309', c2: '#ea580c', glyph: '王', dur: 1.60 },
-      demon:    { title: '渊 魔 降 世 · 魔', banner: '渊魔降世', c1: '#991b1b', c2: '#6b21a8', glyph: '魔', dur: 1.70 }
+      miniboss: { title: '悍 将 破 阵 · 将', banner: '悍将破阵', c1: '#ea580c', c2: '#d97706', glyph: '将', dur: 1.45, r: 28 },
+      boss:     { title: '妖 王 降 临 · 王', banner: '妖王降临', c1: '#b45309', c2: '#ea580c', glyph: '王', dur: 1.60, r: 34 },
+      demon:    { title: '渊 魔 降 世 · 魔', banner: '渊魔降世', c1: '#991b1b', c2: '#6b21a8', glyph: '魔', dur: 1.70, r: 38 }
     };
-    bossIntroState = { room, x: room.cx, y: room.cy, kind, cfg: cfgMap[kind] || cfgMap.boss, timer: 0, duration: (cfgMap[kind] || cfgMap.boss).dur, spawned: false, stage: 0 };
+    const cfg = cfgMap[kind] || cfgMap.boss;
+    const sp = findSafeBossSpawnPoint(room, cfg.r);
+    bossIntroState = { room, x: sp.x, y: sp.y, kind, cfg, timer: 0, duration: cfg.dur, spawned: false, stage: 0 };
     SFX.thunder(); addShake(kind === 'demon' ? 11 : 8);
   }
   function updateBossIntro(dt) {
@@ -3564,12 +3967,14 @@
     zhanjueState = null;
     boss.hp = 0; state = 'execute'; resetAllWeaponHolds(); syncClassControls(); enemyBullets = [];
     SFX.execute(); addShake(10);
-    const actor = (killerIsAlly && ally) ? ally : player;
+    const firstAlly = allies.values().next().value || null;
+    const actor = (killerIsAlly && firstAlly) ? firstAlly : player;
     executionState = { boss, bossX: boss.x, bossY: boss.y, timer: 0, duration: 1.95, stage: 0, title: actor.classId === 'warrior' ? '开 天 · 断 岳 斩' : '无 间 · 樱 雷 一 闪', classId: actor.classId, killerIsAlly };
   }
   function updateBossExecution(dt) {
     const ex = executionState; if (!ex) { state = 'playing'; return; }
-    const actor = (ex.killerIsAlly && ally) ? ally : player;
+    const firstAlly = allies.values().next().value || null;
+    const actor = (ex.killerIsAlly && firstAlly) ? firstAlly : player;
     ex.timer += dt;
     camera.x += (ex.bossX - camera.x) * Math.min(1, dt * 9); camera.y += (ex.bossY - camera.y) * Math.min(1, dt * 9);
     const beat = Math.floor(ex.timer / 0.26);
@@ -3720,8 +4125,8 @@
     }
   }
 
-  // --- Personal Kill Rewards (Called locally on Solo/Host AND independently on Guest -> 每人一份!) ---
-  function grantPersonalKillRewards(eType, ex, ey) {
+  // --- Personal Kill Rewards (Stealth Assassination +80% XP; Mountain 1 full clear >= Lv.10; 5★ Demon 5% at Lv.50!) ---
+  function grantPersonalKillRewards(eType, ex, ey, isStealthKill = false) {
     if (!player) return;
     kills++; SFX.kill();
     if (player.classId === 'warrior' && player.skills.wMusou) {
@@ -3735,11 +4140,13 @@
     }
     if (eType === 'demon') { player.hpRegen = Math.round(player.hpRegen || 0) + 1; addFloatText(player.x, player.y - 36, `斩魔 · 持续回血 +1/秒`, '#15803d', 18); }
 
-    const baseXpMap = { soldier: 6, archer: 6, shield: 7, miniboss: 35, boss: 90, demon: 185 };
+    const baseXpMap = { soldier: 9, archer: 9, shield: 11, miniboss: 50, boss: 135, demon: 260 };
     const floorXpMult = currentFloor <= 1 ? 1.0 : (currentFloor === 2 ? 1.35 : 1.75);
     const mtXpMult = 1 + currentMountainIdx * 0.55;
-    const xpGain = Math.max(1, Math.round((baseXpMap[eType] || 6) * floorXpMult * mtXpMult));
+    const stealthMult = isStealthKill ? 1.80 : 1.0;
+    const xpGain = Math.max(1, Math.round((baseXpMap[eType] || 9) * floorXpMult * mtXpMult * stealthMult));
     grantPlayerXp(xpGain);
+    if (isStealthKill) addFloatText(ex, ey - 46, `暗杀经验 +80% (+${xpGain})`, '#fbbf24', 15);
 
     const mtCoinScale = 1 + currentMountainIdx;
     let coinGain = 0;
@@ -3765,10 +4172,12 @@
         if (eqDef) addFloatText(ex, ey - 32, `妖王掉落 ${STAR_META[eqDef.star].label} ${eqDef.name}！`, STAR_META[eqDef.star].color, 18);
       }
     } else if (eType === 'demon') {
-      const eqId = rollWeightedEquipId(player.level || 1);
+      // 5-star drops ONLY at Lv.50 with 5% probability from Demon; otherwise 100% 1★~4★!
+      const rolled5 = (player.level || 1) >= 50 && Math.random() < 0.05;
+      const eqId = rolled5 ? rollEquipIdByExactStar(5) : rollWeightedEquipId(player.level || 1);
       const eqDef = getItemDef(eqId);
       spawnGroundEquipDrop(ex, ey, eqId, 0.35, 0);
-      if (eqDef) addFloatText(ex, ey - 34, `渊魔必掉 ${STAR_META[eqDef.star].label} ${eqDef.name}！`, STAR_META[eqDef.star].color, 19);
+      if (eqDef) addFloatText(ex, ey - 34, `${rolled5 ? '【五星神兵】' : '渊魔必掉 '}${STAR_META[eqDef.star].label} ${eqDef.name}！`, STAR_META[eqDef.star].color, rolled5 ? 21 : 19);
     } else {
       if (Math.random() < 0.05) drops.push({ x: ex, y: ey, type: 'potion', char: '瓶', color: '#dc2626', life: 22 });
     }
@@ -3783,9 +4192,9 @@
 
     addParticles(e.x, e.y, e.color, (e.type === 'boss' || e.type === 'miniboss' || e.type === 'demon') ? 24 : 8, 170);
     vfx.push({ type: 'ring', x: e.x, y: e.y, r: e.r * 0.5, maxR: e.r * 2.1, color: e.color, life: 0.24, maxLife: 0.24, lineW: 2 });
-    grantPersonalKillRewards(e.type, e.x, e.y);
+    grantPersonalKillRewards(e.type, e.x, e.y, silentKill);
     if (isCoopHost()) {
-      coopSend({ type: 'enemy_killed', uid: e.uid, eType: e.type, x: e.x, y: e.y, color: e.color, r: e.r });
+      coopSend({ type: 'enemy_killed', uid: e.uid, eType: e.type, x: e.x, y: e.y, color: e.color, r: e.r, silentKill: !!silentKill });
       broadcastWorldSync();
     }
 
@@ -3951,10 +4360,21 @@
     SFX.slash();
     const wDef = getEquippedWeapon(player);
     const radius = (40 + Math.min(5, player.skills.aReach || 0) * 8) * PX_PER_UNIT * (player.reachMult || 1);
-    const arc = player.comboStep === 2 ? 2.05 : 1.65;
-    const cols = [wDef.vfx || '#be185d', wDef.vfx2 || '#7e22ce', wDef.vfx || '#b45309'];
-    const slashV = { type: 'slash', x: player.x, y: player.y, angle, radius, arc, life: 0.22, maxLife: 0.22, color: cols[player.comboStep], glyph: extraChain > 0 ? '影' : (player.comboStep === 2 ? '斩' : '闪') };
-    vfx.push(slashV); sendCoopVfx(slashV);
+    const arc = player.comboStep === 2 ? 2.15 : 1.72;
+    const cols = [wDef.vfx || '#be185d', wDef.vfx2 || '#7e22ce', '#d97706'];
+    const cCol = cols[player.comboStep];
+    if (player.comboStep === 2) {
+      // Hit 3 Finisher: Dramatic X-Shaped Twin Sakura-Gold Cross-Slash + Blooming Ring!
+      const crossV = { type: 'assassinCross', x: player.x, y: player.y, angle, radius: radius * 1.06, life: 0.28, maxLife: 0.28, color: cCol, color2: wDef.vfx || '#be185d', glyph: extraChain > 0 ? '影' : '灭' };
+      vfx.push(crossV); sendCoopVfx(crossV);
+      addParticles(player.x + Math.cos(angle) * radius * 0.55, player.y + Math.sin(angle) * radius * 0.55, '#ff7eb6', 10, 200, null, { kind: 'petal', angle, spread: 2.0 });
+      addParticles(player.x + Math.cos(angle) * radius * 0.55, player.y + Math.sin(angle) * radius * 0.55, '#fde047', 6, 220, null, { kind: 'spark', angle, spread: 1.5 });
+    } else {
+      // Hit 1 & Hit 2: Bespoke Iaido Ink-Sakura Ribbon / Reverse Twin-Arc Slash!
+      const slashV = { type: 'assassinSlash', variant: player.comboStep, swingDir: player.swingDir, x: player.x, y: player.y, angle, radius, arc, life: 0.24, maxLife: 0.24, color: cCol, color2: wDef.vfx2 || '#ff7eb6', glyph: extraChain > 0 ? '影' : (player.comboStep === 1 ? '樱' : '闪') };
+      vfx.push(slashV); sendCoopVfx(slashV);
+      addParticles(player.x + Math.cos(angle) * radius * 0.62, player.y + Math.sin(angle) * radius * 0.62, '#ff7eb6', 6, 160, null, { kind: 'petal', angle, spread: 1.8 });
+    }
 
     for (let j = enemies.length - 1; j >= 0; j--) {
       const e = enemies[j], dx = e.x - player.x, dy = e.y - player.y;
@@ -4243,6 +4663,13 @@
       player.hp = Math.max(0, player.hp - dmg); player.invuln = Math.max(player.invuln, 0.45);
       if (srcKey !== null) player.hitInvulnByEnemy[srcKey] = 0.7;
       addShake(7); SFX.hurt(); addFloatText(player.x, player.y - 22, `-${dmg}`, '#b91c1c', 18); addParticles(player.x, player.y, '#b91c1c', 8, 150);
+      // 5-Star Armor Thorns Affix (反伤比例, max 60%)
+      if (player.thornsPct > 0 && attacker && attacker.hp > 0) {
+        const refl = Math.max(1, Math.round(dmg * player.thornsPct));
+        addFloatText(attacker.x, attacker.y - attacker.r - 12, `反伤 -${refl}`, '#e11d48', 15);
+        addParticles(attacker.x, attacker.y, '#e11d48', 6, 140);
+        dealDamage(attacker, refl, 0, 0, false, '#e11d48', false, player.x, player.y);
+      }
     }
     if (player.hp > 0 && player.classId === 'warrior' && player.skills.wRetaliate > 0 && Math.random() < 0.40) {
       executeWarriorSpinAttack((srcX !== null && srcY !== null) ? Math.atan2(srcY - player.y, srcX - player.x) : player.aimAngle, 1 + (player.skills.wRetaliate - 1) * 0.22, '血怒·反劈');
@@ -4251,10 +4678,10 @@
       player.hp = 0;
       if (isCoopLive()) {
         player.downed = true;
-        player.revivingAlly = false; player.reviveTimer = 0;
+        player.revivingAlly = false; player.revivingAllyId = null; player.reviveTimer = 0;
         resetAllWeaponHolds(); toggleStealth(false);
         SFX.hurt(); addShake(10);
-        if (ally && ally.downed) {
+        if (isAllPlayersDowned()) {
           coopSend({ type: 'team_wipe' });
           updateHUD(); triggerGameOver();
         } else {
@@ -4358,6 +4785,7 @@
     if (!isCoopLive() || !player || !dungeon) return;
     coopSend({
       type: 'p_state',
+      fromId: coop.myId,
       x: Math.round(player.x), y: Math.round(player.y),
       aimAngle: +(player.aimAngle || 0).toFixed(2),
       hp: Math.ceil(player.hp), maxHp: player.maxHp, shieldHp: Math.round(player.shieldHp || 0),
@@ -4368,6 +4796,7 @@
       weaponSwingAnim: +(player.weaponSwingAnim || 0).toFixed(2),
       downed: !!player.downed,
       revivingAlly: !!player.revivingAlly,
+      reviveTargetId: player.revivingAllyId || null,
       reviveProg: player.revivingAlly ? +(player.reviveTimer / 5.0).toFixed(3) : 0,
       roomId: dungeon.currentRoomId,
       curActualSpeed: Math.round(player.curActualSpeed || 0)
@@ -4453,6 +4882,7 @@
       const e = enemies[i];
       if (e.hp <= 0) { enemies.splice(i, 1); continue; }
       if (e.hitFlash > 0) e.hitFlash -= sdt;
+      if (e._pathTimer > 0) e._pathTimer -= sdt;
       if (e.spawnGrace > 0) e.spawnGrace = Math.max(0, e.spawnGrace - sdt);
       if (typeof e.tx === 'number' && typeof e.ty === 'number') {
         e.x += (e.tx - e.x) * Math.min(1, sdt * 16);
@@ -4467,9 +4897,11 @@
 
   function tickCoopSync(dt) {
     if (!isCoopLive() || !dungeon || !player) return;
-    if (ally && typeof ally.tx === 'number' && typeof ally.ty === 'number') {
-      ally.x += (ally.tx - ally.x) * Math.min(1, dt * 16);
-      ally.y += (ally.ty - ally.y) * Math.min(1, dt * 16);
+    for (const a of allies.values()) {
+      if (a && typeof a.tx === 'number' && typeof a.ty === 'number') {
+        a.x += (a.tx - a.x) * Math.min(1, dt * 16);
+        a.y += (a.ty - a.y) * Math.min(1, dt * 16);
+      }
     }
     coop.stateTimer += dt;
     if (coop.stateTimer >= 0.05) { coop.stateTimer = 0; sendPlayerStateNow(); }
@@ -4548,7 +4980,9 @@
       assassinHoldTime += sdt;
       if (assassinHoldTime >= 0.18) {
         if (!player.isSheathed) { player.isSheathed = true; SFX.sheathClick(); }
-        player.sheathTime += sdt;
+        // Attack speed gently accelerates Assassin sheath charging (+50% of excess atkSpd)
+        const chgMul = 1 + Math.max(0, (player.atkSpdMult || 1) - 1) * 0.5;
+        player.sheathTime += sdt * chgMul;
         if (player.sheathTime >= 2.0 && !player.sheathMaxNotified) { player.sheathMaxNotified = true; SFX.sheathFull(); vfx.push({ type: 'ring', x: player.x, y: player.y, r: 12, maxR: 60, color: '#d97706', life: 0.3, maxLife: 0.3, lineW: 3 }); }
         if (player.sheathTime >= 3.5 && !player.sheathRootNotified) { player.sheathRootNotified = true; addFloatText(player.x, player.y - 30, '凝势定身', '#7e22ce', 16); }
         updateAssassinBtnUI();
@@ -4576,11 +5010,15 @@
 
     if (player.downed) {
       player.curActualSpeed = 0;
+      player.isQinggong = false;
       player.revivingAlly = false; player.reviveTimer = 0;
-      if (isCoopLive() && ally && ally.downed) { coopSend({ type: 'team_wipe' }); triggerGameOver(); return; }
+      if (isCoopLive() && isAllPlayersDowned()) { coopSend({ type: 'team_wipe' }); triggerGameOver(); return; }
     } else {
+      const inCombat = (dungeon.lockedRoomId !== null) || enemies.some(e => e.hp > 0 && e.alerted && e.roomId === dungeon.currentRoomId);
+      player.isQinggong = !player.isStealth && !inCombat && !player.isBlocking && !player.isWarriorCharging && !player.isSheathed;
       let spd = player.isStealth ? 40 : player.moveSpeed;
       if (!player.isStealth) {
+        if (player.isQinggong) spd *= 1.85;
         if (player.musouTimer > 0) spd *= 1.20;
         if (player.isBlocking) spd *= (1 - Math.max(0.15, 0.55 - (player.skills.wUnmovable || 0) * 0.07));
         if (player.isWarriorCharging) spd *= 0.62;
@@ -4590,23 +5028,29 @@
       }
       player.curActualSpeed = mLen > 0.08 ? spd : 0;
       moveEntityWalkable(player, mx * spd * sdt, my * spd * sdt);
+      if (player.isQinggong && mLen > 0.15 && Math.random() < sdt * 16) {
+        addParticles(player.x - mx * 12, player.y - my * 12, '#34d399', 1, 52, null, { kind: 'ink', life: 0.24 });
+        if (Math.random() < 0.28) spawnAfterimage(player.x, player.y, player.r * 0.92, '轻', 'rgba(209,250,229,0.55)', 'rgba(16,185,129,0.5)', 0.18);
+      }
     }
 
     // 5-Second One-Tap Ally Revive Channeling (cancels if moving too far or knocked down)
     if (!player.downed && player.revivingAlly) {
-      if (!isCoopLive() || !ally || !ally.downed || Math.hypot(player.x - ally.x, player.y - ally.y) > 104) {
-        player.revivingAlly = false; player.reviveTimer = 0;
+      const revTarget = player.revivingAllyId ? allies.get(player.revivingAllyId) : null;
+      if (!isCoopLive() || !revTarget || !revTarget.downed || Math.hypot(player.x - revTarget.x, player.y - revTarget.y) > 104) {
+        player.revivingAlly = false; player.revivingAllyId = null; player.reviveTimer = 0;
       } else {
         player.reviveTimer += sdt;
         if (player.reviveTimer >= 5.0) {
-          player.revivingAlly = false; player.reviveTimer = 0;
-          ally.downed = false;
+          const targetId = player.revivingAllyId;
+          player.revivingAlly = false; player.revivingAllyId = null; player.reviveTimer = 0;
+          revTarget.downed = false;
           SFX.spring(); SFX.upgrade();
-          vfx.push({ type: 'ring', x: ally.x, y: ally.y, r: 10, maxR: 115, color: '#4ade80', life: 0.5, maxLife: 0.5, lineW: 4 });
-          addParticles(ally.x, ally.y, '#4ade80', 18, 175, '愈');
-          addFloatText(ally.x, ally.y - 34, '妙手回春 · 队友半血复活！', '#15803d', 19);
-          showBanner('救援成功 · 队友半血重返战阵！', 1.8);
-          coopSend({ type: 'revive_ally' });
+          vfx.push({ type: 'ring', x: revTarget.x, y: revTarget.y, r: 10, maxR: 115, color: '#4ade80', life: 0.5, maxLife: 0.5, lineW: 4 });
+          addParticles(revTarget.x, revTarget.y, '#4ade80', 18, 175, '愈');
+          addFloatText(revTarget.x, revTarget.y - 34, `妙手回春 · ${targetId} 半血复活！`, '#15803d', 19);
+          showBanner(`救援成功 · 队友 ${targetId} 半血重返战阵！`, 1.8);
+          coopSend({ type: 'revive_ally', targetId });
         }
       }
     }
@@ -4698,7 +5142,7 @@
           updatePotionBtnUI();
           drops.splice(i, 1);
         } else if (d.type === 'equip') {
-          const res = addItemToStash(d.itemId, d.enhance || 0);
+          const res = addItemToStash(d.itemId, d.enhance || 0, d.affixes || null);
           if (res.ok) {
             const sm = STAR_META[res.def.star];
             const enhTxt = (d.enhance || 0) > 0 ? ` +${d.enhance}` : '';
@@ -4749,6 +5193,7 @@
       const e = enemies[i]; if (e.hp <= 0) { enemies.splice(i, 1); continue; }
       const room = dungeon.rooms[e.roomId]; if (!room) continue;
       if (e.hitFlash > 0) e.hitFlash -= sdt;
+      if (e._pathTimer > 0) e._pathTimer -= sdt;
       if (e.spawnGrace > 0) e.spawnGrace = Math.max(0, e.spawnGrace - sdt);
       if (e.alertAnimTimer > 0) e.alertAnimTimer -= sdt;
       if (e.heardTimer > 0) e.heardTimer -= sdt;
@@ -4759,15 +5204,19 @@
       if (Math.abs(e.vx) > 2 || Math.abs(e.vy) > 2) { moveEntityWalkable(e, e.vx * sdt, e.vy * sdt, e.roomId); e.vx *= Math.pow(0.06, sdt); e.vy *= Math.pow(0.06, sdt); }
       if (e.freezeTimer > 0) { e.freezeTimer -= sdt; e.telegraph = null; continue; }
 
-      // Pick nearest alive target (Host player or Co-op Ally) for vision/chase!
+      // Pick nearest alive target across Host + all Co-op Allies (up to 4 players)!
       const liveTargets = [];
       if (player && !player.downed) liveTargets.push(player);
-      if (isCoopHost() && ally && !ally.downed) liveTargets.push(ally);
+      if (isCoopHost()) {
+        for (const a of allies.values()) if (a && !a.downed) liveTargets.push(a);
+      }
       let tgt = liveTargets[0] || player;
       if (liveTargets.length > 1) {
-        const d0 = dist2(liveTargets[0].x, liveTargets[0].y, e.x, e.y);
-        const d1 = dist2(liveTargets[1].x, liveTargets[1].y, e.x, e.y);
-        tgt = d1 < d0 ? liveTargets[1] : liveTargets[0];
+        let bestD2 = dist2(tgt.x, tgt.y, e.x, e.y);
+        for (let k = 1; k < liveTargets.length; k++) {
+          const dk2 = dist2(liveTargets[k].x, liveTargets[k].y, e.x, e.y);
+          if (dk2 < bestD2) { bestD2 = dk2; tgt = liveTargets[k]; }
+        }
       }
 
       if (!e.alerted) {
@@ -4829,8 +5278,8 @@
                 e.patrolX = np.x; e.patrolY = np.y; e.patrolWait = 0.9;
               }
             } else {
-              // Smart obstacle & wall-avoidance steering so soldiers NEVER stall against walls or pillars!
-              const pa = computeSteeredAngle(e, tx, ty, room);
+              // Upgraded Grid BFS pathfinding so patrolling soldiers cleanly route around pillars & screens
+              const pa = computeGridPathAngle(e, tx, ty, room);
               e.facingAngle += normalizeAngle(pa - e.facingAngle) * Math.min(1, sdt * 7);
               const spdMul = e.heardTimer > 0 ? 0.65 : 0.48;
               const expectedStep = e.speed * spdMul * sdt;
@@ -4893,7 +5342,7 @@
             }
             e.attackCd = isShield ? 1.45 : 1.05;
           } else if (tg.kind === 'bossDash') {
-            e.dashTimer = 0.42; const spd = e.type === 'demon' ? 300 : 260;
+            e.dashTimer = 0.42; const spd = e.type === 'demon' ? 310 : 270;
             e.dashVx = Math.cos(tg.angle) * spd; e.dashVy = Math.sin(tg.angle) * spd;
             SFX.katanaDraw(); addShake(6);
             vfx.push({ type: 'dimLine', x: e.x + Math.cos(tg.angle) * 95, y: e.y + Math.sin(tg.angle) * 95, angle: tg.angle, len: 210, color: e.color, life: 0.34, maxLife: 0.34 });
@@ -4931,7 +5380,9 @@
           e.telegraph = { kind: 'aimLine', timer: 0.55, maxTimer: 0.55, angle: targetAng, range: 340, label: '弦!' };
         }
       } else if (e.type === 'shield') {
-        moveEntityWalkable(e, Math.cos(e.facingAngle) * e.speed * slowMult * sdt, Math.sin(e.facingAngle) * e.speed * slowMult * sdt, e.roomId);
+        const shieldPathAng = computeGridPathAngle(e, tgt.x, tgt.y, room);
+        const moveAng = hasClearMoveLine(e.x, e.y, tgt.x, tgt.y, e.r * 0.78, room) ? e.facingAngle : shieldPathAng;
+        moveEntityWalkable(e, Math.cos(moveAng) * e.speed * slowMult * sdt, Math.sin(moveAng) * e.speed * slowMult * sdt, e.roomId);
         if (d <= e.r + player.r + 42 && e.attackCd <= 0 && Math.abs(normalizeAngle(targetAng - e.facingAngle)) <= 0.72) {
           e.telegraph = { kind: 'shieldBash', timer: 0.52, maxTimer: 0.52, angle: e.facingAngle, range: 68, arc: 0.85, label: '盾撞!' };
         }
@@ -4941,7 +5392,7 @@
           moveEntityWalkable(e, e.dashVx * sdt, e.dashVy * sdt, e.roomId);
           if (Math.random() < sdt * 26) spawnAfterimage(e.x, e.y, e.r, e.char, e.color, '#991b1b', 0.22);
         } else {
-          const chaseAng = computeSteeredAngle(e, tgt.x, tgt.y, room);
+          const chaseAng = computeGridPathAngle(e, tgt.x, tgt.y, room);
           moveEntityWalkable(e, Math.cos(chaseAng) * e.speed * slowMult * sdt, Math.sin(chaseAng) * e.speed * slowMult * sdt, e.roomId);
           e.specialCd -= sdt;
           if (e.specialCd <= 0) {
@@ -4962,7 +5413,7 @@
           }
         }
       } else {
-        const chaseAng = computeSteeredAngle(e, tgt.x, tgt.y, room);
+        const chaseAng = computeGridPathAngle(e, tgt.x, tgt.y, room);
         moveEntityWalkable(e, Math.cos(chaseAng) * e.speed * slowMult * sdt, Math.sin(chaseAng) * e.speed * slowMult * sdt, e.roomId);
         if (d <= e.r + player.r + 38 && e.attackCd <= 0) {
           e.telegraph = { kind: 'meleeArc', timer: 0.42, maxTimer: 0.42, angle: targetAng, range: 62, arc: 0.78, label: '斩!' };
@@ -5001,16 +5452,25 @@
   function updateInteractables(curRoom) {
     activeInteractable = null;
     if (!player || player.downed) { btnInteract.classList.add('hidden'); return; }
-    // Priority #1: Co-op Ally Revive (5-second one-tap channel when standing near downed teammate!)
-    if (isCoopLive() && ally && ally.downed && Math.hypot(player.x - ally.x, player.y - ally.y) <= 92) {
-      const rem = Math.max(0, 5.0 - (player.reviveTimer || 0));
-      activeInteractable = {
-        type: 'revive_ally',
-        label: player.revivingAlly ? `正在救援队友 (${rem.toFixed(1)}s)` : '救援队友 [E] (5秒)'
-      };
-      btnInteract.textContent = activeInteractable.label;
-      btnInteract.classList.remove('hidden');
-      return;
+    // Priority #1: Co-op Nearest Downed Ally Revive (5-second one-tap channel when standing near downed teammate!)
+    if (isCoopLive()) {
+      let nearDowned = null, nearD = 92;
+      for (const [pid, a] of allies.entries()) {
+        if (!a || !a.downed) continue;
+        const d = Math.hypot(player.x - a.x, player.y - a.y);
+        if (d <= nearD) { nearD = d; nearDowned = { pid, a }; }
+      }
+      if (nearDowned) {
+        const rem = Math.max(0, 5.0 - (player.reviveTimer || 0));
+        activeInteractable = {
+          type: 'revive_ally',
+          targetId: nearDowned.pid,
+          label: (player.revivingAlly && player.revivingAllyId === nearDowned.pid) ? `正在救援 ${nearDowned.pid} (${rem.toFixed(1)}s)` : `救援 ${nearDowned.pid} [E] (5秒)`
+        };
+        btnInteract.textContent = activeInteractable.label;
+        btnInteract.classList.remove('hidden');
+        return;
+      }
     }
     if (stealthTarget) {
       activeInteractable = { type: 'stealth_kill', target: stealthTarget, label: '潜行处决 [E / 左键]' };
@@ -5044,11 +5504,12 @@
     initAudio();
     const { type, room } = activeInteractable;
     if (type === 'revive_ally') {
-      if (!player.revivingAlly) {
+      if (!player.revivingAlly || player.revivingAllyId !== activeInteractable.targetId) {
         player.revivingAlly = true;
+        player.revivingAllyId = activeInteractable.targetId;
         player.reviveTimer = 0;
         SFX.spring();
-        addFloatText(player.x, player.y - 30, '开始救援队友（保持靠近5秒）', '#15803d', 16);
+        addFloatText(player.x, player.y - 30, `开始救援 ${activeInteractable.targetId}（保持靠近5秒）`, '#15803d', 16);
       }
       return;
     }
@@ -5092,21 +5553,30 @@
         }
       });
       const chosen = room.chests[idx];
-      const baseStar = getMaxUnlockedStar(player ? player.level : 1);
+      const pLv = player ? (player.level || 1) : 1;
       const isHighStar = (idx === room.winningChestIdx);
-      const rolledStar = isHighStar ? Math.min(5, baseStar + 1) : baseStar;
+      let rolledStar = 1;
+      if (pLv >= 50) {
+        // Lv.50 Three-Chest Rule: 1 of 3 chests has 10% chance for 5★, else 4★
+        rolledStar = (isHighStar && Math.random() < 0.10) ? 5 : 4;
+      } else {
+        // Below Lv.50: capped at 4★ (2 chests = curMaxStar, 1 chest = curMaxStar + 1 up to 4★)
+        const baseStar = Math.min(4, getMaxUnlockedStar(pLv));
+        rolledStar = isHighStar ? Math.min(4, baseStar + 1) : baseStar;
+      }
       const itemId = rollEquipIdByExactStar(rolledStar);
       const def = getItemDef(itemId);
       const sm = STAR_META[def.star];
-      const res = addItemToStash(itemId);
+      const rolledAffixes = def.star >= 5 ? rollItemAffixes(def) : null;
+      const res = addItemToStash(itemId, 0, rolledAffixes);
       SFX.upgrade(); addShake(isHighStar ? 7 : 4);
       vfx.push({ type: 'ring', x: chosen.x, y: chosen.y, r: 10, maxR: isHighStar ? 130 : 95, color: sm.color, life: 0.55, maxLife: 0.55, lineW: 4 });
       addParticles(chosen.x, chosen.y, sm.color, isHighStar ? 24 : 15, 190, isHighStar ? '珍' : '宝');
       if (res.ok) {
-        addFloatText(chosen.x, chosen.y - 36, `${isHighStar ? '【高星奇珍】' : ''}获 ${sm.label} ${def.name}！`, sm.color, 19);
-        showBanner(`秘藏开启 · 获得 ${sm.label} ${def.name}${def.star >= 5 ? '（已自动锁定）' : ''}`, 2.4);
+        addFloatText(chosen.x, chosen.y - 36, `${def.star >= 5 ? '【五星天赐】' : (isHighStar ? '【高星奇珍】' : '')}获 ${sm.label} ${def.name}！`, sm.color, 19);
+        showBanner(`秘藏开启 · 获得 ${sm.label} ${def.name}${def.star >= 5 ? '（3条专属词条 · 已自动锁定）' : ''}`, 2.4);
       } else {
-        spawnGroundEquipDrop(chosen.x, chosen.y + 24, itemId, 0.35);
+        spawnGroundEquipDrop(chosen.x, chosen.y + 24, itemId, 0.35, 0, rolledAffixes);
         addFloatText(chosen.x, chosen.y - 36, `行囊已满 · ${sm.label} ${def.name} 已掉落在地`, sm.color, 18);
         showBanner(`行囊已满 · ${sm.label} ${def.name} 落于脚下`, 2.2);
       }
@@ -5232,30 +5702,58 @@
       // Clip intricate traditional brocade & lotus floor patterns inside the room floor
       ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
 
-      // 1. Subtle Inlaid Chinese Cloud-Petal Brocade Medallions across the floor (海棠云纹地砖图案)
-      ctx.strokeStyle = isBoss ? 'rgba(153, 27, 27, 0.08)' : mtTheme.pattern;
-      ctx.lineWidth = 1.2;
-      const stepX = 112, stepY = 112;
+      // 1. Bespoke Per-Mountain Floor Motif (竹影 / 霜裂 / 禅莲 / 剑痕 / 龙云)
+      const mKind = mtTheme.kind || 'bamboo';
+      ctx.strokeStyle = isBoss ? 'rgba(153, 27, 27, 0.10)' : mtTheme.pattern;
+      ctx.fillStyle = isBoss ? 'rgba(153, 27, 27, 0.05)' : mtTheme.pattern;
+      ctx.lineWidth = 1.3;
+      const stepX = 116, stepY = 116;
       for (let px = r.cx - Math.ceil(r.w / stepX) * stepX; px <= r.cx + r.w; px += stepX) {
         for (let py = r.cy - Math.ceil(r.h / stepY) * stepY; py <= r.cy + r.h; py += stepY) {
-          // 4-lobe Chinese begonia / cloud rosette (海棠纹)
-          ctx.beginPath();
-          for (let k = 0; k < 4; k++) {
-            const a = (Math.PI * 0.5) * k;
-            ctx.moveTo(px + Math.cos(a) * 14 + 14, py + Math.sin(a) * 14);
-            ctx.arc(px + Math.cos(a) * 14, py + Math.sin(a) * 14, 14, 0, Math.PI * 2);
+          if (mKind === 'bamboo') {
+            // Swaying ink bamboo leaves & diagonal stalks
+            ctx.beginPath();
+            ctx.moveTo(px - 22, py + 24); ctx.quadraticCurveTo(px - 4, py - 4, px + 18, py - 24);
+            ctx.moveTo(px - 8, py + 4); ctx.quadraticCurveTo(px + 12, py - 8, px + 24, py - 2);
+            ctx.moveTo(px - 2, py - 8); ctx.quadraticCurveTo(px - 20, py - 18, px - 28, py - 6);
+            ctx.stroke();
+          } else if (mKind === 'frost') {
+            // Hexagonal snowflake crystals & frost fractures
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const a = (Math.PI / 3) * k;
+              ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(a) * 24, py + Math.sin(a) * 24);
+            }
+            ctx.stroke();
+            ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.stroke();
+          } else if (mKind === 'temple') {
+            // Zen lotus rosettes & cloud bands
+            ctx.beginPath();
+            for (let k = 0; k < 4; k++) {
+              const a = (Math.PI * 0.5) * k;
+              ctx.moveTo(px + Math.cos(a) * 14 + 14, py + Math.sin(a) * 14);
+              ctx.arc(px + Math.cos(a) * 14, py + Math.sin(a) * 14, 14, 0, Math.PI * 2);
+            }
+            ctx.stroke();
+          } else if (mKind === 'cliff') {
+            // Ancient sword-scar slashes carved into pale cliff stone
+            ctx.beginPath();
+            ctx.moveTo(px - 28, py + 18); ctx.lineTo(px + 28, py - 22);
+            ctx.moveTo(px - 14, py - 20); ctx.lineTo(px + 20, py + 16);
+            ctx.stroke();
+          } else {
+            // Imperial palace diamond-dragon medallions
+            ctx.beginPath();
+            ctx.moveTo(px, py - 32); ctx.lineTo(px + 32, py); ctx.lineTo(px, py + 32); ctx.lineTo(px - 32, py); ctx.closePath();
+            ctx.stroke();
+            ctx.beginPath(); ctx.arc(px, py, 12, 0, Math.PI * 2); ctx.stroke();
           }
-          ctx.stroke();
-          // Connecting diamond filigree between rosettes
-          ctx.beginPath();
-          ctx.moveTo(px, py - 34); ctx.lineTo(px + 34, py); ctx.lineTo(px, py + 34); ctx.lineTo(px - 34, py); ctx.closePath();
-          ctx.stroke();
         }
       }
 
-      // 2. Stepped Double Inlaid Rosewood & Antique Gold Floor Frame (双层回纹雕花地框)
+      // 2. Stepped Double Inlaid Mountain-Themed Floor Frame
       const ins = 22;
-      ctx.strokeStyle = isBoss ? 'rgba(153, 27, 27, 0.30)' : 'rgba(87, 65, 44, 0.24)'; ctx.lineWidth = 2.4;
+      ctx.strokeStyle = isBoss ? 'rgba(153, 27, 27, 0.30)' : (mtTheme.trim || 'rgba(87, 65, 44, 0.24)'); ctx.lineWidth = 2.4;
       ctx.strokeRect(r.x + ins, r.y + ins, r.w - ins * 2, r.h - ins * 2);
       ctx.strokeStyle = isBoss ? 'rgba(217, 119, 6, 0.34)' : 'rgba(180, 138, 72, 0.26)'; ctx.lineWidth = 1.2;
       ctx.strokeRect(r.x + ins + 6, r.y + ins + 6, r.w - (ins + 6) * 2, r.h - (ins + 6) * 2);
@@ -5267,26 +5765,26 @@
         [r.x + ins + 6, r.y + r.h - ins - 6, 1, -1],
         [r.x + r.w - ins - 6, r.y + r.h - ins - 6, -1, -1]
       ];
-      ctx.strokeStyle = isBoss ? 'rgba(153, 27, 27, 0.32)' : 'rgba(120, 82, 46, 0.28)'; ctx.lineWidth = 1.6;
+      ctx.strokeStyle = isBoss ? 'rgba(153, 27, 27, 0.32)' : (mtTheme.trim || 'rgba(120, 82, 46, 0.28)'); ctx.lineWidth = 1.6;
       for (const [cx0, cy0, sx, sy] of corners) {
         ctx.beginPath();
         ctx.moveTo(cx0, cy0 + sy * 24);
         ctx.quadraticCurveTo(cx0 + sx * 12, cy0 + sy * 24, cx0 + sx * 12, cy0 + sy * 12);
         ctx.quadraticCurveTo(cx0 + sx * 24, cy0 + sy * 12, cx0 + sx * 24, cy0);
         ctx.stroke();
-        ctx.fillStyle = isBoss ? 'rgba(180, 83, 9, 0.24)' : 'rgba(120, 82, 46, 0.20)';
+        ctx.fillStyle = isBoss ? 'rgba(180, 83, 9, 0.24)' : (mtTheme.trim || 'rgba(120, 82, 46, 0.20)');
         ctx.beginPath(); ctx.arc(cx0 + sx * 10, cy0 + sy * 10, 3.2, 0, Math.PI * 2); ctx.fill();
       }
 
-      // 3. Central Woven Imperial / Martial Silk Hall Carpet + Carved 8-Petal Stone Lotus Medallion (莲华地徽)
+      // 3. Central Woven Mountain-Tinted Hall Carpet + Carved 8-Petal Stone Medallion
       const rugW = r.w * (isBoss ? 0.56 : 0.46), rugH = r.h * (isBoss ? 0.50 : 0.42);
       const rugGrad = ctx.createRadialGradient(r.cx, r.cy, 16, r.cx, r.cy, Math.max(rugW, rugH) * 0.6);
       if (isBoss) { rugGrad.addColorStop(0, 'rgba(153, 27, 27, 0.18)'); rugGrad.addColorStop(1, 'rgba(127, 29, 29, 0.08)'); }
       else if (r.type === 'apothecary' || r.type === 'spring') { rugGrad.addColorStop(0, 'rgba(16, 128, 92, 0.13)'); rugGrad.addColorStop(1, 'rgba(16, 128, 92, 0.05)'); }
-      else { rugGrad.addColorStop(0, 'rgba(120, 82, 46, 0.13)'); rugGrad.addColorStop(1, 'rgba(120, 82, 46, 0.05)'); }
+      else { rugGrad.addColorStop(0, mtTheme.rug0 || 'rgba(120, 82, 46, 0.13)'); rugGrad.addColorStop(1, mtTheme.rug1 || 'rgba(120, 82, 46, 0.05)'); }
       ctx.fillStyle = rugGrad;
       ctx.fillRect(r.cx - rugW * 0.5, r.cy - rugH * 0.5, rugW, rugH);
-      ctx.strokeStyle = isBoss ? 'rgba(217, 119, 6, 0.42)' : 'rgba(120, 82, 46, 0.28)'; ctx.lineWidth = 1.8;
+      ctx.strokeStyle = isBoss ? 'rgba(217, 119, 6, 0.42)' : (mtTheme.trim || 'rgba(120, 82, 46, 0.28)'); ctx.lineWidth = 1.8;
       ctx.strokeRect(r.cx - rugW * 0.5, r.cy - rugH * 0.5, rugW, rugH);
       ctx.strokeRect(r.cx - rugW * 0.5 + 7, r.cy - rugH * 0.5 + 7, rugW - 14, rugH - 14);
 
@@ -5574,6 +6072,38 @@
               ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
               ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.52, 0, Math.PI * 2); ctx.fill();
               ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.24, 0, Math.PI * 2); ctx.fill();
+            } else if (o.kind === 'bamboo_pot') {
+              // Qinglan Bamboo Stone Planter (青岚石盆翠竹)
+              ctx.fillStyle = '#334139'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.2;
+              ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#14532d'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.72, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#4ade80';
+              for (let k = 0; k < 5; k++) {
+                const a = (Math.PI * 2 * k) / 5 + Math.sin(elapsedTime * 2 + o.x) * 0.08;
+                ctx.beginPath(); ctx.ellipse(o.x + Math.cos(a) * o.r * 0.55, o.y + Math.sin(a) * o.r * 0.55, 7, 2.6, a, 0, Math.PI * 2); ctx.fill();
+              }
+              ctx.fillStyle = '#bbf7d0'; ctx.beginPath(); ctx.arc(o.x, o.y, 3.5, 0, Math.PI * 2); ctx.fill();
+            } else if (o.kind === 'ice_crystal') {
+              // Frost Fortress Ice Crystal Pillar (玄冰棱柱)
+              const ig = ctx.createRadialGradient(o.x, o.y, 2, o.x, o.y, o.r * 2.2);
+              ig.addColorStop(0, 'rgba(56, 189, 248, 0.30)'); ig.addColorStop(1, 'rgba(56, 189, 248, 0)');
+              ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 2.2, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 2;
+              ctx.beginPath();
+              for (let k = 0; k < 6; k++) {
+                const a = (Math.PI / 3) * k - Math.PI / 6;
+                const px = o.x + Math.cos(a) * o.r, py = o.y + Math.sin(a) * o.r;
+                if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+              }
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(o.x - 3, o.y - 3, o.r * 0.34, 0, Math.PI * 2); ctx.fill();
+            } else if (o.kind === 'sword_stele') {
+              // Broken Cliff Sword Stele (古剑残碑)
+              ctx.fillStyle = '#44403c'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.2;
+              ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.2;
+              ctx.beginPath(); ctx.moveTo(o.x, o.y - o.r * 0.72); ctx.lineTo(o.x, o.y + o.r * 0.72);
+              ctx.moveTo(o.x - 6, o.y + o.r * 0.25); ctx.lineTo(o.x + 6, o.y + o.r * 0.25); ctx.stroke();
             } else if (o.kind === 'urn' || o.kind === 'rock') {
               // Indoor Antique Bronze Incense Censer (青铜香炉鼎) with curling smoke
               ctx.fillStyle = '#36453b'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.2;
@@ -6355,6 +6885,126 @@
           const ka = (Math.PI * 2 * k) / 10 + prog * 0.5;
           drawFlamePetal(v.x + Math.cos(ka) * (curR - 1), v.y + Math.sin(ka) * (curR - 1), ka, 10 * alpha + 3, 3.6 * alpha + 1, k % 2 === 0 ? v.color : '#161310', '#fffbeb');
         }
+      } else if (v.type === 'assassinSlash') {
+        // Overhauled Assassin Basic Attack Hit 1 & Hit 2: Flowing Ink-Sakura Ribbon + Luminous Twin-Arc!
+        ctx.translate(v.x, v.y); ctx.rotate(v.angle);
+        const dir = v.swingDir || 1;
+        if (dir < 0) ctx.scale(1, -1);
+        const baseCol = v.color || '#be185d';
+        const secCol = v.color2 || '#ff7eb6';
+        const halfA = (v.arc || 1.72) * 0.5;
+        const R = v.radius * (0.88 + 0.14 * prog);
+        const innerR = R * (0.58 + 0.22 * prog);
+
+        // Layer 1: Tapered Dark Ink-Silk Shadow Ribbon
+        ctx.globalAlpha = alpha * 0.58; ctx.fillStyle = '#141016';
+        ctx.beginPath();
+        ctx.arc(0, 0, R + 7, -halfA * 1.04, halfA * 1.04);
+        ctx.arc(-R * 0.18, 0, innerR * 0.88, halfA * 0.94, -halfA * 0.94, true);
+        ctx.closePath(); ctx.fill();
+
+        // Layer 2: Primary Razor-Sharp Crimson-Sakura Crescent Ribbon
+        ctx.globalAlpha = Math.min(1, alpha * 1.3);
+        const sg = ctx.createRadialGradient(0, 0, innerR * 0.72, 0, 0, R + 2);
+        sg.addColorStop(0, 'rgba(255,255,255,0)');
+        sg.addColorStop(0.45, baseCol + 'aa');
+        sg.addColorStop(0.80, secCol);
+        sg.addColorStop(0.96, '#fff1f2');
+        sg.addColorStop(1, '#ffffff');
+        ctx.fillStyle = sg; ctx.shadowColor = baseCol; ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(0, 0, R, -halfA, halfA);
+        ctx.arc(-R * 0.12, 0, innerR, halfA * 0.92, -halfA * 0.92, true);
+        ctx.closePath(); ctx.fill();
+
+        // Layer 3: Hit 2 adds a Second Inner Violet-Gold Twin-Arc Blade Sweep!
+        if (v.variant === 1) {
+          ctx.fillStyle = '#fde047'; ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.arc(0, 0, R * 0.78, -halfA * 0.88, halfA * 0.98);
+          ctx.arc(-R * 0.08, 0, R * 0.62, halfA * 0.86, -halfA * 0.82, true);
+          ctx.closePath(); ctx.fill();
+        }
+
+        // Layer 4: Incandescent Razor Edge Sheen + Drifting Sakura Petals along sweep
+        ctx.fillStyle = '#ffffff'; ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.arc(0, 0, R + 1, -halfA * 0.90, halfA * 0.90);
+        ctx.arc(-R * 0.03, 0, R - (4.5 * alpha + 1.2), halfA * 0.86, -halfA * 0.86, true);
+        ctx.closePath(); ctx.fill();
+
+        for (let k = -3; k <= 3; k++) {
+          const ba = k * (halfA * 0.28) + prog * 0.35;
+          const bx = Math.cos(ba) * (R - 4), by = Math.sin(ba) * (R - 4);
+          ctx.save(); ctx.translate(bx, by); ctx.rotate(ba + 0.8);
+          ctx.fillStyle = k % 2 === 0 ? '#ff7eb6' : '#fef08a';
+          ctx.beginPath(); ctx.ellipse(0, 0, 7.5 * alpha + 1.5, 3.2 * alpha + 0.8, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        if (v.glyph) {
+          if (dir < 0) ctx.scale(1, -1);
+          const gx = R * 0.74;
+          ctx.font = `900 22px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.strokeStyle = 'rgba(18, 12, 16, 0.9)'; ctx.lineWidth = 3.5; ctx.strokeText(v.glyph, gx, 0);
+          ctx.fillStyle = '#fff1f2'; ctx.fillText(v.glyph, gx, 0);
+        }
+      } else if (v.type === 'assassinCross') {
+        // Overhauled Assassin Hit 3 Finisher: Dramatic X-Shaped Twin Sakura-Gold Dimension Cross-Slash!
+        const cx = v.x + Math.cos(v.angle) * (v.radius * 0.44);
+        const cy = v.y + Math.sin(v.angle) * (v.radius * 0.44);
+        const halfLen = v.radius * (0.72 + 0.16 * prog);
+        const baseCol = v.color || '#d97706';
+        const secCol = v.color2 || '#be185d';
+
+        // Blooming Ink-Sakura Blossom Halo at Cross Center
+        ctx.globalAlpha = alpha * 0.65;
+        const bg = ctx.createRadialGradient(cx, cy, 4, cx, cy, halfLen * 0.88);
+        bg.addColorStop(0, 'rgba(255, 241, 242, 0.85)');
+        bg.addColorStop(0.42, secCol + '66');
+        bg.addColorStop(0.78, baseCol + '28');
+        bg.addColorStop(1, 'rgba(22, 19, 16, 0)');
+        ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(cx, cy, halfLen * 0.88, 0, Math.PI * 2); ctx.fill();
+
+        // Twin Crossing Tapered Diamond Blade Slashes (X-Cut!)
+        [v.angle + 0.52, v.angle - 0.52].forEach((ang, idx) => {
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+          const thick = (11.5 - idx * 1.2) * alpha + 2.2;
+          // Outer dark ink silhouette
+          ctx.globalAlpha = alpha * 0.72; ctx.fillStyle = '#161016';
+          ctx.beginPath();
+          ctx.moveTo(-halfLen * 1.08, 0); ctx.quadraticCurveTo(0, -thick * 1.55, halfLen * 1.08, 0);
+          ctx.quadraticCurveTo(0, thick * 1.55, -halfLen * 1.08, 0); ctx.closePath(); ctx.fill();
+          // Glowing crimson-gold blade flare
+          ctx.globalAlpha = Math.min(1, alpha * 1.3);
+          ctx.fillStyle = idx === 0 ? secCol : baseCol;
+          ctx.shadowColor = idx === 0 ? secCol : baseCol; ctx.shadowBlur = 18;
+          ctx.beginPath();
+          ctx.moveTo(-halfLen, 0); ctx.quadraticCurveTo(0, -thick, halfLen, 0);
+          ctx.quadraticCurveTo(0, thick, -halfLen, 0); ctx.closePath(); ctx.fill();
+          // White incandescent core
+          ctx.shadowBlur = 0; ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(-halfLen * 0.86, 0); ctx.quadraticCurveTo(0, -thick * 0.42, halfLen * 0.86, 0);
+          ctx.quadraticCurveTo(0, thick * 0.42, -halfLen * 0.86, 0); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        });
+
+        // 8 Petals bursting radially around cross center
+        ctx.globalAlpha = alpha;
+        for (let k = 0; k < 8; k++) {
+          const ka = v.angle + (Math.PI * 2 * k) / 8 + prog * 0.4;
+          const pr = halfLen * (0.38 + 0.45 * prog);
+          ctx.save(); ctx.translate(cx + Math.cos(ka) * pr, cy + Math.sin(ka) * pr); ctx.rotate(ka);
+          ctx.fillStyle = k % 2 === 0 ? '#ff7eb6' : '#fde047';
+          ctx.beginPath(); ctx.ellipse(0, 0, 8 * alpha + 1.5, 3.4 * alpha + 0.8, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        if (v.glyph) {
+          ctx.globalAlpha = Math.min(1, alpha * 1.15);
+          ctx.font = `900 28px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.strokeStyle = 'rgba(18, 12, 16, 0.92)'; ctx.lineWidth = 4; ctx.strokeText(v.glyph, cx, cy);
+          ctx.fillStyle = '#fef08a'; ctx.fillText(v.glyph, cx, cy);
+        }
       } else if (v.type === 'slash') {
         // Multi-Layered Painterly Ink-Dragon Crescent Blade Plume + Flame-Crest Petals!
         ctx.translate(v.x, v.y); ctx.rotate(v.angle);
@@ -6538,81 +7188,87 @@
     const pad = 22, scale = Math.min((mw - pad * 2) / Math.max(1, maxX - minX), (mh - pad * 2) / Math.max(1, maxY - minY));
     const ox = (mw - (maxX - minX) * scale) / 2 - minX * scale, oy = (mh - (maxY - minY) * scale) / 2 - minY * scale;
 
-    miniCtx.strokeStyle = 'rgba(244, 234, 213, 0.28)'; miniCtx.lineWidth = 4;
+    // Only reveal corridor links once BOTH adjacent rooms have been entered!
+    miniCtx.strokeStyle = 'rgba(244, 234, 213, 0.34)'; miniCtx.lineWidth = 4;
     for (const c of dungeon.corridors) {
       const a = dungeon.rooms[c.aId], b = dungeon.rooms[c.bId];
-      if (!a.visited && !b.visited) continue;
+      if (!a.visited || !b.visited) continue;
       miniCtx.beginPath(); miniCtx.moveTo(a.cx * scale + ox, a.cy * scale + oy); miniCtx.lineTo(b.cx * scale + ox, b.cy * scale + oy); miniCtx.stroke();
     }
     const icons = { spawn: '亭', normal: '兵', chest: '箱', spring: '泉', apothecary: '药', shrine: '茶', bell: '钟', boss: currentFloor >= 3 ? '魔' : '王' };
     for (const r of dungeon.rooms) {
+      if (!r.visited) continue;
       const rx = r.x * scale + ox, ry = r.y * scale + oy, rw = r.w * scale, rh = r.h * scale, isCur = r.id === dungeon.currentRoomId;
-      miniCtx.fillStyle = !r.visited ? 'rgba(255,255,255,0.06)'
-        : (r.type === 'boss' ? 'rgba(185,28,28,0.52)' : (r.type === 'normal' ? (r.cleared ? 'rgba(22,163,74,0.34)' : 'rgba(217,119,6,0.38)') : 'rgba(56,189,248,0.32)'));
+      miniCtx.fillStyle = r.type === 'boss' ? 'rgba(185,28,28,0.52)' : (r.type === 'normal' ? (r.cleared ? 'rgba(22,163,74,0.34)' : 'rgba(217,119,6,0.38)') : 'rgba(56,189,248,0.32)');
       miniCtx.fillRect(rx, ry, rw, rh);
-      miniCtx.strokeStyle = isCur ? '#fde047' : (r.visited ? 'rgba(244,234,213,0.52)' : 'rgba(255,255,255,0.14)');
+      miniCtx.strokeStyle = isCur ? '#fde047' : 'rgba(244,234,213,0.52)';
       miniCtx.lineWidth = isCur ? 3 : 1.5; miniCtx.strokeRect(rx, ry, rw, rh);
-      if (r.visited || r.type === 'boss') {
-        miniCtx.fillStyle = r.type === 'boss' ? '#fda4af' : '#f4ead5';
-        const mFont = Math.max(11, Math.min(16, Math.round(Math.min(rw, rh) * 0.62)));
-        miniCtx.font = `700 ${mFont}px ${FONT_JH}`; miniCtx.textAlign = 'center'; miniCtx.textBaseline = 'middle';
-        miniCtx.fillText(icons[r.type] || '房', rx + rw / 2, ry + rh / 2 + 1);
-      }
+      miniCtx.fillStyle = r.type === 'boss' ? '#fda4af' : '#f4ead5';
+      const mFont = Math.max(11, Math.min(16, Math.round(Math.min(rw, rh) * 0.62)));
+      miniCtx.font = `700 ${mFont}px ${FONT_JH}`; miniCtx.textAlign = 'center'; miniCtx.textBaseline = 'middle';
+      miniCtx.fillText(icons[r.type] || '房', rx + rw / 2, ry + rh / 2 + 1);
     }
-    if (isCoopLive() && ally) {
-      miniCtx.fillStyle = ally.downed ? '#ef4444' : '#38bdf8';
-      miniCtx.beginPath(); miniCtx.arc(ally.x * scale + ox, ally.y * scale + oy, 5, 0, Math.PI * 2); miniCtx.fill();
+    if (isCoopLive()) {
+      let cIdx = 0;
+      for (const a of allies.values()) {
+        if (!a) continue;
+        miniCtx.fillStyle = a.downed ? '#ef4444' : ALLY_COLORS[cIdx % ALLY_COLORS.length];
+        miniCtx.beginPath(); miniCtx.arc(a.x * scale + ox, a.y * scale + oy, 5, 0, Math.PI * 2); miniCtx.fill();
+        cIdx++;
+      }
     }
     miniCtx.fillStyle = '#fde047'; miniCtx.beginPath(); miniCtx.arc(player.x * scale + ox, player.y * scale + oy, 5, 0, Math.PI * 2); miniCtx.fill();
   }
 
-  function drawAllyEntity() {
-    if (!isCoopLive() || !ally) return;
-    const cls = CLASSES[ally.classId] || CLASSES.warrior;
-    ctx.save();
-    // Draw teammate's equipped weapon sprite
-    if (!ally.downed && ally.weaponId) {
-      const sprite = getWeaponInHandSprite(ally.weaponId, ally.classId === 'assassin' && ally.isSheathed);
-      if (sprite) {
-        ctx.save();
-        ctx.translate(ally.x, ally.y);
-        let ang = ally.aimAngle || 0;
-        if (ally.weaponSwingAnim > 0) ang += (ally.weaponSwingAnim / 0.24 - 0.5) * 1.9;
-        if (ally.classId === 'assassin' && ally.isSheathed) { ctx.rotate(ang + 0.35); ctx.drawImage(sprite, -36, -24, 78, 78); }
-        else { ctx.rotate(ang); ctx.drawImage(sprite, -23, -45, 90, 90); }
-        ctx.restore();
+  function drawAllies() {
+    if (!isCoopLive()) return;
+    let cIdx = 0;
+    for (const [pid, a] of allies.entries()) {
+      if (!a) continue;
+      const accent = ALLY_COLORS[cIdx % ALLY_COLORS.length];
+      cIdx++;
+      const cls = CLASSES[a.classId] || CLASSES.warrior;
+      ctx.save();
+      if (!a.downed && a.weaponId) {
+        const sprite = getWeaponInHandSprite(a.weaponId, a.classId === 'assassin' && a.isSheathed);
+        if (sprite) {
+          ctx.save();
+          ctx.translate(a.x, a.y);
+          let ang = a.aimAngle || 0;
+          if (a.weaponSwingAnim > 0) ang += (a.weaponSwingAnim / 0.24 - 0.5) * 1.9;
+          if (a.classId === 'assassin' && a.isSheathed) { ctx.rotate(ang + 0.35); ctx.drawImage(sprite, -36, -24, 78, 78); }
+          else { ctx.rotate(ang); ctx.drawImage(sprite, -23, -45, 90, 90); }
+          ctx.restore();
+        }
       }
-    }
-    if (ally.downed) {
-      // Pulsing SOS Crimson Ring
-      const pulse = 24 + Math.sin(elapsedTime * 6) * 5;
-      ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(ally.x, ally.y, pulse, 0, Math.PI * 2); ctx.stroke();
-      drawCharEntity(ally.x, ally.y, 15, '危', '#fecaca', '#dc2626', 12, 1.15);
-      // 5s Revive Progress Ring around downed teammate
-      if (player && player.revivingAlly && player.reviveTimer > 0) {
-        const prog = Math.min(1, player.reviveTimer / 5.0);
-        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.arc(ally.x, ally.y, 32, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * prog); ctx.stroke();
+      if (a.downed) {
+        const pulse = 24 + Math.sin(elapsedTime * 6) * 5;
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(a.x, a.y, pulse, 0, Math.PI * 2); ctx.stroke();
+        drawCharEntity(a.x, a.y, 15, '危', '#fecaca', '#dc2626', 12, 1.15);
+        if (player && player.revivingAlly && player.revivingAllyId === pid && player.reviveTimer > 0) {
+          const prog = Math.min(1, player.reviveTimer / 5.0);
+          ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(a.x, a.y, 32, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * prog); ctx.stroke();
+        }
+        ctx.fillStyle = '#ef4444'; ctx.font = `700 13px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.strokeStyle = 'rgba(18,14,12,0.88)'; ctx.lineWidth = 3;
+        const tip = (player && player.revivingAlly && player.revivingAllyId === pid) ? `救援 ${pid} ${(5 - player.reviveTimer).toFixed(1)}s` : `${pid} 倒地 · 靠近救援`;
+        ctx.strokeText(tip, a.x, a.y - 26); ctx.fillText(tip, a.x, a.y - 26);
+      } else {
+        ctx.globalAlpha = a.isStealth ? 0.58 : 1;
+        drawCharEntity(a.x, a.y, 15, cls.char, '#f8fafc', accent, 10, 1.18);
+        ctx.globalAlpha = 1;
+        const bw = 40, bh = 4.5, bx = a.x - bw * 0.5, by = a.y - 25;
+        ctx.fillStyle = 'rgba(22,19,16,0.75)'; ctx.fillRect(bx, by, bw, bh);
+        ctx.fillStyle = accent; ctx.fillRect(bx, by, bw * Math.max(0, Math.min(1, (a.hp || 1) / Math.max(1, a.maxHp || 1))), bh);
+        ctx.font = `700 11.5px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.strokeStyle = 'rgba(18,14,12,0.85)'; ctx.lineWidth = 2.6;
+        const nameLbl = `${pid} Lv.${a.level || 1}`;
+        ctx.strokeText(nameLbl, a.x, by - 2); ctx.fillStyle = accent; ctx.fillText(nameLbl, a.x, by - 2);
       }
-      ctx.fillStyle = '#ef4444'; ctx.font = `700 13px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-      ctx.strokeStyle = 'rgba(18,14,12,0.88)'; ctx.lineWidth = 3;
-      const tip = (player && player.revivingAlly) ? `救援中 ${(5 - player.reviveTimer).toFixed(1)}s` : '队友倒地 · 靠近救援';
-      ctx.strokeText(tip, ally.x, ally.y - 26); ctx.fillText(tip, ally.x, ally.y - 26);
-    } else {
-      ctx.globalAlpha = ally.isStealth ? 0.58 : 1;
-      drawCharEntity(ally.x, ally.y, 15, cls.char, '#e0f2fe', '#38bdf8', 10, 1.18);
-      ctx.globalAlpha = 1;
-      // Ally HP bar & nameplate
-      const bw = 38, bh = 4.5, bx = ally.x - bw * 0.5, by = ally.y - 25;
-      ctx.fillStyle = 'rgba(22,19,16,0.75)'; ctx.fillRect(bx, by, bw, bh);
-      ctx.fillStyle = '#38bdf8'; ctx.fillRect(bx, by, bw * Math.max(0, Math.min(1, (ally.hp || 1) / Math.max(1, ally.maxHp || 1))), bh);
-      ctx.font = `700 11.5px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-      ctx.strokeStyle = 'rgba(18,14,12,0.85)'; ctx.lineWidth = 2.6;
-      const nameLbl = `友 Lv.${ally.level || 1}`;
-      ctx.strokeText(nameLbl, ally.x, by - 2); ctx.fillStyle = '#bae6fd'; ctx.fillText(nameLbl, ally.x, by - 2);
+      ctx.restore();
     }
-    ctx.restore();
   }
 
   function render() {
@@ -6687,20 +7343,24 @@
     for (const b of bullets) drawCharEntity(b.x, b.y, b.r * 0.72, b.char, b.color, b.color, 6);
     for (const b of enemyBullets) drawCharEntity(b.x, b.y, b.r * 0.85, b.char, b.color, b.color, 6);
 
-    drawAllyEntity();
+    drawAllies();
     drawPlayerVFXAndBody();
     if (player && player.downed) {
       ctx.save();
       const pulse = 24 + Math.sin(elapsedTime * 6) * 5;
       ctx.strokeStyle = 'rgba(239, 68, 68, 0.9)'; ctx.lineWidth = 3.2;
       ctx.beginPath(); ctx.arc(player.x, player.y, pulse, 0, Math.PI * 2); ctx.stroke();
-      if (ally && ally.revivingAlly && ally.reviveProg > 0) {
+      let reviver = null;
+      for (const a of allies.values()) {
+        if (a && a.revivingAlly && a.reviveProg > 0 && (!a.reviveTargetId || a.reviveTargetId === coop.myId)) { reviver = a; break; }
+      }
+      if (reviver) {
         ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.arc(player.x, player.y, 32, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * ally.reviveProg); ctx.stroke();
+        ctx.beginPath(); ctx.arc(player.x, player.y, 32, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * reviver.reviveProg); ctx.stroke();
       }
       ctx.font = `700 14px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       ctx.strokeStyle = 'rgba(18,14,12,0.9)'; ctx.lineWidth = 3.2;
-      const dTxt = (ally && ally.revivingAlly) ? `队友正在施救 (${((1 - (ally.reviveProg || 0)) * 5).toFixed(1)}s)` : '重伤倒地 · 等待队友靠近救援';
+      const dTxt = reviver ? `队友正在施救 (${((1 - (reviver.reviveProg || 0)) * 5).toFixed(1)}s)` : '重伤倒地 · 等待队友靠近救援';
       ctx.strokeText(dTxt, player.x, player.y - 26); ctx.fillStyle = '#fca5a5'; ctx.fillText(dTxt, player.x, player.y - 26);
       ctx.restore();
     }
@@ -6918,11 +7578,12 @@
     const mt = MOUNTAINS[currentMountainIdx], curRoom = dungeon.rooms[dungeon.currentRoomId];
     roomTitle.textContent = `${mt.name} · 第${currentFloor}层 · ${curRoom ? curRoom.name : '石廊'}`;
     if (curRoom) {
+      const qgTag = player.isQinggong ? ' · 轻功疾行' : '';
       if (curRoom.type === 'normal' || curRoom.type === 'boss') {
-        if (curRoom.cleared) roomSub.textContent = `已肃清 · 斩敌 ${kills}`;
-        else if (curRoom.state === 'stealth') roomSub.textContent = `潜行中 · 避开扇形视野或主动出手`;
+        if (curRoom.cleared) roomSub.textContent = `已肃清 · 斩敌 ${kills}${qgTag}`;
+        else if (curRoom.state === 'stealth') roomSub.textContent = `潜行中 · 避开扇形视野或主动出手${qgTag}`;
         else roomSub.textContent = `封门激战 · 剩余 ${getRoomEnemiesCount(curRoom.id) + curRoom.remainingToSpawn} 敌 · 斩敌 ${kills}`;
-      } else roomSub.textContent = `无害区 · 可自由探索 · 斩敌 ${kills}`;
+      } else roomSub.textContent = `无害区 · 可自由探索 · 斩敌 ${kills}${qgTag}`;
     }
 
     // Top-of-Screen Boss HP Bar (v0.0.4.8)
@@ -6970,7 +7631,7 @@
 
   function openSaveSelect(purpose = 'solo') {
     saveSelectPurpose = purpose;
-    if (saveOverlayTitle) saveOverlayTitle.textContent = purpose === 'coop' ? '双 人 联 机 · 选 择 存 档' : '选 择 存 档';
+    if (saveOverlayTitle) saveOverlayTitle.textContent = purpose === 'coop' ? '多 人 联 机 · 选 择 存 档' : '选 择 存 档';
     if (saveOverlaySub) saveOverlaySub.textContent = purpose === 'coop'
       ? '选择出战角色存档进入联机大厅（点击空档可新建角色，联机所得实时保存）'
       : '六个江湖行囊，点击空档新建角色，点击已有存档进入五岳选关';
@@ -7012,7 +7673,8 @@
     if (mapCopperText) mapCopperText.textContent = String(player.copper || 0);
     const mapCoopBtn = document.getElementById('btnMapCoop');
     if (mapCoopBtn) {
-      mapCoopBtn.textContent = isCoopHost() ? '联机(房主)' : (isCoopGuest() ? '联机(队友)' : '联机');
+      const cnt = getCoopPlayerCount();
+      mapCoopBtn.textContent = isCoopHost() ? `联机(房主 ${cnt}/4)` : (isCoopGuest() ? `联机(队友 ${cnt}/4)` : '联机');
     }
   }
 
@@ -7026,9 +7688,15 @@
     player.equippedWeaponId = (savedW && savedW.slot === 'weapon' && savedW.classId === player.classId) ? savedW.id : DEFAULT_WEAPON_ID[player.classId];
     const wDef = getItemDef(player.equippedWeaponId);
     player.equippedWeaponEnhance = Math.max(0, Math.min(getMaxEnhanceLv(wDef.star), slot.equippedWeaponEnhance || 0));
+    player.equippedWeaponAffixes = wDef.star >= 5
+      ? (Array.isArray(slot.equippedWeaponAffixes) && slot.equippedWeaponAffixes.length > 0 ? slot.equippedWeaponAffixes.map(a => ({ ...a })) : rollItemAffixes(wDef))
+      : null;
     const savedA = getItemDef(slot.equippedArmorId);
     player.equippedArmorId = (savedA && savedA.slot === 'armor') ? savedA.id : null;
     player.equippedArmorEnhance = savedA ? Math.max(0, Math.min(getMaxEnhanceLv(savedA.star), slot.equippedArmorEnhance || 0)) : 0;
+    player.equippedArmorAffixes = (savedA && savedA.star >= 5)
+      ? (Array.isArray(slot.equippedArmorAffixes) && slot.equippedArmorAffixes.length > 0 ? slot.equippedArmorAffixes.map(a => ({ ...a })) : rollItemAffixes(savedA))
+      : null;
     player.equipStash = Array.isArray(slot.equipStash)
       ? slot.equipStash.filter(it => it && getItemDef(it.itemId)).map(it => {
           const d = getItemDef(it.itemId);
@@ -7036,7 +7704,10 @@
             uid: it.uid || `eq_${++nextItemUid}`,
             itemId: d.id,
             locked: d.star >= 5 ? (it.locked !== false) : !!it.locked,
-            enhance: Math.max(0, Math.min(getMaxEnhanceLv(d.star), it.enhance || 0))
+            enhance: Math.max(0, Math.min(getMaxEnhanceLv(d.star), it.enhance || 0)),
+            affixes: d.star >= 5
+              ? (Array.isArray(it.affixes) && it.affixes.length > 0 ? it.affixes.map(a => ({ ...a })) : rollItemAffixes(d))
+              : null
           };
         })
       : [];
@@ -7164,19 +7835,19 @@
     if (!player || !target) return null;
     if (target.kind === 'weapon') {
       const def = getEquippedWeapon(player);
-      return { kind: 'weapon', def, enhance: player.equippedWeaponEnhance || 0, label: '当前穿戴武器' };
+      return { kind: 'weapon', def, enhance: player.equippedWeaponEnhance || 0, affixes: player.equippedWeaponAffixes || null, label: '当前穿戴武器' };
     }
     if (target.kind === 'armor') {
       const def = getEquippedArmor(player);
       if (!def) return null;
-      return { kind: 'armor', def, enhance: player.equippedArmorEnhance || 0, label: '当前穿戴护甲' };
+      return { kind: 'armor', def, enhance: player.equippedArmorEnhance || 0, affixes: player.equippedArmorAffixes || null, label: '当前穿戴护甲' };
     }
     if (target.kind === 'stash') {
       const entry = (player.equipStash || []).find(it => it.uid === target.uid);
       if (!entry) return null;
       const def = getItemDef(entry.itemId);
       if (!def) return null;
-      return { kind: 'stash', uid: entry.uid, entry, def, enhance: entry.enhance || 0, label: '行囊中装备' };
+      return { kind: 'stash', uid: entry.uid, entry, def, enhance: entry.enhance || 0, affixes: entry.affixes || null, label: '行囊中装备' };
     }
     return null;
   }
@@ -7231,6 +7902,7 @@
           </div>
           <div class="equip-slot-name" style="color:${wSm.color}">${wDef.name}${wEnh > 0 ? ` +${wEnh}` : ''}</div>
           <div class="equip-slot-desc">${formatItemStatsText(wDef, wEnh)}</div>
+          ${renderAffixPillsHTML(wDef, player.equippedWeaponAffixes, wEnh)}
           ${wDef.trait ? `<div class="trait-reserved">${wDef.trait}</div>` : ''}
         </div>
         ${!isForge ? `<button class="eq-act-btn enhance" id="btnEnhEquipWeapon" style="padding:3px 8px;font-size:12px;" ${(wEnh >= wMax || (player.copper || 0) < wCost) ? 'disabled' : ''}>${wEnh >= wMax ? '满强' : `强化-${wCost}`}</button>` : ''}
@@ -7247,6 +7919,7 @@
           </div>
           <div class="equip-slot-name" style="color:${aDef ? aSm.color : '#a8a29e'}">${aDef ? `${aDef.name}${aEnh > 0 ? ` +${aEnh}` : ''}` : '未穿戴护甲'}</div>
           <div class="equip-slot-desc">${aDef ? formatItemStatsText(aDef, aEnh) : '全职业通用 · 可从行囊穿戴'}</div>
+          ${aDef ? renderAffixPillsHTML(aDef, player.equippedArmorAffixes, aEnh) : ''}
           ${aDef && aDef.trait ? `<div class="trait-reserved">${aDef.trait}</div>` : ''}
         </div>
         ${(!isForge && aDef) ? `<div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;">
@@ -7311,11 +7984,12 @@
       const canAfford = (player.copper || 0) >= cost;
       const curSt = getEnhancedItemStats(def, curEnh);
       const nxtSt = getEnhancedItemStats(def, curEnh + 1);
+      const affixBonusHint = (def.star >= 5 && !isMax) ? ' · 5★专属词条同步成长(+4%/级)' : '';
       const previewDiff = isMax
         ? '已达该星级最高强化上限'
         : (def.slot === 'weapon'
-          ? `强化预览：伤害 ${curSt.dmg} → ${nxtSt.dmg}`
-          : `强化预览：生命 +${curSt.hp} → +${nxtSt.hp} · 防御 +${curSt.def} → +${nxtSt.def}`);
+          ? `强化预览：攻击伤害 ${curSt.dmg} → ${nxtSt.dmg}${affixBonusHint}`
+          : `强化预览：生命上限 +${curSt.hp} → +${nxtSt.hp} · 防御 +${curSt.def} → +${nxtSt.def}${affixBonusHint}`);
 
       forgeTargetPanel.className = 'forge-panel';
       forgeTargetPanel.style.borderColor = sm.border;
@@ -7330,6 +8004,7 @@
             </div>
             <div class="equip-slot-name" style="color:${sm.color}">${def.name}${curEnh > 0 ? ` +${curEnh}` : ''}</div>
             <div class="equip-slot-desc">${formatItemStatsText(def, curEnh)}</div>
+            ${renderAffixPillsHTML(def, info.affixes, curEnh)}
             <div class="forge-stat-arrow">${previewDiff}</div>
           </div>
         </div>
@@ -7377,19 +8052,21 @@
     if ((player.level || 1) < def.reqLv) { SFX.block(); return; }
 
     if (def.slot === 'weapon') {
-      const prevWId = player.equippedWeaponId, prevWEnh = player.equippedWeaponEnhance || 0;
+      const prevWId = player.equippedWeaponId, prevWEnh = player.equippedWeaponEnhance || 0, prevWAff = player.equippedWeaponAffixes || null;
       const prevDef = getItemDef(prevWId);
       player.equippedWeaponId = def.id;
       player.equippedWeaponEnhance = entry.enhance || 0;
+      player.equippedWeaponAffixes = def.star >= 5 ? (entry.affixes ? entry.affixes.map(a => ({ ...a })) : rollItemAffixes(def)) : null;
       player.equipStash.splice(idx, 1);
-      if (prevDef) player.equipStash.splice(idx, 0, { uid: `eq_${++nextItemUid}`, itemId: prevDef.id, locked: prevDef.star >= 5, enhance: prevWEnh });
+      if (prevDef) player.equipStash.splice(idx, 0, { uid: `eq_${++nextItemUid}`, itemId: prevDef.id, locked: prevDef.star >= 5, enhance: prevWEnh, affixes: prevWAff });
     } else {
-      const prevAId = player.equippedArmorId, prevAEnh = player.equippedArmorEnhance || 0;
+      const prevAId = player.equippedArmorId, prevAEnh = player.equippedArmorEnhance || 0, prevAAff = player.equippedArmorAffixes || null;
       const prevDef = prevAId ? getItemDef(prevAId) : null;
       player.equippedArmorId = def.id;
       player.equippedArmorEnhance = entry.enhance || 0;
+      player.equippedArmorAffixes = def.star >= 5 ? (entry.affixes ? entry.affixes.map(a => ({ ...a })) : rollItemAffixes(def)) : null;
       player.equipStash.splice(idx, 1);
-      if (prevDef) player.equipStash.splice(idx, 0, { uid: `eq_${++nextItemUid}`, itemId: prevDef.id, locked: prevDef.star >= 5, enhance: prevAEnh });
+      if (prevDef) player.equipStash.splice(idx, 0, { uid: `eq_${++nextItemUid}`, itemId: prevDef.id, locked: prevDef.star >= 5, enhance: prevAEnh, affixes: prevAAff });
     }
     selectedStashUid = null;
     recalcPlayerStats(player, true);
@@ -7404,9 +8081,11 @@
     if (player.equipStash.length >= MAX_STASH_SLOTS) { SFX.block(); return; }
     const aDef = getItemDef(player.equippedArmorId);
     const aEnh = player.equippedArmorEnhance || 0;
+    const aAff = player.equippedArmorAffixes || null;
     player.equippedArmorId = null;
     player.equippedArmorEnhance = 0;
-    if (aDef) player.equipStash.push({ uid: `eq_${++nextItemUid}`, itemId: aDef.id, locked: aDef.star >= 5, enhance: aEnh });
+    player.equippedArmorAffixes = null;
+    if (aDef) player.equipStash.push({ uid: `eq_${++nextItemUid}`, itemId: aDef.id, locked: aDef.star >= 5, enhance: aEnh, affixes: aAff });
     recalcPlayerStats(player, true);
     persistActiveSlot();
     SFX.sheathClick();
@@ -7460,14 +8139,15 @@
     const def = getItemDef(entry.itemId);
     if (!def) return;
     const enhLv = entry.enhance || 0;
+    const affixes = entry.affixes ? entry.affixes.map(a => ({ ...a })) : null;
     player.equipStash.splice(idx, 1);
     selectedStashUid = null;
     const dx = player.x + Math.cos(player.aimAngle) * 34;
     const dy = player.y + Math.sin(player.aimAngle) * 34;
     const pos = clampDashToWalkable(player.x, player.y, dx, dy, 12);
-    spawnGroundEquipDrop(pos.x, pos.y, def.id, 1.4, enhLv);
-    if (coop.connected && coop.conn) {
-      try { coop.conn.send({ type: 'drop_item', itemId: def.id, enhance: enhLv, x: pos.x, y: pos.y }); } catch (_) {}
+    spawnGroundEquipDrop(pos.x, pos.y, def.id, 1.4, enhLv, affixes);
+    if (isCoopLive()) {
+      coopSend({ type: 'drop_item', itemId: def.id, enhance: enhLv, affixes, x: pos.x, y: pos.y });
     }
     persistActiveSlot();
     SFX.sheathClick();
@@ -7537,6 +8217,7 @@
             </div>
             <div class="equip-slot-name" style="color:${sm.color}">${def.name}${enhLv > 0 ? ` +${enhLv}` : ''}${selEntry.locked ? ' 🔒' : ''}</div>
             <div class="equip-slot-desc">${formatItemStatsText(def, enhLv)} · ${def.desc}</div>
+            ${renderAffixPillsHTML(def, selEntry.affixes, enhLv)}
             ${def.trait ? `<div class="trait-reserved">${def.trait}</div>` : ''}
           </div>
         </div>
@@ -7588,20 +8269,23 @@
     const cls = CLASSES[player.classId];
     const wDef = getEquippedWeapon(player), aDef = getEquippedArmor(player);
     const defDRPct = player.defense > 0 ? Math.round((player.defense / (player.defense + 40)) * 100) : 0;
-    const xpStr = (player.level || 1) >= MAX_PLAYER_LEVEL ? '满级' : `${player.xp || 0}/${getXpNeeded(player.level || 1)}`;
+    const xpStr = (player.level || 1) >= MAX_PLAYER_LEVEL ? '已满级' : `${player.xp || 0} / ${getXpNeeded(player.level || 1)}`;
+    const thornsPct = Math.min(60, Math.round((player.thornsPct || 0) * 100));
     charStatsHeader.innerHTML = `<span style="color:${cls.color}">${cls.name} · Lv.${player.level || 1}</span><span style="color:${STAR_META[wDef.star].color}">${STAR_META[wDef.star].label} ${wDef.name}</span>`;
     const items = [
-      { g: '血', c: '#f87171', k: '生命上限', v: `${Math.ceil(player.hp)}/${player.maxHp}` },
-      { g: '伤', c: '#fde047', k: '攻击面板', v: `${Math.round(player.dmgBase * (player.dmgMult || 1))}` },
-      { g: '防', c: '#38bdf8', k: '防御减伤', v: `${player.defense} (${defDRPct}%)` },
-      { g: '暴', c: '#fb7185', k: '暴击/暴伤', v: `${Math.round(player.critChance * 100)}% / ${Math.round((player.critMult || 1.5) * 100)}%` },
-      { g: '移', c: '#4ade80', k: '移速/攻速', v: `${player.moveSpeed} / ${Math.round((player.atkSpdMult || 1) * 100)}%` },
-      { g: '经', c: '#fbbf24', k: '当前经验', v: xpStr },
-      { g: '甲', c: aDef ? STAR_META[aDef.star].color : '#a8a29e', k: '穿戴护甲', v: aDef ? `${STAR_META[aDef.star].label}${aDef.name}` : '未穿戴' },
-      { g: '钱', c: '#fde68a', k: '铜币余额', v: `${player.copper || 0}` },
-      { g: '斩', c: '#c084fc', k: '累计击杀', v: `${kills}` }
+      { c: '#f87171', k: '生命上限', v: `${Math.ceil(player.hp)} / ${player.maxHp}` },
+      { c: '#fde047', k: '攻击伤害', v: `${Math.round(player.dmgBase * (player.dmgMult || 1))}` },
+      { c: '#38bdf8', k: '防御减伤', v: `${player.defense}（减伤 ${defDRPct}%）` },
+      { c: '#fb7185', k: '暴击率 / 暴击伤害', v: `${Math.round(player.critChance * 100)}% / ${Math.round((player.critMult || 1.5) * 100)}%` },
+      { c: '#4ade80', k: '移动速度 / 攻击速度', v: `${Math.round(player.moveSpeed)} / ${Math.round((player.atkSpdMult || 1) * 100)}%` },
+      { c: '#c084fc', k: '攻击距离 / 击退倍率', v: `${Math.round((player.reachMult || 1) * 100)}% / ${Math.round((player.knockbackMult || 1) * 100)}%` },
+      { c: '#fb923c', k: '受击反伤', v: `${thornsPct}%（上限 60%）` },
+      { c: '#fbbf24', k: '当前经验', v: xpStr },
+      { c: aDef ? STAR_META[aDef.star].color : '#a8a29e', k: '穿戴护甲', v: aDef ? `${STAR_META[aDef.star].label} ${aDef.name}` : '未穿戴' },
+      { c: '#fde68a', k: '铜币余额', v: `${player.copper || 0}` },
+      { c: '#e2e8f0', k: '累计击杀', v: `${kills}` }
     ];
-    charStatsGrid.innerHTML = items.map(it => `<div class="char-stat-item"><div class="char-stat-glyph" style="color:${it.c}">${it.g}</div><div><div class="char-stat-k">${it.k}</div><div class="char-stat-v">${it.v}</div></div></div>`).join('');
+    charStatsGrid.innerHTML = items.map(it => `<div class="char-stat-item" style="border-left:3px solid ${it.c};padding-left:10px;"><div><div class="char-stat-k" style="color:${it.c}">${it.k}</div><div class="char-stat-v">${it.v}</div></div></div>`).join('');
   }
 
   function triggerGameOver() {
@@ -7613,7 +8297,7 @@
   }
 
   function hideAllOverlays() {
-    [startOverlay, saveOverlay, classOverlay, mapOverlay, tutorialOverlay, settingsOverlay, upgradeOverlay, equipOverlay, equipUpgradeOverlay, charStatsOverlay, pauseOverlay, gameOverOverlay, cheatOverlay, coopOverlay].forEach(el => el.classList.add('hidden'));
+    [startOverlay, saveOverlay, classOverlay, mapOverlay, tutorialOverlay, changelogOverlay, settingsOverlay, upgradeOverlay, equipOverlay, equipUpgradeOverlay, charStatsOverlay, pauseOverlay, gameOverOverlay, cheatOverlay, cheatEquipOverlay, coopOverlay].forEach(el => { if (el) el.classList.add('hidden'); });
   }
   function openClassSelect() { hideAllOverlays(); state = 'class'; classOverlay.classList.remove('hidden'); }
   function syncSettingsUI() { document.querySelectorAll('.seg-group[data-setting]').forEach(grp => { const k = grp.dataset.setting; grp.querySelectorAll('.seg-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.val === settings[k])); }); }
@@ -7637,6 +8321,131 @@
   cheatHudPanelBtn.addEventListener('click', () => { cheats.hudPanel = !cheats.hudPanel; cheatHudPanelBtn.textContent = cheats.hudPanel ? '开' : '关'; cheatHudPanelBtn.classList.toggle('active', cheats.hudPanel); syncHUDToggles(); });
   document.getElementById('btnCloseCheat').addEventListener('click', () => { cheatOverlay.classList.add('hidden'); state = cheatReturnState; });
   document.getElementById('btnHudCheatSkill').addEventListener('click', openCheatSkillModal);
+
+  // --- Cheat: One-Click Kill All Enemies in Current Room ---
+  function cheatKillCurrentRoom() {
+    if (!dungeon || !player || state !== 'playing') return;
+    if (isCoopGuest()) { showBanner('仅房主可使用一键秒杀本房', 1.6); return; }
+    const rm = dungeon.rooms[dungeon.currentRoomId];
+    if (!rm) return;
+    rm.remainingToSpawn = 0;
+    spawnTelegraphs = spawnTelegraphs.filter(t => t.roomId !== rm.id);
+    const roomEnemies = enemies.filter(e => e.roomId === rm.id && e.hp > 0);
+    if (roomEnemies.length === 0) { showBanner('当前房间暂无可斩杀敌怪', 1.2); return; }
+    SFX.thunder(); addShake(9);
+    for (const e of roomEnemies) {
+      e.hp = 0;
+      vfx.push({ type: 'skyBolt', x: e.x, y: e.y, life: 0.35, maxLife: 0.35 });
+      onEnemyDeath(e, false);
+    }
+    showBanner(`修改器 · 一键斩灭「${rm.name}」全部敌怪！`, 1.6);
+  }
+  const btnHudCheatKillRoom = document.getElementById('btnHudCheatKillRoom');
+  if (btnHudCheatKillRoom) btnHudCheatKillRoom.addEventListener('click', cheatKillCurrentRoom);
+
+  // --- Cheat: Custom Equipment + 5★ Affix Spawner ---
+  const cheatItemSelect = document.getElementById('cheatItemSelect');
+  const cheatEnhHint = document.getElementById('cheatEnhHint');
+  const cheatEnhInput = document.getElementById('cheatEnhInput');
+  const cheatAffixSection = document.getElementById('cheatAffixSection');
+  const cheatAffixSelects = [document.getElementById('cheatAffix1'), document.getElementById('cheatAffix2'), document.getElementById('cheatAffix3')];
+  const cheatAffixQualityGrp = document.getElementById('cheatAffixQuality');
+  let cheatAffixQualityMode = 'max';
+
+  function refreshCheatAffixOptions() {
+    if (!cheatItemSelect) return;
+    const def = getItemDef(cheatItemSelect.value);
+    if (!def) return;
+    const maxEnh = getMaxEnhanceLv(def.star);
+    if (cheatEnhInput) {
+      cheatEnhInput.max = String(maxEnh);
+      if (Number(cheatEnhInput.value) > maxEnh) cheatEnhInput.value = String(maxEnh);
+    }
+    if (cheatEnhHint) cheatEnhHint.textContent = `+0 ~ 上限 +${maxEnh}`;
+    const is5 = def.star >= 5;
+    if (cheatAffixSection) {
+      cheatAffixSection.classList.toggle('hidden', !is5);
+      cheatAffixSection.style.display = is5 ? 'flex' : 'none';
+    }
+    if (is5) {
+      const pool = def.slot === 'armor' ? ARMOR_AFFIX_POOL : WEAPON_AFFIX_POOL;
+      cheatAffixSelects.forEach((sel, idx) => {
+        if (!sel) return;
+        sel.innerHTML = pool.map(a => `<option value="${a.key}">${a.name}（基础 ${a.unit === '%' ? `${Math.round(a.min * 100)}%~${Math.round(a.max * 100)}%` : `+${a.min}~+${a.max}`}）</option>`).join('');
+        sel.selectedIndex = idx % pool.length;
+      });
+    }
+  }
+
+  function openCheatEquipModal() {
+    if (!player) {
+      if (activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) hydratePlayerFromSlot(saveSlots[activeSlotIdx]);
+      else { alert('请先进入一个存档后再发放装备！'); return; }
+    }
+    if (cheatItemSelect) {
+      const sorted = [...ITEM_CATALOG].sort((a, b) => (a.slot === b.slot ? (a.star - b.star) : (a.slot === 'weapon' ? -1 : 1)));
+      cheatItemSelect.innerHTML = sorted.map(it => {
+        const tag = it.slot === 'armor' ? '护甲' : (it.classId === 'warrior' ? '大剑' : '太刀');
+        return `<option value="${it.id}">[${STAR_META[it.star].label} ${tag}] ${it.name}</option>`;
+      }).join('');
+      refreshCheatAffixOptions();
+    }
+    cheatOverlay.classList.add('hidden');
+    cheatEquipOverlay.classList.remove('hidden');
+  }
+
+  if (cheatItemSelect) cheatItemSelect.addEventListener('change', refreshCheatAffixOptions);
+  if (cheatAffixQualityGrp) {
+    cheatAffixQualityGrp.querySelectorAll('.seg-btn').forEach(btn => btn.addEventListener('click', () => {
+      cheatAffixQualityMode = btn.dataset.q || 'max';
+      cheatAffixQualityGrp.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+    }));
+  }
+  const btnOpenCheatEquip = document.getElementById('btnOpenCheatEquip');
+  if (btnOpenCheatEquip) btnOpenCheatEquip.addEventListener('click', openCheatEquipModal);
+  const btnCloseCheatEquip = document.getElementById('btnCloseCheatEquip');
+  if (btnCloseCheatEquip) btnCloseCheatEquip.addEventListener('click', () => { cheatEquipOverlay.classList.add('hidden'); cheatOverlay.classList.remove('hidden'); });
+  const btnGrantCheatEquip = document.getElementById('btnGrantCheatEquip');
+  if (btnGrantCheatEquip) btnGrantCheatEquip.addEventListener('click', () => {
+    if (!player || !cheatItemSelect) return;
+    const def = getItemDef(cheatItemSelect.value);
+    if (!def) return;
+    const maxEnh = getMaxEnhanceLv(def.star);
+    const enh = Math.max(0, Math.min(maxEnh, parseInt(cheatEnhInput ? cheatEnhInput.value : '0', 10) || 0));
+    let affixes = null;
+    if (def.star >= 5) {
+      const pool = def.slot === 'armor' ? ARMOR_AFFIX_POOL : WEAPON_AFFIX_POOL;
+      const pickedKeys = [];
+      for (const sel of cheatAffixSelects) {
+        const k = sel ? sel.value : '';
+        if (k && !pickedKeys.includes(k)) pickedKeys.push(k);
+      }
+      // Guarantee 3 mutually distinct affixes
+      for (const p of pool) { if (pickedKeys.length >= 3) break; if (!pickedKeys.includes(p.key)) pickedKeys.push(p.key); }
+      affixes = pickedKeys.slice(0, 3).map(k => {
+        const p = pool.find(x => x.key === k) || pool[0];
+        let base = p.max;
+        if (cheatAffixQualityMode === 'min') base = p.min;
+        else if (cheatAffixQualityMode === 'rand') {
+          const raw = p.min + Math.random() * (p.max - p.min);
+          base = p.unit === '%' ? Math.round(raw * 100) / 100 : Math.round(raw);
+        }
+        return { key: p.key, base };
+      });
+    }
+    const res = addItemToStash(def.id, enh, affixes);
+    if (res.ok) {
+      SFX.upgrade();
+      persistActiveSlot();
+      refreshMapTopBar();
+      if (state === 'equip') renderEquipmentModal();
+      if (state === 'forge') renderForgeModal();
+      showBanner(`已发放 ${STAR_META[def.star].label} ${def.name}${enh > 0 ? ` +${enh}` : ''} 至行囊！`, 1.8);
+    } else {
+      SFX.block();
+      alert('行囊已满（36/36），请先贩卖清理后再发放！');
+    }
+  });
 
   // --- Navigation & Button Bindings ---
   document.getElementById('btnLockLandscape').addEventListener('click', async () => {
@@ -7665,6 +8474,10 @@
   document.getElementById('btnMapSettings').addEventListener('click', () => { settingsReturnState = 'map'; settingsOverlay.classList.remove('hidden'); });
   document.getElementById('btnTutorial').addEventListener('click', () => { initAudio(); tutorialOverlay.classList.remove('hidden'); });
   document.getElementById('btnCloseTutorial').addEventListener('click', () => tutorialOverlay.classList.add('hidden'));
+  const btnChangelog = document.getElementById('btnChangelog');
+  if (btnChangelog) btnChangelog.addEventListener('click', () => { initAudio(); changelogOverlay.classList.remove('hidden'); });
+  const btnCloseChangelog = document.getElementById('btnCloseChangelog');
+  if (btnCloseChangelog) btnCloseChangelog.addEventListener('click', () => changelogOverlay.classList.add('hidden'));
   document.getElementById('btnSettings').addEventListener('click', () => { settingsReturnState = 'start'; settingsOverlay.classList.remove('hidden'); });
   document.getElementById('btnPauseSettings').addEventListener('click', () => { settingsReturnState = 'pause'; settingsOverlay.classList.remove('hidden'); });
   document.getElementById('btnCloseSettings').addEventListener('click', () => { settingsOverlay.classList.add('hidden'); state = settingsReturnState; });
@@ -7828,6 +8641,8 @@
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return; keys[e.code] = true;
     if (e.code === 'Escape') {
+      if (changelogOverlay && !changelogOverlay.classList.contains('hidden')) { changelogOverlay.classList.add('hidden'); return; }
+      if (cheatEquipOverlay && !cheatEquipOverlay.classList.contains('hidden')) { cheatEquipOverlay.classList.add('hidden'); cheatOverlay.classList.remove('hidden'); return; }
       if (state === 'playing') { openPauseModal(); return; }
       if (state === 'pause') { closePauseModal(); return; }
       if (state === 'equip') { closeEquipModal(); return; }
@@ -7868,10 +8683,39 @@
   const coopJoinInput = document.getElementById('coopJoinInput'), btnCoopJoin = document.getElementById('btnCoopJoin'), coopStatusText = document.getElementById('coopStatusText');
 
   function teardownCoop() {
-    if (coop.conn) { try { coop.conn.close(); } catch (_) {} coop.conn = null; }
+    for (const c of coop.conns.values()) { try { c.close(); } catch (_) {} }
+    coop.conns.clear();
+    if (coop.hostConn) { try { coop.hostConn.close(); } catch (_) {} coop.hostConn = null; }
     if (coop.peer) { try { coop.peer.destroy(); } catch (_) {} coop.peer = null; }
-    coop.active = false; coop.connected = false; coop.role = null; ally = null;
+    coop.active = false; coop.connected = false; coop.role = null; coop.myId = 'P1'; coop.roster = [];
+    allies.clear();
     if (btnCoopDisconnect) btnCoopDisconnect.classList.add('hidden');
+    refreshMapTopBar();
+  }
+
+  function buildCoopRosterText() {
+    const cnt = getCoopPlayerCount();
+    const parts = [];
+    if (player) {
+      const c = CLASSES[player.classId] || CLASSES.warrior;
+      parts.push(`${coop.myId}(我·${c.name}Lv.${player.level || 1})`);
+    }
+    for (const [pid, a] of allies.entries()) {
+      const c = CLASSES[a.classId] || CLASSES.warrior;
+      parts.push(`${pid}(${c.name}Lv.${a.level || 1})`);
+    }
+    return `当前 ${cnt}/${COOP_MAX_PLAYERS} 人：${parts.join(' · ')}`;
+  }
+
+  function broadcastHostRoster() {
+    if (coop.role !== 'host' || !player) return;
+    const roster = [{ id: 'P1', classId: player.classId, level: player.level || 1, weaponId: player.equippedWeaponId }];
+    for (const [pid, a] of allies.entries()) {
+      roster.push({ id: pid, classId: a.classId || 'warrior', level: a.level || 1, weaponId: a.weaponId || null });
+    }
+    coop.roster = roster;
+    coopSend({ type: 'roster_update', roster, diff: coop.diff });
+    coopStatusText.textContent = `${buildCoopRosterText()} · 点击进入五岳选关`;
     refreshMapTopBar();
   }
 
@@ -7880,17 +8724,18 @@
       coopRoomCodeEl.textContent = '----'; coopRoomCodeEl.classList.add('hidden');
       btnCoopCopy.classList.add('hidden'); btnCoopStart.classList.add('hidden');
       btnCoopStart.disabled = true; btnCoopStart.textContent = '等 待 队 友 加 入';
-      coopStatusText.textContent = '支持局域网/公网浏览器直连';
+      coopStatusText.textContent = '支持最多 4 人联机同游（允许重复职业）';
       btnCoopDisconnect.classList.add('hidden');
     } else {
       btnCoopDisconnect.classList.remove('hidden');
       if (coop.role === 'host') {
         coopRoomCodeEl.textContent = coop.roomCode || '----'; coopRoomCodeEl.classList.remove('hidden');
         btnCoopCopy.classList.remove('hidden'); btnCoopStart.classList.remove('hidden');
-        btnCoopStart.disabled = false; btnCoopStart.textContent = '进 入 五 岳 选 关';
-        coopStatusText.textContent = `房间 ${coop.roomCode} 已连接 · 点击进入五岳选关挑选山峰`;
+        btnCoopStart.disabled = coop.conns.size === 0;
+        btnCoopStart.textContent = coop.conns.size > 0 ? `进 入 五 岳 选 关 (${getCoopPlayerCount()}/4)` : '等 待 队 友 加 入';
+        coopStatusText.textContent = coop.conns.size > 0 ? `${buildCoopRosterText()} · 点击进入五岳选关` : `房间 ${coop.roomCode} 已开启（1/4），等待队友加入`;
       } else {
-        coopStatusText.textContent = `已连接房间 ${coop.roomCode} · 等待房主在五岳选关开局`;
+        coopStatusText.textContent = `已加入房间 ${coop.roomCode}（${buildCoopRosterText()}）· 等待房主选关`;
       }
     }
   }
@@ -7922,9 +8767,11 @@
     coopOverlay.classList.remove('hidden');
   }
 
-  function sendCoopHello() {
-    if (!coop.conn || !player) return;
-    coopSend({ type: 'hello', classId: player.classId, level: player.level || 1, weaponId: player.equippedWeaponId });
+  function sendCoopHello(targetPeerId = null) {
+    if (!player) return;
+    const payload = { type: 'hello', fromId: coop.myId, classId: player.classId, level: player.level || 1, weaponId: player.equippedWeaponId };
+    if (targetPeerId) coopSendTo(targetPeerId, payload);
+    else coopSend(payload);
   }
 
   document.getElementById('btnCoop').addEventListener('click', () => {
@@ -7951,17 +8798,45 @@
   });
   coopDiffGroup.querySelectorAll('.seg-btn').forEach(btn => btn.addEventListener('click', () => { coop.diff = btn.dataset.coopdiff; coopDiffGroup.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn)); }));
 
-  function handleCoopDataMessage(msg) {
+  function handleCoopDataMessage(msg, senderPeerId = null) {
     if (!msg || !msg.type) return;
+    if (msg.type === 'room_full') {
+      teardownCoop();
+      coopStatusText.textContent = '该房间已满（4/4 人），无法加入';
+      return;
+    }
+    if (msg.type === 'welcome' && coop.role === 'guest') {
+      coop.myId = msg.yourId || 'P2';
+      coop.diff = msg.diff || coop.diff;
+      sendCoopHello();
+      return;
+    }
+    if (msg.type === 'roster_update' && coop.role === 'guest' && Array.isArray(msg.roster)) {
+      const keepIds = new Set();
+      for (const m of msg.roster) {
+        if (m.id === coop.myId) continue;
+        keepIds.add(m.id);
+        const ex = allies.get(m.id) || { x: 0, y: 0, tx: 0, ty: 0, hp: 100, maxHp: 100, aimAngle: 0, downed: false };
+        ex.classId = m.classId; ex.level = m.level || 1; ex.weaponId = m.weaponId;
+        allies.set(m.id, ex);
+      }
+      for (const pid of Array.from(allies.keys())) { if (!keepIds.has(pid)) allies.delete(pid); }
+      coopStatusText.textContent = `已加入房间 ${coop.roomCode} · ${buildCoopRosterText()}`;
+      refreshMapTopBar();
+      return;
+    }
     if (msg.type === 'hello') {
-      const pCls = CLASSES[msg.classId] || CLASSES.warrior;
-      const pW = getItemDef(msg.weaponId);
-      const pInfo = `${pCls.name} Lv.${msg.level || 1}${pW ? ` (${STAR_META[pW.star].label}${pW.name})` : ''}`;
-      ally = ally || { x: 0, y: 0, tx: 0, ty: 0, hp: 100, maxHp: 100, classId: msg.classId, level: msg.level || 1, weaponId: msg.weaponId, aimAngle: 0, downed: false };
-      ally.classId = msg.classId; ally.level = msg.level || 1; ally.weaponId = msg.weaponId;
-      coopStatusText.textContent = coop.role === 'host'
-        ? `队友已连接：${pInfo} · 点击进入五岳选关`
-        : `已连接房主：${pInfo} · 等待房主进入五岳选关`;
+      const pid = senderPeerId || msg.fromId || 'P2';
+      const ex = allies.get(pid) || { x: 0, y: 0, tx: 0, ty: 0, hp: 100, maxHp: 100, aimAngle: 0, downed: false };
+      ex.classId = msg.classId || 'warrior'; ex.level = msg.level || 1; ex.weaponId = msg.weaponId;
+      allies.set(pid, ex);
+      if (coop.role === 'host') {
+        btnCoopStart.disabled = false;
+        btnCoopStart.textContent = `进 入 五 岳 选 关 (${getCoopPlayerCount()}/4)`;
+        broadcastHostRoster();
+      } else {
+        coopStatusText.textContent = `已连接房间 ${coop.roomCode} · ${buildCoopRosterText()}`;
+      }
     } else if (msg.type === 'enter_map') {
       runDifficulty = msg.diff || 'normal';
       coop.diff = runDifficulty;
@@ -7977,20 +8852,33 @@
       const bossRm = dungeon.rooms.find(r => r.type === 'boss' && r.stairsOpen);
       if (bossRm) advanceToNextFloor();
     } else if (msg.type === 'p_state') {
-      if (!ally) ally = { x: msg.x, y: msg.y, tx: msg.x, ty: msg.y };
-      ally.tx = msg.x; ally.ty = msg.y;
-      if (Math.hypot(ally.x - msg.x, ally.y - msg.y) > 260) { ally.x = msg.x; ally.y = msg.y; }
-      ally.aimAngle = msg.aimAngle || 0;
-      ally.hp = msg.hp; ally.maxHp = msg.maxHp; ally.shieldHp = msg.shieldHp || 0;
-      ally.classId = msg.classId || ally.classId || 'warrior';
-      ally.level = msg.level || 1; ally.weaponId = msg.weaponId || ally.weaponId;
-      ally.isStealth = !!msg.isStealth; ally.isBlocking = !!msg.isBlocking; ally.isSheathed = !!msg.isSheathed;
-      ally.warriorSpinTimer = msg.warriorSpinTimer || 0; ally.weaponSwingAnim = msg.weaponSwingAnim || 0;
-      ally.downed = !!msg.downed; ally.revivingAlly = !!msg.revivingAlly; ally.reviveProg = msg.reviveProg || 0;
-      ally.roomId = msg.roomId || 0; ally.curActualSpeed = msg.curActualSpeed || 0;
-      if (player && player.downed && ally.downed && state === 'playing') { triggerGameOver(); }
+      const pid = senderPeerId || msg.fromId || 'P2';
+      if (pid === coop.myId) return;
+      let a = allies.get(pid);
+      if (!a) { a = { x: msg.x, y: msg.y, tx: msg.x, ty: msg.y }; allies.set(pid, a); }
+      a.tx = msg.x; a.ty = msg.y;
+      if (Math.hypot(a.x - msg.x, a.y - msg.y) > 260) { a.x = msg.x; a.y = msg.y; }
+      a.aimAngle = msg.aimAngle || 0;
+      a.hp = msg.hp; a.maxHp = msg.maxHp; a.shieldHp = msg.shieldHp || 0;
+      a.classId = msg.classId || a.classId || 'warrior';
+      a.level = msg.level || 1; a.weaponId = msg.weaponId || a.weaponId;
+      a.isStealth = !!msg.isStealth; a.isBlocking = !!msg.isBlocking; a.isSheathed = !!msg.isSheathed;
+      a.warriorSpinTimer = msg.warriorSpinTimer || 0; a.weaponSwingAnim = msg.weaponSwingAnim || 0;
+      a.downed = !!msg.downed; a.revivingAlly = !!msg.revivingAlly; a.reviveTargetId = msg.reviveTargetId || null; a.reviveProg = msg.reviveProg || 0;
+      a.roomId = msg.roomId || 0; a.curActualSpeed = msg.curActualSpeed || 0;
+      // Host relays this guest's state to all other guests!
+      if (coop.role === 'host' && senderPeerId) {
+        coopSend({ ...msg, fromId: pid }, senderPeerId);
+      }
+      if (isAllPlayersDowned() && state === 'playing') {
+        if (coop.role === 'host') coopSend({ type: 'team_wipe' });
+        triggerGameOver();
+      }
     } else if (msg.type === 'p_vfx' && dungeon) {
-      vfx.push({ type: msg.kind || 'slash', x: msg.x, y: msg.y, angle: msg.angle || 0, radius: msg.radius || 60, arc: msg.arc || 1.8, len: msg.len || 100, color: msg.color || '#38bdf8', glyph: msg.glyph || '', life: msg.life || 0.24, maxLife: msg.life || 0.24 });
+      if (msg.fromId !== coop.myId) {
+        vfx.push({ type: msg.kind || 'slash', variant: msg.variant || 0, swingDir: msg.swingDir || 1, x: msg.x, y: msg.y, angle: msg.angle || 0, radius: msg.radius || 60, arc: msg.arc || 1.8, len: msg.len || 100, color: msg.color || '#38bdf8', color2: msg.color2 || '#be185d', glyph: msg.glyph || '', life: msg.life || 0.24, maxLife: msg.life || 0.24 });
+      }
+      if (coop.role === 'host' && senderPeerId) coopSend(msg, senderPeerId);
     } else if (msg.type === 'world_sync') {
       applyWorldSyncFromHost(msg);
     } else if (msg.type === 'enemy_atk' && isCoopGuest() && dungeon && player) {
@@ -8031,7 +8919,7 @@
       enemies = enemies.filter(e => e.uid !== msg.uid);
       addParticles(msg.x, msg.y, msg.color || '#f87171', (msg.eType === 'boss' || msg.eType === 'miniboss' || msg.eType === 'demon') ? 22 : 8, 170);
       vfx.push({ type: 'ring', x: msg.x, y: msg.y, r: (msg.r || 15) * 0.5, maxR: (msg.r || 15) * 2.1, color: msg.color || '#f87171', life: 0.24, maxLife: 0.24, lineW: 2 });
-      grantPersonalKillRewards(msg.eType, msg.x, msg.y);
+      grantPersonalKillRewards(msg.eType, msg.x, msg.y, !!msg.silentKill);
       updateHUD();
     } else if (msg.type === 'room_cleared' && isCoopGuest() && dungeon) {
       const rm = dungeon.rooms[msg.roomId];
@@ -8068,19 +8956,28 @@
     } else if (msg.type === 'spawn_chest_room' && isCoopGuest() && dungeon && msg.chestRoom && msg.corridor) {
       if (!dungeon.rooms.some(r => r.type === 'chest')) {
         const cr = { ...msg.chestRoom, chestPicked: false, winningChestIdx: Math.floor(Math.random() * 3), chests: (msg.chestRoom.chests || []).map(c => ({ x: c.x, y: c.y, opened: false, vanished: false })) };
+        buildRoomNavGrid(cr);
         dungeon.rooms.push(cr);
         dungeon.corridors.push({ ...msg.corridor });
       }
-    } else if (msg.type === 'revive_ally' && player && player.downed) {
-      player.downed = false;
-      player.hp = Math.max(1, Math.round(player.maxHp * 0.5));
-      player.invuln = 2.0;
-      SFX.spring(); SFX.upgrade();
-      vfx.push({ type: 'ring', x: player.x, y: player.y, r: 10, maxR: 120, color: '#4ade80', life: 0.55, maxLife: 0.55, lineW: 4 });
-      addParticles(player.x, player.y, '#4ade80', 18, 175, '愈');
-      showBanner('队友施救成功 · 半血重返战阵！', 2.0);
-      sendPlayerStateNow();
-      updateHUD();
+    } else if (msg.type === 'revive_ally') {
+      if (coop.role === 'host' && msg.targetId && msg.targetId !== 'P1') {
+        coopSendTo(msg.targetId, msg);
+        const ta = allies.get(msg.targetId);
+        if (ta) ta.downed = false;
+        return;
+      }
+      if ((!msg.targetId || msg.targetId === coop.myId) && player && player.downed) {
+        player.downed = false;
+        player.hp = Math.max(1, Math.round(player.maxHp * 0.5));
+        player.invuln = 2.0;
+        SFX.spring(); SFX.upgrade();
+        vfx.push({ type: 'ring', x: player.x, y: player.y, r: 10, maxR: 120, color: '#4ade80', life: 0.55, maxLife: 0.55, lineW: 4 });
+        addParticles(player.x, player.y, '#4ade80', 18, 175, '愈');
+        showBanner('队友施救成功 · 半血重返战阵！', 2.0);
+        sendPlayerStateNow();
+        updateHUD();
+      }
     } else if (msg.type === 'team_wipe' && state === 'playing') {
       player.downed = true; player.hp = 0;
       triggerGameOver();
@@ -8090,30 +8987,53 @@
         const px = typeof msg.x === 'number' ? msg.x : (player ? player.x + 28 : 0);
         const py = typeof msg.y === 'number' ? msg.y : (player ? player.y : 0);
         const enhLv = msg.enhance || 0;
-        spawnGroundEquipDrop(px, py, def.id, 0.25, enhLv);
+        spawnGroundEquipDrop(px, py, def.id, 0.25, enhLv, msg.affixes || null);
         addFloatText(px, py - 26, `队友丢出 ${STAR_META[def.star].label} ${def.name}${enhLv > 0 ? ` +${enhLv}` : ''}！`, STAR_META[def.star].color, 17);
       }
+      if (coop.role === 'host' && senderPeerId) coopSend(msg, senderPeerId);
     }
   }
   btnCoopCreate.addEventListener('click', () => {
     if (typeof Peer === 'undefined') { coopStatusText.textContent = 'PeerJS 离线，暂无法联机'; return; }
     teardownCoop(); const code = String(1000 + Math.floor(Math.random() * 9000));
-    coop.role = 'host'; coop.roomCode = code; coopRoomCodeEl.textContent = code; coopRoomCodeEl.classList.remove('hidden');
+    coop.role = 'host'; coop.myId = 'P1'; coop.roomCode = code; coopRoomCodeEl.textContent = code; coopRoomCodeEl.classList.remove('hidden');
     btnCoopCopy.classList.remove('hidden'); btnCoopStart.classList.remove('hidden'); btnCoopStart.disabled = true; btnCoopStart.textContent = '等 待 队 友 加 入';
-    coopStatusText.textContent = '正在创建 P2P 房间…';
+    coopStatusText.textContent = '正在创建多人 P2P 房间（最多 4 人）…';
     coop.peer = new Peer(COOP_PREFIX + code);
-    coop.peer.on('open', () => { coopStatusText.textContent = `房间 ${code} 已开启，等待队友加入`; });
+    coop.peer.on('open', () => { coopStatusText.textContent = `房间 ${code} 已开启（1/4），等待队友加入`; });
     coop.peer.on('connection', (conn) => {
-      coop.conn = conn;
+      if (coop.conns.size >= COOP_MAX_PLAYERS - 1) {
+        conn.on('open', () => { try { conn.send({ type: 'room_full' }); conn.close(); } catch (_) {} });
+        return;
+      }
+      // Assign first free slot P2 / P3 / P4
+      let assignedId = 'P2';
+      for (const cand of ['P2', 'P3', 'P4']) { if (!coop.conns.has(cand)) { assignedId = cand; break; } }
+      coop.conns.set(assignedId, conn);
       conn.on('open', () => {
         coop.connected = true; coop.active = true;
         btnCoopDisconnect.classList.remove('hidden');
-        btnCoopStart.disabled = false; btnCoopStart.textContent = '进 入 五 岳 选 关';
-        coopStatusText.textContent = '队友已连接！房主可点击进入五岳选关';
-        sendCoopHello();
+        btnCoopStart.disabled = false;
+        btnCoopStart.textContent = `进 入 五 岳 选 关 (${getCoopPlayerCount()}/4)`;
+        coopSendTo(assignedId, { type: 'welcome', yourId: assignedId, diff: coop.diff });
+        sendCoopHello(assignedId);
+        broadcastHostRoster();
       });
-      conn.on('data', handleCoopDataMessage);
-      conn.on('close', () => { teardownCoop(); showBanner('队友已断开联机', 2.0); });
+      conn.on('data', (data) => handleCoopDataMessage(data, assignedId));
+      conn.on('close', () => {
+        coop.conns.delete(assignedId);
+        allies.delete(assignedId);
+        showBanner(`队友 ${assignedId} 已离开联机`, 1.8);
+        if (coop.conns.size === 0) {
+          coop.connected = false; coop.active = false;
+          btnCoopStart.disabled = true; btnCoopStart.textContent = '等 待 队 友 加 入';
+          coopStatusText.textContent = `房间 ${coop.roomCode} 等待队友加入（1/4）`;
+        } else {
+          btnCoopStart.textContent = `进 入 五 岳 选 关 (${getCoopPlayerCount()}/4)`;
+          broadcastHostRoster();
+        }
+        refreshMapTopBar();
+      });
     });
     coop.peer.on('error', () => { coopStatusText.textContent = '房间创建失败，请重试'; });
   });
@@ -8124,19 +9044,18 @@
     teardownCoop(); coop.role = 'guest'; coop.roomCode = code; coopStatusText.textContent = `正在连接房间 ${code}…`;
     coop.peer = new Peer();
     coop.peer.on('open', () => {
-      const conn = coop.peer.connect(COOP_PREFIX + code); coop.conn = conn;
+      const conn = coop.peer.connect(COOP_PREFIX + code); coop.hostConn = conn;
       conn.on('open', () => {
         coop.connected = true; coop.active = true;
         btnCoopDisconnect.classList.remove('hidden');
-        coopStatusText.textContent = `已加入房间 ${code}，等待房主进入五岳选关`;
-        sendCoopHello();
+        coopStatusText.textContent = `已加入房间 ${code}，等待房主同步队伍信息…`;
       });
-      conn.on('data', handleCoopDataMessage);
+      conn.on('data', (data) => handleCoopDataMessage(data, null));
       conn.on('close', () => { teardownCoop(); showBanner('与房主连接已断开', 2.0); });
     });
   });
   btnCoopStart.addEventListener('click', () => {
-    if (!coop.connected) return;
+    if (!isCoopHost()) return;
     runDifficulty = coop.diff;
     coopSend({ type: 'enter_map', diff: coop.diff });
     if (activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) loadSlotIntoWorldMap(saveSlots[activeSlotIdx]);
