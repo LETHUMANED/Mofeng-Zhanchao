@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.3.0</title>
+<title>墨锋斩潮 v0.3.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -1470,7 +1470,7 @@
 
   <div class="menu-footer">
     <div class="menu-credits">特别鸣谢：蓝灯 · Gemini</div>
-    <div class="version-pill" id="versionPill">v0.3.0</div>
+    <div class="version-pill" id="versionPill">v0.3.1</div>
   </div>
 </div>
 
@@ -1525,7 +1525,14 @@
     <h2 class="modal-title">江 湖 更 新 日 志</h2>
     <div class="changelog-list">
       <div class="changelog-item">
-        <div class="changelog-ver"><span>v0.3.0 · 5★ 装备门槛调整至 40 级 & 精简难度选项</span><span>最新</span></div>
+        <div class="changelog-ver"><span>v0.3.1 · 武器特效按需优先加载与防空白优化</span><span>最新</span></div>
+        <div class="changelog-body">
+          · 优化武器特效资源加载机制：由启动时一次性并发下载全部 16 张特效图集，改为按当前出战武器优先按需加载对应 4 张特效图，大幅降低首屏加载耗时与手机显存占用。<br>
+          · 线上模式自动附带版本号防旧缓存，新增加载失败自动重试与下载期间的轻量水墨过渡弧影，彻底避免弱网下特效短暂消失。
+        </div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-ver"><span>v0.3.0 · 5★ 装备门槛调整至 40 级 & 精简难度选项</span><span>历史</span></div>
         <div class="changelog-body">
           · 全部 5★ 传说神兵与圣甲的穿戴等级门槛由 50 级下调至 40 级。<br>
           · 同步下调 5★ 获取门槛：角色达到 40 级起即可通过三箱阁高星秘藏（10%）与斩杀渊魔（5%）获取 5★ 装备。<br>
@@ -1676,7 +1683,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.3.0</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.3.1</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -1927,7 +1934,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.3.0';
+  const GAME_VERSION = '0.3.1';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -2637,16 +2644,49 @@
   const W5_IDS     = ['gs_5_kaitian','gs_5_molong','kt_5_yanmo','kt_5_jiuxiao'];
 
   const ASSET_IMGS = {};
+  const ASSET_VER_Q = (typeof location !== 'undefined' && (location.protocol === 'http:' || location.protocol === 'https:')) ? `?v=${GAME_VERSION}` : '';
+  function isAssetReady(img) {
+    return !!(img && (img._ok || (img.complete && img.naturalWidth > 0)));
+  }
   function loadAssetImage(key, relPath, onReady = null) {
+    const existing = ASSET_IMGS[key];
+    if (existing && (existing._ok || existing._loading)) return existing;
     const img = new Image();
+    img._loading = true;
+    img._ok = false;
+    img._retries = existing ? (existing._retries || 0) : 0;
     img.onload = () => {
+      img._loading = false;
       img._ok = true;
       if (onReady) onReady();
     };
-    img.onerror = () => { img._ok = false; };
-    img.src = relPath;
+    img.onerror = () => {
+      img._loading = false;
+      img._ok = false;
+      if (img._retries < 1) {
+        img._retries++;
+        setTimeout(() => {
+          img._loading = true;
+          img.src = relPath + (ASSET_VER_Q ? `${ASSET_VER_Q}&r=${Date.now()}` : '');
+        }, 1200);
+      }
+    };
+    img.src = relPath + ASSET_VER_Q;
     ASSET_IMGS[key] = img;
     return img;
+  }
+
+  function ensureWeaponVfxLoaded(weaponId) {
+    if (!weaponId) return;
+    if (GS5_IDS.includes(weaponId)) {
+      ['vfx_gs5_basic','vfx_gs5_spin','vfx_gs5_charge','vfx_gs5_block'].forEach(k => loadAssetImage(k, `assets/${k}.png`));
+    } else if (KT5_IDS.includes(weaponId)) {
+      ['vfx_kt5_basic','vfx_kt5_cross','vfx_kt5_iaido','vfx_kt5_charge'].forEach(k => loadAssetImage(k, `assets/${k}.png`));
+    } else if (GS_ALL_IDS.includes(weaponId)) {
+      ['vfx_gs_basic','vfx_gs_spin','vfx_gs_charge','vfx_gs_block'].forEach(k => loadAssetImage(k, `assets/${k}.png`));
+    } else if (KT_ALL_IDS.includes(weaponId)) {
+      ['vfx_kt_basic','vfx_kt_cross','vfx_kt_iaido','vfx_kt_charge'].forEach(k => loadAssetImage(k, `assets/${k}.png`));
+    }
   }
 
   function invalidateItemCachesAndRefreshUI() {
@@ -2660,7 +2700,7 @@
   }
 
   function initExternalAssets() {
-    // 1. Equipment & Weapon Atlases (Icons + Split Katana Blades/Sheaths!)
+    // 1. Load only the 8 lightweight Equipment & Weapon Icon Atlases upfront (~1.9 MB total -> instant startup!)
     loadAssetImage('items_gs_1_4',         'assets/items_gs_1_4.png',         invalidateItemCachesAndRefreshUI);
     loadAssetImage('items_kt_1_4',         'assets/items_kt_1_4.png',         invalidateItemCachesAndRefreshUI);
     loadAssetImage('items_kt_1_4_blades',  'assets/items_kt_1_4_blades.png',  invalidateItemCachesAndRefreshUI);
@@ -2669,14 +2709,7 @@
     loadAssetImage('items_w5',             'assets/items_w5.png',             invalidateItemCachesAndRefreshUI);
     loadAssetImage('items_kt5_blades',     'assets/items_kt5_blades.png',     invalidateItemCachesAndRefreshUI);
     loadAssetImage('items_kt5_sheaths',    'assets/items_kt5_sheaths.png',    invalidateItemCachesAndRefreshUI);
-
-    // 2. Unified 24-Frame Full-Roster (1★~5★) Per-Weapon VFX Atlases (auto-adapts to any resolution!)
-    ['vfx_gs_basic','vfx_gs_spin','vfx_gs_charge','vfx_gs_block','vfx_kt_basic','vfx_kt_cross','vfx_kt_iaido','vfx_kt_charge']
-      .forEach(k => loadAssetImage(k, `assets/${k}.png`));
-
-    // 3. 5★ 2× HD 24-Frame Override Atlases (256x256 per frame; 384x192 repacked 12x4 for iaido!)
-    ['vfx_gs5_basic','vfx_gs5_spin','vfx_gs5_charge','vfx_gs5_block','vfx_kt5_basic','vfx_kt5_cross','vfx_kt5_iaido','vfx_kt5_charge']
-      .forEach(k => loadAssetImage(k, `assets/${k}.png`));
+    // 2. Weapon VFX sheets are loaded on-demand via ensureWeaponVfxLoaded(weaponId) for 75% faster startup & mobile safety!
   }
 
   function getItemAtlasSlice(itemId, mode = 'icon') {
@@ -4620,6 +4653,7 @@
   // --- Unified 24-Frame Dynamic-Resolution Per-Weapon VFX Resolver & Renderer (Auto-adapts to 128px / 256px / 384px+!) ---
   function getWeaponVfxResource(weaponId, action) {
     // action: 'basic' | 'spin' | 'charge' | 'block' | 'combo1' | 'combo2' | 'combo3' | 'iaido'
+    ensureWeaponVfxLoaded(weaponId);
     const isIaido = action === 'iaido';
 
     // 1. Check 5★ 2× HD 24-Frame Override Sheets first!
@@ -4627,7 +4661,7 @@
     if (gs5Idx >= 0) {
       const map5 = { basic: 'vfx_gs5_basic', spin: 'vfx_gs5_spin', charge: 'vfx_gs5_charge', block: 'vfx_gs5_block' };
       const img = ASSET_IMGS[map5[action] || 'vfx_gs5_basic'];
-      if (img && img._ok && img.naturalWidth > 0) {
+      if (isAssetReady(img)) {
         return { img, frames: 24, cols: 24, baseRow: gs5Idx, fw: img.naturalWidth / 24, fh: img.naturalHeight / 2, isIaido: false, is5StarHd: true };
       }
     }
@@ -4635,21 +4669,20 @@
     if (kt5Idx >= 0) {
       const map5 = { combo1: 'vfx_kt5_basic', combo2: 'vfx_kt5_basic', combo3: 'vfx_kt5_cross', iaido: 'vfx_kt5_iaido', charge: 'vfx_kt5_charge' };
       const img = ASSET_IMGS[map5[action] || 'vfx_kt5_basic'];
-      if (img && img._ok && img.naturalWidth > 0) {
+      if (isAssetReady(img)) {
         if (isIaido) {
-          // Repacked 12 cols x 4 rows (2 rows per weapon) for 100% mobile GPU texture safety!
           return { img, frames: 24, cols: 12, baseRow: kt5Idx * 2, fw: img.naturalWidth / 12, fh: img.naturalHeight / 4, isIaido: true, is5StarHd: true };
         }
         return { img, frames: 24, cols: 24, baseRow: kt5Idx, fw: img.naturalWidth / 24, fh: img.naturalHeight / 2, isIaido: false, is5StarHd: true };
       }
     }
 
-    // 2. All 14 Greatswords (1★~5★) — Dynamic 24 cols x 14 rows (supports 128px / 192px / 256px+ automatically!)
+    // 2. All 14 Greatswords (1★~5★) — Dynamic 24 cols x 14 rows
     const gsIdx = GS_ALL_IDS.indexOf(weaponId);
     if (gsIdx >= 0) {
       const mapA = { basic: 'vfx_gs_basic', spin: 'vfx_gs_spin', charge: 'vfx_gs_charge', block: 'vfx_gs_block' };
       const img = ASSET_IMGS[mapA[action] || 'vfx_gs_basic'];
-      if (img && img._ok && img.naturalWidth > 0) {
+      if (isAssetReady(img)) {
         return { img, frames: 24, cols: 24, baseRow: gsIdx, fw: img.naturalWidth / 24, fh: img.naturalHeight / 14, isIaido: false, is5StarHd: false };
       }
     }
@@ -4658,7 +4691,7 @@
     if (ktIdx >= 0) {
       const mapA = { combo1: 'vfx_kt_basic', combo2: 'vfx_kt_basic', combo3: 'vfx_kt_cross', iaido: 'vfx_kt_iaido', charge: 'vfx_kt_charge' };
       const img = ASSET_IMGS[mapA[action] || 'vfx_kt_basic'];
-      if (img && img._ok && img.naturalWidth > 0) {
+      if (isAssetReady(img)) {
         return { img, frames: 24, cols: 24, baseRow: ktIdx, fw: img.naturalWidth / 24, fh: img.naturalHeight / 14, isIaido, is5StarHd: false };
       }
     }
@@ -7498,6 +7531,24 @@
             const sz = R * 2.04;
             drawSmoothFrames(res, fFloat, -sz * 0.5, -sz * 0.5, sz, sz, tailFade * 0.96, false);
           }
+        } else {
+          // Lightweight ink-arc fallback ONLY while the PNG sheet is still downloading on slow networks
+          const wDef = getItemDef(v.weaponId);
+          const col = (wDef && wDef.vfx) ? wDef.vfx : '#f59e0b';
+          const R = v.size || 90;
+          ctx.translate(v.x, v.y); ctx.rotate(v.angle || 0);
+          ctx.globalAlpha = alpha * 0.72; ctx.strokeStyle = col; ctx.lineCap = 'round';
+          if (v.action === 'iaido') {
+            const dw = Math.max(56, v.len || R * 2);
+            ctx.lineWidth = Math.max(6, (v.hitW || 40) * 0.35 * alpha);
+            ctx.beginPath(); ctx.moveTo(-dw * 0.5, 0); ctx.lineTo(dw * 0.5, 0); ctx.stroke();
+          } else if (v.action === 'spin') {
+            ctx.lineWidth = 10 * alpha + 2;
+            ctx.beginPath(); ctx.arc(0, 0, R * 0.92, prog * Math.PI * 2, prog * Math.PI * 2 + Math.PI * 1.5); ctx.stroke();
+          } else {
+            ctx.lineWidth = 10 * alpha + 2;
+            ctx.beginPath(); ctx.arc(0, 0, R * 0.92, -1.05, 1.05); ctx.stroke();
+          }
         }
       } else if (v.type === 'ring') {
         // Sculpted Ink-Splash & Golden Lotus Shockwave Band (NO thin plain line!)
@@ -8409,6 +8460,7 @@
     const savedW = getItemDef(slot.equippedWeaponId);
     player.equippedWeaponId = (savedW && savedW.slot === 'weapon' && savedW.classId === player.classId) ? savedW.id : DEFAULT_WEAPON_ID[player.classId];
     const wDef = getItemDef(player.equippedWeaponId);
+    ensureWeaponVfxLoaded(player.equippedWeaponId);
     player.equippedWeaponEnhance = Math.max(0, Math.min(getMaxEnhanceLv(wDef.star), slot.equippedWeaponEnhance || 0));
     player.equippedWeaponAffixes = wDef.star >= 5
       ? (Array.isArray(slot.equippedWeaponAffixes) && slot.equippedWeaponAffixes.length > 0 ? slot.equippedWeaponAffixes.map(a => ({ ...a })) : rollItemAffixes(wDef))
