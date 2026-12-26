@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.1.0</title>
+<title>墨锋斩潮 v0.1.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -1039,7 +1039,7 @@
 
   <div class="menu-footer">
     <div>山河地牢肉鸽 · 横屏水墨执剑</div>
-    <div class="version-pill" id="versionPill">v0.1.0</div>
+    <div class="version-pill" id="versionPill">v0.1.1</div>
   </div>
 </div>
 
@@ -1159,7 +1159,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.1.0</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.1.1</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -1288,7 +1288,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.1.0';
+  const GAME_VERSION = '0.1.1';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -1381,31 +1381,31 @@
     {
       id: 0, name: '青岚竹峰', seal: '岚', subtitle: '翠竹飞瀑，持锋入阵',
       layers: 3, playable: true,
-      u: 0.82, v: 0.68, accent: '#2c6e5b',
+      u: 0.83, v: 0.69, rx: 0.155, ry: 0.215, accent: '#2c6e5b',
       layerTitles: ['竹径山门', '翠微古寨', '青岚绝顶']
     },
     {
       id: 1, name: '寒霜雪堡', seal: '霜', subtitle: '孤雪雄关，寒刃凌风',
       layers: 3, playable: false,
-      u: 0.16, v: 0.66, accent: '#3b82f6',
+      u: 0.165, v: 0.68, rx: 0.155, ry: 0.215, accent: '#3b82f6',
       layerTitles: ['雪阶外城', '寒关内垒', '冰峰极顶']
     },
     {
       id: 2, name: '紫云古刹', seal: '紫', subtitle: '紫雾缭绕，古刹藏锋',
       layers: 3, playable: false,
-      u: 0.21, v: 0.26, accent: '#9333ea',
+      u: 0.215, v: 0.265, rx: 0.145, ry: 0.185, accent: '#9333ea',
       layerTitles: ['山门牌坊', '紫云大殿', '后崖禅院']
     },
     {
       id: 3, name: '断剑孤崖', seal: '剑', subtitle: '巨剑镇峰，铁索凌空',
       layers: 3, playable: false,
-      u: 0.81, v: 0.22, accent: '#d97706',
+      u: 0.815, v: 0.24, rx: 0.145, ry: 0.195, accent: '#d97706',
       layerTitles: ['悬索古道', '孤崖剑阁', '天剑绝巅']
     },
     {
       id: 4, name: '赤霄圣殿', seal: '霄', subtitle: '朱墙九塔，万刃归宗',
       layers: 3, playable: false,
-      u: 0.51, v: 0.41, accent: '#b91c1c',
+      u: 0.51, v: 0.425, rx: 0.165, ry: 0.215, accent: '#b91c1c',
       layerTitles: ['飞瀑正阶', '赤霄主殿', '七层镇魔塔']
     }
   ];
@@ -1863,6 +1863,17 @@
       }
     });
 
+    // BFS from Room 0 (spawn) to establish each room's upstream entrance (parentId)
+    rooms.forEach(r => { r.parentId = -1; });
+    const bfsQ = [0], seen = new Set([0]);
+    while (bfsQ.length > 0) {
+      const u = bfsQ.shift();
+      for (const c of corridors) {
+        const v = c.aId === u ? c.bId : (c.bId === u ? c.aId : -1);
+        if (v >= 0 && !seen.has(v)) { seen.add(v); rooms[v].parentId = u; bfsQ.push(v); }
+      }
+    }
+
     dungeon = { mountainIdx, floorNum, rooms, corridors, currentRoomId: 0, lockedRoomId: null, bossDefeated: false, stageCompleted: false };
     enemies = []; spawnTelegraphs = []; bullets = []; enemyBullets = [];
     drops = []; particles = []; floatTexts = []; vfx = []; sakuraMines = []; afterimages = [];
@@ -2006,10 +2017,12 @@
       speed: d.spd, dmg: finalDmg, color: d.color, kb: d.kb,
       facingAngle: Math.random() * Math.PI * 2, baseFacing: 0, alerted, alertAnimTimer: 0, heardTimer: 0,
       patrolRoute: null, patrolIdx: 0, investigateX: null, investigateY: null,
+      steerDir: Math.random() < 0.5 ? 1 : -1, stuckTimer: 0,
       patrolX: room.x + 68 + Math.random() * (room.w - 136), patrolY: room.y + 68 + Math.random() * (room.h - 136),
       patrolWait: 0.4 + Math.random() * 1.4, chatText: '', chatTimer: 0, chatCd: 4 + Math.random() * 6,
       hitFlash: 0, freezeTimer: 0, rendStacks: 0, rendTimer: 0,
-      specialCd: d.specialCd || 0, dashTimer: 0, dashVx: 0, dashVy: 0, phaseStep: 0, orbitDir: Math.random() < 0.5 ? 1 : -1
+      specialCd: d.specialCd || (0.8 + Math.random() * 0.4), attackCd: 0.5 + Math.random() * 0.4,
+      telegraph: null, dashTimer: 0, dashVx: 0, dashVy: 0, phaseStep: 0, orbitDir: Math.random() < 0.5 ? 1 : -1
     };
     enemies.push(e);
     if (alerted) vfx.push({ type: 'ring', x: ex, y: ey, r: 6, maxR: d.r * 2.0, color: d.color, life: 0.28, maxLife: 0.28, lineW: 2.2 });
@@ -2056,59 +2069,158 @@
     }
   }
 
-  // --- Walkable Rects & Obstacle Collision ---
-  function isPointWalkable(x, y, radius, onlyRoomId = null) {
+  // --- Corridor Locking Rules, Smooth Obstacle Push-Out & Visibility ---
+  function isCorridorUnlockedByClear(c) {
+    if (!dungeon) return true;
+    const a = dungeon.rooms[c.aId], b = dungeon.rooms[c.bId];
+    if (!a || !b) return false;
+    // Uncleared normal rooms ONLY leave their upstream entrance open; exits to other rooms stay closed until cleared!
+    if (a.type === 'normal' && !a.cleared && a.parentId !== b.id) return false;
+    if (b.type === 'normal' && !b.cleared && b.parentId !== a.id) return false;
+    return true;
+  }
+  function isCorridorPassable(c) {
+    if (!isCorridorUnlockedByClear(c)) return false;
+    if (dungeon.lockedRoomId !== null && (c.aId === dungeon.lockedRoomId || c.bId === dungeon.lockedRoomId)) return false;
+    return true;
+  }
+
+  function isPointInDungeonGeometry(x, y, radius, onlyRoomId = null) {
     if (!dungeon) return true;
     if (onlyRoomId !== null) {
       const r = dungeon.rooms[onlyRoomId];
-      if (!(x >= r.x + radius && x <= r.x + r.w - radius && y >= r.y + radius && y <= r.y + r.h - radius)) return false;
-      return !pointHitsObstacle(x, y, radius, r);
+      return x >= r.x + radius && x <= r.x + r.w - radius && y >= r.y + radius && y <= r.y + r.h - radius;
     }
     if (dungeon.lockedRoomId !== null) {
       const r = dungeon.rooms[dungeon.lockedRoomId];
-      if (!(x >= r.x + radius && x <= r.x + r.w - radius && y >= r.y + radius && y <= r.y + r.h - radius)) return false;
-      return !pointHitsObstacle(x, y, radius, r);
+      return x >= r.x + radius && x <= r.x + r.w - radius && y >= r.y + radius && y <= r.y + r.h - radius;
     }
     for (const r of dungeon.rooms) {
-      if (x >= r.x + radius && x <= r.x + r.w - radius && y >= r.y + radius && y <= r.y + r.h - radius) {
-        return !pointHitsObstacle(x, y, radius, r);
-      }
+      if (x >= r.x + radius && x <= r.x + r.w - radius && y >= r.y + radius && y <= r.y + r.h - radius) return true;
     }
     for (const c of dungeon.corridors) {
-      if (c.dir === 'h') { if (x >= c.x - 16 && x <= c.x + c.w + 16 && y >= c.y + radius && y <= c.y + c.h - radius) return true; }
-      else { if (x >= c.x + radius && x <= c.x + c.w - radius && y >= c.y - 16 && y <= c.y + c.h + 16) return true; }
+      if (!isCorridorPassable(c)) continue;
+      if (c.dir === 'h') { if (x >= c.x - 18 && x <= c.x + c.w + 18 && y >= c.y + radius && y <= c.y + c.h - radius) return true; }
+      else { if (x >= c.x + radius && x <= c.x + c.w - radius && y >= c.y - 18 && y <= c.y + c.h + 18) return true; }
     }
     return false;
   }
-  function moveEntityWalkable(ent, dx, dy, onlyRoomId = null) {
-    if (isPointWalkable(ent.x + dx, ent.y, ent.r, onlyRoomId)) ent.x += dx;
-    if (isPointWalkable(ent.x, ent.y + dy, ent.r, onlyRoomId)) ent.y += dy;
+
+  function isPointWalkable(x, y, radius, onlyRoomId = null) {
+    if (!isPointInDungeonGeometry(x, y, radius, onlyRoomId)) return false;
+    const rm = onlyRoomId !== null ? dungeon.rooms[onlyRoomId] : findRoomContaining(x, y);
+    if (rm && pointHitsObstacle(x, y, radius, rm)) return false;
+    return true;
   }
+
+  // Smooth push-out collision resolution so player & enemies NEVER get stuck on circular pillars/lanterns/screens!
+  function resolveRoomObstacles(ent, room) {
+    if (!room || !room.obstacles || room.obstacles.length === 0) return;
+    for (let pass = 0; pass < 2; pass++) {
+      for (const o of room.obstacles) {
+        if (o.passable) continue;
+        if (o.shape === 'circle') {
+          const dx = ent.x - o.x, dy = ent.y - o.y;
+          const minD = o.r + ent.r + 0.5;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < minD * minD) {
+            const dist = Math.sqrt(d2);
+            if (dist < 0.001) { ent.x = o.x + minD; }
+            else { ent.x = o.x + (dx / dist) * minD; ent.y = o.y + (dy / dist) * minD; }
+          }
+        } else {
+          const pad = ent.r + 0.5;
+          const cx = Math.max(o.x, Math.min(ent.x, o.x + o.w));
+          const cy = Math.max(o.y, Math.min(ent.y, o.y + o.h));
+          const dx = ent.x - cx, dy = ent.y - cy;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 0.0001) {
+            // Center inside rect -> push out along nearest edge
+            const dl = Math.abs(ent.x - o.x), dr = Math.abs(o.x + o.w - ent.x);
+            const dt = Math.abs(ent.y - o.y), db = Math.abs(o.y + o.h - ent.y);
+            const m = Math.min(dl, dr, dt, db);
+            if (m === dl) ent.x = o.x - pad;
+            else if (m === dr) ent.x = o.x + o.w + pad;
+            else if (m === dt) ent.y = o.y - pad;
+            else ent.y = o.y + o.h + pad;
+          } else if (d2 < pad * pad) {
+            const dist = Math.sqrt(d2);
+            ent.x = cx + (dx / dist) * pad;
+            ent.y = cy + (dy / dist) * pad;
+          }
+        }
+      }
+    }
+  }
+
+  function moveEntityWalkable(ent, dx, dy, onlyRoomId = null) {
+    if (isPointInDungeonGeometry(ent.x + dx, ent.y, ent.r, onlyRoomId)) ent.x += dx;
+    if (isPointInDungeonGeometry(ent.x, ent.y + dy, ent.r, onlyRoomId)) ent.y += dy;
+    const rm = onlyRoomId !== null ? dungeon.rooms[onlyRoomId] : findRoomContaining(ent.x, ent.y);
+    if (rm) {
+      resolveRoomObstacles(ent, rm);
+      // Keep inside room bounds if locked or restricted to onlyRoomId
+      if (onlyRoomId !== null || dungeon.lockedRoomId === rm.id) {
+        ent.x = Math.max(rm.x + ent.r, Math.min(rm.x + rm.w - ent.r, ent.x));
+        ent.y = Math.max(rm.y + ent.r, Math.min(rm.y + rm.h - ent.r, ent.y));
+      }
+    }
+  }
+
   function clampDashToWalkable(ox, oy, tx, ty, radius, onlyRoomId = null) {
     let lx = ox, ly = oy;
     for (let i = 1; i <= 16; i++) {
       const cx = ox + (tx - ox) * (i / 16), cy = oy + (ty - oy) * (i / 16);
       if (isPointWalkable(cx, cy, radius, onlyRoomId)) { lx = cx; ly = cy; } else break;
     }
-    return { x: lx, y: ly };
+    const tmp = { x: lx, y: ly, r: radius };
+    const rm = onlyRoomId !== null ? dungeon.rooms[onlyRoomId] : findRoomContaining(lx, ly);
+    if (rm) resolveRoomObstacles(tmp, rm);
+    return { x: tmp.x, y: tmp.y };
   }
+
+  function computeSteeredAngle(e, targetX, targetY, room) {
+    const baseAng = Math.atan2(targetY - e.y, targetX - e.x);
+    const probeD = e.r + 24;
+    const isBlocked = (ang) => {
+      const px = e.x + Math.cos(ang) * probeD, py = e.y + Math.sin(ang) * probeD;
+      if (px < room.x + e.r + 6 || px > room.x + room.w - e.r - 6 || py < room.y + e.r + 6 || py > room.y + room.h - e.r - 6) return true;
+      return pointHitsObstacle(px, py, e.r + 3, room);
+    };
+    if (!isBlocked(baseAng)) return baseAng;
+    const s = e.steerDir || 1;
+    const offsets = [0.55 * s, 1.05 * s, 1.55 * s, -0.55 * s, -1.05 * s, -1.55 * s, 2.2 * s, -2.2 * s];
+    for (const off of offsets) {
+      if (!isBlocked(baseAng + off)) return baseAng + off;
+    }
+    return baseAng + Math.PI;
+  }
+
   function findRoomContaining(x, y) {
     if (!dungeon) return null;
     for (const r of dungeon.rooms) if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return r;
     return null;
   }
+
   function getDungeonVisibilitySets() {
     const curId = dungeon ? dungeon.currentRoomId : -1;
+    const litRoomIds = new Set();
     const adjRoomIds = new Set();
     const visCorrIds = new Set();
-    if (!dungeon || curId < 0) return { curId, adjRoomIds, visCorrIds };
+    if (!dungeon || curId < 0) return { curId, litRoomIds, adjRoomIds, visCorrIds };
+    for (const r of dungeon.rooms) {
+      if (r.visited || r.id === curId) litRoomIds.add(r.id);
+    }
     for (const c of dungeon.corridors) {
-      if (c.aId === curId || c.bId === curId) {
+      if (!isCorridorUnlockedByClear(c)) continue;
+      const aLit = litRoomIds.has(c.aId), bLit = litRoomIds.has(c.bId);
+      if (aLit || bLit) {
         visCorrIds.add(c.id);
-        adjRoomIds.add(c.aId === curId ? c.bId : c.aId);
+        if (!aLit) adjRoomIds.add(c.aId);
+        if (!bLit) adjRoomIds.add(c.bId);
       }
     }
-    return { curId, adjRoomIds, visCorrIds };
+    return { curId, litRoomIds, adjRoomIds, visCorrIds };
   }
   function spawnAfterimage(x, y, r, char, color, strokeColor, life = 0.30) {
     afterimages.push({ x, y, r, char, color, strokeColor, life, maxLife: life });
@@ -2455,7 +2567,7 @@
     const cx = bossRoom.cx + CELL_X, cy = bossRoom.cy;
     const newId = dungeon.rooms.length;
     const chestRoom = {
-      id: newId, gx: bossRoom.gx + 1, gy: bossRoom.gy, type: 'chest', name: '秘藏三箱阁',
+      id: newId, gx: bossRoom.gx + 1, gy: bossRoom.gy, type: 'chest', name: '秘藏三箱阁', parentId: bossRoom.id,
       x: cx - w / 2, y: cy - h / 2, w, h, cx, cy,
       visited: false, peeked: true, fogAlpha: 0.55, cleared: true, state: 'safe',
       totalQuota: 0, remainingToSpawn: 0, spawnTimer: 0,
@@ -2978,7 +3090,7 @@
     const curRoom = findRoomContaining(player.x, player.y);
     if (curRoom) { dungeon.currentRoomId = curRoom.id; if (!curRoom.visited) { curRoom.visited = true; curRoom.peeked = true; } }
 
-    // Update Strict Fog-of-War: Current room clear (0), Directly Adjacent rooms shrouded in dark mist (0.60 near door / 0.86 afar), all others pitch-black (1.0)
+    // Update Fog-of-War: Visited rooms stay permanently lit (0.0); unvisited rooms behind open doors have dark mist; all others pitch-black
     const vis = getDungeonVisibilitySets();
     for (const c of dungeon.corridors) {
       if (!vis.visCorrIds.has(c.id)) continue;
@@ -2990,7 +3102,7 @@
     }
     for (const rm of dungeon.rooms) {
       let targetFog = 1.0;
-      if (rm.id === vis.curId) targetFog = 0.0;
+      if (vis.litRoomIds.has(rm.id)) targetFog = 0.0;
       else if (vis.adjRoomIds.has(rm.id)) {
         const nearDoor = dungeon.corridors.some(c => vis.visCorrIds.has(c.id) && (c.aId === rm.id || c.bId === rm.id) && player.x >= c.x - 105 && player.x <= c.x + c.w + 105 && player.y >= c.y - 105 && player.y <= c.y + c.h + 105);
         targetFog = nearDoor ? 0.56 : 0.84;
@@ -3095,11 +3207,10 @@
       if (e.chatCd > 0) e.chatCd -= sdt;
 
       if (Math.abs(e.vx) > 2 || Math.abs(e.vy) > 2) { moveEntityWalkable(e, e.vx * sdt, e.vy * sdt, e.roomId); e.vx *= Math.pow(0.06, sdt); e.vy *= Math.pow(0.06, sdt); }
-      if (e.freezeTimer > 0) { e.freezeTimer -= sdt; continue; }
+      if (e.freezeTimer > 0) { e.freezeTimer -= sdt; e.telegraph = null; continue; }
 
       if (!e.alerted) {
         const dxP = player.x - e.x, dyP = player.y - e.y, distP = Math.hypot(dxP, dyP);
-        // Slightly increased vision coverage (146 archer, 118 soldier) + carved-screen LOS + bamboo stealth concealment!
         const visionRange = getEnemyVisionRange(e);
         const inBamboo = isPointInBambooCover(player.x, player.y, room);
         const effVision = inBamboo ? 36 : visionRange;
@@ -3111,7 +3222,6 @@
           if (!player.isStealth && !inBamboo && distP < 30 && hasLineOfSight(e.x, e.y, player.x, player.y, room)) {
             alertRoom(room); continue;
           }
-          // Hearing system: within 20 units if player move speed > 45 -> notice abnormal sound
           if (distP <= hearRadius && player.curActualSpeed > 45) {
             if (e.heardTimer <= 0) {
               SFX.sheathClick();
@@ -3143,33 +3253,49 @@
             const tx = (e.heardTimer > 0 && e.investigateX !== null) ? e.investigateX : e.patrolX;
             const ty = (e.heardTimer > 0 && e.investigateY !== null) ? e.investigateY : e.patrolY;
             const pdx = tx - e.x, pdy = ty - e.y;
-            if (Math.hypot(pdx, pdy) < 14) {
+            if (Math.hypot(pdx, pdy) < 18) {
+              e.stuckTimer = 0;
               if (e.heardTimer > 0 && e.investigateX !== null) {
-                e.investigateX = null; e.investigateY = null; e.patrolWait = 0.8;
+                e.investigateX = null; e.investigateY = null; e.patrolWait = 0.7;
               } else if (e.patrolRoute && e.patrolRoute.length > 0) {
-                // Advance cleanly along fixed symmetrical patrol loop
                 e.patrolIdx = (e.patrolIdx + 1) % e.patrolRoute.length;
                 e.patrolX = e.patrolRoute[e.patrolIdx].x;
                 e.patrolY = e.patrolRoute[e.patrolIdx].y;
-                e.patrolWait = 0.9;
+                e.patrolWait = 0.85;
               } else {
                 const np = findSafeRoomPoint(room, 18);
-                e.patrolX = np.x; e.patrolY = np.y; e.patrolWait = 1.0;
+                e.patrolX = np.x; e.patrolY = np.y; e.patrolWait = 0.9;
               }
             } else {
-              const pa = Math.atan2(pdy, pdx);
-              e.facingAngle += normalizeAngle(pa - e.facingAngle) * Math.min(1, sdt * 6);
+              // Smart obstacle & wall-avoidance steering so soldiers NEVER stall against walls or pillars!
+              const pa = computeSteeredAngle(e, tx, ty, room);
+              e.facingAngle += normalizeAngle(pa - e.facingAngle) * Math.min(1, sdt * 7);
               const spdMul = e.heardTimer > 0 ? 0.65 : 0.48;
+              const expectedStep = e.speed * spdMul * sdt;
               const prevX = e.x, prevY = e.y;
-              moveEntityWalkable(e, Math.cos(pa) * e.speed * spdMul * sdt, Math.sin(pa) * e.speed * spdMul * sdt, e.roomId);
-              if (Math.hypot(e.x - prevX, e.y - prevY) < 0.15 && e.patrolRoute) {
-                e.patrolIdx = (e.patrolIdx + 1) % e.patrolRoute.length;
-                e.patrolX = e.patrolRoute[e.patrolIdx].x; e.patrolY = e.patrolRoute[e.patrolIdx].y;
+              moveEntityWalkable(e, Math.cos(pa) * expectedStep, Math.sin(pa) * expectedStep, e.roomId);
+              const moved = Math.hypot(e.x - prevX, e.y - prevY);
+              if (moved < expectedStep * 0.25) {
+                e.stuckTimer = (e.stuckTimer || 0) + sdt;
+                if (e.stuckTimer >= 0.42) {
+                  e.stuckTimer = 0;
+                  e.steerDir = -(e.steerDir || 1);
+                  if (e.heardTimer > 0 && e.investigateX !== null) {
+                    e.investigateX = null; e.investigateY = null;
+                  } else if (e.patrolRoute && e.patrolRoute.length > 0) {
+                    e.patrolIdx = (e.patrolIdx + 1) % e.patrolRoute.length;
+                    e.patrolX = e.patrolRoute[e.patrolIdx].x; e.patrolY = e.patrolRoute[e.patrolIdx].y;
+                  } else {
+                    const np = findSafeRoomPoint(room, 18);
+                    e.patrolX = np.x; e.patrolY = np.y;
+                  }
+                }
+              } else {
+                e.stuckTimer = Math.max(0, (e.stuckTimer || 0) - sdt * 2);
               }
             }
           }
         } else if (e.type === 'archer' && e.chatTimer <= 0 && e.heardTimer <= 0) {
-          // Archer stands cleanly at its symmetrical post, gently scanning inward
           const base = typeof e.baseFacing === 'number' ? e.baseFacing : e.facingAngle;
           e.facingAngle = base + Math.sin(elapsedTime * 0.85 + e.uid) * 0.42;
         }
@@ -3178,39 +3304,105 @@
 
       const dx = player.x - e.x, dy = player.y - e.y, d = Math.hypot(dx, dy) || 1, targetAng = Math.atan2(dy, dx);
       const turnRate = e.type === 'shield' ? 1.15 : 8.5;
-      e.facingAngle += Math.max(-turnRate * sdt, Math.min(turnRate * sdt, normalizeAngle(targetAng - e.facingAngle)));
+      if (e.attackCd > 0) e.attackCd -= sdt;
       const slowMult = (fSlowLv > 0 && d <= fSlowRad) ? Math.max(0.25, 1 - (0.30 + (fSlowLv - 1) * 0.05)) : 1;
+
+      // --- Unified Enemy & Boss Attack Telegraph Execution ---
+      if (e.telegraph) {
+        const tg = e.telegraph;
+        tg.timer -= sdt;
+        // Track slight aim only in first 45% of archer aimLine
+        if (tg.kind === 'aimLine' && tg.timer > tg.maxTimer * 0.45) {
+          tg.angle = targetAng; e.facingAngle = targetAng;
+        }
+        if (tg.timer <= 0) {
+          e.telegraph = null;
+          if (tg.kind === 'aimLine') {
+            enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(tg.angle) * 340, vy: Math.sin(tg.angle) * 340, r: 7, char: '矢', color: '#0284c7', dmg: e.dmg, life: 2.3, srcUid: e.uid });
+            SFX.shoot(); e.specialCd = 1.65 + Math.random() * 0.55;
+          } else if (tg.kind === 'meleeArc' || tg.kind === 'shieldBash') {
+            const isShield = tg.kind === 'shieldBash';
+            SFX.heavySwing();
+            vfx.push({ type: 'slash', x: e.x, y: e.y, angle: tg.angle, radius: tg.range, arc: tg.arc * 2, life: 0.22, maxLife: 0.22, color: isShield ? '#0284c7' : '#b91c1c', glyph: isShield ? '撞' : '斩' });
+            const pdx = player.x - e.x, pdy = player.y - e.y;
+            if (Math.hypot(pdx, pdy) <= tg.range + player.r && Math.abs(normalizeAngle(Math.atan2(pdy, pdx) - tg.angle)) <= tg.arc + 0.14) {
+              hurtPlayer(e.dmg, e.x, e.y, e, `${e.uid}_atk`);
+            }
+            e.attackCd = isShield ? 1.45 : 1.05;
+          } else if (tg.kind === 'bossDash') {
+            e.dashTimer = 0.42; const spd = e.type === 'demon' ? 430 : 365;
+            e.dashVx = Math.cos(tg.angle) * spd; e.dashVy = Math.sin(tg.angle) * spd;
+            SFX.katanaDraw(); addShake(6);
+            vfx.push({ type: 'dimLine', x: e.x + Math.cos(tg.angle) * 95, y: e.y + Math.sin(tg.angle) * 95, angle: tg.angle, len: 210, color: e.color, life: 0.34, maxLife: 0.34 });
+            e.specialCd = e.type === 'demon' ? 1.55 : 1.95;
+          } else if (tg.kind === 'bossFan') {
+            const count = tg.count || 3;
+            for (let k = 0; k < count; k++) {
+              const a = tg.angle + (k - (count - 1) / 2) * 0.22;
+              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 305, vy: Math.sin(a) * 305, r: 9, char: e.type === 'demon' ? '煞' : '刃', color: e.color, dmg: Math.round(e.dmg * 0.72), life: 2.6, srcUid: e.uid });
+            }
+            SFX.heavySwing(); addShake(5);
+            e.specialCd = e.type === 'demon' ? 1.55 : 1.95;
+          } else if (tg.kind === 'bossSlam') {
+            SFX.thunder(); addShake(10);
+            vfx.push({ type: 'ring', x: e.x, y: e.y, r: 16, maxR: tg.range, color: e.color, life: 0.40, maxLife: 0.40, lineW: 5 });
+            vfx.push({ type: 'innerPulse', x: e.x, y: e.y, radius: tg.range, color: e.color, life: 0.32, maxLife: 0.32 });
+            addParticles(e.x, e.y, e.color, 18, 230, null, { kind: 'spark' });
+            if (Math.hypot(player.x - e.x, player.y - e.y) <= tg.range + player.r) {
+              hurtPlayer(Math.round(e.dmg * 1.15), e.x, e.y, e, `${e.uid}_slam`);
+            }
+            e.specialCd = e.type === 'demon' ? 1.65 : 2.1;
+          }
+        }
+        continue;
+      }
+
+      e.facingAngle += Math.max(-turnRate * sdt, Math.min(turnRate * sdt, normalizeAngle(targetAng - e.facingAngle)));
 
       if (e.type === 'archer') {
         const pref = d < 155 ? -0.75 : (d > 290 ? 0.9 : 0);
         moveEntityWalkable(e, (Math.cos(targetAng) * pref + Math.cos(targetAng + Math.PI * 0.5 * e.orbitDir) * 0.35) * e.speed * slowMult * sdt, (Math.sin(targetAng) * pref + Math.sin(targetAng + Math.PI * 0.5 * e.orbitDir) * 0.35) * e.speed * slowMult * sdt, e.roomId);
         e.specialCd -= sdt;
-        if (e.specialCd <= 0) { e.specialCd = 2.0 + Math.random() * 0.6; enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(targetAng) * 320, vy: Math.sin(targetAng) * 320, r: 7, char: '矢', color: '#0284c7', dmg: e.dmg, life: 2.2, srcUid: e.uid }); SFX.shoot(); }
+        if (e.specialCd <= 0 && hasLineOfSight(e.x, e.y, player.x, player.y, room)) {
+          e.telegraph = { kind: 'aimLine', timer: 0.55, maxTimer: 0.55, angle: targetAng, range: 340, label: '弦!' };
+        }
       } else if (e.type === 'shield') {
         moveEntityWalkable(e, Math.cos(e.facingAngle) * e.speed * slowMult * sdt, Math.sin(e.facingAngle) * e.speed * slowMult * sdt, e.roomId);
+        if (d <= e.r + player.r + 42 && e.attackCd <= 0 && Math.abs(normalizeAngle(targetAng - e.facingAngle)) <= 0.72) {
+          e.telegraph = { kind: 'shieldBash', timer: 0.52, maxTimer: 0.52, angle: e.facingAngle, range: 68, arc: 0.85, label: '盾撞!' };
+        }
       } else if (e.type === 'miniboss' || e.type === 'boss' || e.type === 'demon') {
-        if (e.dashTimer > 0) { e.dashTimer -= sdt; moveEntityWalkable(e, e.dashVx * sdt, e.dashVy * sdt, e.roomId); }
-        else {
-          moveEntityWalkable(e, (dx / d) * e.speed * slowMult * sdt, (dy / d) * e.speed * slowMult * sdt, e.roomId);
+        if (e.dashTimer > 0) {
+          e.dashTimer -= sdt;
+          moveEntityWalkable(e, e.dashVx * sdt, e.dashVy * sdt, e.roomId);
+          if (Math.random() < sdt * 26) spawnAfterimage(e.x, e.y, e.r, e.char, e.color, '#991b1b', 0.22);
+        } else {
+          const chaseAng = computeSteeredAngle(e, player.x, player.y, room);
+          moveEntityWalkable(e, Math.cos(chaseAng) * e.speed * slowMult * sdt, Math.sin(chaseAng) * e.speed * slowMult * sdt, e.roomId);
           e.specialCd -= sdt;
           if (e.specialCd <= 0) {
             e.phaseStep = (e.phaseStep + 1) % 3;
+            const isDemon = e.type === 'demon';
             if (e.phaseStep === 0) {
-              e.dashTimer = 0.42; const spd = e.type === 'demon' ? 420 : 350; e.dashVx = Math.cos(targetAng) * spd; e.dashVy = Math.sin(targetAng) * spd;
-              vfx.push({ type: 'dimLine', x: e.x + Math.cos(targetAng) * 70, y: e.y + Math.sin(targetAng) * 70, angle: targetAng, len: 160, color: e.color, life: 0.25, maxLife: 0.25 });
-              e.specialCd = e.type === 'demon' ? 1.8 : 2.3;
+              e.telegraph = { kind: 'bossDash', timer: isDemon ? 0.54 : 0.64, maxTimer: isDemon ? 0.54 : 0.64, angle: targetAng, range: isDemon ? 245 : 210, width: e.r * 2.1, label: '【突袭】' };
+              SFX.alert();
+            } else if (e.phaseStep === 1) {
+              const cnt = isDemon ? 7 : (e.type === 'boss' ? 5 : 3);
+              e.telegraph = { kind: 'bossFan', timer: isDemon ? 0.56 : 0.66, maxTimer: isDemon ? 0.56 : 0.66, angle: targetAng, range: 260, count: cnt, label: isDemon ? '【魔煞】' : '【剑气】' };
+              SFX.sheathClick();
             } else {
-              const count = e.type === 'demon' ? 7 : (e.type === 'boss' ? 5 : 3);
-              for (let k = 0; k < count; k++) {
-                const a = targetAng + (k - (count - 1) / 2) * 0.22;
-                enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 290, vy: Math.sin(a) * 290, r: 9, char: e.type === 'demon' ? '煞' : '刃', color: e.color, dmg: Math.round(e.dmg * 0.72), life: 2.6, srcUid: e.uid });
-              }
-              SFX.heavySwing(); e.specialCd = e.type === 'demon' ? 1.7 : 2.2;
+              const rad = isDemon ? 165 : (e.type === 'boss' ? 140 : 112);
+              e.telegraph = { kind: 'bossSlam', timer: isDemon ? 0.68 : 0.78, maxTimer: isDemon ? 0.68 : 0.78, angle: targetAng, range: rad, label: isDemon ? '【灭世】' : (e.type === 'boss' ? '【震岳】' : '【重砸】') };
+              SFX.alert();
             }
           }
         }
       } else {
-        moveEntityWalkable(e, (dx / d) * e.speed * slowMult * sdt, (dy / d) * e.speed * slowMult * sdt, e.roomId);
+        const chaseAng = computeSteeredAngle(e, player.x, player.y, room);
+        moveEntityWalkable(e, Math.cos(chaseAng) * e.speed * slowMult * sdt, Math.sin(chaseAng) * e.speed * slowMult * sdt, e.roomId);
+        if (d <= e.r + player.r + 38 && e.attackCd <= 0) {
+          e.telegraph = { kind: 'meleeArc', timer: 0.42, maxTimer: 0.42, angle: targetAng, range: 62, arc: 0.78, label: '斩!' };
+        }
       }
 
       for (let j = i - 1; j >= 0; j--) {
@@ -3218,7 +3410,7 @@
         const sdx = e.x - o.x, sdy = e.y - o.y, minD = e.r + o.r, d2 = sdx * sdx + sdy * sdy;
         if (d2 > 0 && d2 < minD * minD) { const dist = Math.sqrt(d2), push = (minD - dist) * 0.35; moveEntityWalkable(e, (sdx / dist) * push, (sdy / dist) * push, e.roomId); }
       }
-      if (dist2(player.x, player.y, e.x, e.y) <= (player.r + e.r - 2) ** 2) hurtPlayer(e.dmg, e.x, e.y, e, e.uid);
+      if (dist2(player.x, player.y, e.x, e.y) <= (player.r + e.r - 3) ** 2) hurtPlayer(e.dmg, e.x, e.y, e, e.uid);
     }
   }
 
@@ -3389,9 +3581,9 @@
       ctx.restore();
     }
 
-    // 2. Rooms — ONLY render current room and directly adjacent rooms (all others remain pitch-black!)
+    // 2. Rooms — render all visited/lit rooms + unvisited rooms adjacent via open doors (others remain pitch-black!)
     for (const r of dungeon.rooms) {
-      if (r.id !== vis.curId && !vis.adjRoomIds.has(r.id)) continue;
+      if (!vis.litRoomIds.has(r.id) && !vis.adjRoomIds.has(r.id)) continue;
       const isBoss = r.type === 'boss';
       const isLocked = dungeon.lockedRoomId === r.id;
 
@@ -3558,9 +3750,27 @@
       ctx.lineWidth = isLocked ? 5 : 3;
       ctx.strokeRect(r.x, r.y, r.w, r.h);
 
-      // Erase doorway wall blocks ONLY for visible corridors connected to this room
+      // Erase doorway wall blocks ONLY for open corridors; draw closed iron gate on uncleared normal room exits!
       for (const c of dungeon.corridors) {
         if (c.aId !== r.id && c.bId !== r.id) continue;
+        const unlockedByClear = isCorridorUnlockedByClear(c);
+        if (!unlockedByClear) {
+          // Closed Exit Gate on Uncleared Normal Room (门闭: only opens after clearing this room!)
+          if (vis.litRoomIds.has(r.id)) {
+            ctx.save();
+            ctx.strokeStyle = '#57534e'; ctx.lineWidth = 6;
+            ctx.beginPath();
+            let mx, my;
+            if (c.dir === 'h') { const gx = (c.x < r.cx) ? r.x : r.x + r.w; ctx.moveTo(gx, c.y + 4); ctx.lineTo(gx, c.y + c.h - 4); mx = gx; my = c.y + c.h * 0.5; }
+            else { const gy = (c.y < r.cy) ? r.y : r.y + r.h; ctx.moveTo(c.x + 4, gy); ctx.lineTo(c.x + c.w - 4, gy); mx = c.x + c.w * 0.5; my = gy; }
+            ctx.stroke();
+            ctx.fillStyle = '#292524'; ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(mx, my, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#d6d3d1'; ctx.font = `700 13px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('闭', mx, my + 1);
+            ctx.restore();
+          }
+          continue;
+        }
         if (!vis.visCorrIds.has(c.id)) continue;
         if (!isLocked) {
           ctx.fillStyle = '#e4dac5';
@@ -3749,7 +3959,7 @@
     if (!dungeon) return;
     const vis = getDungeonVisibilitySets();
     for (const r of dungeon.rooms) {
-      // ONLY adjacent rooms have dark mist shroud; current room is clear, all others are already pitch-black!
+      // ONLY unvisited adjacent rooms have clean swirling black mist (no text!); visited rooms stay permanently lit!
       if (!vis.adjRoomIds.has(r.id)) continue;
       const a = Math.max(0.45, Math.min(0.95, r.fogAlpha));
       ctx.save();
@@ -3759,23 +3969,107 @@
       // Swirling dark-ink black mist clouds across adjacent room
       const ox = Math.sin(elapsedTime * 0.75 + r.id) * 32;
       const g = ctx.createRadialGradient(r.cx + ox, r.cy, 24, r.cx + ox, r.cy, Math.max(r.w, r.h) * 0.58);
-      g.addColorStop(0, `rgba(28, 25, 22, ${(a * 0.36).toFixed(3)})`);
+      g.addColorStop(0, `rgba(28, 25, 22, ${(a * 0.34).toFixed(3)})`);
       g.addColorStop(0.6, `rgba(12, 10, 10, ${(a * 0.58).toFixed(3)})`);
       g.addColorStop(1, 'rgba(7, 6, 6, 0.92)');
       ctx.fillStyle = g;
       ctx.fillRect(r.x - 14, r.y - 14, r.w + 28, r.h + 28);
-
-      ctx.fillStyle = `rgba(214, 202, 180, ${(a * 0.34).toFixed(3)})`;
-      ctx.font = `700 28px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(r.type === 'boss' ? '黑 雾 幽 殿' : '黑 雾 笼 罩', r.cx, r.cy);
       ctx.restore();
     }
   }
 
+  function drawEnemyTelegraph(e) {
+    const tg = e.telegraph;
+    if (!tg) return;
+    const prog = Math.max(0, Math.min(1, 1 - tg.timer / tg.maxTimer));
+    const pulse = 0.55 + 0.45 * Math.sin(elapsedTime * 28);
+    ctx.save();
+    if (tg.kind === 'aimLine') {
+      // Archer crimson-gold dotted aim sightline
+      const ex = e.x + Math.cos(tg.angle) * tg.range, ey = e.y + Math.sin(tg.angle) * tg.range;
+      ctx.strokeStyle = `rgba(220, 38, 38, ${(0.35 + 0.55 * prog).toFixed(2)})`;
+      ctx.lineWidth = 1.6 + prog * 2.2;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 12 * (1 - prog) + 4, 0, Math.PI * 2); ctx.stroke();
+    } else if (tg.kind === 'meleeArc' || tg.kind === 'shieldBash') {
+      // Soldier / Shield filling melee sector telegraph
+      const col = tg.kind === 'shieldBash' ? '2, 132, 199' : '185, 28, 28';
+      ctx.fillStyle = `rgba(${col}, 0.14)`;
+      ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.arc(e.x, e.y, tg.range, tg.angle - tg.arc, tg.angle + tg.arc); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = `rgba(${col}, ${(0.28 + 0.30 * prog).toFixed(2)})`;
+      ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.arc(e.x, e.y, tg.range * prog, tg.angle - tg.arc, tg.angle + tg.arc); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = tg.kind === 'shieldBash' ? '#0284c7' : '#dc2626';
+      ctx.lineWidth = 2.2; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.arc(e.x, e.y, tg.range, tg.angle - tg.arc, tg.angle + tg.arc); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+    } else if (tg.kind === 'bossDash') {
+      // Boss dash danger corridor + scrolling chevrons
+      const hw = (tg.width || e.r * 2) * 0.5, len = tg.range;
+      ctx.translate(e.x, e.y); ctx.rotate(tg.angle);
+      ctx.fillStyle = 'rgba(185, 28, 28, 0.16)';
+      ctx.fillRect(0, -hw, len, hw * 2);
+      ctx.fillStyle = `rgba(220, 38, 38, ${(0.24 + 0.28 * prog).toFixed(2)})`;
+      ctx.fillRect(0, -hw, len * prog, hw * 2);
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5; ctx.setLineDash([10, 6]);
+      ctx.strokeRect(0, -hw, len, hw * 2); ctx.setLineDash([]);
+      // Animated chevrons along lane
+      ctx.strokeStyle = `rgba(253, 224, 71, ${(0.55 + 0.4 * pulse).toFixed(2)})`; ctx.lineWidth = 2.6;
+      for (let k = 0; k < 4; k++) {
+        const cx = ((k * 52 + elapsedTime * 190) % (len - 24)) + 14;
+        ctx.beginPath(); ctx.moveTo(cx - 10, -hw * 0.52); ctx.lineTo(cx + 8, 0); ctx.lineTo(cx - 10, hw * 0.52); ctx.stroke();
+      }
+    } else if (tg.kind === 'bossFan') {
+      // Boss fan projectile trajectory warning lines
+      const count = tg.count || 3;
+      for (let k = 0; k < count; k++) {
+        const a = tg.angle + (k - (count - 1) / 2) * 0.22;
+        const ex = e.x + Math.cos(a) * tg.range, ey = e.y + Math.sin(a) * tg.range;
+        ctx.strokeStyle = `rgba(185, 28, 28, ${(0.28 + 0.58 * prog).toFixed(2)})`;
+        ctx.lineWidth = 2.2 + prog * 2.8;
+        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.strokeStyle = `rgba(253, 224, 71, ${(0.45 + 0.45 * prog).toFixed(2)})`;
+        ctx.lineWidth = 1.2; ctx.setLineDash([8, 6]);
+        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(a) * tg.range * prog, e.y + Math.sin(a) * tg.range * prog); ctx.stroke(); ctx.setLineDash([]);
+      }
+    } else if (tg.kind === 'bossSlam') {
+      // Boss radial AoE slam expanding warning circle
+      ctx.fillStyle = 'rgba(185, 28, 28, 0.14)';
+      ctx.beginPath(); ctx.arc(e.x, e.y, tg.range, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(220, 38, 38, ${(0.26 + 0.28 * prog).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(e.x, e.y, tg.range * prog, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.8; ctx.setLineDash([10, 6]);
+      ctx.beginPath(); ctx.arc(e.x, e.y, tg.range, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(e.x, e.y, tg.range * prog, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+
+    // Overhead bold pulsing attack callout!
+    ctx.save();
+    const isBossTier = e.type === 'miniboss' || e.type === 'boss' || e.type === 'demon';
+    const fs = isBossTier ? 19 : 15;
+    const wy = e.y - e.r - (isBossTier ? 34 : 26) - Math.sin(prog * Math.PI) * 5;
+    ctx.font = `900 ${fs}px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.strokeStyle = 'rgba(14, 10, 8, 0.92)'; ctx.lineWidth = 3.5;
+    const txt = tg.label || '！';
+    ctx.strokeText(txt, e.x, wy);
+    ctx.fillStyle = pulse > 0.7 ? '#fde047' : '#ef4444';
+    ctx.fillText(txt, e.x, wy);
+    ctx.restore();
+  }
+
   function drawEnemiesAndStealth() {
     const vis = getDungeonVisibilitySets();
+    // Draw ground attack telegraphs underneath entities first so characters stay sharp!
     for (const e of enemies) {
-      if (e.roomId !== vis.curId && !vis.adjRoomIds.has(e.roomId)) continue;
+      if (!vis.litRoomIds.has(e.roomId) && !vis.adjRoomIds.has(e.roomId)) continue;
+      if (e.telegraph) drawEnemyTelegraph(e);
+    }
+
+    for (const e of enemies) {
+      if (!vis.litRoomIds.has(e.roomId) && !vis.adjRoomIds.has(e.roomId)) continue;
       const rm = dungeon ? dungeon.rooms[e.roomId] : null;
       if (rm && rm.fogAlpha > 0.78) continue;
       const visAlpha = rm && rm.fogAlpha > 0.15 ? Math.max(0.24, 1 - rm.fogAlpha * 1.15) : 1;
@@ -3905,32 +4199,84 @@
       ctx.moveTo(player.r + 18, 0); ctx.lineTo(player.r + 8.5, -5.5); ctx.lineTo(player.r + 11, 0); ctx.lineTo(player.r + 8.5, 5.5); ctx.closePath();
       ctx.fill(); ctx.restore();
 
-      // 2. Warrior 180° Charge-Up Inner Circle Preview + Dual Rotating Golden Rune Rings (Restored from v0.0.4.8!)
+      // 2. Upgraded Warrior 180° Charge-Up Aura: Swirling Molten-Gold Ink Vortex, Rune Rings & Converging Blade Sparks!
       if (player.classId === 'warrior' && player.isWarriorCharging) {
         const spinR = getWarriorSpinRadius(), pct = Math.min(1, player.warriorChargeTime / 1.0), ready = pct >= 1;
         const a0 = player.aimAngle - Math.PI * 0.5, a1 = player.aimAngle + Math.PI * 0.5;
         ctx.save();
-        ctx.strokeStyle = ready ? 'rgba(217, 119, 6, 0.85)' : 'rgba(234, 88, 12, 0.5)';
-        ctx.lineWidth = ready ? 2.6 : 1.6; ctx.setLineDash(ready ? [] : [6, 5]);
-        ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.arc(player.x, player.y, spinR, a0, a1); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = ready ? 'rgba(245, 196, 81, 0.26)' : 'rgba(251, 146, 60, 0.18)';
+        // Rich radial gradient 180° charge sector preview
+        const secG = ctx.createRadialGradient(player.x, player.y, player.r * 0.5, player.x, player.y, spinR * Math.max(0.15, pct));
+        secG.addColorStop(0, ready ? 'rgba(253, 224, 71, 0.36)' : 'rgba(251, 146, 60, 0.24)');
+        secG.addColorStop(0.7, ready ? 'rgba(217, 119, 6, 0.26)' : 'rgba(234, 88, 12, 0.16)');
+        secG.addColorStop(1, ready ? 'rgba(185, 28, 28, 0.14)' : 'rgba(234, 88, 12, 0.04)');
+        ctx.fillStyle = secG;
         ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.arc(player.x, player.y, spinR * pct, a0, a1); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = ready ? '#f59e0b' : '#ea580c'; ctx.lineWidth = ready ? 3 : 2;
-        if (ready) { ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 14; }
+
+        // Outer target outline + animated sweeping ripple arc
+        ctx.strokeStyle = ready ? 'rgba(217, 119, 6, 0.90)' : 'rgba(234, 88, 12, 0.52)';
+        ctx.lineWidth = ready ? 2.8 : 1.7; ctx.setLineDash(ready ? [] : [7, 5]);
+        ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.arc(player.x, player.y, spinR, a0, a1); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = ready ? '#fde047' : '#f97316'; ctx.lineWidth = ready ? 3.8 : 2.4;
+        if (ready) { ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 18; }
         ctx.beginPath(); ctx.arc(player.x, player.y, spinR * pct, a0, a1); ctx.stroke();
+        // Animated inner energy pulse ring sweeping outward
+        const waveR = spinR * ((elapsedTime * (ready ? 2.2 : 1.4)) % 1) * pct;
+        ctx.shadowBlur = 0; ctx.strokeStyle = ready ? 'rgba(255, 251, 235, 0.65)' : 'rgba(253, 186, 116, 0.45)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(player.x, player.y, Math.max(8, waveR), a0 + 0.12, a1 - 0.12); ctx.stroke();
         ctx.restore();
 
-        // Dual Rotating Rune Rings
+        // Multi-layered Swirling Ink & Molten-Gold Converging Aura around Warrior
         ctx.save(); ctx.translate(player.x, player.y);
-        const grad = ctx.createRadialGradient(0, 0, player.r * 0.4, 0, 0, player.r + 28);
-        grad.addColorStop(0, ready ? 'rgba(245, 196, 81, 0.36)' : 'rgba(251, 146, 60, 0.24)'); grad.addColorStop(1, 'rgba(251, 146, 60, 0)');
-        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, player.r + 28, 0, Math.PI * 2); ctx.fill();
-        ctx.rotate(elapsedTime * (ready ? 5.2 : 2.6));
-        ctx.strokeStyle = ready ? '#d97706' : '#ea580c'; ctx.lineWidth = ready ? 2.8 : 2;
-        ctx.setLineDash([12, 8]); ctx.beginPath(); ctx.arc(0, 0, player.r + 12 + Math.sin(elapsedTime * 12) * 2.5, 0, Math.PI * 2); ctx.stroke();
-        ctx.rotate(-elapsedTime * (ready ? 9.5 : 4.8));
-        ctx.strokeStyle = ready ? '#b91c1c' : 'rgba(234, 88, 12, 0.72)'; ctx.lineWidth = 1.8; ctx.setLineDash([7, 10]);
-        ctx.beginPath(); ctx.arc(0, 0, player.r + 20, 0, Math.PI * 2); ctx.stroke();
+        const auraR = player.r + (ready ? 44 : 30 + pct * 12);
+        const grad = ctx.createRadialGradient(0, 0, player.r * 0.3, 0, 0, auraR);
+        grad.addColorStop(0, ready ? 'rgba(253, 224, 71, 0.48)' : 'rgba(251, 146, 60, 0.30)');
+        grad.addColorStop(0.55, ready ? 'rgba(185, 28, 28, 0.22)' : 'rgba(234, 88, 12, 0.14)');
+        grad.addColorStop(1, 'rgba(185, 28, 28, 0)');
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, auraR, 0, Math.PI * 2); ctx.fill();
+
+        // 6 Inward-Spiraling Flame-Gold & Dark-Ink Energy Ribbons
+        for (let k = 0; k < 6; k++) {
+          const ph = (elapsedTime * (ready ? 2.4 : 1.6) + k / 6) % 1;
+          const inv = 1 - ph;
+          const rStart = player.r + 8 + inv * (ready ? 38 : 28);
+          const aStart = (Math.PI * 2 * k) / 6 + elapsedTime * (ready ? 4.4 : 2.6) + inv * 1.1;
+          const rEnd = Math.max(player.r + 3, rStart - 16);
+          const aEnd = aStart + 0.48;
+          ctx.strokeStyle = k % 3 === 0 ? `rgba(22, 19, 16, ${(Math.sin(ph * Math.PI) * 0.65).toFixed(2)})` : (ready ? `rgba(253, 224, 71, ${(Math.sin(ph * Math.PI) * 0.92).toFixed(2)})` : `rgba(249, 115, 22, ${(Math.sin(ph * Math.PI) * 0.85).toFixed(2)})`);
+          ctx.lineWidth = k % 3 === 0 ? 2.6 : (ready ? 2.8 : 2.1); ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(aStart) * rStart, Math.sin(aStart) * rStart);
+          ctx.quadraticCurveTo(Math.cos((aStart + aEnd) * 0.5) * (rStart - 4), Math.sin((aStart + aEnd) * 0.5) * (rStart - 4), Math.cos(aEnd) * rEnd, Math.sin(aEnd) * rEnd);
+          ctx.stroke();
+        }
+
+        // Counter-rotating Ornate Rune Rings + Cardinal Ticks
+        ctx.save(); ctx.rotate(elapsedTime * (ready ? 4.8 : 2.4));
+        ctx.strokeStyle = ready ? '#fde047' : '#ea580c'; ctx.lineWidth = ready ? 2.8 : 2;
+        ctx.shadowColor = ready ? '#f59e0b' : '#ea580c'; ctx.shadowBlur = ready ? 14 : 6;
+        ctx.setLineDash([14, 7]); ctx.beginPath(); ctx.arc(0, 0, player.r + 14 + Math.sin(elapsedTime * 14) * 2, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        for (let k = 0; k < 4; k++) {
+          const ta = (Math.PI * 0.5) * k;
+          ctx.beginPath(); ctx.moveTo(Math.cos(ta) * (player.r + 11), Math.sin(ta) * (player.r + 11)); ctx.lineTo(Math.cos(ta) * (player.r + 22), Math.sin(ta) * (player.r + 22)); ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.save(); ctx.rotate(-elapsedTime * (ready ? 6.2 : 3.2));
+        ctx.strokeStyle = ready ? '#b91c1c' : 'rgba(180, 83, 9, 0.72)'; ctx.lineWidth = 2.0; ctx.setLineDash([8, 10]);
+        ctx.beginPath(); ctx.arc(0, 0, player.r + 24, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        if (ready) {
+          // Orbiting Martial Seals ('势' & '霸') + sparks when fully charged!
+          const seals = ['势', '霸'];
+          for (let k = 0; k < 2; k++) {
+            const sa = k * Math.PI;
+            const sx = Math.cos(sa) * (player.r + 28), sy = Math.sin(sa) * (player.r + 28);
+            ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 2.4;
+            ctx.font = `900 13px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.strokeText(seals[k], sx, sy); ctx.fillText(seals[k], sx, sy);
+          }
+        }
+        ctx.restore();
         ctx.restore();
       }
 
@@ -3953,38 +4299,104 @@
         ctx.restore();
       }
 
-      // 4. Assassin Sakura-Lightning Sheath Aura, Frost Domain, Root Seal & Dash Line (Restored from v0.0.4.8!)
+      // 4. Upgraded Assassin Sakura-Lightning Sheath Aura: Inward Sakura Vortex, Crackling Arcs, Katana Hilt Glint & Dimension Ripples!
       if (player.classId === 'assassin' && player.isSheathed) {
-        const aReady = player.sheathTime >= 2.0;
+        const aReady = player.sheathTime >= 2.0, aRoot = player.sheathTime >= 3.5;
+        const pct = Math.min(1, player.sheathTime / 2.0);
         ctx.save(); ctx.translate(player.x, player.y);
-        const aGrad = ctx.createRadialGradient(0, 0, player.r * 0.4, 0, 0, player.r + (aReady ? 34 : 24));
-        aGrad.addColorStop(0, aReady ? 'rgba(245, 196, 81, 0.32)' : 'rgba(168, 85, 247, 0.24)'); aGrad.addColorStop(1, 'rgba(255, 126, 182, 0)');
-        ctx.fillStyle = aGrad; ctx.beginPath(); ctx.arc(0, 0, player.r + (aReady ? 34 : 24), 0, Math.PI * 2); ctx.fill();
-        ctx.rotate(-elapsedTime * (aReady ? 6.0 : 3.0));
-        ctx.strokeStyle = aReady ? '#d97706' : '#be185d'; ctx.lineWidth = aReady ? 2.6 : 1.8;
-        ctx.setLineDash([14, 9]); ctx.beginPath(); ctx.arc(0, 0, player.r + 14 + Math.sin(elapsedTime * 14) * 2, 0, Math.PI * 2); ctx.stroke();
+        const auraR = player.r + (aRoot ? 50 : (aReady ? 42 : 28 + pct * 10));
+        const aGrad = ctx.createRadialGradient(0, 0, player.r * 0.3, 0, 0, auraR);
+        aGrad.addColorStop(0, aRoot ? 'rgba(253, 224, 71, 0.46)' : (aReady ? 'rgba(192, 132, 252, 0.42)' : 'rgba(244, 114, 182, 0.30)'));
+        aGrad.addColorStop(0.55, aReady ? 'rgba(190, 24, 93, 0.22)' : 'rgba(126, 34, 206, 0.14)');
+        aGrad.addColorStop(1, 'rgba(190, 24, 93, 0)');
+        ctx.fillStyle = aGrad; ctx.beginPath(); ctx.arc(0, 0, auraR, 0, Math.PI * 2); ctx.fill();
+
+        // 8 Inward-Swirling Sakura Petals & Ink-Mist Streams pulling into scabbard
+        for (let k = 0; k < 8; k++) {
+          const ph = (elapsedTime * (aReady ? 2.2 : 1.4) + k / 8) % 1;
+          const inv = 1 - ph;
+          const r = player.r + 6 + inv * (aReady ? 42 : 30);
+          const ang = (Math.PI * 2 * k) / 8 - elapsedTime * (aReady ? 4.2 : 2.3) + inv * 1.4;
+          const px = Math.cos(ang) * r, py = Math.sin(ang) * r;
+          ctx.save(); ctx.translate(px, py); ctx.rotate(ang + elapsedTime * 4);
+          ctx.fillStyle = k % 3 === 0 ? `rgba(253, 224, 71, ${(Math.sin(ph * Math.PI) * 0.9).toFixed(2)})` : (k % 2 === 0 ? `rgba(255, 126, 182, ${(Math.sin(ph * Math.PI) * 0.92).toFixed(2)})` : `rgba(22, 19, 16, ${(Math.sin(ph * Math.PI) * 0.65).toFixed(2)})`);
+          ctx.beginPath(); ctx.ellipse(0, 0, 6.2, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // Counter-rotating Ink & Sakura Calligraphy Seal Rings
+        ctx.save(); ctx.rotate(-elapsedTime * (aReady ? 5.6 : 2.8));
+        ctx.strokeStyle = aRoot ? '#fde047' : (aReady ? '#c084fc' : '#be185d');
+        ctx.lineWidth = aReady ? 2.8 : 2.0; ctx.shadowColor = aReady ? '#d97706' : '#be185d'; ctx.shadowBlur = aReady ? 14 : 6;
+        ctx.setLineDash([16, 8]); ctx.beginPath(); ctx.arc(0, 0, player.r + 14 + Math.sin(elapsedTime * 15) * 2, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]); ctx.restore();
+
+        ctx.save(); ctx.rotate(elapsedTime * (aReady ? 3.8 : 1.9));
+        ctx.strokeStyle = aReady ? 'rgba(253, 224, 71, 0.72)' : 'rgba(168, 85, 247, 0.55)'; ctx.lineWidth = 1.6;
+        ctx.setLineDash([6, 11]); ctx.beginPath(); ctx.arc(0, 0, player.r + 24, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.restore();
+
+        // Snapping Sakura-Gold Lightning Arcs when Ready (>= 2.0s)
         if (aReady) {
-          ctx.setLineDash([]);
-          for (let k = 0; k < 4; k++) {
-            const ang = elapsedTime * 5 + (Math.PI * 2 * k) / 4, r1 = player.r + 10, r2 = player.r + 24 + (k % 2) * 6;
-            ctx.strokeStyle = k % 2 === 0 ? '#d97706' : '#be185d'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
-            ctx.lineTo(Math.cos(ang + 0.18) * ((r1 + r2) * 0.5), Math.sin(ang + 0.18) * ((r1 + r2) * 0.5));
-            ctx.lineTo(Math.cos(ang) * r2, Math.sin(ang) * r2); ctx.stroke();
+          for (let k = 0; k < 6; k++) {
+            const ang = elapsedTime * 5.2 + (Math.PI * 2 * k) / 6;
+            const r1 = player.r + 9, r2 = player.r + 26 + (k % 2) * 8 + Math.sin(elapsedTime * 22 + k) * 3;
+            const midA = ang + (k % 2 === 0 ? 0.24 : -0.24);
+            ctx.strokeStyle = k % 2 === 0 ? '#fde047' : '#ff7eb6'; ctx.lineWidth = 2.2;
+            ctx.shadowColor = k % 2 === 0 ? '#f59e0b' : '#be185d'; ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+            ctx.lineTo(Math.cos(midA) * ((r1 + r2) * 0.5), Math.sin(midA) * ((r1 + r2) * 0.5));
+            ctx.lineTo(Math.cos(ang + 0.08) * r2, Math.sin(ang + 0.08) * r2);
+            ctx.stroke();
+          }
+          // Luminous Katana Hilt 4-Point Cross-Star Glint (十)
+          const glintX = Math.cos(player.aimAngle + 0.35) * 14, glintY = Math.sin(player.aimAngle + 0.35) * 14;
+          const gR = 13 + Math.sin(elapsedTime * 16) * 3.5;
+          ctx.save(); ctx.translate(glintX, glintY);
+          ctx.fillStyle = '#ffffff'; ctx.shadowColor = '#fde047'; ctx.shadowBlur = 16;
+          ctx.beginPath();
+          ctx.moveTo(0, -gR); ctx.lineTo(2.4, -2.4); ctx.lineTo(gR * 1.4, 0); ctx.lineTo(2.4, 2.4);
+          ctx.lineTo(0, gR); ctx.lineTo(-2.4, 2.4); ctx.lineTo(-gR * 1.4, 0); ctx.lineTo(-2.4, -2.4);
+          ctx.closePath(); ctx.fill(); ctx.restore();
+        }
+
+        // Rooted Supreme-Intent Dimensional Ripples (>= 3.5s)
+        if (aRoot) {
+          const rip = (elapsedTime * 1.6) % 1;
+          ctx.shadowBlur = 0; ctx.strokeStyle = `rgba(253, 224, 71, ${((1 - rip) * 0.85).toFixed(2)})`; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(0, 0, player.r + 12 + rip * 42, 0, Math.PI * 2); ctx.stroke();
+          const rSeals = ['极', '闪'];
+          for (let k = 0; k < 2; k++) {
+            const sa = elapsedTime * 2.8 + k * Math.PI;
+            const sx = Math.cos(sa) * (player.r + 32), sy = Math.sin(sa) * (player.r + 32);
+            ctx.font = `900 13px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.6; ctx.strokeText(rSeals[k], sx, sy);
+            ctx.fillStyle = '#fde047'; ctx.fillText(rSeals[k], sx, sy);
           }
         }
         ctx.restore();
+
         if (player.skills.fSlow > 0) {
           ctx.save(); ctx.fillStyle = 'rgba(2, 132, 199, 0.08)'; ctx.strokeStyle = 'rgba(2, 132, 199, 0.48)';
           ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(player.x, player.y, 40 * PX_PER_UNIT, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
         }
-        if (player.sheathTime >= 3.5) {
-          ctx.save(); ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(player.x, player.y, player.r + 12, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-        }
         if (aReady) {
           const previewDist = 195 + (player.sheathTime - 2.0) * 115;
-          ctx.save(); ctx.strokeStyle = 'rgba(180, 83, 9, 0.55)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
-          ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.lineTo(player.x + Math.cos(player.aimAngle) * previewDist, player.y + Math.sin(player.aimAngle) * previewDist); ctx.stroke(); ctx.restore();
+          const endX = player.x + Math.cos(player.aimAngle) * previewDist, endY = player.y + Math.sin(player.aimAngle) * previewDist;
+          ctx.save();
+          const lg = ctx.createLinearGradient(player.x, player.y, endX, endY);
+          lg.addColorStop(0, 'rgba(253, 224, 71, 0.78)'); lg.addColorStop(0.7, 'rgba(190, 24, 93, 0.65)'); lg.addColorStop(1, 'rgba(190, 24, 93, 0.12)');
+          ctx.strokeStyle = lg; ctx.lineWidth = 3.4; ctx.setLineDash([12, 7]);
+          ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.lineTo(endX, endY); ctx.stroke(); ctx.setLineDash([]);
+          // Animated wind chevrons racing along Iaido trajectory
+          ctx.translate(player.x, player.y); ctx.rotate(player.aimAngle);
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+          for (let k = 0; k < 3; k++) {
+            const cx = ((k * 70 + elapsedTime * 220) % Math.max(40, previewDist - 20)) + 16;
+            ctx.beginPath(); ctx.moveTo(cx - 7, -6); ctx.lineTo(cx + 5, 0); ctx.lineTo(cx - 7, 6); ctx.stroke();
+          }
+          ctx.restore();
         }
       }
 
@@ -4366,7 +4778,7 @@
 
     const vis = getDungeonVisibilitySets();
     for (const st of spawnTelegraphs) {
-      if (st.roomId !== vis.curId && !vis.adjRoomIds.has(st.roomId)) continue;
+      if (!vis.litRoomIds.has(st.roomId) && !vis.adjRoomIds.has(st.roomId)) continue;
       const p = 1 - st.life / st.maxLife;
       ctx.save(); ctx.strokeStyle = st.type === 'shield' ? '#0284c7' : '#b91c1c'; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.arc(st.x, st.y, 26 * (1 - p * 0.5), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
@@ -4496,64 +4908,97 @@
     const slot = activeSlotIdx >= 0 ? saveSlots[activeSlotIdx] : null;
     const clearedSet = new Set(slot ? (slot.clearedMountains || []) : []);
 
-    // Draw interactive plaques, glowing halos & cleared cinnabar seals on each of the 5 mountains!
+    // Draw full-mountain interactive territory circles, glowing halos & scroll name tags on each of the 5 mountains!
     mountainHitboxes = [];
     MOUNTAINS.forEach((m, idx) => {
       const cx = imgX + m.u * imgW;
       const cy = imgY + m.v * imgH;
+      const rx = Math.max(88, (m.rx || 0.15) * imgW);
+      const ry = Math.max(72, (m.ry || 0.20) * imgH);
       const isCleared = clearedSet.has(m.id);
       const isHover = mapHoverId === m.id;
-      const boxW = 148, boxH = 128;
-      mountainHitboxes.push({ id: m.id, x: cx - boxW * 0.5, y: cy - boxH * 0.5, w: boxW, h: boxH });
+      mountainHitboxes.push({ id: m.id, cx, cy, rx, ry });
 
       wmCtx.save();
-      // Hover / Playable Immortal Halo around peak
-      const pulse = Math.sin(worldMapAnimT * 2.8 + idx) * 4;
+      const pulse = Math.sin(worldMapAnimT * 2.6 + idx) * 4;
+
+      // 1. Whole-Mountain Interactive Territory Aura Fill (lights up whole peak region on hover / playable)
       if (isHover || m.playable || isCleared) {
-        const rad = (isHover ? 78 : 62) + pulse;
-        const halo = wmCtx.createRadialGradient(cx, cy, 8, cx, cy, rad);
-        halo.addColorStop(0, isCleared ? 'rgba(217, 119, 6, 0.34)' : (m.playable ? 'rgba(254, 240, 138, 0.38)' : 'rgba(255, 255, 255, 0.22)'));
+        const rad = Math.max(rx, ry) + pulse;
+        const halo = wmCtx.createRadialGradient(cx, cy, Math.min(rx, ry) * 0.2, cx, cy, rad);
+        halo.addColorStop(0, isHover
+          ? (m.playable ? 'rgba(254, 240, 138, 0.34)' : 'rgba(255, 255, 255, 0.20)')
+          : (isCleared ? 'rgba(217, 119, 6, 0.20)' : 'rgba(254, 240, 138, 0.16)'));
+        halo.addColorStop(0.72, isHover ? 'rgba(245, 196, 81, 0.12)' : 'rgba(245, 196, 81, 0.04)');
         halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
         wmCtx.fillStyle = halo;
-        wmCtx.beginPath(); wmCtx.arc(cx, cy, rad, 0, Math.PI * 2); wmCtx.fill();
+        wmCtx.beginPath(); wmCtx.ellipse(cx, cy, rx + pulse * 0.6, ry + pulse * 0.6, 0, 0, Math.PI * 2); wmCtx.fill();
       }
 
-      // Floating Golden Spirit Motes around each mountain
-      for (let k = 0; k < 3; k++) {
-        const mt = (worldMapAnimT * 0.35 + idx * 0.6 + k * 0.33) % 1;
-        const sx = cx + Math.sin(worldMapAnimT * 1.4 + k * 2 + idx) * 44;
-        const sy = cy + 36 - mt * 90;
-        wmCtx.fillStyle = isCleared ? `rgba(253, 224, 71, ${(Math.sin(mt * Math.PI) * 0.85).toFixed(2)})` : `rgba(255, 252, 240, ${(Math.sin(mt * Math.PI) * 0.65).toFixed(2)})`;
-        wmCtx.beginPath(); wmCtx.arc(sx, sy, 2.3, 0, Math.PI * 2); wmCtx.fill();
+      // 2. Jianghu Brush-Ink Territory Boundary Ring encircling the ENTIRE mountain region!
+      wmCtx.save();
+      // Outer subtle dark-ink brush contour
+      wmCtx.strokeStyle = isHover
+        ? 'rgba(22, 19, 16, 0.55)'
+        : (m.playable ? 'rgba(22, 19, 16, 0.34)' : 'rgba(22, 19, 16, 0.20)');
+      wmCtx.lineWidth = isHover ? 5.5 : 3.5;
+      wmCtx.beginPath(); wmCtx.ellipse(cx, cy, rx + (isHover ? 3 : 0), ry + (isHover ? 3 : 0), 0, 0, Math.PI * 2); wmCtx.stroke();
+
+      // Primary gilded/cinnabar dashed mountain territory ring
+      wmCtx.strokeStyle = isCleared
+        ? '#f5c451'
+        : (isHover ? '#fde047' : (m.playable ? 'rgba(253, 224, 71, 0.85)' : 'rgba(244, 234, 213, 0.42)'));
+      wmCtx.lineWidth = isHover ? 3.2 : (m.playable ? 2.4 : 1.5);
+      if (isHover || m.playable) { wmCtx.shadowColor = isCleared ? '#f59e0b' : '#fde047'; wmCtx.shadowBlur = isHover ? 16 : 8; }
+      wmCtx.setLineDash(isHover ? [] : [14, 9]);
+      wmCtx.lineDashOffset = -worldMapAnimT * (isHover ? 24 : 10);
+      wmCtx.beginPath(); wmCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); wmCtx.stroke();
+      wmCtx.setLineDash([]);
+
+      // Inner delicate antique gold ring on hover
+      if (isHover) {
+        wmCtx.shadowBlur = 0;
+        wmCtx.strokeStyle = 'rgba(255, 251, 235, 0.68)'; wmCtx.lineWidth = 1.4;
+        wmCtx.beginPath(); wmCtx.ellipse(cx, cy, rx - 7, ry - 7, 0, 0, Math.PI * 2); wmCtx.stroke();
+      }
+      wmCtx.restore();
+
+      // 3. Floating Golden Spirit Motes drifting across the entire circled mountain region
+      for (let k = 0; k < 4; k++) {
+        const mt = (worldMapAnimT * 0.34 + idx * 0.6 + k * 0.25) % 1;
+        const sx = cx + Math.sin(worldMapAnimT * 1.3 + k * 1.9 + idx) * (rx * 0.65);
+        const sy = cy + ry * 0.55 - mt * (ry * 1.15);
+        wmCtx.fillStyle = isCleared ? `rgba(253, 224, 71, ${(Math.sin(mt * Math.PI) * 0.88).toFixed(2)})` : `rgba(255, 252, 240, ${(Math.sin(mt * Math.PI) * 0.68).toFixed(2)})`;
+        wmCtx.beginPath(); wmCtx.arc(sx, sy, 2.4, 0, Math.PI * 2); wmCtx.fill();
       }
 
-      // Jianghu Scroll Name Plaque
-      const pw = 126, ph = 48, px = cx - pw / 2, py = cy + 16;
-      wmCtx.fillStyle = isHover ? 'rgba(22, 19, 16, 0.94)' : 'rgba(22, 19, 16, 0.82)';
-      wmCtx.strokeStyle = isCleared ? '#f5c451' : (m.playable ? '#fde047' : 'rgba(217, 174, 108, 0.45)');
-      wmCtx.lineWidth = isHover ? 2.4 : 1.6;
-      wmCtx.beginPath(); wmCtx.roundRect ? wmCtx.roundRect(px, py, pw, ph, 8) : wmCtx.rect(px, py, pw, ph);
+      // 4. Compact Jianghu Mountain Name Ribbon anchored cleanly at bottom rim of the circled territory
+      const pw = 132, ph = 42, px = cx - pw / 2, py = cy + ry - ph * 0.62;
+      wmCtx.fillStyle = isHover ? 'rgba(20, 16, 13, 0.94)' : 'rgba(20, 16, 13, 0.80)';
+      wmCtx.strokeStyle = isCleared ? '#f5c451' : (isHover ? '#fde047' : (m.playable ? 'rgba(253, 224, 71, 0.78)' : 'rgba(217, 174, 108, 0.42)'));
+      wmCtx.lineWidth = isHover ? 2.4 : 1.5;
+      wmCtx.beginPath(); wmCtx.roundRect ? wmCtx.roundRect(px, py, pw, ph, 7) : wmCtx.rect(px, py, pw, ph);
       wmCtx.fill(); wmCtx.stroke();
 
       wmCtx.fillStyle = m.playable ? '#fef3c7' : '#d6d3d1';
-      wmCtx.font = `700 20px ${FONT_JH}`; wmCtx.textAlign = 'center'; wmCtx.textBaseline = 'top';
-      wmCtx.fillText(m.name, cx, py + 5);
+      wmCtx.font = `700 19px ${FONT_JH}`; wmCtx.textAlign = 'center'; wmCtx.textBaseline = 'top';
+      wmCtx.fillText(m.name, cx, py + 4);
 
       wmCtx.fillStyle = isCleared ? '#4ade80' : (m.playable ? '#fde047' : '#a8a29e');
-      wmCtx.font = `700 12.5px ${FONT_JH}`;
-      wmCtx.fillText(isCleared ? '已破 · 可重游' : (m.playable ? `第 ${idx + 1} 关 · 点击入局` : `第 ${idx + 1} 关 · 暂未开放`), cx, py + 28);
+      wmCtx.font = `700 12px ${FONT_JH}`;
+      wmCtx.fillText(isCleared ? '已破 · 点击重游' : (m.playable ? `第 ${idx + 1} 关 · 点击此峰入局` : `第 ${idx + 1} 关 · 暂未开放`), cx, py + 24);
 
-      // Cinnabar Seal「破」or Pulsing Sword Marker above peak
+      // 5. Cinnabar Seal「破」or Pulsing Sword Badge at upper rim of the circled mountain territory
       if (isCleared) {
-        const sy = cy - 18 + Math.sin(worldMapAnimT * 2.4 + idx) * 3;
+        const sy = cy - ry + 6 + Math.sin(worldMapAnimT * 2.4 + idx) * 3;
         wmCtx.fillStyle = '#991b1b'; wmCtx.strokeStyle = '#fef3c7'; wmCtx.lineWidth = 1.6;
         wmCtx.fillRect(cx - 14, sy - 14, 28, 28); wmCtx.strokeRect(cx - 14, sy - 14, 28, 28);
         wmCtx.fillStyle = '#fef9eb'; wmCtx.font = `700 18px ${FONT_JH}`; wmCtx.textAlign = 'center'; wmCtx.textBaseline = 'middle';
         wmCtx.fillText('破', cx, sy + 1);
       } else if (m.playable) {
-        const sy = cy - 12 + Math.sin(worldMapAnimT * 3) * 4;
-        wmCtx.fillStyle = '#991b1b'; wmCtx.strokeStyle = '#fef3c7'; wmCtx.lineWidth = 1.4;
-        wmCtx.beginPath(); wmCtx.arc(cx, sy, 13, 0, Math.PI * 2); wmCtx.fill(); wmCtx.stroke();
+        const sy = cy - ry + 6 + Math.sin(worldMapAnimT * 3) * 3.5;
+        wmCtx.fillStyle = '#991b1b'; wmCtx.strokeStyle = '#fef3c7'; wmCtx.lineWidth = 1.5;
+        wmCtx.beginPath(); wmCtx.arc(cx, sy, 13.5, 0, Math.PI * 2); wmCtx.fill(); wmCtx.stroke();
         wmCtx.fillStyle = '#fef3c7'; wmCtx.font = `700 15px ${FONT_JH}`; wmCtx.textAlign = 'center'; wmCtx.textBaseline = 'middle';
         wmCtx.fillText('剑', cx, sy + 1);
       }
@@ -4833,19 +5278,29 @@
     else { hideAllOverlays(); state = 'start'; startOverlay.classList.remove('hidden'); syncClassControls(); }
   });
 
+  function hitTestMountainRegion(x, y) {
+    let bestId = -1, bestScore = Infinity;
+    for (const hb of mountainHitboxes) {
+      const nx = (x - hb.cx) / hb.rx, ny = (y - hb.cy) / hb.ry;
+      const score = nx * nx + ny * ny;
+      if (score <= 1.0 && score < bestScore) { bestScore = score; bestId = hb.id; }
+    }
+    return bestId;
+  }
   worldMapCanvas.addEventListener('mousemove', (e) => {
     if (state !== 'map') return;
     const rect = worldMapCanvas.getBoundingClientRect();
     const x = e.clientX - rect.left, y = e.clientY - rect.top;
     mapParallaxX = (x / Math.max(1, viewW) - 0.5) * 2;
     mapParallaxY = (y / Math.max(1, viewH) - 0.5) * 2;
-    mapHoverId = -1;
-    for (const hb of mountainHitboxes) if (x >= hb.x && x <= hb.x + hb.w && y >= hb.y && y <= hb.y + hb.h) { mapHoverId = hb.id; break; }
+    mapHoverId = hitTestMountainRegion(x, y);
+    worldMapCanvas.style.cursor = mapHoverId >= 0 ? 'pointer' : 'default';
   });
   worldMapCanvas.addEventListener('click', (e) => {
     if (state !== 'map') return; initAudio();
     const rect = worldMapCanvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
-    for (const hb of mountainHitboxes) if (x >= hb.x && x <= hb.x + hb.w && y >= hb.y && y <= hb.y + hb.h) { enterMountainStage(hb.id); return; }
+    const hitId = hitTestMountainRegion(x, y);
+    if (hitId >= 0) { enterMountainStage(hitId); return; }
   });
 
   // --- Touch & Pointer Controls ---
