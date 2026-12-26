@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.1.4</title>
+<title>墨锋斩潮 v0.1.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -446,7 +446,49 @@
   .bar-fill { height: 100%; width: 100%; border-radius: 999px; transition: width 0.14s ease-out; }
   .hp-fill { background: linear-gradient(90deg, #991b1b, #ef4444); }
   .sh-fill { background: linear-gradient(90deg, #0284c7, #34d399); }
+  .xp-fill { background: linear-gradient(90deg, #b45309, #fbbf24); }
   .bar-num { font-size: 13px; color: #f4ead5; min-width: 52px; font-variant-numeric: tabular-nums; }
+  .hud-lv-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0 6px; border-radius: 5px;
+    background: rgba(251, 191, 36, 0.22); border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #fde047; font-size: 12px; letter-spacing: 0.5px;
+  }
+  .coin-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 9px; border-radius: 999px;
+    background: rgba(24, 18, 12, 0.78); border: 1px solid rgba(217, 174, 108, 0.52);
+    color: #fde68a; font-size: 14px; font-variant-numeric: tabular-nums;
+  }
+  .coin-pill svg { width: 17px; height: 17px; flex-shrink: 0; display: block; }
+  .map-actions-group {
+    pointer-events: auto;
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  }
+  .map-coin-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 8px;
+    background: rgba(250, 245, 234, 0.90);
+    border: 1px solid rgba(180, 83, 9, 0.45);
+    color: #78350f; font-size: 15px; font-variant-numeric: tabular-nums;
+    box-shadow: 0 4px 14px rgba(22, 19, 16, 0.14);
+  }
+  .map-coin-pill svg { width: 19px; height: 19px; flex-shrink: 0; display: block; }
+  .map-top-btn {
+    padding: 6px 12px; border-radius: 8px;
+    border: 1px solid rgba(28, 25, 23, 0.35);
+    background: rgba(250, 245, 234, 0.90);
+    color: #1c1917; font-size: 15px; letter-spacing: 2px; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(22, 19, 16, 0.14);
+    transition: background 0.14s, border-color 0.14s, transform 0.1s;
+  }
+  .map-top-btn:hover { background: #fef3c7; border-color: #b45309; color: #78350f; }
+  .map-top-btn:active { transform: scale(0.96); }
+  .map-top-btn.forge {
+    border-color: rgba(153, 27, 27, 0.48);
+    color: #7f1d1d;
+    background: linear-gradient(180deg, rgba(254, 243, 199, 0.92), rgba(246, 232, 206, 0.90));
+  }
 
   .weapon-line { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #fef3c7; }
   .weapon-badge {
@@ -669,34 +711,119 @@
   .equip-float-btn span { font-size: 13px; letter-spacing: 2px; line-height: 1; color: #fde047; }
 
   /* Equipment Modal (兵甲行囊) */
-  .equip-section-title {
-    font-size: 15px; color: #fde047; letter-spacing: 3px; text-align: left;
-    margin: 8px 0 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(217, 174, 108, 0.25);
+  .equip-header-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap; padding: 6px 10px; margin: 4px 0 8px; border-radius: 8px;
+    background: rgba(255, 248, 232, 0.055); border: 1px solid rgba(217, 174, 108, 0.28);
+    font-size: 14px; color: #f4ead5;
   }
-  .equip-equipped-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; text-align: left; }
+  .equip-section-title {
+    font-size: 14px; color: #fde047; letter-spacing: 3px; text-align: left;
+    margin: 7px 0 5px; padding-bottom: 3px; border-bottom: 1px solid rgba(217, 174, 108, 0.25);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .equip-equipped-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 8px; text-align: left; }
   .equip-slot-card {
-    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9px;
-    background: rgba(255, 248, 232, 0.055); border: 1px solid rgba(217, 174, 108, 0.36);
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px;
+    background: rgba(255, 248, 232, 0.055); border: 1.5px solid rgba(217, 174, 108, 0.36);
+    position: relative;
   }
   .equip-slot-card.empty { border-style: dashed; border-color: rgba(217, 174, 108, 0.22); opacity: 0.72; }
   .equip-slot-icon {
-    width: 42px; height: 42px; border-radius: 8px; flex-shrink: 0;
-    background: rgba(0, 0, 0, 0.48); border: 1px solid rgba(217, 174, 108, 0.4);
-    display: flex; align-items: center; justify-content: center; font-size: 22px;
+    width: 48px; height: 48px; border-radius: 8px; flex-shrink: 0;
+    background: rgba(0, 0, 0, 0.52); border: 1.5px solid rgba(217, 174, 108, 0.4);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
   }
-  .equip-slot-type { font-size: 12px; color: rgba(231, 222, 203, 0.66); }
-  .equip-slot-name { font-size: 17px; color: #fef3c7; }
-  .equip-slot-desc { font-size: 12.5px; color: rgba(231, 222, 203, 0.72); margin-top: 2px; }
-  .equip-stash-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  .equip-slot-icon img { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .equip-slot-type { font-size: 11.5px; color: rgba(231, 222, 203, 0.66); display: flex; align-items: center; gap: 5px; }
+  .equip-slot-name { font-size: 16px; color: #fef3c7; line-height: 1.25; }
+  .equip-slot-desc { font-size: 12px; color: rgba(231, 222, 203, 0.78); margin-top: 2px; line-height: 1.3; }
+  .equip-unequip-btn {
+    margin-left: auto; align-self: flex-start; flex-shrink: 0;
+    border: 1px solid rgba(217, 174, 108, 0.42); background: rgba(255, 248, 232, 0.08);
+    color: #fde68a; border-radius: 5px; padding: 2px 7px; font-size: 12px; cursor: pointer;
+  }
+  .equip-unequip-btn:hover { background: rgba(217, 119, 6, 0.3); }
+
+  /* Selected Item Detail & Actions Bar */
+  .equip-detail-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 11px; margin-bottom: 8px; border-radius: 9px; text-align: left;
+    background: rgba(245, 196, 81, 0.08); border: 1px solid rgba(245, 196, 81, 0.42);
+  }
+  .equip-detail-box.empty-hint {
+    justify-content: center; color: rgba(231, 222, 203, 0.55); font-size: 13px;
+    background: rgba(255, 248, 232, 0.03); border-style: dashed; border-color: rgba(217, 174, 108, 0.22);
+  }
+  .equip-detail-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .equip-detail-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex-shrink: 0; max-width: 240px; }
+  .eq-act-btn {
+    border: 1px solid rgba(217, 174, 108, 0.45); background: rgba(255, 248, 232, 0.09);
+    color: #fef3c7; border-radius: 6px; padding: 4px 10px; font-size: 13px; cursor: pointer;
+    white-space: nowrap;
+  }
+  .eq-act-btn:hover:not(:disabled) { background: rgba(217, 119, 6, 0.35); border-color: #fde047; }
+  .eq-act-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+  .eq-act-btn.primary { background: linear-gradient(135deg, #b91c1c, #991b1b); border-color: rgba(254, 240, 138, 0.55); }
+  .eq-act-btn.sell { border-color: rgba(251, 191, 36, 0.58); color: #fde047; background: rgba(180, 83, 9, 0.24); }
+  .eq-act-btn.drop { border-color: rgba(56, 189, 248, 0.5); color: #bae6fd; background: rgba(2, 132, 199, 0.18); }
+
+  /* Batch Sell Filter Toolbar */
+  .batch-sell-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 6px 9px; margin-bottom: 8px; border-radius: 8px;
+    background: rgba(14, 12, 10, 0.55); border: 1px solid rgba(217, 174, 108, 0.24);
+  }
+  .batch-star-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .star-filter-btn {
+    border: 1px solid rgba(217, 174, 108, 0.3); background: rgba(255, 248, 232, 0.05);
+    color: rgba(231, 222, 203, 0.65); border-radius: 5px; padding: 2px 8px; font-size: 12.5px; cursor: pointer;
+  }
+  .star-filter-btn.active { background: rgba(217, 119, 6, 0.38); border-color: #fbbf24; color: #fef3c7; }
+
+  .equip-stash-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-bottom: 10px;
+    max-height: 205px; overflow-y: auto; padding-right: 2px;
+  }
   .equip-stash-cell {
-    min-height: 62px; border-radius: 8px; padding: 6px;
-    background: rgba(14, 12, 10, 0.52); border: 1px dashed rgba(217, 174, 108, 0.24);
+    position: relative; min-height: 76px; border-radius: 8px; padding: 5px 4px;
+    background: rgba(14, 12, 10, 0.52); border: 1px dashed rgba(217, 174, 108, 0.22);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    color: rgba(231, 222, 203, 0.36); font-size: 12px;
+    color: rgba(231, 222, 203, 0.32); font-size: 11.5px; cursor: default;
   }
   .equip-stash-cell.filled {
     border-style: solid; border-color: rgba(217, 174, 108, 0.45);
-    background: rgba(255, 248, 232, 0.06); color: #f4ead5;
+    background: rgba(255, 248, 232, 0.06); color: #f4ead5; cursor: pointer;
+    transition: transform 0.1s, border-color 0.14s, background 0.14s;
+  }
+  .equip-stash-cell.filled:hover { background: rgba(245, 196, 81, 0.12); transform: translateY(-1px); }
+  .equip-stash-cell.selected { border-color: #fde047 !important; box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.42); background: rgba(245, 196, 81, 0.16); }
+  .equip-stash-cell.unusable { opacity: 0.62; }
+  .equip-stash-cell img { width: 42px; height: 42px; display: block; object-fit: contain; }
+  .equip-cell-name { font-size: 11px; line-height: 1.15; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .equip-cell-star {
+    position: absolute; top: 2px; left: 4px; font-size: 10px; line-height: 1;
+    padding: 1px 3px; border-radius: 3px; background: rgba(10, 9, 8, 0.72);
+  }
+  .equip-cell-lock {
+    position: absolute; top: 2px; right: 4px; font-size: 11px; line-height: 1; color: #fde047;
+  }
+  .star-tag {
+    display: inline-block; padding: 0 5px; border-radius: 4px; font-size: 11.5px; line-height: 1.4;
+  }
+  .trait-reserved { color: #fbbf24; font-size: 11.5px; opacity: 0.88; margin-top: 2px; }
+
+  /* Equipment Upgrade Modal Shell (锻造台) */
+  .forge-banner {
+    padding: 16px 14px; margin: 10px 0 12px; border-radius: 10px;
+    background: radial-gradient(circle at center, rgba(185, 28, 28, 0.18), rgba(14, 12, 10, 0.65));
+    border: 1px dashed rgba(245, 196, 81, 0.45);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .forge-anvil-seal {
+    width: 54px; height: 54px; border-radius: 10px;
+    border: 2px solid rgba(251, 191, 36, 0.62); background: rgba(153, 27, 27, 0.25);
+    color: #fde047; font-size: 28px; display: flex; align-items: center; justify-content: center;
   }
 
   /* Right-Side Combat Controls (v0.0.4.8 Ink Style) */
@@ -1022,6 +1149,11 @@
       <div class="bar-shell"><div class="bar-fill hp-fill" id="hpFill"></div></div>
       <span class="bar-num" id="hpText">85/85</span>
     </div>
+    <div class="bar-row">
+      <span class="bar-char" style="color:#fbbf24">经</span>
+      <div class="bar-shell" style="height:7px;"><div class="bar-fill xp-fill" id="xpFill" style="width:0%"></div></div>
+      <span class="bar-num" id="xpText" style="font-size:11.5px;color:#fde68a;">Lv.1 0%</span>
+    </div>
     <div class="bar-row hidden" id="shieldRow">
       <span class="bar-char" style="color:#34d399">盾</span>
       <div class="bar-shell" style="height:7px;"><div class="bar-fill sh-fill" id="shFill" style="width:0%"></div></div>
@@ -1029,8 +1161,13 @@
     </div>
     <div class="weapon-line">
       <span class="weapon-badge" id="classBadge">重剑战士</span>
-      <span id="weaponName">玄铁重剑 Lv.1</span>
-      <span id="regenHud" style="color:#4ade80;margin-left:4px;"></span>
+      <span class="hud-lv-badge" id="hudLevelBadge">Lv.1</span>
+      <span id="weaponName">1★ 玄铁重剑</span>
+      <span class="coin-pill" id="hudCopperPill" style="padding:1px 7px;font-size:12px;">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#d97706" stroke="#78350f" stroke-width="1.6"/><circle cx="12" cy="12" r="8.2" fill="none" stroke="#fef3c7" stroke-width="0.9" opacity="0.75"/><rect x="8.8" y="8.8" width="6.4" height="6.4" rx="0.6" fill="#292524" stroke="#78350f" stroke-width="1.2"/></svg>
+        <span id="hudCopperText">0</span>
+      </span>
+      <span id="regenHud" style="color:#4ade80;margin-left:2px;"></span>
     </div>
     <div class="skill-strip" id="skillStrip"></div>
     <div class="hud-cheat-bar hidden" id="hudCheatBar">
@@ -1227,7 +1364,7 @@
   </div>
 
   <div class="menu-footer">
-    <div class="version-pill" id="versionPill">v0.1.4</div>
+    <div class="version-pill" id="versionPill">v0.1.5</div>
   </div>
 </div>
 
@@ -1268,11 +1405,17 @@
     <canvas id="worldMapCanvas"></canvas>
     <div class="map-topbar">
       <div class="map-save-pill">
-        <span id="mapSaveInfo">档位1 · 重剑战士</span>
+        <span id="mapSaveInfo">档位1 · 重剑战士 · Lv.1</span>
         <button class="seg-btn active" id="btnMapToSaves" style="padding:3px 10px;">换档</button>
       </div>
       <div class="map-title-tag">五 岳 问 剑</div>
-      <div style="pointer-events:auto;">
+      <div class="map-actions-group">
+        <div class="map-coin-pill" title="铜币余额">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#d97706" stroke="#78350f" stroke-width="1.6"/><circle cx="12" cy="12" r="8.2" fill="none" stroke="#fef3c7" stroke-width="0.9" opacity="0.8"/><rect x="8.8" y="8.8" width="6.4" height="6.4" rx="0.6" fill="#451a03" stroke="#92400e" stroke-width="1.2"/></svg>
+          <span id="mapCopperText">0</span>
+        </div>
+        <button class="map-top-btn" id="btnMapEquip">背包</button>
+        <button class="map-top-btn forge" id="btnMapForge">装备升级</button>
         <button class="icon-btn" id="btnMapSettings">设置</button>
       </div>
     </div>
@@ -1347,7 +1490,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.1.4</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.1.5</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -1369,15 +1512,58 @@
   </div>
 </div>
 
-<!-- In-Game Character Equipment Modal (兵甲行囊) -->
+<!-- In-Game & Stage-Select Character Equipment Modal (兵甲行囊) -->
 <div class="overlay hidden" id="equipOverlay">
-  <div class="modal-card" style="max-width:560px;">
-    <h2 class="modal-title" style="font-size:22px;">兵 甲 行 囊</h2>
-    <div class="equip-section-title">当前穿戴（已装备）</div>
+  <div class="modal-card" style="max-width:680px;padding:14px 18px;">
+    <h2 class="modal-title" style="font-size:21px;">兵 甲 行 囊</h2>
+    <div class="equip-header-bar">
+      <span id="equipHeroMeta">重剑战士 · Lv.1 / 50</span>
+      <span class="coin-pill">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#d97706" stroke="#78350f" stroke-width="1.6"/><circle cx="12" cy="12" r="8.2" fill="none" stroke="#fef3c7" stroke-width="0.9" opacity="0.8"/><rect x="8.8" y="8.8" width="6.4" height="6.4" rx="0.6" fill="#292524" stroke="#78350f" stroke-width="1.2"/></svg>
+        <span id="equipCopperText">0</span> 铜币
+      </span>
+      <span id="equipBagCount" style="color:rgba(231,222,203,0.78);">行囊 0 / 36</span>
+    </div>
+    <div class="equip-section-title"><span>当前穿戴（已装备）</span><span style="font-size:12px;color:rgba(231,222,203,0.62);letter-spacing:1px;">1★无限制 · 2★Lv.10 · 3★Lv.20 · 4★Lv.30 · 5★Lv.50</span></div>
     <div class="equip-equipped-grid" id="equipEquippedGrid"></div>
-    <div class="equip-section-title">行囊存放处（已获得未装备）</div>
+    <div class="equip-detail-box empty-hint" id="equipDetailBox">点击行囊中任意兵甲查看属性、穿戴、锁定、贩卖或丢弃</div>
+    <div class="batch-sell-bar">
+      <div class="batch-star-pills" id="batchSellPills">
+        <span style="font-size:12.5px;color:rgba(231,222,203,0.75);margin-right:2px;">批量贩卖星级：</span>
+        <button class="star-filter-btn active" data-star="1">1★</button>
+        <button class="star-filter-btn" data-star="2">2★</button>
+        <button class="star-filter-btn" data-star="3">3★</button>
+        <button class="star-filter-btn" data-star="4">4★</button>
+        <button class="star-filter-btn" data-star="5">5★</button>
+      </div>
+      <button class="eq-act-btn sell" id="btnBatchSell">一键贩卖未锁定 (0铜币)</button>
+    </div>
+    <div class="equip-section-title"><span>行囊存放处（点击选中操作 · 5★自动锁定）</span></div>
     <div class="equip-stash-grid" id="equipStashGrid"></div>
-    <button class="primary-btn" id="btnCloseEquip">返 回 地 牢</button>
+    <button class="primary-btn" id="btnCloseEquip">返 回</button>
+  </div>
+</div>
+
+<!-- Stage-Select Equipment Upgrade Shell (兵甲锻造台) -->
+<div class="overlay hidden" id="equipUpgradeOverlay">
+  <div class="modal-card" style="max-width:560px;">
+    <h2 class="modal-title" style="font-size:22px;">兵 甲 锻 造 台</h2>
+    <div class="equip-header-bar">
+      <span id="forgeHeroMeta">重剑战士 · Lv.1</span>
+      <span class="coin-pill">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#d97706" stroke="#78350f" stroke-width="1.6"/><circle cx="12" cy="12" r="8.2" fill="none" stroke="#fef3c7" stroke-width="0.9" opacity="0.8"/><rect x="8.8" y="8.8" width="6.4" height="6.4" rx="0.6" fill="#292524" stroke="#78350f" stroke-width="1.2"/></svg>
+        <span id="forgeCopperText">0</span> 铜币
+      </span>
+    </div>
+    <div class="equip-section-title">当前可预览穿戴装备</div>
+    <div class="equip-equipped-grid" id="forgeEquippedGrid"></div>
+    <div class="forge-banner">
+      <div class="forge-anvil-seal">锻</div>
+      <div style="font-size:18px;color:#fde047;letter-spacing:3px;">锻造强化系统即将开放</div>
+      <div style="font-size:13.5px;color:rgba(231,222,203,0.76);line-height:1.5;">未来可在此消耗铜币淬炼神兵与护甲，敬请期待后续更新。</div>
+      <button class="secondary-btn" disabled style="max-width:220px;margin-top:4px;">淬 炼 强 化（未开放）</button>
+    </div>
+    <button class="primary-btn" id="btnCloseForge">返 回 五 岳</button>
   </div>
 </div>
 
@@ -1488,11 +1674,12 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.1.4';
+  const GAME_VERSION = '0.1.5';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
-  const MAX_WEAPON_LEVEL = 50;
+  const MAX_PLAYER_LEVEL = 50;
+  const MAX_STASH_SLOTS = 36;
   const FONT_JH = '"Ma Shan Zheng", "STXingkai", "KaiTi", serif';
 
   const canvas = document.getElementById('gameCanvas');
@@ -1507,6 +1694,10 @@
   const hudTop = document.getElementById('hudTop');
   const hpFill = document.getElementById('hpFill');
   const hpText = document.getElementById('hpText');
+  const xpFill = document.getElementById('xpFill');
+  const xpText = document.getElementById('xpText');
+  const hudLevelBadge = document.getElementById('hudLevelBadge');
+  const hudCopperText = document.getElementById('hudCopperText');
   const shieldRow = document.getElementById('shieldRow');
   const shFill = document.getElementById('shFill');
   const shText = document.getElementById('shText');
@@ -1546,6 +1737,7 @@
   const runDiffGroup = document.getElementById('runDiffGroup');
   const mapOverlay = document.getElementById('mapOverlay');
   const mapSaveInfo = document.getElementById('mapSaveInfo');
+  const mapCopperText = document.getElementById('mapCopperText');
   const mapBottomHint = document.getElementById('mapBottomHint');
   const jianghuTransition = document.getElementById('jianghuTransition');
   const jhSeal = document.getElementById('jhSeal');
@@ -1562,8 +1754,18 @@
   const btnCloseCheatUpgrade = document.getElementById('btnCloseCheatUpgrade');
   const hudCheatBar = document.getElementById('hudCheatBar');
   const equipOverlay = document.getElementById('equipOverlay');
+  const equipHeroMeta = document.getElementById('equipHeroMeta');
+  const equipCopperText = document.getElementById('equipCopperText');
+  const equipBagCount = document.getElementById('equipBagCount');
   const equipEquippedGrid = document.getElementById('equipEquippedGrid');
+  const equipDetailBox = document.getElementById('equipDetailBox');
+  const batchSellPills = document.getElementById('batchSellPills');
+  const btnBatchSell = document.getElementById('btnBatchSell');
   const equipStashGrid = document.getElementById('equipStashGrid');
+  const equipUpgradeOverlay = document.getElementById('equipUpgradeOverlay');
+  const forgeHeroMeta = document.getElementById('forgeHeroMeta');
+  const forgeCopperText = document.getElementById('forgeCopperText');
+  const forgeEquippedGrid = document.getElementById('forgeEquippedGrid');
   const charStatsOverlay = document.getElementById('charStatsOverlay');
   const charStatsHeader = document.getElementById('charStatsHeader');
   const charStatsGrid = document.getElementById('charStatsGrid');
@@ -1709,64 +1911,399 @@
     ['等换班去山脚吃碗面', '算我一份，加两块酱肉']
   ];
 
-  // --- Procedural Weapon Sprites (Greatsword & Katana) ---
-  const weaponSprites = {};
-  function buildWeaponSprite(type, tier, sheathed = false) {
-    const c = document.createElement('canvas');
-    c.width = 140; c.height = 140;
-    const g = c.getContext('2d');
-    g.translate(70, 70);
-    const palettes = {
-      greatsword: [
-        { blade: '#cbd5e1', edge: '#f8fafc', guard: '#b45309', gem: '#fbbf24', glow: 'rgba(22,19,16,0.35)' },
-        { blade: '#fca5a5', edge: '#fef08a', guard: '#991b1b', gem: '#ff5722', glow: 'rgba(185,28,28,0.55)' },
-        { blade: '#fef08a', edge: '#ffffff', guard: '#d97706', gem: '#38bdf8', glow: 'rgba(217,119,6,0.65)' },
-        { blade: '#fde047', edge: '#ffffff', guard: '#7c2d12', gem: '#ff4d5a', glow: 'rgba(185,28,28,0.75)' }
-      ],
-      katana: [
-        { saya: '#18181b', trim: '#f5c451', blade: '#f8fafc', hamon: '#ff7eb6', glow: 'rgba(22,19,16,0.4)' },
-        { saya: '#2e1065', trim: '#fde047', blade: '#e0e7ff', hamon: '#c084fc', glow: 'rgba(147,51,234,0.55)' },
-        { saya: '#4c0519', trim: '#f5c451', blade: '#fff1f2', hamon: '#ff4d8d', glow: 'rgba(190,18,60,0.65)' },
-        { saya: '#09090b', trim: '#fde047', blade: '#ffffff', hamon: '#fde047', glow: 'rgba(217,119,6,0.75)' }
-      ]
-    };
-    const p = palettes[type][Math.min(3, tier)];
+  // =========================================================================
+  // --- 42-ITEM EQUIPMENT CATALOG (14 Greatswords + 14 Katanas + 14 Armors)
+  // =========================================================================
+  const STAR_META = {
+    1: { star: 1, reqLv: 1,  label: '1★', color: '#e7e5e4', border: '#a8a29e', bg: 'rgba(168,162,158,0.18)', glow: 'rgba(214,211,209,0.45)' },
+    2: { star: 2, reqLv: 10, label: '2★', color: '#4ade80', border: '#22c55e', bg: 'rgba(74,222,128,0.16)',  glow: 'rgba(34,197,94,0.55)' },
+    3: { star: 3, reqLv: 20, label: '3★', color: '#38bdf8', border: '#0ea5e9', bg: 'rgba(56,189,248,0.18)',  glow: 'rgba(14,165,233,0.62)' },
+    4: { star: 4, reqLv: 30, label: '4★', color: '#c084fc', border: '#a855f7', bg: 'rgba(192,132,252,0.20)', glow: 'rgba(168,85,247,0.72)' },
+    5: { star: 5, reqLv: 50, label: '5★', color: '#fbbf24', border: '#f59e0b', bg: 'rgba(251,191,36,0.24)',  glow: 'rgba(245,158,11,0.85)' }
+  };
+
+  const DEFAULT_WEAPON_ID = { warrior: 'gs_1_xuantie', assassin: 'kt_1_yeying' };
+
+  const ALL_ITEMS_LIST = [
+    // --- Greatswords (重剑战士专属 · 14 种: 2 / 3 / 3 / 4 / 2) ---
+    { id: 'gs_1_xuantie',   slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 1, reqLv: 1,  name: '玄铁重剑',   dmg: 5,  sell: 12,  style: '',         desc: '哑黑玄铁阔刃，铜护手', vfx: '#1c1917', vfx2: '#d97706', art: { shape: 'broad',       c1: '#3f3f46', c2: '#a1a1aa', guard: '#b45309', gem: '#fbbf24' } },
+    { id: 'gs_1_qinggang',  slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 1, reqLv: 1,  name: '青钢斩铁剑', dmg: 7,  sell: 18,  style: '',         desc: '灰青精钢直刃，铁脊宽背', vfx: '#475569', vfx2: '#e2e8f0', art: { shape: 'straight',    c1: '#64748b', c2: '#e2e8f0', guard: '#334155', gem: '#94a3b8' } },
+    { id: 'gs_2_hanshuang', slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 2, reqLv: 10, name: '寒霜重剑',   dmg: 11, sell: 45,  style: '',         desc: '冰蓝淬寒钢，雪纹剑格', vfx: '#0284c7', vfx2: '#bae6fd', art: { shape: 'frost',       c1: '#38bdf8', c2: '#e0f2fe', guard: '#0369a1', gem: '#f0f9ff' } },
+    { id: 'gs_2_huben',     slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 2, reqLv: 10, name: '虎贲铜脊剑', dmg: 13, sell: 52,  style: '',         desc: '古铜包铁虎首格，锯齿重背', vfx: '#b45309', vfx2: '#fcd34d', art: { shape: 'serrated',    c1: '#a16207', c2: '#fde68a', guard: '#92400e', gem: '#f59e0b' } },
+    { id: 'gs_2_mozhu',     slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 2, reqLv: 10, name: '墨竹陨铁刃', dmg: 15, sell: 60,  style: '',         desc: '乌墨竹节剑柄，墨玉嵌石', vfx: '#047857', vfx2: '#6ee7b7', art: { shape: 'bamboo',      c1: '#1e293b', c2: '#34d399', guard: '#065f46', gem: '#6ee7b7' } },
+    { id: 'gs_3_chiyan',    slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 3, reqLv: 20, name: '赤炎巨刃',   dmg: 21, sell: 110, style: '',         desc: '赤铜熔岩宽刃，火焰护手', vfx: '#dc2626', vfx2: '#fb923c', art: { shape: 'flame',       c1: '#dc2626', c2: '#fef08a', guard: '#991b1b', gem: '#fb923c' } },
+    { id: 'gs_3_canglan',   slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 3, reqLv: 20, name: '沧澜断水剑', dmg: 23, sell: 125, style: '',         desc: '海蓝水波锻纹，银龙护手', vfx: '#0369a1', vfx2: '#38bdf8', art: { shape: 'wave',        c1: '#0284c7', c2: '#bae6fd', guard: '#cbd5e1', gem: '#38bdf8' } },
+    { id: 'gs_3_pojun',     slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 3, reqLv: 20, name: '破军玄金剑', dmg: 25, sell: 140, style: '',         desc: '暗金重甲纹刃，棱刺阔剑', vfx: '#a16207', vfx2: '#fde047', art: { shape: 'lance',       c1: '#44403c', c2: '#facc15', guard: '#a16207', gem: '#fef08a' } },
+    { id: 'gs_4_zhenyue',   slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 4, reqLv: 30, name: '镇岳圣剑',   dmg: 36, sell: 260, style: '重劈流',   desc: '鎏金白玉圣纹，宽厚方脊', vfx: '#d97706', vfx2: '#fef08a', art: { shape: 'holy',        c1: '#fef3c7', c2: '#f59e0b', guard: '#d97706', gem: '#38bdf8' } },
+    { id: 'gs_4_xiuluo',    slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 4, reqLv: 30, name: '修罗血煞刃', dmg: 31, sell: 260, style: '暴击流',   critChance: 0.14, critMult: 0.20, desc: '暗红煞铁锯刃，赤玉魔瞳', vfx: '#991b1b', vfx2: '#f43f5e', art: { shape: 'crimson_saw', c1: '#27272a', c2: '#e11d48', guard: '#7f1d1d', gem: '#ff2e55' } },
+    { id: 'gs_4_jilei',     slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 4, reqLv: 30, name: '疾雷奔云剑', dmg: 30, sell: 260, style: '攻速流',   atkSpd: 0.22, moveSpeed: 10, desc: '亮银雷纹窄重剑，紫晶格', vfx: '#7c3aed', vfx2: '#c4b5fd', art: { shape: 'lightning',   c1: '#e2e8f0', c2: '#a78bfa', guard: '#6d28d9', gem: '#e9d5ff' } },
+    { id: 'gs_4_liekong',   slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 4, reqLv: 30, name: '裂空阔岳剑', dmg: 32, sell: 260, style: '阔斩流',   reachMult: 0.20, desc: '巨幅扇形阔刃，青铜龙纹', vfx: '#0f766e', vfx2: '#5eead4', art: { shape: 'cleaver',     c1: '#115e59', c2: '#5eead4', guard: '#b45309', gem: '#fde047' } },
+    { id: 'gs_5_kaitian',   slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 5, reqLv: 50, name: '开天诛神',   dmg: 52, sell: 600, style: '霸王破阵', critChance: 0.12, reachMult: 0.18, trait: '（预留·暂未实装）蓄力旋斩必触发天火余震', desc: '炽金天陨神铁，双龙盘脊', vfx: '#ea580c', vfx2: '#fde047', art: { shape: 'dragon_sun',  c1: '#fde047', c2: '#ff4d5a', guard: '#b91c1c', gem: '#ffffff' } },
+    { id: 'gs_5_molong',    slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 5, reqLv: 50, name: '墨龙吞日剑', dmg: 46, sell: 600, style: '狂潮疾斩', atkSpd: 0.28, critMult: 0.35, trait: '（预留·暂未实装）完美格挡唤墨龙冲击波', desc: '太初玄墨玉刃，金鳞剑脊', vfx: '#1c1917', vfx2: '#fbbf24', art: { shape: 'ink_dragon',  c1: '#09090b', c2: '#fbbf24', guard: '#d97706', gem: '#f97316' } },
+
+    // --- Katanas (居合刺客专属 · 14 种: 2 / 3 / 3 / 4 / 2) ---
+    { id: 'kt_1_yeying',    slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 1, reqLv: 1,  name: '夜樱太刀',   dmg: 9,  sell: 12,  style: '',           desc: '乌木鞘配樱粉刃纹，素钢刀身', vfx: '#be185d', vfx2: '#fda4af', art: { shape: 'sakura',          c1: '#f8fafc', c2: '#ff7eb6', saya: '#18181b', trim: '#f5c451' } },
+    { id: 'kt_1_qingzhu',   slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 1, reqLv: 1,  name: '青竹打刀',   dmg: 11, sell: 18,  style: '',           desc: '翠竹漆鞘，薄弧青钢直刀', vfx: '#15803d', vfx2: '#86efac', art: { shape: 'bamboo_kt',       c1: '#ecfdf5', c2: '#22c55e', saya: '#14532d', trim: '#86efac' } },
+    { id: 'kt_2_shuangye',  slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 2, reqLv: 10, name: '霜叶胁差',   dmg: 16, sell: 45,  style: '',           desc: '银白冰纹鞘，寒霜曲刃', vfx: '#0284c7', vfx2: '#e0f2fe', art: { shape: 'frost_kt',        c1: '#e0f2fe', c2: '#38bdf8', saya: '#cbd5e1', trim: '#0284c7' } },
+    { id: 'kt_2_liuying',   slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 2, reqLv: 10, name: '流萤幽刃',   dmg: 18, sell: 52,  style: '',           desc: '翠磷黑铁刀身，荧光刀纹', vfx: '#059669', vfx2: '#6ee7b7', art: { shape: 'firefly',         c1: '#1e293b', c2: '#34d399', saya: '#064e3b', trim: '#6ee7b7' } },
+    { id: 'kt_2_zidian',    slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 2, reqLv: 10, name: '紫电妖刀',   dmg: 20, sell: 60,  style: '',           desc: '紫漆雷纹鞘，紫芒弯刀', vfx: '#7e22ce', vfx2: '#d8b4fe', art: { shape: 'purple_kt',       c1: '#f3e8ff', c2: '#a855f7', saya: '#3b0764', trim: '#fde047' } },
+    { id: 'kt_3_feiying',   slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 3, reqLv: 20, name: '绯樱绝影',   dmg: 28, sell: 110, style: '',           desc: '朱红描金鞘，绯红花纹刀身', vfx: '#e11d48', vfx2: '#fda4af', art: { shape: 'crimson_sakura',  c1: '#fff1f2', c2: '#e11d48', saya: '#7f1d1d', trim: '#fbbf24' } },
+    { id: 'kt_3_youlan',    slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 3, reqLv: 20, name: '幽兰残月刀', dmg: 31, sell: 125, style: '',           desc: '靛青银月格，深弧残月刃', vfx: '#1d4ed8', vfx2: '#93c5fd', art: { shape: 'crescent',        c1: '#dbeafe', c2: '#2563eb', saya: '#1e3a8a', trim: '#e2e8f0' } },
+    { id: 'kt_3_leiming',   slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 3, reqLv: 20, name: '雷鸣一闪刃', dmg: 34, sell: 140, style: '',           desc: '黑金雷电锷，锋锐长直刃', vfx: '#ca8a04', vfx2: '#fef08a', art: { shape: 'thunder_kt',      c1: '#fef9c3', c2: '#eab308', saya: '#1c1917', trim: '#fde047' } },
+    { id: 'kt_4_longyue',   slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 4, reqLv: 30, name: '胧月妖刀',   dmg: 48, sell: 260, style: '一闪重伤流', desc: '银紫雾面长刃，满月金锷', vfx: '#6d28d9', vfx2: '#e9d5ff', art: { shape: 'moon_kt',         c1: '#ede9fe', c2: '#7c3aed', saya: '#2e1065', trim: '#fde047' } },
+    { id: 'kt_4_qianben',   slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 4, reqLv: 30, name: '千本落樱',   dmg: 42, sell: 260, style: '暴击流',     critChance: 0.16, critMult: 0.25, desc: '绯金雕花长鞘，樱晶透刃', vfx: '#be185d', vfx2: '#fde047', art: { shape: 'thousand_sakura', c1: '#fce7f3', c2: '#ec4899', saya: '#831843', trim: '#fde047' } },
+    { id: 'kt_4_jifeng',    slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 4, reqLv: 30, name: '疾风断魂刃', dmg: 40, sell: 260, style: '普攻疾影流', atkSpd: 0.25, moveSpeed: 14, desc: '轻羽玄钢细刀，风纹流线', vfx: '#0d9488', vfx2: '#99f6e4', art: { shape: 'wind_kt',         c1: '#ccfbf1', c2: '#14b8a6', saya: '#134e4a', trim: '#5eead4' } },
+    { id: 'kt_4_yingyue',   slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 4, reqLv: 30, name: '影月长太刀', dmg: 44, sell: 260, style: '延锋流',     reachMult: 0.22, desc: '加长野太刀身，玄铁暗纹', vfx: '#4c1d95', vfx2: '#a78bfa', art: { shape: 'nodachi',         c1: '#312e81', c2: '#c084fc', saya: '#0f172a', trim: '#a78bfa' } },
+    { id: 'kt_5_yanmo',     slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 5, reqLv: 50, name: '天照·阎魔',  dmg: 68, sell: 600, style: '极意一闪',   critChance: 0.18, critMult: 0.35, trait: '（预留·暂未实装）一闪路径追加空间斩爆', desc: '漆黑阎魔鞘，炽金血纹妖刃', vfx: '#dc2626', vfx2: '#fde047', art: { shape: 'enma',            c1: '#18181b', c2: '#ef4444', saya: '#09090b', trim: '#fbbf24' } },
+    { id: 'kt_5_jiuxiao',   slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 5, reqLv: 50, name: '九霄樱雷神刃', dmg: 60, sell: 600, style: '无间连斩', atkSpd: 0.30, reachMult: 0.20, trait: '（预留·暂未实装）普攻第三段必落樱雷', desc: '绯玉金雷神鞘，流光星辰刃', vfx: '#9333ea', vfx2: '#ff7eb6', art: { shape: 'celestial',       c1: '#fdf4ff', c2: '#d946ef', saya: '#581c87', trim: '#fde047' } },
+
+    // --- Universal Armors (全职业通用 · 14 种: 2 / 2 / 3 / 4 / 3) ---
+    { id: 'ar_1_buxan',     slot: 'armor', classId: 'all', star: 1, reqLv: 1,  name: '游侠布衫',     hp: 12,  def: 3,  sell: 12,  style: '',         desc: '素灰粗麻交领劲装，布带束腰', art: { shape: 'robe',           c1: '#78716c', c2: '#d6d3d1', trim: '#a8a29e' } },
+    { id: 'ar_1_pijia',     slot: 'armor', classId: 'all', star: 1, reqLv: 1,  name: '熟牛皮甲',     hp: 18,  def: 5,  sell: 18,  style: '',         desc: '褐黄厚牛皮护胸，铆钉皮肩', art: { shape: 'leather',        c1: '#92400e', c2: '#d97706', trim: '#fcd34d' } },
+    { id: 'ar_2_qinglan',   slot: 'armor', classId: 'all', star: 2, reqLv: 10, name: '青岚轻铠',     hp: 32,  def: 9,  sell: 48,  style: '',         desc: '竹青细鳞轻甲，墨布披肩', art: { shape: 'scale_jade',     c1: '#047857', c2: '#34d399', trim: '#a7f3d0' } },
+    { id: 'ar_2_xuantie',   slot: 'armor', classId: 'all', star: 2, reqLv: 10, name: '玄铁鳞甲',     hp: 42,  def: 12, sell: 58,  style: '',         desc: '乌铁重叠鱼鳞甲，铜护心镜', art: { shape: 'scale_iron',     c1: '#3f3f46', c2: '#71717a', trim: '#d97706' } },
+    { id: 'ar_3_cangyun',   slot: 'armor', classId: 'all', star: 3, reqLv: 20, name: '苍云宝甲',     hp: 62,  def: 16, sell: 110, style: '',         desc: '银蓝云纹精钢甲，丝绸战带', art: { shape: 'cloud_steel',    c1: '#0369a1', c2: '#7dd3fc', trim: '#e0f2fe' } },
+    { id: 'ar_3_jinsi',     slot: 'armor', classId: 'all', star: 3, reqLv: 20, name: '金丝软猬甲',   hp: 72,  def: 19, sell: 125, style: '',         desc: '织金软甲内衬，暗金刺纹', art: { shape: 'gold_silk',      c1: '#a16207', c2: '#fde047', trim: '#fef08a' } },
+    { id: 'ar_3_xuanwu',    slot: 'armor', classId: 'all', star: 3, reqLv: 20, name: '玄武镇岳甲',   hp: 84,  def: 22, sell: 140, style: '',         desc: '厚重青黑龟纹铁铠，金边肩甲', art: { shape: 'tortoise',       c1: '#1e3a3a', c2: '#0f766e', trim: '#fbbf24' } },
+    { id: 'ar_4_hanshuang', slot: 'armor', classId: 'all', star: 4, reqLv: 30, name: '寒霜玄冰铠',   hp: 105, def: 36, sell: 260, style: '铁壁流',   desc: '冰晶蓝银重铠，霜纹护领', art: { shape: 'ice_plate',      c1: '#0284c7', c2: '#bae6fd', trim: '#ffffff' } },
+    { id: 'ar_4_chixiao',   slot: 'armor', classId: 'all', star: 4, reqLv: 30, name: '赤霄血龙甲',   hp: 165, def: 24, sell: 260, style: '气血流',   desc: '朱红鎏金厚重龙铠，战气盎然', art: { shape: 'blood_dragon',   c1: '#991b1b', c2: '#ef4444', trim: '#fbbf24' } },
+    { id: 'ar_4_baihu',     slot: 'armor', classId: 'all', star: 4, reqLv: 30, name: '白虎御风甲',   hp: 95,  def: 24, sell: 260, style: '疾步流',   moveSpeed: 22, atkSpd: 0.10, desc: '素白银虎轻甲，飘逸羽肩', art: { shape: 'white_tiger',    c1: '#e2e8f0', c2: '#94a3b8', trim: '#38bdf8' } },
+    { id: 'ar_4_xiuluo',    slot: 'armor', classId: 'all', star: 4, reqLv: 30, name: '修罗狂战铠',   hp: 115, def: 25, sell: 260, style: '狂攻流',   critChance: 0.10, dmgMult: 0.12, desc: '黑红煞纹战铠，暗金棘肩', art: { shape: 'asura_plate',    c1: '#18181b', c2: '#dc2626', trim: '#f59e0b' } },
+    { id: 'ar_5_qilin',     slot: 'armor', classId: 'all', star: 5, reqLv: 50, name: '镇魔麒麟神铠', hp: 210, def: 52, sell: 600, style: '不动如山', trait: '（预留·暂未实装）每 12 秒生成坚壁护盾', desc: '鎏金瑞兽重铠，麒麟护心宝镜', art: { shape: 'qilin',          c1: '#b45309', c2: '#fde047', trim: '#fffbeb' } },
+    { id: 'ar_5_tianyi',    slot: 'armor', classId: 'all', star: 5, reqLv: 50, name: '苍穹金缕天衣', hp: 170, def: 38, sell: 600, style: '踏云绝影', moveSpeed: 30, atkSpd: 0.16, trait: '（预留·暂未实装）受击短暂隐身并提速', desc: '玉白金丝仙袍，云霞霓裳流光', art: { shape: 'celestial_robe', c1: '#f8fafc', c2: '#c084fc', trim: '#fde047' } },
+    { id: 'ar_5_shanhe',    slot: 'armor', classId: 'all', star: 5, reqLv: 50, name: '山河玄墨圣甲', hp: 195, def: 42, sell: 600, style: '墨锋破阵', critChance: 0.14, dmgMult: 0.18, trait: '（预留·暂未实装）击杀敌怪回复生命并叠威势', desc: '墨玉鎏金帝甲，山河浮雕披风', art: { shape: 'imperial_ink',   c1: '#0c0a09', c2: '#d97706', trim: '#fef08a' } }
+  ];
+
+  const ITEMS_DB = {};
+  const ITEMS_BY_STAR = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+  ALL_ITEMS_LIST.forEach(it => { ITEMS_DB[it.id] = it; ITEMS_BY_STAR[it.star].push(it); });
+
+  function getItemDef(id) { return ITEMS_DB[id] || null; }
+  function getEquippedWeapon(p = player) {
+    if (!p) return ITEMS_DB.gs_1_xuantie;
+    return ITEMS_DB[p.equippedWeaponId] || ITEMS_DB[DEFAULT_WEAPON_ID[p.classId]] || ITEMS_DB.gs_1_xuantie;
+  }
+  function getEquippedArmor(p = player) {
+    if (!p || !p.equippedArmorId) return null;
+    return ITEMS_DB[p.equippedArmorId] || null;
+  }
+  function getMaxUnlockedStar(lv = 1) {
+    if (lv >= 50) return 5;
+    if (lv >= 30) return 4;
+    if (lv >= 20) return 3;
+    if (lv >= 10) return 2;
+    return 1;
+  }
+  function getXpNeeded(lv) {
+    return Math.round(65 + (lv - 1) * 42 + Math.pow(lv - 1, 2.08) * 9.5);
+  }
+  function formatItemStatsText(def) {
+    if (!def) return '';
+    const parts = [];
+    if (def.slot === 'weapon') parts.push(`伤害 ${def.dmg}`);
+    else { parts.push(`生命 +${def.hp}`); parts.push(`防御 +${def.def}`); }
+    if (def.critChance) parts.push(`暴击 +${Math.round(def.critChance * 100)}%`);
+    if (def.critMult) parts.push(`暴伤 +${Math.round(def.critMult * 100)}%`);
+    if (def.atkSpd) parts.push(`攻速 +${Math.round(def.atkSpd * 100)}%`);
+    if (def.moveSpeed) parts.push(`移速 +${def.moveSpeed}`);
+    if (def.reachMult) parts.push(`范围 +${Math.round(def.reachMult * 100)}%`);
+    if (def.dmgMult) parts.push(`伤害 +${Math.round(def.dmgMult * 100)}%`);
+    return parts.join(' · ');
+  }
+
+  // --- Custom Procedural Weapon & Armor Icons (42 Unique Icons) & In-Hand Sprites (28 Unique Weapons) ---
+  const weaponSpriteCache = {};
+  const weaponSheathedCache = {};
+  const itemIconCanvasCache = {};
+  const itemIconUrlCache = {};
+
+  function drawGreatswordVector(g, def, scale = 1) {
+    const a = def.art, sm = STAR_META[def.star];
     g.save();
-    g.shadowColor = p.glow; g.shadowBlur = 8 + tier * 3;
-    if (type === 'greatsword') {
-      g.fillStyle = '#472d1c'; g.fillRect(-26, -3.5, 18, 7);
-      g.fillStyle = p.guard; g.fillRect(-10, -14, 7, 28);
-      g.beginPath(); g.moveTo(-3, -8); g.lineTo(42 + tier * 4, -5); g.lineTo(54 + tier * 5, 0);
-      g.lineTo(42 + tier * 4, 5); g.lineTo(-3, 8); g.closePath();
-      g.fillStyle = p.blade; g.fill();
-      g.strokeStyle = '#161310'; g.lineWidth = 1.6; g.stroke();
-      g.fillStyle = p.gem; g.beginPath(); g.arc(-6.5, 0, 3.8, 0, Math.PI * 2); g.fill();
-    } else if (type === 'katana') {
-      if (sheathed) {
-        g.fillStyle = p.saya; g.fillRect(-18, -3.5, 52, 7);
-        g.strokeStyle = p.trim; g.lineWidth = 1.6; g.strokeRect(-18, -3.5, 52, 7);
-        g.fillStyle = p.trim; g.fillRect(-10, -9, 4, 18);
-        g.fillStyle = '#27272a'; g.fillRect(-28, -3, 18, 6);
+    g.scale(scale, scale);
+    g.shadowColor = sm.glow; g.shadowBlur = 4 + def.star * 2.5;
+    // Pommel & Hilt
+    g.fillStyle = a.shape === 'bamboo' ? '#064e3b' : '#451a03';
+    g.fillRect(-30, -3.6, 20, 7.2);
+    if (a.shape === 'bamboo') {
+      g.strokeStyle = '#6ee7b7'; g.lineWidth = 1.4;
+      [-26, -20, -14].forEach(bx => { g.beginPath(); g.moveTo(bx, -4); g.lineTo(bx, 4); g.stroke(); });
+    }
+    g.fillStyle = a.guard;
+    g.beginPath(); g.arc(-32, 0, 5.2, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#161310'; g.lineWidth = 1.2; g.stroke();
+
+    // Distinct Crossguard by shape
+    g.fillStyle = a.guard;
+    if (a.shape === 'flame' || a.shape === 'dragon_sun') {
+      g.beginPath(); g.moveTo(-12, -18); g.quadraticCurveTo(-4, -10, -5, 0); g.quadraticCurveTo(-4, 10, -12, 18);
+      g.lineTo(-4, 15); g.lineTo(2, 0); g.lineTo(-4, -15); g.closePath(); g.fill();
+    } else if (a.shape === 'frost' || a.shape === 'lightning') {
+      g.beginPath(); g.moveTo(-10, -16); g.lineTo(-4, -6); g.lineTo(1, 0); g.lineTo(-4, 6); g.lineTo(-10, 16);
+      g.lineTo(-13, 8); g.lineTo(-13, -8); g.closePath(); g.fill();
+    } else if (a.shape === 'holy' || a.shape === 'ink_dragon') {
+      g.fillRect(-12, -16, 8, 32);
+      g.fillStyle = a.c2; g.fillRect(-10, -13, 4, 26);
+    } else {
+      g.fillRect(-11, -14, 7.5, 28);
+    }
+    g.strokeStyle = '#161310'; g.lineWidth = 1.3; g.stroke();
+
+    // Distinct Blade Silhouette by shape
+    const bGrad = g.createLinearGradient(-4, -12, 56, 12);
+    bGrad.addColorStop(0, a.c1); bGrad.addColorStop(0.55, a.c2); bGrad.addColorStop(1, a.c1);
+    g.fillStyle = bGrad;
+    g.beginPath();
+    if (a.shape === 'cleaver') {
+      g.moveTo(-3, -7); g.lineTo(36, -13); g.lineTo(54, -9); g.lineTo(59, 0); g.lineTo(54, 10); g.lineTo(34, 13); g.lineTo(-3, 7);
+    } else if (a.shape === 'serrated' || a.shape === 'crimson_saw') {
+      g.moveTo(-3, -8);
+      for (let x = 6; x <= 42; x += 9) { g.lineTo(x, -11); g.lineTo(x + 4, -7); }
+      g.lineTo(56, 0); g.lineTo(44, 7.5); g.lineTo(-3, 8.5);
+    } else if (a.shape === 'flame') {
+      g.moveTo(-3, -9); g.bezierCurveTo(14, -14, 24, -4, 38, -11); g.lineTo(57, 0);
+      g.lineTo(38, 11); g.bezierCurveTo(24, 4, 14, 14, -3, 9);
+    } else if (a.shape === 'wave') {
+      g.moveTo(-3, -7.5); g.quadraticCurveTo(22, -13, 48, -6); g.lineTo(57, -1);
+      g.lineTo(46, 7); g.quadraticCurveTo(20, 4, -3, 8);
+    } else if (a.shape === 'lance') {
+      g.moveTo(-3, -10); g.lineTo(18, -12); g.lineTo(22, -7); g.lineTo(44, -6); g.lineTo(60, 0);
+      g.lineTo(44, 6); g.lineTo(22, 7); g.lineTo(18, 12); g.lineTo(-3, 10);
+    } else if (a.shape === 'lightning') {
+      g.moveTo(-3, -6); g.lineTo(18, -8); g.lineTo(25, -4); g.lineTo(44, -7); g.lineTo(58, 0);
+      g.lineTo(44, 6); g.lineTo(25, 4); g.lineTo(18, 7.5); g.lineTo(-3, 6);
+    } else if (a.shape === 'holy') {
+      g.moveTo(-3, -10); g.lineTo(48, -9); g.lineTo(57, 0); g.lineTo(48, 9); g.lineTo(-3, 10);
+    } else if (a.shape === 'dragon_sun' || a.shape === 'ink_dragon') {
+      g.moveTo(-3, -10.5); g.lineTo(16, -12); g.lineTo(45, -8.5); g.lineTo(62, 0); g.lineTo(45, 8.5); g.lineTo(16, 12); g.lineTo(-3, 10.5);
+    } else if (a.shape === 'frost') {
+      g.moveTo(-3, -8.5); g.lineTo(20, -10); g.lineTo(26, -6); g.lineTo(45, -8); g.lineTo(57, 0);
+      g.lineTo(45, 8); g.lineTo(26, 6); g.lineTo(20, 10); g.lineTo(-3, 8.5);
+    } else if (a.shape === 'straight') {
+      g.moveTo(-3, -7); g.lineTo(46, -6); g.lineTo(55, 0); g.lineTo(46, 6); g.lineTo(-3, 7);
+    } else {
+      g.moveTo(-3, -8.5); g.lineTo(43, -6.5); g.lineTo(55, 0); g.lineTo(43, 6.5); g.lineTo(-3, 8.5);
+    }
+    g.closePath(); g.fill();
+    g.strokeStyle = '#161310'; g.lineWidth = 1.6; g.stroke();
+
+    // Central fuller / spine ornament
+    g.strokeStyle = a.gem; g.lineWidth = def.star >= 4 ? 2.0 : 1.3;
+    g.beginPath(); g.moveTo(2, 0); g.lineTo(44, 0); g.stroke();
+    if (def.star >= 5) {
+      g.strokeStyle = a.c2; g.lineWidth = 1.6;
+      g.beginPath();
+      for (let x = 4; x <= 44; x += 8) { g.moveTo(x, -4); g.lineTo(x + 4, 4); }
+      g.stroke();
+    }
+    // Guard gem
+    g.fillStyle = a.gem;
+    g.beginPath(); g.arc(-7.5, 0, def.star >= 4 ? 4.3 : 3.4, 0, Math.PI * 2); g.fill();
+    g.restore();
+  }
+
+  function drawKatanaVector(g, def, sheathed = false, scale = 1) {
+    const a = def.art, sm = STAR_META[def.star];
+    g.save();
+    g.scale(scale, scale);
+    g.shadowColor = sm.glow; g.shadowBlur = 4 + def.star * 2.5;
+    const extraLen = (a.shape === 'nodachi' || def.star >= 5) ? 9 : (a.shape === 'frost_kt' ? -6 : 0);
+
+    if (sheathed) {
+      g.fillStyle = a.saya || '#18181b';
+      g.beginPath();
+      g.moveTo(-16, -4); g.quadraticCurveTo(16, -6, 40 + extraLen * 0.6, -2);
+      g.lineTo(39 + extraLen * 0.6, 4); g.quadraticCurveTo(15, 1, -16, 3.8); g.closePath();
+      g.fill();
+      g.strokeStyle = a.trim; g.lineWidth = 1.5; g.stroke();
+      g.fillStyle = a.trim; g.fillRect(-10, -9.5, 4.2, 19);
+      g.fillStyle = '#27272a'; g.fillRect(-29, -3.2, 19, 6.4);
+      g.strokeStyle = a.c2; g.lineWidth = 1.1;
+      for (let x = -26; x <= -14; x += 4) { g.beginPath(); g.moveTo(x, -3); g.lineTo(x + 2, 3); g.stroke(); }
+    } else {
+      // Tsuka (wrapped hilt)
+      g.fillStyle = '#1f1d20'; g.fillRect(-28, -3, 19, 6);
+      g.strokeStyle = a.trim; g.lineWidth = 1.1;
+      for (let x = -26; x <= -12; x += 4.5) { g.beginPath(); g.moveTo(x, -2.8); g.lineTo(x + 2.5, 2.8); g.stroke(); }
+      // Tsuba (distinct guard)
+      g.fillStyle = a.trim;
+      if (a.shape === 'moon_kt' || a.shape === 'crescent') {
+        g.beginPath(); g.arc(-8, 0, 7.5, 0, Math.PI * 2); g.fill();
+      } else if (a.shape === 'thunder_kt' || a.shape === 'enma') {
+        g.beginPath(); g.moveTo(-9, -11); g.lineTo(-5, -4); g.lineTo(-7, 0); g.lineTo(-5, 4); g.lineTo(-9, 11); g.lineTo(-11, 0); g.closePath(); g.fill();
       } else {
-        g.fillStyle = '#27272a'; g.fillRect(-24, -2.8, 16, 5.6);
-        g.fillStyle = p.trim; g.fillRect(-9, -8.5, 3.8, 17);
-        g.beginPath();
-        g.moveTo(-5, -3); g.quadraticCurveTo(22, -6, 54 + tier * 3, -1);
-        g.lineTo(48 + tier * 3, 2.8); g.quadraticCurveTo(20, -1, -5, 2.5); g.closePath();
-        g.fillStyle = p.blade; g.fill();
-        g.strokeStyle = p.hamon; g.lineWidth = 1.8; g.stroke();
+        g.fillRect(-10, -9.5, 4.2, 19);
+      }
+      g.strokeStyle = '#161310'; g.lineWidth = 1.1; g.stroke();
+
+      // Blade curvature by shape
+      const curveLift = (a.shape === 'crescent' || a.shape === 'purple_kt') ? -11 : (a.shape === 'bamboo_kt' || a.shape === 'thunder_kt' ? -3 : -7);
+      const bGrad = g.createLinearGradient(-5, -8, 56 + extraLen, 6);
+      bGrad.addColorStop(0, a.c1); bGrad.addColorStop(0.65, '#ffffff'); bGrad.addColorStop(1, a.c2);
+      g.fillStyle = bGrad;
+      g.beginPath();
+      g.moveTo(-6, -3.2);
+      g.quadraticCurveTo(22, curveLift, 55 + extraLen, -2);
+      g.lineTo(49 + extraLen, 3.4);
+      g.quadraticCurveTo(20, curveLift * 0.35 + 1.5, -6, 2.8);
+      g.closePath(); g.fill();
+      g.strokeStyle = a.c2; g.lineWidth = 1.9; g.stroke();
+
+      // Special blade pattern (hamon / firefly dots / sakura / thunder)
+      if (a.shape === 'firefly' || a.shape === 'celestial') {
+        g.fillStyle = a.c2;
+        [8, 18, 28, 38].forEach((px, idx) => { g.beginPath(); g.arc(px, curveLift * 0.32 + (idx % 2 ? 1.5 : -1), 1.8, 0, Math.PI * 2); g.fill(); });
+      } else if (def.star >= 4) {
+        g.strokeStyle = a.trim; g.lineWidth = 1.2;
+        g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(22, curveLift * 0.55, 46 + extraLen * 0.8, 0); g.stroke();
       }
     }
     g.restore();
+  }
+
+  function drawArmorIconVector(g, def) {
+    const a = def.art, sm = STAR_META[def.star];
+    g.save();
+    g.translate(32, 33);
+    g.shadowColor = sm.glow; g.shadowBlur = 4 + def.star * 2.2;
+
+    // Optional Cape / Ribbon behind armor for special pieces
+    if (a.shape === 'scale_jade' || a.shape === 'imperial_ink' || a.shape === 'celestial_robe') {
+      g.fillStyle = a.shape === 'celestial_robe' ? 'rgba(192,132,252,0.45)' : 'rgba(22,19,16,0.72)';
+      g.beginPath(); g.moveTo(-18, -14); g.lineTo(18, -14); g.lineTo(23, 21); g.lineTo(-23, 21); g.closePath(); g.fill();
+    }
+
+    // Main Torso Cuirass / Robe
+    const grad = g.createLinearGradient(-16, -18, 16, 20);
+    grad.addColorStop(0, a.c1); grad.addColorStop(0.55, a.c2); grad.addColorStop(1, a.c1);
+    g.fillStyle = grad;
+    g.beginPath();
+    g.moveTo(-10, -18); g.lineTo(-4, -13); g.lineTo(4, -13); g.lineTo(10, -18);
+    g.lineTo(20, -10); g.lineTo(16, 2); g.lineTo(13, 18); g.lineTo(0, 22); g.lineTo(-13, 18); g.lineTo(-16, 2); g.lineTo(-20, -10);
+    g.closePath(); g.fill();
+    g.strokeStyle = a.trim; g.lineWidth = 1.8; g.stroke();
+
+    // Pauldrons (Shoulder guards) differentiated by armor tier/style
+    g.fillStyle = a.c2;
+    if (a.shape === 'asura_plate' || a.shape === 'ice_plate' || a.shape === 'blood_dragon') {
+      // Spiked heavy pauldrons
+      [-1, 1].forEach(s => {
+        g.beginPath(); g.moveTo(s * 10, -17); g.lineTo(s * 24, -18); g.lineTo(s * 22, -4); g.lineTo(s * 14, -3); g.closePath();
+        g.fill(); g.strokeStyle = a.trim; g.lineWidth = 1.4; g.stroke();
+      });
+    } else if (a.shape === 'white_tiger' || a.shape === 'celestial_robe') {
+      // Feathered / cloud winged pauldrons
+      [-1, 1].forEach(s => {
+        g.beginPath(); g.moveTo(s * 9, -16); g.quadraticCurveTo(s * 24, -22, s * 22, -6); g.quadraticCurveTo(s * 16, -3, s * 12, -7); g.closePath();
+        g.fill(); g.strokeStyle = a.trim; g.lineWidth = 1.4; g.stroke();
+      });
+    } else if (def.star >= 2) {
+      [-1, 1].forEach(s => {
+        g.beginPath(); g.ellipse(s * 16, -10, 6.5, 5, s * 0.35, 0, Math.PI * 2);
+        g.fill(); g.strokeStyle = a.trim; g.lineWidth = 1.3; g.stroke();
+      });
+    }
+
+    // Center Chest Ornament by shape
+    if (a.shape === 'robe' || a.shape === 'celestial_robe') {
+      g.strokeStyle = a.trim; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(-7, -15); g.lineTo(6, 5); g.moveTo(7, -15); g.lineTo(-3, -1); g.stroke();
+      g.fillStyle = a.trim; g.fillRect(-13, 5, 26, 4);
+    } else if (a.shape === 'scale_iron' || a.shape === 'qilin') {
+      // Heart-mirror (护心宝镜)
+      g.fillStyle = a.trim;
+      g.beginPath(); g.arc(0, -1, a.shape === 'qilin' ? 7 : 5.5, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#161310'; g.lineWidth = 1.2; g.stroke();
+      if (a.shape === 'qilin') { g.fillStyle = '#fffbeb'; g.beginPath(); g.arc(0, -1, 3, 0, Math.PI * 2); g.fill(); }
+    } else if (a.shape === 'tortoise') {
+      g.strokeStyle = a.trim; g.lineWidth = 1.5;
+      g.beginPath();
+      for (let i = 0; i < 6; i++) { const ang = i * Math.PI / 3; const rx = Math.cos(ang) * 7, ry = -1 + Math.sin(ang) * 7; if (i === 0) g.moveTo(rx, ry); else g.lineTo(rx, ry); }
+      g.closePath(); g.stroke();
+    } else if (a.shape === 'leather') {
+      g.fillStyle = a.trim;
+      [[-7, -7], [7, -7], [-7, 5], [7, 5], [0, -1]].forEach(([rx, ry]) => { g.beginPath(); g.arc(rx, ry, 1.8, 0, Math.PI * 2); g.fill(); });
+    } else {
+      // Layered lamellar plates / dragon ribs
+      g.strokeStyle = a.trim; g.lineWidth = 1.4;
+      [-4, 2, 8].forEach(ly => { g.beginPath(); g.moveTo(-10, ly); g.quadraticCurveTo(0, ly + 3.5, 10, ly); g.stroke(); });
+      if (def.star >= 4) {
+        g.fillStyle = a.trim; g.beginPath(); g.moveTo(0, -10); g.lineTo(4.5, -3); g.lineTo(0, 4); g.lineTo(-4.5, -3); g.closePath(); g.fill();
+      }
+    }
+    g.restore();
+  }
+
+  function getWeaponInHandSprite(itemId, sheathed = false) {
+    const def = getItemDef(itemId) || ITEMS_DB.gs_1_xuantie;
+    const cache = sheathed ? weaponSheathedCache : weaponSpriteCache;
+    if (cache[def.id]) return cache[def.id];
+    const c = document.createElement('canvas');
+    c.width = 150; c.height = 150;
+    const g = c.getContext('2d');
+    g.translate(75, 75);
+    if (def.weaponType === 'katana') drawKatanaVector(g, def, sheathed, 1.0);
+    else drawGreatswordVector(g, def, 1.0);
+    cache[def.id] = c;
     return c;
   }
+
+  function getItemIconCanvas(itemId) {
+    const def = getItemDef(itemId);
+    if (!def) return null;
+    if (itemIconCanvasCache[def.id]) return itemIconCanvasCache[def.id];
+    const sm = STAR_META[def.star];
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const g = c.getContext('2d');
+
+    // Star-tinted Jianghu emblem backdrop
+    const bg = g.createRadialGradient(32, 32, 4, 32, 32, 34);
+    bg.addColorStop(0, sm.bg);
+    bg.addColorStop(1, 'rgba(14, 12, 10, 0.92)');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, 64, 64);
+    g.strokeStyle = sm.border; g.lineWidth = 2;
+    g.strokeRect(2, 2, 60, 60);
+
+    // Subtle 5★ radiance ring
+    if (def.star >= 5) {
+      g.strokeStyle = 'rgba(253, 224, 71, 0.45)'; g.lineWidth = 1.2;
+      g.beginPath(); g.arc(32, 32, 24, 0, Math.PI * 2); g.stroke();
+    }
+
+    if (def.slot === 'weapon') {
+      g.save();
+      g.translate(28, 36);
+      g.rotate(-Math.PI * 0.25);
+      if (def.weaponType === 'katana') drawKatanaVector(g, def, false, 0.56);
+      else drawGreatswordVector(g, def, 0.55);
+      g.restore();
+    } else {
+      drawArmorIconVector(g, def);
+    }
+
+    itemIconCanvasCache[def.id] = c;
+    return c;
+  }
+
+  function getItemIconUrl(itemId) {
+    if (itemIconUrlCache[itemId]) return itemIconUrlCache[itemId];
+    const c = getItemIconCanvas(itemId);
+    if (!c) return '';
+    const url = c.toDataURL('image/png');
+    itemIconUrlCache[itemId] = url;
+    return url;
+  }
+
   function initWeaponSprites() {
-    ['greatsword', 'katana'].forEach((t) => {
-      weaponSprites[t] = [];
-      for (let i = 0; i < 4; i++) weaponSprites[t].push(buildWeaponSprite(t, i, false));
+    ALL_ITEMS_LIST.forEach((it) => {
+      getItemIconUrl(it.id);
+      if (it.slot === 'weapon') {
+        getWeaponInHandSprite(it.id, false);
+        if (it.weaponType === 'katana') getWeaponInHandSprite(it.id, true);
+      }
     });
-    weaponSprites.katanaSheathed = [];
-    for (let i = 0; i < 4; i++) weaponSprites.katanaSheathed.push(buildWeaponSprite('katana', i, true));
   }
 
   // --- Storage ---
@@ -1788,7 +2325,13 @@
     if (activeSlotIdx < 0 || activeSlotIdx >= 6 || !saveSlots[activeSlotIdx]) return;
     const slot = saveSlots[activeSlotIdx];
     if (player) {
-      slot.weaponTier = player.weaponTier;
+      slot.level = player.level || 1;
+      slot.xp = player.xp || 0;
+      slot.copper = player.copper || 0;
+      slot.equippedWeaponId = player.equippedWeaponId || DEFAULT_WEAPON_ID[player.classId];
+      slot.equippedArmorId = player.equippedArmorId || null;
+      slot.equipStash = Array.isArray(player.equipStash) ? player.equipStash.map(it => ({ uid: it.uid, itemId: it.itemId, locked: !!it.locked })) : [];
+      slot.weaponTier = Math.max(0, (getEquippedWeapon(player).star || 1) - 1);
       slot.skills = { ...player.skills };
       slot.kills = Math.max(slot.kills || 0, kills);
     }
@@ -1840,7 +2383,9 @@
   const SPEED_STEPS = [1, 1.5, 2, 3];
   let speedIndex = 0, gameSpeed = 1;
   let viewW = window.innerWidth, viewH = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let state = 'start', settingsReturnState = 'start', cheatReturnState = 'start';
+  let state = 'start', settingsReturnState = 'start', cheatReturnState = 'start', equipReturnState = 'playing';
+  let selectedStashUid = null, nextItemUid = 1;
+  const batchSellStars = { 1: true, 2: false, 3: false, 4: false, 5: false };
   let animId = null, lastTime = 0, worldMapAnimT = 0;
 
   const cheats = { god: false, hudPanel: false };
@@ -1874,8 +2419,101 @@
 
   function getMaxAliveCap() { return coop.active ? 10 : 5; }
   function getHiddenRoomQuota() { return 15 + currentMountainIdx * 5; }
-  function getWeaponVisualTier(tier = (player ? player.weaponTier : 0)) { return Math.min(3, Math.max(0, tier)); }
-  function getWeaponDmgScale(p = player) { return 1 + (p ? p.weaponTier : 0) * 0.30; }
+  function getWeaponVisualTier(tier = null) {
+    if (tier !== null && tier !== undefined) return Math.min(4, Math.max(0, tier));
+    return player ? Math.max(0, (getEquippedWeapon(player).star || 1) - 1) : 0;
+  }
+  function getWeaponDmgScale() { return 1; }
+
+  function recalcPlayerStats(p = player, preserveHpRatio = true) {
+    if (!p) return;
+    const cls = CLASSES[p.classId] || CLASSES.warrior;
+    const wDef = getEquippedWeapon(p);
+    const aDef = getEquippedArmor(p);
+    const lv = Math.max(1, Math.min(MAX_PLAYER_LEVEL, p.level || 1));
+    const lvGain = lv - 1;
+    const prevMax = p.maxHp || cls.hp;
+    const ratio = prevMax > 0 ? Math.min(1, Math.max(0, (p.hp || prevMax) / prevMax)) : 1;
+
+    p.level = lv;
+    p.weaponTier = Math.max(0, (wDef.star || 1) - 1);
+    p.maxHp = Math.round(cls.hp + lvGain * (cls.id === 'warrior' ? 6 : 4) + (aDef ? (aDef.hp || 0) : 0));
+    if (preserveHpRatio) p.hp = Math.min(p.maxHp, Math.max(1, Math.round(p.maxHp * ratio)));
+    else p.hp = p.maxHp;
+
+    p.dmgBase = (wDef.dmg || cls.dmgBase) + lvGain * 1;
+    p.dmgMult = +(1 + (aDef && aDef.dmgMult ? aDef.dmgMult : 0)).toFixed(3);
+    p.defense = +((cls.defense || 0) + lvGain * 0.5 + (aDef ? (aDef.def || 0) : 0)).toFixed(1);
+    p.critChance = Math.min(0.95, +(cls.critChance + lvGain * 0.004 + (wDef.critChance || 0) + (aDef && aDef.critChance ? aDef.critChance : 0) + (p.bellCritBonus || 0)).toFixed(4));
+    p.critMult = +(1.50 + (wDef.critMult || 0)).toFixed(2);
+    p.atkSpdMult = +(1 + (wDef.atkSpd || 0) + (aDef && aDef.atkSpd ? aDef.atkSpd : 0)).toFixed(3);
+    p.moveSpeed = Math.round(cls.moveSpeed + lvGain * 1 + (wDef.moveSpeed || 0) + (aDef && aDef.moveSpeed ? aDef.moveSpeed : 0));
+    p.reachMult = +(1 + (wDef.reachMult || 0)).toFixed(3);
+  }
+
+  function grantPlayerXp(amount) {
+    if (!player || amount <= 0 || player.level >= MAX_PLAYER_LEVEL) return;
+    player.xp = (player.xp || 0) + amount;
+    let leveled = false, unlockedStar = 0;
+    while (player.level < MAX_PLAYER_LEVEL) {
+      const need = getXpNeeded(player.level);
+      if (player.xp < need) break;
+      player.xp -= need;
+      const oldMaxStar = getMaxUnlockedStar(player.level);
+      player.level++;
+      leveled = true;
+      const newMaxStar = getMaxUnlockedStar(player.level);
+      if (newMaxStar > oldMaxStar) unlockedStar = newMaxStar;
+      recalcPlayerStats(player, true);
+      if (!(player.noHealTimer > 0)) player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.20));
+    }
+    if (player.level >= MAX_PLAYER_LEVEL) player.xp = 0;
+    if (leveled) {
+      SFX.upgrade();
+      vfx.push({ type: 'ring', x: player.x, y: player.y, r: 10, maxR: 125, color: '#fbbf24', life: 0.52, maxLife: 0.52, lineW: 4 });
+      addParticles(player.x, player.y, '#fde047', 16, 180, '升');
+      addFloatText(player.x, player.y - 42, `升级！Lv.${player.level} 全属性提升`, '#d97706', 20);
+      if (unlockedStar > 0) showBanner(`修为突破 Lv.${player.level} · 解锁 ${unlockedStar}★ 兵甲穿戴！`, 2.2);
+      persistActiveSlot();
+    }
+  }
+
+  function rollEquipIdByExactStar(star) {
+    const s = Math.max(1, Math.min(5, star));
+    const pool = ITEMS_BY_STAR[s] || ITEMS_BY_STAR[1];
+    return pool[Math.floor(Math.random() * pool.length)].id;
+  }
+
+  function rollWeightedEquipId(lv = 1) {
+    const maxStar = getMaxUnlockedStar(lv);
+    if (maxStar <= 1) return rollEquipIdByExactStar(1);
+    // 40% current unlocked tier, 60% lower unlocked tiers (weighted toward higher lower tiers)
+    if (Math.random() < 0.40) return rollEquipIdByExactStar(maxStar);
+    let totalW = 0;
+    const weights = [];
+    for (let s = 1; s < maxStar; s++) { const w = s; weights.push({ s, w }); totalW += w; }
+    let r = Math.random() * totalW;
+    for (const entry of weights) { r -= entry.w; if (r <= 0) return rollEquipIdByExactStar(entry.s); }
+    return rollEquipIdByExactStar(maxStar - 1);
+  }
+
+  function addItemToStash(itemId) {
+    if (!player) return { ok: false, reason: 'no_player' };
+    const def = getItemDef(itemId);
+    if (!def) return { ok: false, reason: 'invalid' };
+    if (!Array.isArray(player.equipStash)) player.equipStash = [];
+    if (player.equipStash.length >= MAX_STASH_SLOTS) return { ok: false, reason: 'full', def };
+    const entry = { uid: `eq_${++nextItemUid}_${Math.random().toString(36).slice(2, 6)}`, itemId: def.id, locked: def.star >= 5 };
+    player.equipStash.push(entry);
+    persistActiveSlot();
+    return { ok: true, entry, def };
+  }
+
+  function spawnGroundEquipDrop(x, y, itemId, pickupDelay = 0.25) {
+    const def = getItemDef(itemId);
+    if (!def) return;
+    drops.push({ x, y, type: 'equip', itemId: def.id, star: def.star, color: STAR_META[def.star].color, life: 120, pickupDelay });
+  }
 
   function getJoyRadius() {
     const base = Math.max(42, Math.min(56, Math.min(viewW, viewH) * 0.13));
@@ -1905,8 +2543,9 @@
 
   function createPlayer(classId = 'warrior') {
     const cls = CLASSES[classId] || CLASSES.warrior;
-    return {
+    const p = {
       classId: cls.id, weaponTier: 0, x: 0, y: 0, r: 15,
+      level: 1, xp: 0, copper: 0, bellCritBonus: 0, reachMult: 1,
       hp: cls.hp, maxHp: cls.hp, shieldHp: 0,
       moveSpeed: cls.moveSpeed, dmgBase: cls.dmgBase, dmgMult: 1, dmgTakenMult: cls.dmgTakenMult,
       defense: cls.defense || 0, hpRegen: cls.hpRegen || 0, noHealTimer: 0, atkSpdMult: 1,
@@ -1922,11 +2561,13 @@
       aegisTimer: 10.0, momentumStacks: 0, momentumTimer: 0, musouKillCount: 0, musouTimer: 0,
       berserkTimer: 0, invuln: 0, hitInvulnByEnemy: {}, isStealth: false, curActualSpeed: 0,
       potions: 0, potionCd: 0,
-      equippedWeapon: { name: cls.weapons[0], glyph: cls.id === 'warrior' ? '剑' : '刀', desc: cls.id === 'warrior' ? '重剑初始佩兵 · 沉稳霸道' : '刺客初始佩刀 · 锋寒凌厉', color: cls.color },
-      equippedArmor: null,
+      equippedWeaponId: DEFAULT_WEAPON_ID[cls.id] || 'gs_1_xuantie',
+      equippedArmorId: null,
       equipStash: [],
       skills: {}
     };
+    recalcPlayerStats(p, false);
+    return p;
   }
 
   // --- Symmetrical Indoor Jianghu Obstacles (Max 2 Silk-Gauze Curtains in Combat Rooms ONLY; ZERO in Non-Combat Rooms!) ---
@@ -2754,7 +3395,37 @@
       }
     }
     if (e.type === 'demon') { player.hpRegen = Math.round(player.hpRegen || 0) + 1; addFloatText(player.x, player.y - 36, `斩魔 · 持续回血 +1/秒`, '#15803d', 18); }
-    if (Math.random() < 0.11) drops.push({ x: e.x, y: e.y, type: 'potion', char: '瓶', color: '#dc2626', life: 22 });
+
+    // XP Grant scaled by floor & mountain (Full Mountain 1 clear -> Lv.7~10)
+    const baseXpMap = { soldier: 6, archer: 6, shield: 7, miniboss: 35, boss: 90, demon: 185 };
+    const floorXpMult = currentFloor <= 1 ? 1.0 : (currentFloor === 2 ? 1.35 : 1.75);
+    const mtXpMult = 1 + currentMountainIdx * 0.55;
+    const xpGain = Math.max(1, Math.round((baseXpMap[e.type] || 6) * floorXpMult * mtXpMult));
+    grantPlayerXp(xpGain);
+
+    // Drop Rules: Normal mobs = Blood Vials only (11%); Miniboss = 1~3 Blood Vials; Boss = 30% Equip; Demon = 100% Equip
+    if (e.type === 'miniboss') {
+      const potCnt = 1 + Math.floor(Math.random() * 3);
+      for (let k = 0; k < potCnt; k++) {
+        const ang = (Math.PI * 2 * k) / potCnt + Math.random() * 0.4;
+        drops.push({ x: e.x + Math.cos(ang) * 20, y: e.y + Math.sin(ang) * 20, type: 'potion', char: '瓶', color: '#dc2626', life: 28 });
+      }
+      addFloatText(e.x, e.y - 26, `悍将掉落 ${potCnt} 瓶血瓶！`, '#b91c1c', 16);
+    } else if (e.type === 'boss') {
+      if (Math.random() < 0.30) {
+        const eqId = rollWeightedEquipId(player.level || 1);
+        const eqDef = getItemDef(eqId);
+        spawnGroundEquipDrop(e.x, e.y, eqId, 0.35);
+        if (eqDef) addFloatText(e.x, e.y - 32, `妖王掉落 ${STAR_META[eqDef.star].label} ${eqDef.name}！`, STAR_META[eqDef.star].color, 18);
+      }
+    } else if (e.type === 'demon') {
+      const eqId = rollWeightedEquipId(player.level || 1);
+      const eqDef = getItemDef(eqId);
+      spawnGroundEquipDrop(e.x, e.y, eqId, 0.35);
+      if (eqDef) addFloatText(e.x, e.y - 34, `渊魔必掉 ${STAR_META[eqDef.star].label} ${eqDef.name}！`, STAR_META[eqDef.star].color, 19);
+    } else {
+      if (Math.random() < 0.11) drops.push({ x: e.x, y: e.y, type: 'potion', char: '瓶', color: '#dc2626', life: 22 });
+    }
 
     if (!dungeon) return;
     const room = dungeon.rooms[e.roomId];
@@ -2894,9 +3565,10 @@
     player.weaponSwingAnim = 0.22; player.swingDir *= -1; player.comboStep = (player.comboStep + 1) % 3;
 
     SFX.slash();
-    const radius = (40 + Math.min(5, player.skills.aReach || 0) * 8) * PX_PER_UNIT;
+    const wDef = getEquippedWeapon(player);
+    const radius = (40 + Math.min(5, player.skills.aReach || 0) * 8) * PX_PER_UNIT * (player.reachMult || 1);
     const arc = player.comboStep === 2 ? 2.05 : 1.65;
-    const cols = ['#be185d', '#7e22ce', '#b45309'];
+    const cols = [wDef.vfx || '#be185d', wDef.vfx2 || '#7e22ce', wDef.vfx || '#b45309'];
     vfx.push({ type: 'slash', x: player.x, y: player.y, angle, radius, arc, life: 0.22, maxLife: 0.22, color: cols[player.comboStep], glyph: extraChain > 0 ? '影' : (player.comboStep === 2 ? '斩' : '闪') });
 
     for (let j = enemies.length - 1; j >= 0; j--) {
@@ -2923,12 +3595,13 @@
 
   function executeAssassinPartialDraw(angle, chargeSec) {
     SFX.katanaDraw(); addShake(4); player.weaponSwingAnim = 0.28; player.swingDir *= -1;
-    const radius = (40 + Math.min(5, player.skills.aReach || 0) * 8) * PX_PER_UNIT;
-    vfx.push({ type: 'slash', x: player.x, y: player.y, angle, radius, arc: 1.95, life: 0.28, maxLife: 0.28, color: '#7e22ce', glyph: '拔' });
+    const wDef = getEquippedWeapon(player);
+    const radius = (40 + Math.min(5, player.skills.aReach || 0) * 8) * PX_PER_UNIT * (player.reachMult || 1);
+    vfx.push({ type: 'slash', x: player.x, y: player.y, angle, radius, arc: 1.95, life: 0.28, maxLife: 0.28, color: wDef.vfx || '#7e22ce', glyph: '拔' });
     for (let j = enemies.length - 1; j >= 0; j--) {
       const e = enemies[j], dx = e.x - player.x, dy = e.y - player.y;
       if (Math.hypot(dx, dy) <= radius + e.r && Math.abs(normalizeAngle(Math.atan2(dy, dx) - angle)) <= 1.15) {
-        dealDamage(e, player.dmgBase * (1.0 + (chargeSec / 2.0) * 0.5), Math.cos(angle) * 180, Math.sin(angle) * 180, true, '#7e22ce', false, player.x, player.y);
+        dealDamage(e, player.dmgBase * (1.0 + (chargeSec / 2.0) * 0.5), Math.cos(angle) * 180, Math.sin(angle) * 180, true, wDef.vfx || '#7e22ce', false, player.x, player.y);
         if (state === 'execute') return;
       }
     }
@@ -2990,8 +3663,8 @@
   function getWarriorParryWin() { return 0.20 + Math.max(0, (player ? (player.skills.wDefArc || 0) : 0) - 5) * 0.20; }
   function getWarriorDefCd() { return Math.max(0.20, +(0.50 - Math.min(3, player ? (player.skills.wDefCd || 0) : 0) * 0.10).toFixed(2)); }
   function getWarriorDefMaxDur() { return 3.0 + Math.max(0, (player ? (player.skills.wDefCd || 0) : 0) - 3) * 0.5; }
-  function getWarriorBasicRadius(p = player) { return (22 + (p ? getWeaponVisualTier(p.weaponTier) * 2 : 0) + ((p && p.berserkTimer > 0) ? 45 : 0)) * PX_PER_UNIT; }
-  function getWarriorSpinRadius(p = player) { return (20 + (p ? getWeaponVisualTier(p.weaponTier) * 2.5 : 0) + (p ? (p.skills.wSpinRange || 0) * 5 : 0) + ((p && p.berserkTimer > 0) ? 45 : 0)) * PX_PER_UNIT; }
+  function getWarriorBasicRadius(p = player) { return (22 + (p ? Math.min(4, getWeaponVisualTier(p.weaponTier)) * 1.5 : 0) + ((p && p.berserkTimer > 0) ? 45 : 0)) * PX_PER_UNIT * (p && p.reachMult ? p.reachMult : 1); }
+  function getWarriorSpinRadius(p = player) { return (20 + (p ? Math.min(4, getWeaponVisualTier(p.weaponTier)) * 2.0 : 0) + (p ? (p.skills.wSpinRange || 0) * 5 : 0) + ((p && p.berserkTimer > 0) ? 45 : 0)) * PX_PER_UNIT * (p && p.reachMult ? p.reachMult : 1); }
 
   function startWarriorAtkPress() {
     if (!player || player.classId !== 'warrior' || state !== 'playing') return;
@@ -3022,8 +3695,8 @@
     }
     player.weaponSwingAnim = 0.24; player.swingDir *= -1; SFX.heavySwing();
     const radius = getWarriorBasicRadius() + (empowered ? 2 * PX_PER_UNIT : 0);
-    const vTier = getWeaponVisualTier(), arc = 2.05 + vTier * 0.1;
-    const col = fromShield ? '#6d28d9' : (isBonusHit ? '#b45309' : ['#1c1917', '#b91c1c', '#b45309', '#991b1b'][vTier]);
+    const wDef = getEquippedWeapon(player), vTier = getWeaponVisualTier(), arc = 2.05 + Math.min(3, vTier) * 0.08;
+    const col = fromShield ? '#6d28d9' : (isBonusHit ? (wDef.vfx2 || '#b45309') : (wDef.vfx || '#1c1917'));
     vfx.push({ type: 'slash', x: player.x, y: player.y, angle, radius, arc, life: 0.24, maxLife: 0.24, color: col, glyph: fromShield ? '突' : (empowered ? '重' : '劈') });
 
     let hitCount = 0;
@@ -3169,7 +3842,8 @@
 
     const sheathDr = (player.classId === 'assassin' && player.isSheathed) ? Math.min(0.85, 0.10 + (player.skills.fArmor > 0 ? (0.30 + (player.skills.fArmor - 1) * 0.05) : 0)) : 0;
     const shieldDr = (player.shieldHp > 0 && player.skills.wUnmovable > 0) ? Math.max(0.5, 1 - player.skills.wUnmovable * 0.04) : 1;
-    let dmg = Math.max(1, Math.round(rawDmg * player.dmgTakenMult * guardMult * (1 - sheathDr) * shieldDr));
+    const defDR = player.defense > 0 ? (player.defense / (player.defense + 40)) : 0;
+    let dmg = Math.max(1, Math.round(rawDmg * player.dmgTakenMult * guardMult * (1 - sheathDr) * shieldDr * (1 - defDR)));
 
     if (player.shieldHp > 0) {
       if (player.shieldHp >= dmg) {
@@ -3452,15 +4126,31 @@
 
     for (let i = drops.length - 1; i >= 0; i--) {
       const d = drops[i]; d.life -= sdt;
-      if (dist2(player.x, player.y, d.x, d.y) <= (player.r + 24) ** 2) {
+      if (d.pickupDelay > 0) d.pickupDelay = Math.max(0, d.pickupDelay - sdt);
+      if (d.warnCd > 0) d.warnCd = Math.max(0, d.warnCd - sdt);
+      if (!(d.pickupDelay > 0) && dist2(player.x, player.y, d.x, d.y) <= (player.r + 26) ** 2) {
         if (d.type === 'potion') {
           player.potions = (player.potions || 0) + 1;
           SFX.spring();
           vfx.push({ type: 'ring', x: d.x, y: d.y, r: 6, maxR: 38, color: '#dc2626', life: 0.28, maxLife: 0.28, lineW: 2.2 });
           addFloatText(player.x, player.y - 26, `拾取血瓶 +1 (共${player.potions})`, '#b91c1c', 16);
           updatePotionBtnUI();
+          drops.splice(i, 1);
+        } else if (d.type === 'equip') {
+          const res = addItemToStash(d.itemId);
+          if (res.ok) {
+            const sm = STAR_META[res.def.star];
+            SFX.upgrade();
+            vfx.push({ type: 'ring', x: d.x, y: d.y, r: 8, maxR: 54, color: sm.color, life: 0.38, maxLife: 0.38, lineW: 3 });
+            addFloatText(player.x, player.y - 28, `拾取 ${sm.label} ${res.def.name}${res.def.star >= 5 ? ' (已自动锁定)' : ''}`, sm.color, 17);
+            drops.splice(i, 1);
+          } else if (res.reason === 'full' && !(d.warnCd > 0)) {
+            d.warnCd = 2.0;
+            addFloatText(player.x, player.y - 28, '行囊已满(36/36)，请先贩卖装备！', '#f87171', 15);
+          }
+        } else {
+          drops.splice(i, 1);
         }
-        drops.splice(i, 1);
       } else if (d.life <= 0) drops.splice(i, 1);
     }
 
@@ -3785,7 +4475,8 @@
     } else if (type === 'shrine') {
       room.used = true; openSkillUpgradeModal('品茗悟道 · 奇遇赐技', '茶香袅袅，双流派各呈 3 技，择一习得', () => persistActiveSlot());
     } else if (type === 'bell') {
-      room.used = true; player.critChance = Math.min(0.95, +(player.critChance + 0.08).toFixed(2));
+      room.used = true; player.bellCritBonus = +((player.bellCritBonus || 0) + 0.08).toFixed(4);
+      recalcPlayerStats(player, true);
       SFX.array(); SFX.upgrade();
       vfx.push({ type: 'ring', x: room.cx, y: room.cy, r: 14, maxR: 160, color: '#b45309', life: 0.55, maxLife: 0.55, lineW: 4 });
       addFloatText(player.x, player.y - 32, '钟声涤心 · 暴击率 +8%', '#b45309', 18);
@@ -3803,17 +4494,23 @@
         }
       });
       const chosen = room.chests[idx];
-      if (idx === room.winningChestIdx) {
-        SFX.upgrade(); addShake(6);
-        vfx.push({ type: 'ring', x: chosen.x, y: chosen.y, r: 10, maxR: 110, color: '#d97706', life: 0.5, maxLife: 0.5, lineW: 4 });
-        addParticles(chosen.x, chosen.y, '#d97706', 20, 180, '宝');
-        addFloatText(chosen.x, chosen.y - 34, '获神秘古物（暂定）！', '#b45309', 20);
-        showBanner('秘藏开启 · 获神秘古物（暂定）', 2.2);
+      const baseStar = getMaxUnlockedStar(player ? player.level : 1);
+      const isHighStar = (idx === room.winningChestIdx);
+      const rolledStar = isHighStar ? Math.min(5, baseStar + 1) : baseStar;
+      const itemId = rollEquipIdByExactStar(rolledStar);
+      const def = getItemDef(itemId);
+      const sm = STAR_META[def.star];
+      const res = addItemToStash(itemId);
+      SFX.upgrade(); addShake(isHighStar ? 7 : 4);
+      vfx.push({ type: 'ring', x: chosen.x, y: chosen.y, r: 10, maxR: isHighStar ? 130 : 95, color: sm.color, life: 0.55, maxLife: 0.55, lineW: 4 });
+      addParticles(chosen.x, chosen.y, sm.color, isHighStar ? 24 : 15, 190, isHighStar ? '珍' : '宝');
+      if (res.ok) {
+        addFloatText(chosen.x, chosen.y - 36, `${isHighStar ? '【高星奇珍】' : ''}获 ${sm.label} ${def.name}！`, sm.color, 19);
+        showBanner(`秘藏开启 · 获得 ${sm.label} ${def.name}${def.star >= 5 ? '（已自动锁定）' : ''}`, 2.4);
       } else {
-        SFX.sheathClick();
-        addParticles(chosen.x, chosen.y, '#57534e', 10, 110);
-        addFloatText(chosen.x, chosen.y - 32, '箱中空空如也', '#57534e', 18);
-        showBanner('古箱已启 · 内中空空如也', 1.6);
+        spawnGroundEquipDrop(chosen.x, chosen.y + 24, itemId, 0.35);
+        addFloatText(chosen.x, chosen.y - 36, `行囊已满 · ${sm.label} ${def.name} 已掉落在地`, sm.color, 18);
+        showBanner(`行囊已满 · ${sm.label} ${def.name} 落于脚下`, 2.2);
       }
     } else if (type === 'stairs') {
       currentFloor++;
@@ -4565,10 +5262,8 @@
 
   function drawPlayerWeapon() {
     if (!player) return;
-    const cls = CLASSES[player.classId];
-    const sprite = cls.weaponType === 'katana'
-      ? (player.isSheathed ? weaponSprites.katanaSheathed[getWeaponVisualTier()] : weaponSprites.katana[getWeaponVisualTier()])
-      : weaponSprites[cls.weaponType][getWeaponVisualTier()];
+    const wDef = getEquippedWeapon(player);
+    const sprite = getWeaponInHandSprite(wDef.id, player.classId === 'assassin' && player.isSheathed);
     if (!sprite) return;
     ctx.save();
     ctx.translate(player.x, player.y);
@@ -4580,8 +5275,8 @@
     else if (player.classId === 'warrior' && player.isWarriorCharging) drawAngle = player.aimAngle - 1.55 + (player.warriorChargeTime >= 1.0 ? Math.sin(performance.now() * 0.05) * 0.08 : 0);
     else if (player.weaponSwingAnim > 0) drawAngle += player.swingDir * (player.weaponSwingAnim / 0.24 - 0.5) * 2.1;
 
-    if (player.classId === 'assassin' && player.isSheathed) { ctx.rotate(drawAngle + 0.35); ctx.drawImage(sprite, -34, -22, 74, 74); }
-    else { ctx.rotate(drawAngle); ctx.drawImage(sprite, -21, -42, 84, 84); }
+    if (player.classId === 'assassin' && player.isSheathed) { ctx.rotate(drawAngle + 0.35); ctx.drawImage(sprite, -36, -24, 78, 78); }
+    else { ctx.rotate(drawAngle); ctx.drawImage(sprite, -23, -45, 90, 90); }
     ctx.restore();
   }
 
@@ -5256,6 +5951,25 @@
         ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(d.x, d.y, 20 + pulse, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
         drawCharEntity(d.x, d.y, 13, '瓶', '#fef3c7', '#dc2626', 10, 1.15);
+      } else if (d.type === 'equip') {
+        const def = getItemDef(d.itemId);
+        const sm = STAR_META[def ? def.star : 1];
+        const bob = Math.sin(elapsedTime * 4.2 + d.x * 0.1) * 3;
+        const iconC = getItemIconCanvas(d.itemId);
+        ctx.save();
+        const eg = ctx.createRadialGradient(d.x, d.y + bob, 4, d.x, d.y + bob, 26);
+        eg.addColorStop(0, sm.glow); eg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(d.x, d.y + bob, 26, 0, Math.PI * 2); ctx.fill();
+        if (iconC) {
+          ctx.drawImage(iconC, d.x - 16, d.y - 16 + bob, 32, 32);
+        }
+        ctx.font = `700 12px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.strokeStyle = 'rgba(18,14,12,0.88)'; ctx.lineWidth = 3;
+        const lbl = def ? `${sm.label} ${def.name}` : '兵甲';
+        ctx.strokeText(lbl, d.x, d.y + 18 + bob);
+        ctx.fillStyle = sm.color;
+        ctx.fillText(lbl, d.x, d.y + 18 + bob);
+        ctx.restore();
       } else {
         drawCharEntity(d.x, d.y, 12, d.char, d.color, d.color, 8);
       }
@@ -5452,12 +6166,22 @@
     if (!player || !dungeon) return;
     hpFill.style.width = `${Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100))}%`;
     hpText.textContent = `${Math.ceil(player.hp)}/${player.maxHp}`;
+    const isMaxLv = (player.level || 1) >= MAX_PLAYER_LEVEL;
+    const needXp = getXpNeeded(player.level || 1);
+    const xpPct = isMaxLv ? 100 : Math.max(0, Math.min(100, ((player.xp || 0) / needXp) * 100));
+    xpFill.style.width = `${xpPct}%`;
+    xpText.textContent = isMaxLv ? `Lv.${MAX_PLAYER_LEVEL} 满级` : `Lv.${player.level || 1} ${Math.floor(xpPct)}%`;
+    hudLevelBadge.textContent = `Lv.${player.level || 1}`;
+    hudCopperText.textContent = String(player.copper || 0);
+
     if (player.shieldHp > 0) { shieldRow.classList.remove('hidden'); shFill.style.width = `${Math.min(100, (player.shieldHp / 40) * 100)}%`; shText.textContent = Math.round(player.shieldHp); }
     else shieldRow.classList.add('hidden');
 
     const cls = CLASSES[player.classId];
+    const wDef = getEquippedWeapon(player), wSm = STAR_META[wDef.star];
     classBadge.textContent = cls.name; classBadge.style.color = cls.color;
-    weaponNameEl.textContent = `${cls.weapons[getWeaponVisualTier()]} Lv.${player.weaponTier + 1}`;
+    weaponNameEl.textContent = `${wSm.label} ${wDef.name}`;
+    weaponNameEl.style.color = wSm.color;
     regenHudEl.textContent = player.hpRegen > 0 ? `回复 ${player.hpRegen}/秒` : '';
 
     const skKeys = Object.keys(player.skills).filter(k => player.skills[k] > 0);
@@ -5496,9 +6220,12 @@
       } else {
         const cls = CLASSES[slot.classId] || CLASSES.warrior, clearedCnt = (slot.clearedMountains || []).length;
         const diffName = slot.difficulty === 'easy' ? '轻松' : (slot.difficulty === 'hard' ? '狂潮' : '标准');
+        const lv = slot.level || 1;
+        const wDef = getItemDef(slot.equippedWeaponId) || getItemDef(DEFAULT_WEAPON_ID[cls.id]);
+        const copperVal = slot.copper || 0;
         div.innerHTML = `
-          <div class="save-slot-head"><span class="save-slot-idx">档位 ${i + 1} · ${diffName}</span><button class="save-slot-del">删档</button></div>
-          <div class="save-slot-main"><div class="save-glyph" style="color:${cls.color}">${cls.char}</div><div><div style="font-size:17px;">${cls.name}</div><div class="save-meta">神兵 Lv.${(slot.weaponTier || 0) + 1} · 已破 ${clearedCnt}/5 山 · 斩 ${slot.kills || 0}</div></div></div>`;
+          <div class="save-slot-head"><span class="save-slot-idx">档位 ${i + 1} · ${diffName} · Lv.${lv}</span><button class="save-slot-del">删档</button></div>
+          <div class="save-slot-main"><div class="save-glyph" style="color:${cls.color}">${cls.char}</div><div><div style="font-size:17px;">${cls.name}</div><div class="save-meta" style="color:${STAR_META[wDef.star].color}">${STAR_META[wDef.star].label} ${wDef.name} · 铜币 ${copperVal}</div><div class="save-meta">已破 ${clearedCnt}/5 山 · 斩 ${slot.kills || 0}</div></div></div>`;
         div.querySelector('.save-slot-del').addEventListener('click', (ev) => {
           ev.stopPropagation();
           if (confirm(`确定删除档位 ${i + 1}（${cls.name}）吗？`)) { saveSlots[i] = null; saveStorage(SAVE_SLOTS_KEY, saveSlots); renderSaveSlots(); }
@@ -5517,7 +6244,12 @@
       card.innerHTML = `<div class="class-top"><div class="class-badge"><span class="class-glyph" style="color:${cls.color}">${cls.char}</span><span>${cls.name}</span></div><span class="weapon-badge" style="color:${cls.color}">${cls.weapons[0]}</span></div><div class="class-desc">${cls.desc}</div>`;
       card.addEventListener('click', () => {
         initAudio();
-        const newSlot = { classId: cls.id, difficulty: selectedRunDifficulty, weaponTier: 0, skills: {}, clearedMountains: [], kills: 0, starterSkillPicked: false, updatedAt: Date.now() };
+        const newSlot = {
+          classId: cls.id, difficulty: selectedRunDifficulty,
+          level: 1, xp: 0, copper: 0,
+          equippedWeaponId: DEFAULT_WEAPON_ID[cls.id], equippedArmorId: null, equipStash: [],
+          weaponTier: 0, skills: {}, clearedMountains: [], kills: 0, starterSkillPicked: false, updatedAt: Date.now()
+        };
         saveSlots[activeSlotIdx] = newSlot; saveStorage(SAVE_SLOTS_KEY, saveSlots);
         loadSlotIntoWorldMap(newSlot);
       });
@@ -5525,13 +6257,36 @@
     });
   }
 
+  function refreshMapTopBar() {
+    if (!player) return;
+    const cls = CLASSES[player.classId];
+    const wDef = getEquippedWeapon(player);
+    mapSaveInfo.textContent = `档位 ${activeSlotIdx + 1} · ${cls.name} · Lv.${player.level || 1} · ${STAR_META[wDef.star].label}${wDef.name}`;
+    if (mapCopperText) mapCopperText.textContent = String(player.copper || 0);
+  }
+
   function loadSlotIntoWorldMap(slot) {
     runDifficulty = slot.difficulty || 'normal';
     player = createPlayer(slot.classId);
-    player.weaponTier = slot.weaponTier || 0; player.skills = { ...(slot.skills || {}) }; kills = slot.kills || 0;
+    player.level = Math.max(1, Math.min(MAX_PLAYER_LEVEL, slot.level || 1));
+    player.xp = Math.max(0, slot.xp || 0);
+    player.copper = Math.max(0, slot.copper || 0);
+    const savedW = getItemDef(slot.equippedWeaponId);
+    player.equippedWeaponId = (savedW && savedW.slot === 'weapon' && savedW.classId === player.classId) ? savedW.id : DEFAULT_WEAPON_ID[player.classId];
+    const savedA = getItemDef(slot.equippedArmorId);
+    player.equippedArmorId = (savedA && savedA.slot === 'armor') ? savedA.id : null;
+    player.equipStash = Array.isArray(slot.equipStash)
+      ? slot.equipStash.filter(it => it && getItemDef(it.itemId)).map(it => {
+          const d = getItemDef(it.itemId);
+          return { uid: it.uid || `eq_${++nextItemUid}`, itemId: d.id, locked: d.star >= 5 ? (it.locked !== false) : !!it.locked };
+        })
+      : [];
+    player.skills = { ...(slot.skills || {}) };
+    kills = slot.kills || 0;
+    recalcPlayerStats(player, false);
+
     hideAllOverlays(); state = 'map';
-    const cls = CLASSES[player.classId];
-    mapSaveInfo.textContent = `档位 ${activeSlotIdx + 1} · ${cls.name} · 神兵 Lv.${player.weaponTier + 1}`;
+    refreshMapTopBar();
     const clearedCnt = (slot.clearedMountains || []).length;
     mapBottomHint.textContent = clearedCnt > 0 ? `已破 ${clearedCnt}/5 山 · 点击「青岚竹峰」可重游历练` : `点击「青岚竹峰」启程入局 · 每一座山峰皆为一关`;
     mapOverlay.classList.remove('hidden'); syncClassControls();
@@ -5541,8 +6296,9 @@
     const mt = MOUNTAINS[mountainIdx];
     if (!mt || !mt.playable) { SFX.block(); mapBottomHint.textContent = `「${mt ? mt.name : ''}」迷雾未散，敬请期待后续更新`; return; }
     currentMountainIdx = mountainIdx; currentFloor = 1; elapsedTime = 0;
-    const cls = CLASSES[player.classId];
-    player.hp = cls.hp; player.maxHp = cls.hp; player.shieldHp = 0; player.noHealTimer = 0; player.berserkTimer = 0;
+    player.bellCritBonus = 0;
+    recalcPlayerStats(player, false);
+    player.hp = player.maxHp; player.shieldHp = 0; player.noHealTimer = 0; player.berserkTimer = 0;
     player.potions = 0; player.potionCd = 0;
     zhanjueState = null; bossIntroState = null; executionState = null;
     toggleStealth(false);
@@ -5610,53 +6366,291 @@
     btnReroll.classList.add('hidden'); btnCloseCheatUpgrade.classList.remove('hidden'); renderCheatSkillList(); upgradeOverlay.classList.remove('hidden');
   }
 
+  function buildEquippedCardsHTML(allowUnequip = true) {
+    const cls = CLASSES[player.classId];
+    const wDef = getEquippedWeapon(player), wSm = STAR_META[wDef.star];
+    const aDef = getEquippedArmor(player), aSm = aDef ? STAR_META[aDef.star] : null;
+    return `
+      <div class="equip-slot-card" style="border-color:${wSm.border}">
+        <div class="equip-slot-icon" style="border-color:${wSm.border}"><img src="${getItemIconUrl(wDef.id)}" alt="${wDef.name}"></div>
+        <div style="min-width:0;flex:1;">
+          <div class="equip-slot-type">
+            <span>武器</span>
+            <span class="star-tag" style="background:${wSm.bg};color:${wSm.color}">${wSm.label}</span>
+            ${wDef.style ? `<span style="color:#fde68a;">【${wDef.style}】</span>` : ''}
+          </div>
+          <div class="equip-slot-name" style="color:${wSm.color}">${wDef.name}</div>
+          <div class="equip-slot-desc">${formatItemStatsText(wDef)}</div>
+          ${wDef.trait ? `<div class="trait-reserved">${wDef.trait}</div>` : ''}
+        </div>
+      </div>
+      <div class="equip-slot-card${aDef ? '' : ' empty'}" style="${aDef ? `border-color:${aSm.border}` : ''}">
+        <div class="equip-slot-icon" style="${aDef ? `border-color:${aSm.border}` : ''}">
+          ${aDef ? `<img src="${getItemIconUrl(aDef.id)}" alt="${aDef.name}">` : `<span style="font-size:22px;color:#78716c;">甲</span>`}
+        </div>
+        <div style="min-width:0;flex:1;">
+          <div class="equip-slot-type">
+            <span>护甲</span>
+            ${aDef ? `<span class="star-tag" style="background:${aSm.bg};color:${aSm.color}">${aSm.label}</span>` : ''}
+            ${aDef && aDef.style ? `<span style="color:#fde68a;">【${aDef.style}】</span>` : ''}
+          </div>
+          <div class="equip-slot-name" style="color:${aDef ? aSm.color : '#a8a29e'}">${aDef ? aDef.name : '未穿戴护甲'}</div>
+          <div class="equip-slot-desc">${aDef ? formatItemStatsText(aDef) : '全职业通用 · 可从行囊穿戴'}</div>
+          ${aDef && aDef.trait ? `<div class="trait-reserved">${aDef.trait}</div>` : ''}
+        </div>
+        ${(aDef && allowUnequip) ? `<button class="equip-unequip-btn" id="btnUnequipArmor">卸下</button>` : ''}
+      </div>`;
+  }
+
+  function openEquipModal(fromState) {
+    if (!player) return;
+    equipReturnState = fromState || state;
+    state = 'equip';
+    resetAllWeaponHolds();
+    const closeBtn = document.getElementById('btnCloseEquip');
+    if (closeBtn) closeBtn.textContent = equipReturnState === 'map' ? '返 回 五 岳' : '返 回 地 牢';
+    renderEquipmentModal();
+    equipOverlay.classList.remove('hidden');
+  }
+  function closeEquipModal() {
+    equipOverlay.classList.add('hidden');
+    state = equipReturnState || 'playing';
+    if (state === 'map') refreshMapTopBar();
+    else updateHUD();
+    lastTime = performance.now();
+  }
+  function openForgeModal() {
+    if (!player) return;
+    state = 'forge';
+    const cls = CLASSES[player.classId];
+    forgeHeroMeta.textContent = `${cls.name} · Lv.${player.level || 1} / ${MAX_PLAYER_LEVEL}`;
+    forgeCopperText.textContent = String(player.copper || 0);
+    forgeEquippedGrid.innerHTML = buildEquippedCardsHTML(false);
+    equipUpgradeOverlay.classList.remove('hidden');
+  }
+  function closeForgeModal() {
+    equipUpgradeOverlay.classList.add('hidden');
+    state = 'map';
+    refreshMapTopBar();
+  }
+
+  function equipStashEntry(uid) {
+    if (!player) return;
+    const idx = player.equipStash.findIndex(it => it.uid === uid);
+    if (idx < 0) return;
+    const entry = player.equipStash[idx];
+    const def = getItemDef(entry.itemId);
+    if (!def) return;
+    if (def.slot === 'weapon' && def.classId !== player.classId) { SFX.block(); return; }
+    if ((player.level || 1) < def.reqLv) { SFX.block(); return; }
+
+    if (def.slot === 'weapon') {
+      const prevWId = player.equippedWeaponId;
+      const prevDef = getItemDef(prevWId);
+      player.equippedWeaponId = def.id;
+      player.equipStash.splice(idx, 1);
+      if (prevDef) player.equipStash.splice(idx, 0, { uid: `eq_${++nextItemUid}`, itemId: prevDef.id, locked: prevDef.star >= 5 });
+    } else {
+      const prevAId = player.equippedArmorId;
+      const prevDef = prevAId ? getItemDef(prevAId) : null;
+      player.equippedArmorId = def.id;
+      player.equipStash.splice(idx, 1);
+      if (prevDef) player.equipStash.splice(idx, 0, { uid: `eq_${++nextItemUid}`, itemId: prevDef.id, locked: prevDef.star >= 5 });
+    }
+    selectedStashUid = null;
+    recalcPlayerStats(player, true);
+    persistActiveSlot();
+    SFX.upgrade();
+    refreshMapTopBar(); updateHUD();
+    renderEquipmentModal();
+  }
+
+  function unequipArmorToStash() {
+    if (!player || !player.equippedArmorId) return;
+    if (player.equipStash.length >= MAX_STASH_SLOTS) { SFX.block(); return; }
+    const aDef = getItemDef(player.equippedArmorId);
+    player.equippedArmorId = null;
+    if (aDef) player.equipStash.push({ uid: `eq_${++nextItemUid}`, itemId: aDef.id, locked: aDef.star >= 5 });
+    recalcPlayerStats(player, true);
+    persistActiveSlot();
+    SFX.sheathClick();
+    refreshMapTopBar(); updateHUD();
+    renderEquipmentModal();
+  }
+
+  function sellSingleStashEntry(uid) {
+    if (!player) return;
+    const idx = player.equipStash.findIndex(it => it.uid === uid);
+    if (idx < 0) return;
+    const entry = player.equipStash[idx];
+    if (entry.locked) { SFX.block(); return; }
+    const def = getItemDef(entry.itemId);
+    const val = def ? (def.sell || 10) : 10;
+    player.equipStash.splice(idx, 1);
+    player.copper = (player.copper || 0) + val;
+    selectedStashUid = null;
+    persistActiveSlot();
+    SFX.spring();
+    refreshMapTopBar(); updateHUD();
+    renderEquipmentModal();
+  }
+
+  function batchSellUnlocked() {
+    if (!player || !Array.isArray(player.equipStash)) return;
+    let totalGain = 0, soldCount = 0;
+    player.equipStash = player.equipStash.filter((entry) => {
+      const def = getItemDef(entry.itemId);
+      if (!def || entry.locked || !batchSellStars[def.star]) return true;
+      totalGain += (def.sell || 10);
+      soldCount++;
+      return false;
+    });
+    if (soldCount <= 0) { SFX.block(); return; }
+    player.copper = (player.copper || 0) + totalGain;
+    selectedStashUid = null;
+    persistActiveSlot();
+    SFX.upgrade();
+    if (equipReturnState === 'playing') addFloatText(player.x, player.y - 30, `批量贩卖 ${soldCount} 件 +${totalGain} 铜币`, '#fbbf24', 17);
+    refreshMapTopBar(); updateHUD();
+    renderEquipmentModal();
+  }
+
+  function dropStashEntryToGround(uid) {
+    if (!player || equipReturnState !== 'playing' || !dungeon) return;
+    const idx = player.equipStash.findIndex(it => it.uid === uid);
+    if (idx < 0) return;
+    const entry = player.equipStash[idx];
+    if (entry.locked) { SFX.block(); return; }
+    const def = getItemDef(entry.itemId);
+    if (!def) return;
+    player.equipStash.splice(idx, 1);
+    selectedStashUid = null;
+    const dx = player.x + Math.cos(player.aimAngle) * 34;
+    const dy = player.y + Math.sin(player.aimAngle) * 34;
+    const pos = clampDashToWalkable(player.x, player.y, dx, dy, 12);
+    spawnGroundEquipDrop(pos.x, pos.y, def.id, 1.4);
+    if (coop.connected && coop.conn) {
+      try { coop.conn.send({ type: 'drop_item', itemId: def.id, x: pos.x, y: pos.y }); } catch (_) {}
+    }
+    persistActiveSlot();
+    SFX.sheathClick();
+    addFloatText(pos.x, pos.y - 24, `丢弃 ${STAR_META[def.star].label} ${def.name}`, STAR_META[def.star].color, 16);
+    renderEquipmentModal();
+  }
+
   function renderEquipmentModal() {
     if (!player) return;
     const cls = CLASSES[player.classId];
-    const w = player.equippedWeapon || { name: cls.weapons[getWeaponVisualTier()], glyph: cls.id === 'warrior' ? '剑' : '刀', desc: '当前佩兵', color: cls.color };
-    const a = player.equippedArmor;
-    equipEquippedGrid.innerHTML = `
-      <div class="equip-slot-card">
-        <div class="equip-slot-icon" style="color:${w.color || cls.color}">${w.glyph}</div>
-        <div>
-          <div class="equip-slot-type">武器（已装备）</div>
-          <div class="equip-slot-name">${w.name}</div>
-          <div class="equip-slot-desc">${w.desc}</div>
-        </div>
-      </div>
-      <div class="equip-slot-card${a ? '' : ' empty'}">
-        <div class="equip-slot-icon" style="color:${a ? (a.color || '#38bdf8') : '#78716c'}">${a ? a.glyph : '甲'}</div>
-        <div>
-          <div class="equip-slot-type">护甲（已装备）</div>
-          <div class="equip-slot-name">${a ? a.name : '未装备护甲'}</div>
-          <div class="equip-slot-desc">${a ? a.desc : '暂未穿戴护甲'}</div>
-        </div>
-      </div>`;
     const stash = player.equipStash || [];
-    const totalSlots = 12;
-    let html = '';
-    for (let i = 0; i < totalSlots; i++) {
-      const it = stash[i];
-      if (it) {
-        html += `<div class="equip-stash-cell filled"><span style="font-size:20px;color:${it.color || '#fde047'}">${it.glyph || '器'}</span><span>${it.name}</span></div>`;
-      } else {
-        html += `<div class="equip-stash-cell"><span>空</span></div>`;
-      }
+    equipHeroMeta.textContent = `${cls.name} · Lv.${player.level || 1} / ${MAX_PLAYER_LEVEL}`;
+    equipCopperText.textContent = String(player.copper || 0);
+    equipBagCount.textContent = `行囊 ${stash.length} / ${MAX_STASH_SLOTS}`;
+    equipEquippedGrid.innerHTML = buildEquippedCardsHTML(true);
+    const btnUneq = document.getElementById('btnUnequipArmor');
+    if (btnUneq) btnUneq.addEventListener('click', unequipArmorToStash);
+
+    // Batch sell preview calculation
+    let batchCount = 0, batchCopper = 0;
+    stash.forEach(entry => {
+      const d = getItemDef(entry.itemId);
+      if (d && !entry.locked && batchSellStars[d.star]) { batchCount++; batchCopper += (d.sell || 10); }
+    });
+    batchSellPills.querySelectorAll('.star-filter-btn').forEach(btn => {
+      const s = Number(btn.dataset.star);
+      btn.classList.toggle('active', !!batchSellStars[s]);
+      btn.style.color = batchSellStars[s] ? STAR_META[s].color : '';
+    });
+    btnBatchSell.textContent = batchCount > 0 ? `一键贩卖 ${batchCount} 件 (+${batchCopper} 铜币)` : `一键贩卖未锁定 (0 铜币)`;
+    btnBatchSell.disabled = batchCount === 0;
+
+    // Selected Item Detail Inspector
+    const selEntry = selectedStashUid ? stash.find(it => it.uid === selectedStashUid) : null;
+    if (!selEntry) {
+      equipDetailBox.className = 'equip-detail-box empty-hint';
+      equipDetailBox.innerHTML = '点击行囊中任意兵甲查看属性、穿戴、锁定、贩卖或丢弃到地上';
+    } else {
+      const def = getItemDef(selEntry.itemId), sm = STAR_META[def.star];
+      const classOk = def.slot === 'armor' || def.classId === player.classId;
+      const lvOk = (player.level || 1) >= def.reqLv;
+      const canEquip = classOk && lvOk;
+      const equipLbl = !classOk ? '职业不符' : (!lvOk ? `需Lv.${def.reqLv}` : '装 备');
+      const canDrop = equipReturnState === 'playing' && !!dungeon && !selEntry.locked;
+      const roleTag = def.slot === 'armor' ? '全职业护甲' : (def.classId === 'warrior' ? '战士大剑' : '刺客太刀');
+
+      equipDetailBox.className = 'equip-detail-box';
+      equipDetailBox.style.borderColor = sm.border;
+      equipDetailBox.innerHTML = `
+        <div class="equip-detail-left">
+          <div class="equip-slot-icon" style="border-color:${sm.border}"><img src="${getItemIconUrl(def.id)}" alt="${def.name}"></div>
+          <div style="min-width:0;flex:1;">
+            <div class="equip-slot-type">
+              <span class="star-tag" style="background:${sm.bg};color:${sm.color}">${sm.label}</span>
+              <span>${roleTag}</span>
+              <span style="color:${lvOk ? '#a7f3d0' : '#fca5a5'}">需Lv.${def.reqLv}</span>
+              ${def.style ? `<span style="color:#fde68a;">【${def.style}】</span>` : ''}
+            </div>
+            <div class="equip-slot-name" style="color:${sm.color}">${def.name}${selEntry.locked ? ' 🔒' : ''}</div>
+            <div class="equip-slot-desc">${formatItemStatsText(def)} · ${def.desc}</div>
+            ${def.trait ? `<div class="trait-reserved">${def.trait}</div>` : ''}
+          </div>
+        </div>
+        <div class="equip-detail-actions">
+          <button class="eq-act-btn primary" id="btnEqUse" ${canEquip ? '' : 'disabled'}>${equipLbl}</button>
+          <button class="eq-act-btn" id="btnEqLock">${selEntry.locked ? '解锁' : '锁定'}</button>
+          <button class="eq-act-btn sell" id="btnEqSell" ${selEntry.locked ? 'disabled' : ''}>贩卖 +${def.sell}</button>
+          <button class="eq-act-btn drop" id="btnEqDrop" ${canDrop ? '' : 'disabled'} title="${equipReturnState !== 'playing' ? '仅地牢内可丢弃' : (selEntry.locked ? '已锁定不可丢弃' : '丢到地上供队友拾取')}">丢弃到地上</button>
+        </div>`;
+      document.getElementById('btnEqUse').addEventListener('click', () => equipStashEntry(selEntry.uid));
+      document.getElementById('btnEqLock').addEventListener('click', () => { selEntry.locked = !selEntry.locked; persistActiveSlot(); SFX.sheathClick(); renderEquipmentModal(); });
+      document.getElementById('btnEqSell').addEventListener('click', () => sellSingleStashEntry(selEntry.uid));
+      document.getElementById('btnEqDrop').addEventListener('click', () => dropStashEntryToGround(selEntry.uid));
     }
-    equipStashGrid.innerHTML = html;
+
+    // 36-Slot Scrollable Stash Grid
+    equipStashGrid.innerHTML = '';
+    for (let i = 0; i < MAX_STASH_SLOTS; i++) {
+      const entry = stash[i];
+      const cell = document.createElement('div');
+      if (entry) {
+        const def = getItemDef(entry.itemId), sm = STAR_META[def.star];
+        const unusable = (def.slot === 'weapon' && def.classId !== player.classId) || (player.level || 1) < def.reqLv;
+        cell.className = 'equip-stash-cell filled' + (selectedStashUid === entry.uid ? ' selected' : '') + (unusable ? ' unusable' : '');
+        cell.style.borderColor = sm.border;
+        cell.innerHTML = `
+          <span class="equip-cell-star" style="color:${sm.color}">${sm.label}</span>
+          ${entry.locked ? `<span class="equip-cell-lock">🔒</span>` : ''}
+          <img src="${getItemIconUrl(def.id)}" alt="${def.name}">
+          <span class="equip-cell-name" style="color:${sm.color}">${def.name}</span>`;
+        cell.addEventListener('click', () => {
+          selectedStashUid = (selectedStashUid === entry.uid) ? null : entry.uid;
+          SFX.sheathClick();
+          renderEquipmentModal();
+        });
+      } else {
+        cell.className = 'equip-stash-cell';
+        cell.innerHTML = '<span>空</span>';
+      }
+      equipStashGrid.appendChild(cell);
+    }
   }
 
   function renderCharStatsModal() {
     if (!player) return;
     const cls = CLASSES[player.classId];
-    charStatsHeader.innerHTML = `<span style="color:${cls.color}">${cls.name}</span><span style="color:#fde047">${cls.weapons[getWeaponVisualTier()]} Lv.${player.weaponTier + 1}</span>`;
+    const wDef = getEquippedWeapon(player), aDef = getEquippedArmor(player);
+    const defDRPct = player.defense > 0 ? Math.round((player.defense / (player.defense + 40)) * 100) : 0;
+    const xpStr = (player.level || 1) >= MAX_PLAYER_LEVEL ? '满级' : `${player.xp || 0}/${getXpNeeded(player.level || 1)}`;
+    charStatsHeader.innerHTML = `<span style="color:${cls.color}">${cls.name} · Lv.${player.level || 1}</span><span style="color:${STAR_META[wDef.star].color}">${STAR_META[wDef.star].label} ${wDef.name}</span>`;
     const items = [
-      { g: '血', c: '#f87171', k: '生命值', v: `${Math.ceil(player.hp)}/${player.maxHp}` },
-      { g: '伤', c: '#fde047', k: '基础伤害', v: `${Math.round(player.dmgBase * getWeaponDmgScale())}` },
-      { g: '暴', c: '#fb7185', k: '暴击率', v: `${Math.round(player.critChance * 100)}%` },
-      { g: '移', c: '#4ade80', k: '移动速度', v: `${player.moveSpeed}` },
-      { g: '斩', c: '#c084fc', k: '累计击杀', v: `${kills}` },
-      { g: '技', c: '#38bdf8', k: '已习技能', v: `${Object.keys(player.skills).length} 项` }
+      { g: '血', c: '#f87171', k: '生命上限', v: `${Math.ceil(player.hp)}/${player.maxHp}` },
+      { g: '伤', c: '#fde047', k: '攻击面板', v: `${Math.round(player.dmgBase * (player.dmgMult || 1))}` },
+      { g: '防', c: '#38bdf8', k: '防御减伤', v: `${player.defense} (${defDRPct}%)` },
+      { g: '暴', c: '#fb7185', k: '暴击/暴伤', v: `${Math.round(player.critChance * 100)}% / ${Math.round((player.critMult || 1.5) * 100)}%` },
+      { g: '移', c: '#4ade80', k: '移速/攻速', v: `${player.moveSpeed} / ${Math.round((player.atkSpdMult || 1) * 100)}%` },
+      { g: '经', c: '#fbbf24', k: '当前经验', v: xpStr },
+      { g: '甲', c: aDef ? STAR_META[aDef.star].color : '#a8a29e', k: '穿戴护甲', v: aDef ? `${STAR_META[aDef.star].label}${aDef.name}` : '未穿戴' },
+      { g: '钱', c: '#fde68a', k: '铜币余额', v: `${player.copper || 0}` },
+      { g: '斩', c: '#c084fc', k: '累计击杀', v: `${kills}` }
     ];
     charStatsGrid.innerHTML = items.map(it => `<div class="char-stat-item"><div class="char-stat-glyph" style="color:${it.c}">${it.g}</div><div><div class="char-stat-k">${it.k}</div><div class="char-stat-v">${it.v}</div></div></div>`).join('');
   }
@@ -5670,7 +6664,7 @@
   }
 
   function hideAllOverlays() {
-    [startOverlay, saveOverlay, classOverlay, mapOverlay, tutorialOverlay, settingsOverlay, upgradeOverlay, equipOverlay, charStatsOverlay, pauseOverlay, gameOverOverlay, cheatOverlay, coopOverlay].forEach(el => el.classList.add('hidden'));
+    [startOverlay, saveOverlay, classOverlay, mapOverlay, tutorialOverlay, settingsOverlay, upgradeOverlay, equipOverlay, equipUpgradeOverlay, charStatsOverlay, pauseOverlay, gameOverOverlay, cheatOverlay, coopOverlay].forEach(el => el.classList.add('hidden'));
   }
   function openClassSelect() { hideAllOverlays(); state = 'class'; classOverlay.classList.remove('hidden'); }
   function syncSettingsUI() { document.querySelectorAll('.seg-group[data-setting]').forEach(grp => { const k = grp.dataset.setting; grp.querySelectorAll('.seg-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.val === settings[k])); }); }
@@ -5705,6 +6699,9 @@
   document.getElementById('btnBackFromSaves').addEventListener('click', () => { hideAllOverlays(); state = 'start'; startOverlay.classList.remove('hidden'); });
   document.getElementById('btnBackFromClass').addEventListener('click', () => { hideAllOverlays(); state = 'saves'; renderSaveSlots(); saveOverlay.classList.remove('hidden'); });
   document.getElementById('btnMapToSaves').addEventListener('click', () => { hideAllOverlays(); state = 'saves'; renderSaveSlots(); saveOverlay.classList.remove('hidden'); });
+  document.getElementById('btnMapEquip').addEventListener('click', () => { if (state !== 'map') return; initAudio(); openEquipModal('map'); });
+  document.getElementById('btnMapForge').addEventListener('click', () => { if (state !== 'map') return; initAudio(); openForgeModal(); });
+  document.getElementById('btnCloseForge').addEventListener('click', closeForgeModal);
   document.getElementById('btnMapSettings').addEventListener('click', () => { settingsReturnState = 'map'; settingsOverlay.classList.remove('hidden'); });
   document.getElementById('btnTutorial').addEventListener('click', () => { initAudio(); tutorialOverlay.classList.remove('hidden'); });
   document.getElementById('btnCloseTutorial').addEventListener('click', () => tutorialOverlay.classList.add('hidden'));
@@ -5719,8 +6716,15 @@
   btnLeaveStage.addEventListener('click', leaveStageToMap);
   btnReroll.addEventListener('click', () => { if (rerollsLeft <= 0) return; rerollsLeft--; btnReroll.textContent = `换 一 批 (${rerollsLeft})`; btnReroll.disabled = rerollsLeft <= 0; rollUpgradeChoices(); });
   btnCloseCheatUpgrade.addEventListener('click', () => { cheatModalMode = false; upgradeOverlay.classList.add('hidden'); state = 'playing'; syncClassControls(); lastTime = performance.now(); });
-  document.getElementById('btnEquip').addEventListener('click', () => { if (state !== 'playing') return; state = 'equip'; resetAllWeaponHolds(); renderEquipmentModal(); equipOverlay.classList.remove('hidden'); });
-  document.getElementById('btnCloseEquip').addEventListener('click', () => { equipOverlay.classList.add('hidden'); state = 'playing'; lastTime = performance.now(); });
+  document.getElementById('btnEquip').addEventListener('click', () => { if (state !== 'playing') return; initAudio(); openEquipModal('playing'); });
+  document.getElementById('btnCloseEquip').addEventListener('click', closeEquipModal);
+  batchSellPills.querySelectorAll('.star-filter-btn').forEach(btn => btn.addEventListener('click', () => {
+    const s = Number(btn.dataset.star);
+    batchSellStars[s] = !batchSellStars[s];
+    SFX.sheathClick();
+    renderEquipmentModal();
+  }));
+  btnBatchSell.addEventListener('click', batchSellUnlocked);
   document.getElementById('btnStats').addEventListener('click', () => { if (state !== 'playing') return; state = 'char_stats'; renderCharStatsModal(); charStatsOverlay.classList.remove('hidden'); });
   document.getElementById('btnCloseCharStats').addEventListener('click', () => { charStatsOverlay.classList.add('hidden'); state = 'playing'; lastTime = performance.now(); });
   btnPotion.addEventListener('click', useBloodPotion);
@@ -5866,12 +6870,13 @@
     if (e.code === 'Escape') {
       if (state === 'playing') { openPauseModal(); return; }
       if (state === 'pause') { closePauseModal(); return; }
-      if (state === 'equip') { equipOverlay.classList.add('hidden'); state = 'playing'; lastTime = performance.now(); return; }
+      if (state === 'equip') { closeEquipModal(); return; }
+      if (state === 'forge') { closeForgeModal(); return; }
       if (state === 'char_stats') { charStatsOverlay.classList.add('hidden'); state = 'playing'; lastTime = performance.now(); return; }
     }
     if (e.code === 'KeyI' && player) {
-      if (state === 'playing') { state = 'equip'; resetAllWeaponHolds(); renderEquipmentModal(); equipOverlay.classList.remove('hidden'); return; }
-      if (state === 'equip') { equipOverlay.classList.add('hidden'); state = 'playing'; lastTime = performance.now(); return; }
+      if (state === 'playing' || state === 'map') { openEquipModal(state); return; }
+      if (state === 'equip') { closeEquipModal(); return; }
     }
     if (state !== 'playing' || !player) return;
     if (e.code === 'KeyR') useBloodPotion();
@@ -5900,6 +6905,22 @@
   document.getElementById('btnCoopBack').addEventListener('click', () => { teardownCoop(); hideAllOverlays(); state = 'start'; startOverlay.classList.remove('hidden'); });
   coopClassGroup.querySelectorAll('.seg-btn').forEach(btn => btn.addEventListener('click', () => { coop.myClassId = btn.dataset.coopclass; coopClassGroup.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn)); }));
   coopDiffGroup.querySelectorAll('.seg-btn').forEach(btn => btn.addEventListener('click', () => { coop.diff = btn.dataset.coopdiff; coopDiffGroup.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn)); }));
+  function handleCoopDataMessage(msg) {
+    if (!msg || !msg.type) return;
+    if (msg.type === 'start_dungeon') {
+      runDifficulty = msg.diff || 'normal';
+      player = createPlayer(coop.myClassId);
+      enterMountainStage(0);
+    } else if (msg.type === 'drop_item' && dungeon && msg.itemId) {
+      const def = getItemDef(msg.itemId);
+      if (def) {
+        const px = typeof msg.x === 'number' ? msg.x : (player ? player.x + 28 : 0);
+        const py = typeof msg.y === 'number' ? msg.y : (player ? player.y : 0);
+        spawnGroundEquipDrop(px, py, def.id, 0.25);
+        addFloatText(px, py - 26, `队友丢出 ${STAR_META[def.star].label} ${def.name}！`, STAR_META[def.star].color, 17);
+      }
+    }
+  }
   btnCoopCreate.addEventListener('click', () => {
     if (typeof Peer === 'undefined') { coopStatusText.textContent = 'PeerJS 离线，暂无法联机'; return; }
     teardownCoop(); const code = String(1000 + Math.floor(Math.random() * 9000));
@@ -5908,7 +6929,11 @@
     coopStatusText.textContent = '正在创建 P2P 房间…';
     coop.peer = new Peer(COOP_PREFIX + code);
     coop.peer.on('open', () => { coopStatusText.textContent = `房间 ${code} 已开启，等待队友加入`; });
-    coop.peer.on('connection', (conn) => { coop.conn = conn; conn.on('open', () => { coop.connected = true; coop.active = true; btnCoopStart.disabled = false; btnCoopStart.textContent = '开 始 闯 关'; coopStatusText.textContent = '队友已连接！房主可点击开始闯关'; }); });
+    coop.peer.on('connection', (conn) => {
+      coop.conn = conn;
+      conn.on('open', () => { coop.connected = true; coop.active = true; btnCoopStart.disabled = false; btnCoopStart.textContent = '开 始 闯 关'; coopStatusText.textContent = '队友已连接！房主可点击开始闯关'; });
+      conn.on('data', handleCoopDataMessage);
+    });
     coop.peer.on('error', () => { coopStatusText.textContent = '房间创建失败，请重试'; });
   });
   btnCoopCopy.addEventListener('click', () => { if (navigator.clipboard) navigator.clipboard.writeText(coop.roomCode).catch(() => {}); coopStatusText.textContent = `已复制房号 ${coop.roomCode}`; });
@@ -5920,14 +6945,14 @@
     coop.peer.on('open', () => {
       const conn = coop.peer.connect(COOP_PREFIX + code); coop.conn = conn;
       conn.on('open', () => { coop.connected = true; coop.active = true; coopStatusText.textContent = `已加入房间 ${code}，等待房主发车`; });
-      conn.on('data', (msg) => { if (msg && msg.type === 'start_dungeon') { runDifficulty = msg.diff || 'normal'; player = createPlayer(coop.myClassId); enterMountainStage(0); } });
+      conn.on('data', handleCoopDataMessage);
     });
   });
   btnCoopStart.addEventListener('click', () => { if (!coop.connected) return; runDifficulty = coop.diff; player = createPlayer(coop.myClassId); if (coop.conn) coop.conn.send({ type: 'start_dungeon', diff: coop.diff }); enterMountainStage(0); });
 
   function loop(now) {
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000)); lastTime = now;
-    if (state === 'map') renderWorldMap(dt);
+    if (state === 'map' || state === 'forge' || (state === 'equip' && equipReturnState === 'map')) renderWorldMap(dt);
     else { update(dt); render(); }
     animId = requestAnimationFrame(loop);
   }
