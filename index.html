@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.1.2</title>
+<title>墨锋斩潮 v0.1.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -563,6 +563,69 @@
   .stealth-btn .big-char { font-size: 18px; letter-spacing: 1px; line-height: 1; }
   .stealth-btn .sub-char { font-size: 10px; opacity: 0.88; margin-top: 2px; }
 
+  /* Blood Vial (血瓶) Button [R] */
+  .potion-btn {
+    position: fixed;
+    right: max(198px, calc(env(safe-area-inset-right, 22px) + 178px));
+    bottom: max(26px, env(safe-area-inset-bottom, 26px));
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    border: 2px solid rgba(220, 38, 38, 0.78);
+    background: radial-gradient(circle at 35% 30%, rgba(153, 27, 27, 0.72), rgba(24, 12, 14, 0.94));
+    box-shadow: 0 0 18px rgba(153, 27, 27, 0.38);
+    color: #fef3c7;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 15;
+    transition: transform 0.1s, opacity 0.2s, border-color 0.2s;
+  }
+  .potion-btn:active { transform: scale(0.94); }
+  .potion-btn.empty { opacity: 0.45; border-color: rgba(168, 162, 158, 0.45); background: radial-gradient(circle at 35% 30%, rgba(44, 40, 38, 0.6), rgba(16, 14, 14, 0.9)); }
+  .potion-btn.on-cd { opacity: 0.62; border-color: rgba(217, 119, 6, 0.6); }
+  .potion-btn .big-char { font-size: 18px; letter-spacing: 1px; line-height: 1; }
+  .potion-btn .sub-char { font-size: 10px; opacity: 0.9; margin-top: 2px; }
+  .potion-count-badge {
+    position: absolute; top: -4px; right: -4px;
+    min-width: 22px; height: 22px; padding: 0 5px;
+    border-radius: 999px; background: #991b1b; border: 1.5px solid #fde047;
+    color: #fef3c7; font-size: 12px; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Equipment Modal (兵甲行囊) */
+  .equip-section-title {
+    font-size: 15px; color: #fde047; letter-spacing: 3px; text-align: left;
+    margin: 8px 0 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(217, 174, 108, 0.25);
+  }
+  .equip-equipped-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; text-align: left; }
+  .equip-slot-card {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9px;
+    background: rgba(255, 248, 232, 0.055); border: 1px solid rgba(217, 174, 108, 0.36);
+  }
+  .equip-slot-card.empty { border-style: dashed; border-color: rgba(217, 174, 108, 0.22); opacity: 0.72; }
+  .equip-slot-icon {
+    width: 42px; height: 42px; border-radius: 8px; flex-shrink: 0;
+    background: rgba(0, 0, 0, 0.48); border: 1px solid rgba(217, 174, 108, 0.4);
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+  }
+  .equip-slot-type { font-size: 12px; color: rgba(231, 222, 203, 0.66); }
+  .equip-slot-name { font-size: 17px; color: #fef3c7; }
+  .equip-slot-desc { font-size: 12.5px; color: rgba(231, 222, 203, 0.72); margin-top: 2px; }
+  .equip-stash-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  .equip-stash-cell {
+    min-height: 62px; border-radius: 8px; padding: 6px;
+    background: rgba(14, 12, 10, 0.52); border: 1px dashed rgba(217, 174, 108, 0.24);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: rgba(231, 222, 203, 0.36); font-size: 12px;
+  }
+  .equip-stash-cell.filled {
+    border-style: solid; border-color: rgba(217, 174, 108, 0.45);
+    background: rgba(255, 248, 232, 0.06); color: #f4ead5;
+  }
+
   /* Right-Side Combat Controls (v0.0.4.8 Ink Style) */
   .assassin-controls {
     position: fixed; right: max(22px, env(safe-area-inset-right, 22px)); bottom: max(20px, env(safe-area-inset-bottom, 20px)); z-index: 15;
@@ -909,6 +972,7 @@
 
   <div class="hud-right-wrap">
     <div class="hud-right">
+      <button class="icon-btn" id="btnEquip">装备</button>
       <button class="icon-btn" id="btnStats">属性</button>
       <button class="icon-btn" id="btnSpeed">1x</button>
       <button class="icon-btn" id="btnMute">音效</button>
@@ -935,6 +999,13 @@
   <button class="interact-btn hidden" id="btnInteract">交互 [E]</button>
   <button class="leave-stage-btn hidden" id="btnLeaveStage">离 开 关 卡</button>
 </div>
+
+<!-- Blood Vial Button [R] -->
+<button class="potion-btn empty hidden" id="btnPotion" type="button">
+  <span class="potion-count-badge" id="potionCountBadge">0</span>
+  <span class="big-char">血瓶</span>
+  <span class="sub-char" id="potionSubText">[R] 回30血</span>
+</button>
 
 <!-- Stealth Toggle Button -->
 <button class="stealth-btn hidden" id="btnStealth" type="button">
@@ -1039,7 +1110,7 @@
 
   <div class="menu-footer">
     <div>山河地牢肉鸽 · 横屏水墨执剑</div>
-    <div class="version-pill" id="versionPill">v0.1.2</div>
+    <div class="version-pill" id="versionPill">v0.1.3</div>
   </div>
 </div>
 
@@ -1159,7 +1230,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.1.2</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.1.3</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -1178,6 +1249,18 @@
       <button class="secondary-btn" id="btnReroll">换 一 批 (1)</button>
       <button class="primary-btn hidden" id="btnCloseCheatUpgrade">返 回 战 斗</button>
     </div>
+  </div>
+</div>
+
+<!-- In-Game Character Equipment Modal (兵甲行囊) -->
+<div class="overlay hidden" id="equipOverlay">
+  <div class="modal-card" style="max-width:560px;">
+    <h2 class="modal-title" style="font-size:22px;">兵 甲 行 囊</h2>
+    <div class="equip-section-title">当前穿戴（已装备）</div>
+    <div class="equip-equipped-grid" id="equipEquippedGrid"></div>
+    <div class="equip-section-title">行囊存放处（已获得未装备）</div>
+    <div class="equip-stash-grid" id="equipStashGrid"></div>
+    <button class="primary-btn" id="btnCloseEquip">返 回 地 牢</button>
   </div>
 </div>
 
@@ -1288,7 +1371,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.1.2';
+  const GAME_VERSION = '0.1.3';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -1327,6 +1410,9 @@
   const btnInteract = document.getElementById('btnInteract');
   const btnLeaveStage = document.getElementById('btnLeaveStage');
   const stealthVignette = document.getElementById('stealthVignette');
+  const btnPotion = document.getElementById('btnPotion');
+  const potionCountBadge = document.getElementById('potionCountBadge');
+  const potionSubText = document.getElementById('potionSubText');
   const btnStealth = document.getElementById('btnStealth');
   const assassinControls = document.getElementById('assassinControls');
   const btnAssassinAtk = document.getElementById('btnAssassinAtk');
@@ -1357,6 +1443,9 @@
   const btnReroll = document.getElementById('btnReroll');
   const btnCloseCheatUpgrade = document.getElementById('btnCloseCheatUpgrade');
   const hudCheatBar = document.getElementById('hudCheatBar');
+  const equipOverlay = document.getElementById('equipOverlay');
+  const equipEquippedGrid = document.getElementById('equipEquippedGrid');
+  const equipStashGrid = document.getElementById('equipStashGrid');
   const charStatsOverlay = document.getElementById('charStatsOverlay');
   const charStatsHeader = document.getElementById('charStatsHeader');
   const charStatsGrid = document.getElementById('charStatsGrid');
@@ -1381,41 +1470,58 @@
     {
       id: 0, name: '青岚竹峰', seal: '岚', subtitle: '翠竹飞瀑，持锋入阵',
       layers: 3, playable: true,
-      u: 0.84, v: 0.67, accent: '#2c6e5b',
-      // Exact polygon framing the green bamboo mountain peak + riverside pavilion & courtyard buildings
-      poly: [[0.78, 0.56], [0.85, 0.43], [0.92, 0.54], [0.98, 0.62], [0.97, 0.82], [0.84, 0.88], [0.71, 0.78], [0.70, 0.61]],
+      u: 0.84, v: 0.67, labelU: 0.72, labelV: 0.56, accent: '#2c6e5b',
+      // Exact region from user's yellow reference outline (bottom-right bamboo peak, pavilions, bridge & stream)
+      poly: [
+        [0.84, 0.44], [0.89, 0.50], [0.92, 0.57], [0.99, 0.64], [0.99, 0.99],
+        [0.52, 0.99], [0.58, 0.87], [0.64, 0.78], [0.71, 0.75], [0.70, 0.63],
+        [0.75, 0.57], [0.80, 0.50]
+      ],
       layerTitles: ['竹径山门', '翠微古寨', '青岚绝顶']
     },
     {
       id: 1, name: '寒霜雪堡', seal: '霜', subtitle: '孤雪雄关，寒刃凌风',
       layers: 3, playable: false,
-      u: 0.17, v: 0.64, accent: '#3b82f6',
-      // Exact polygon framing the snowy mountain summit + stone snow fortress & cliff stairways
-      poly: [[0.04, 0.57], [0.12, 0.41], [0.22, 0.53], [0.30, 0.62], [0.35, 0.77], [0.24, 0.86], [0.05, 0.81], [0.02, 0.68]],
+      u: 0.17, v: 0.68, labelU: 0.30, labelV: 0.57, accent: '#3b82f6',
+      // Exact region from user's yellow reference outline (bottom-left snowy mountain, fortress, pine slope & stairs)
+      poly: [
+        [0.12, 0.42], [0.19, 0.51], [0.23, 0.59], [0.28, 0.65], [0.35, 0.72],
+        [0.42, 0.78], [0.39, 0.99], [0.00, 0.99], [0.00, 0.61], [0.06, 0.52]
+      ],
       layerTitles: ['雪阶外城', '寒关内垒', '冰峰极顶']
     },
     {
       id: 2, name: '紫云古刹', seal: '紫', subtitle: '紫雾缭绕，古刹藏锋',
       layers: 3, playable: false,
-      u: 0.21, v: 0.26, accent: '#9333ea',
-      // Exact polygon framing the purple mountain peak + monastery halls & gate archway
-      poly: [[0.11, 0.22], [0.21, 0.06], [0.29, 0.18], [0.35, 0.29], [0.31, 0.41], [0.18, 0.38], [0.09, 0.32]],
+      u: 0.21, v: 0.27, labelU: 0.34, labelV: 0.17, accent: '#9333ea',
+      // Exact region from user's yellow reference outline (top-left purple summit, temple & stone steps)
+      poly: [
+        [0.21, 0.06], [0.25, 0.14], [0.29, 0.20], [0.35, 0.28], [0.34, 0.39],
+        [0.30, 0.48], [0.19, 0.45], [0.11, 0.39], [0.06, 0.34], [0.10, 0.23], [0.16, 0.13]
+      ],
       layerTitles: ['山门牌坊', '紫云大殿', '后崖禅院']
     },
     {
       id: 3, name: '断剑孤崖', seal: '剑', subtitle: '巨剑镇峰，铁索凌空',
       layers: 3, playable: false,
-      u: 0.81, v: 0.23, accent: '#d97706',
-      // Exact polygon framing the giant sword summit + cliff temple pavilion & upper rock spire
-      poly: [[0.73, 0.20], [0.80, 0.05], [0.88, 0.10], [0.92, 0.26], [0.88, 0.41], [0.73, 0.39], [0.69, 0.29]],
+      u: 0.81, v: 0.24, labelU: 0.69, labelV: 0.14, accent: '#d97706',
+      // Exact region from user's yellow reference outline (top-right giant sword peak, temple & zigzag cliff)
+      poly: [
+        [0.80, 0.06], [0.87, 0.10], [0.90, 0.20], [0.89, 0.36], [0.83, 0.41],
+        [0.77, 0.45], [0.75, 0.34], [0.74, 0.21], [0.75, 0.13]
+      ],
       layerTitles: ['悬索古道', '孤崖剑阁', '天剑绝巅']
     },
     {
       id: 4, name: '赤霄圣殿', seal: '霄', subtitle: '朱墙九塔，万刃归宗',
       layers: 3, playable: false,
-      u: 0.51, v: 0.41, accent: '#b91c1c',
-      // Exact polygon framing the central mountain peak + 7-tier pagoda + grand crimson palace complex
-      poly: [[0.42, 0.21], [0.55, 0.10], [0.65, 0.24], [0.68, 0.43], [0.58, 0.59], [0.43, 0.62], [0.36, 0.46], [0.39, 0.32]],
+      u: 0.51, v: 0.45, labelU: 0.40, labelV: 0.16, accent: '#b91c1c',
+      // Exact region from user's yellow reference outline (central golden peak, pagoda, crimson palace & twin waterfalls)
+      poly: [
+        [0.55, 0.10], [0.62, 0.17], [0.66, 0.29], [0.70, 0.47], [0.70, 0.57],
+        [0.64, 0.67], [0.57, 0.77], [0.49, 0.84], [0.41, 0.74], [0.33, 0.66],
+        [0.30, 0.57], [0.36, 0.41], [0.41, 0.31], [0.43, 0.21], [0.49, 0.22]
+      ],
       layerTitles: ['飞瀑正阶', '赤霄主殿', '七层镇魔塔']
     }
   ];
@@ -1696,50 +1802,55 @@
       warriorSpinDmgMult: 1, queuedSpins: 0, pendingShieldExtraAtk: 0,
       isBlocking: false, blockTime: 0, blockCd: 0, blockFlashTimer: 0,
       aegisTimer: 10.0, momentumStacks: 0, momentumTimer: 0, musouKillCount: 0, musouTimer: 0,
-      berserkTimer: 0, invuln: 0, hitInvulnByEnemy: {}, isStealth: false, curActualSpeed: 0, skills: {}
+      berserkTimer: 0, invuln: 0, hitInvulnByEnemy: {}, isStealth: false, curActualSpeed: 0,
+      potions: 0, potionCd: 0,
+      equippedWeapon: { name: cls.weapons[0], glyph: cls.id === 'warrior' ? '剑' : '刀', desc: cls.id === 'warrior' ? '重剑初始佩兵 · 沉稳霸道' : '刺客初始佩刀 · 锋寒凌厉', color: cls.color },
+      equippedArmor: null,
+      equipStash: [],
+      skills: {}
     };
   }
 
-  // --- Symmetrical Jianghu Ink-Wash Obstacles + Stealth Bamboo Cover per Room ---
+  // --- Symmetrical Indoor Jianghu Obstacles + Silk-Gauze Canopy Stealth Cover (垂纱帷幔) ---
   function buildRoomObstacles(r) {
     const obs = [];
     const cx = r.cx, cy = r.cy;
     if (r.type === 'normal') {
       const pat = r.id % 3;
       if (pat === 0) {
-        // 4 symmetrical carved ink stone pillars + 2 flanking stealth bamboo groves + 2 warm stone lanterns
+        // 4 symmetrical carved hall pillars + 2 flanking silk-gauze stealth canopies (垂纱帷幔) + 2 palace floor lanterns
         const ox = r.w * 0.24, oy = r.h * 0.24;
         [[-ox, -oy], [ox, -oy], [-ox, oy], [ox, oy]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'pillar', x: cx + dx, y: cy + dy, r: 21 }));
-        [[-r.w * 0.36, 0], [r.w * 0.36, 0]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'bamboo', passable: true, x: cx + dx, y: cy + dy, r: 30 }));
+        [[-r.w * 0.36, 0], [r.w * 0.36, 0]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + dx, y: cy + dy, r: 30 }));
         [[0, -r.h * 0.34], [0, r.h * 0.34]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'lantern', x: cx + dx, y: cy + dy, r: 14 }));
       } else if (pat === 1) {
-        // 2 symmetrical horizontal carved screens (block LOS!) + 4 symmetrical stealth bamboo groves + 2 side lanterns
+        // 2 symmetrical carved lattice screens (block LOS!) + 4 symmetrical indoor silk-gauze canopies + 2 side braziers
         obs.push({ shape: 'rect', kind: 'screen', x: cx - 64, y: cy - 104, w: 128, h: 20 });
         obs.push({ shape: 'rect', kind: 'screen', x: cx - 64, y: cy + 84,  w: 128, h: 20 });
-        [[-176, -104], [176, -104], [-176, 104], [176, 104]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'bamboo', passable: true, x: cx + dx, y: cy + dy, r: 28 }));
+        [[-176, -104], [176, -104], [-176, 104], [176, 104]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + dx, y: cy + dy, r: 28 }));
         obs.push({ shape: 'circle', kind: 'lantern', x: cx - 220, y: cy, r: 15 });
         obs.push({ shape: 'circle', kind: 'lantern', x: cx + 220, y: cy, r: 15 });
       } else {
-        // 2 symmetrical vertical carved screens (block LOS!) + 2 center-flank stealth bamboo groves + 4 outer ink rocks
+        // 2 symmetrical vertical screens + 2 center-flank silk-gauze canopies + 4 corner bronze incense censers (青铜香炉)
         obs.push({ shape: 'rect', kind: 'screen', x: cx - 138, y: cy - 58, w: 20, h: 116 });
         obs.push({ shape: 'rect', kind: 'screen', x: cx + 118, y: cy - 58, w: 20, h: 116 });
-        [[0, -118], [0, 118]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'bamboo', passable: true, x: cx + dx, y: cy + dy, r: 30 }));
-        [[-205, -138], [205, -138], [-205, 138], [205, 138]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'rock', x: cx + dx, y: cy + dy, r: 16 }));
+        [[0, -118], [0, 118]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + dx, y: cy + dy, r: 30 }));
+        [[-205, -138], [205, -138], [-205, 138], [205, 138]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'urn', x: cx + dx, y: cy + dy, r: 16 }));
       }
     } else if (r.type === 'boss') {
-      // 4 grand crimson-lacquered palace pillars + 2 flanking ink-bamboo groves + 2 braziers
+      // 4 grand crimson-lacquered palace pillars + 2 flanking crimson-silk canopies + 2 palace braziers
       const ox = r.w * 0.29, oy = r.h * 0.28;
       [[-ox, -oy], [ox, -oy], [-ox, oy], [ox, oy]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'crimson_pillar', x: cx + dx, y: cy + dy, r: 24 }));
-      [[-r.w * 0.37, 0], [r.w * 0.37, 0]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'bamboo', passable: true, x: cx + dx, y: cy + dy, r: 30 }));
+      [[-r.w * 0.37, 0], [r.w * 0.37, 0]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + dx, y: cy + dy, r: 30 }));
       [[0, -r.h * 0.36], [0, r.h * 0.36]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'lantern', x: cx + dx, y: cy + dy, r: 15 }));
     } else if (r.type === 'spawn') {
       const ox = r.w * 0.29, oy = r.h * 0.28;
       [[-ox, -oy], [ox, -oy], [-ox, oy], [ox, oy]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'lantern', x: cx + dx, y: cy + dy, r: 14 }));
-      [[-r.w * 0.36, 0], [0, -r.h * 0.34]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'bamboo', passable: true, x: cx + dx, y: cy + dy, r: 26 }));
+      [[-r.w * 0.36, 0], [0, -r.h * 0.34]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'curtain', passable: true, x: cx + dx, y: cy + dy, r: 26 }));
     } else {
-      // Harmless & Chest rooms: 4 symmetrical decorative Jianghu garden rocks + 2 corner bamboo tufts
+      // Harmless & Chest indoor rooms: 4 symmetrical bronze censers + 2 palace lanterns
       const ox = r.w * 0.32, oy = r.h * 0.30;
-      [[-ox, -oy], [ox, -oy], [-ox, oy], [ox, oy]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'rock', x: cx + dx, y: cy + dy, r: 16 }));
+      [[-ox, -oy], [ox, -oy], [-ox, oy], [ox, oy]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'urn', x: cx + dx, y: cy + dy, r: 15 }));
       [[-r.w * 0.35, 0], [r.w * 0.35, 0]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'lantern', x: cx + dx, y: cy + dy, r: 13 }));
     }
     return obs;
@@ -1765,7 +1876,7 @@
   function isPointInBambooCover(x, y, room) {
     if (!room || !room.obstacles) return false;
     for (const o of room.obstacles) {
-      if (o.kind !== 'bamboo') continue;
+      if (o.kind !== 'curtain' && o.kind !== 'bamboo') continue;
       const dx = x - o.x, dy = y - o.y;
       if (dx * dx + dy * dy <= (o.r + 6) * (o.r + 6)) return true;
     }
@@ -1800,7 +1911,7 @@
           { id: 3, gx: 1, gy: 2, type: 'spring', name: '灵泉回春池' },
           { id: 4, gx: 2, gy: 1, type: 'normal', name: '演武荒院' },
           { id: 5, gx: 2, gy: 2, type: 'normal', name: '幽廊哨所' },
-          { id: 6, gx: 2, gy: 3, type: 'forge',  name: '剑冢残碑' },
+          { id: 6, gx: 2, gy: 3, type: 'apothecary', name: '济世药庐' },
           { id: 7, gx: 3, gy: 1, type: 'normal', name: '镇岳外垣' },
           { id: 8, gx: 3, gy: 2, type: 'shrine', name: '悟道茶亭' },
           { id: 9, gx: 4, gy: 1, type: 'boss',   name: '青岚大殿' }
@@ -1815,7 +1926,7 @@
           { id: 3, gx: 2, gy: 0, type: 'bell',   name: '青铜古钟台' },
           { id: 4, gx: 2, gy: 1, type: 'spring', name: '翠微灵泉' },
           { id: 5, gx: 2, gy: 2, type: 'normal', name: '南岭石阵' },
-          { id: 6, gx: 1, gy: 2, type: 'forge',  name: '淬剑古台' },
+          { id: 6, gx: 1, gy: 2, type: 'apothecary', name: '百草药阁' },
           { id: 7, gx: 3, gy: 1, type: 'normal', name: '寨主前庭' },
           { id: 8, gx: 3, gy: 0, type: 'shrine', name: '云雾禅亭' },
           { id: 9, gx: 4, gy: 1, type: 'boss',   name: '虎踞金殿' }
@@ -1832,7 +1943,7 @@
           { id: 5, gx: 3, gy: 0, type: 'bell',   name: '听涛钟台' },
           { id: 6, gx: 2, gy: 2, type: 'spring', name: '天池圣泉' },
           { id: 7, gx: 3, gy: 1, type: 'normal', name: '镇魔前殿' },
-          { id: 8, gx: 3, gy: 2, type: 'forge',  name: '陨铁剑碑' },
+          { id: 8, gx: 3, gy: 2, type: 'apothecary', name: '丹鼎药房' },
           { id: 9, gx: 4, gy: 1, type: 'boss',   name: '渊魔祭坛' }
         ],
         edges: [[0,1],[1,2],[1,3],[3,4],[4,5],[3,6],[3,7],[7,8],[7,9]]
@@ -2333,6 +2444,7 @@
 
   // --- Boss Intro, Execution & Easter Eggs ---
   function startBossIntro(room, kind) {
+    zhanjueState = null;
     state = 'boss_intro'; resetAllWeaponHolds(); syncClassControls(); enemyBullets = [];
     const cfgMap = {
       miniboss: { title: '悍 将 破 阵 · 将', banner: '悍将破阵', c1: '#ea580c', c2: '#d97706', glyph: '将', dur: 1.45 },
@@ -2354,6 +2466,7 @@
   }
 
   function startBossExecution(boss, killerIsAlly = false) {
+    zhanjueState = null;
     boss.hp = 0; state = 'execute'; resetAllWeaponHolds(); syncClassControls(); enemyBullets = [];
     SFX.execute(); addShake(10);
     const actor = (killerIsAlly && ally) ? ally : player;
@@ -2523,7 +2636,7 @@
       }
     }
     if (e.type === 'demon') { player.hpRegen = Math.round(player.hpRegen || 0) + 1; addFloatText(player.x, player.y - 36, `斩魔 · 持续回血 +1/秒`, '#15803d', 18); }
-    if (Math.random() < 0.05) drops.push({ x: e.x, y: e.y, type: 'heal', char: '血', color: '#16a34a', life: 18 });
+    if (Math.random() < 0.11) drops.push({ x: e.x, y: e.y, type: 'potion', char: '瓶', color: '#dc2626', life: 22 });
 
     if (!dungeon) return;
     const room = dungeon.rooms[e.roomId];
@@ -2650,7 +2763,7 @@
     if (!wasSheathed) {
       if (player.freeFlashReady) { player.freeFlashReady = false; updateAssassinBtnUI(); executeAssassinIaidoFlash(player.aimAngle, 2.0, { isFreeFlash: true, dmgScale: player.freeFlashMult || 0.5, chain: 0 }); }
       else executeAssassinBasicCombo(player.aimAngle, false, 0);
-    } else if (chargeSec >= 9.1) startZhanjueEasterEgg();
+    } else if (chargeSec >= 9.05 && chargeSec < 9.15) startZhanjueEasterEgg();
     else if (chargeSec < 2.0) executeAssassinPartialDraw(player.aimAngle, chargeSec);
     else executeAssassinIaidoFlash(player.aimAngle, chargeSec, { isFreeFlash: false, dmgScale: 1, chain: 0 });
   }
@@ -2975,11 +3088,43 @@
     if (player.isStealth) SFX.sheathClick();
   }
 
+  function updatePotionBtnUI() {
+    if (!player || !btnPotion) return;
+    const cnt = player.potions || 0;
+    const cd = player.potionCd || 0;
+    potionCountBadge.textContent = String(cnt);
+    btnPotion.classList.toggle('empty', cnt <= 0);
+    btnPotion.classList.toggle('on-cd', cnt > 0 && cd > 0);
+    potionSubText.textContent = cd > 0 ? `冷却 ${Math.ceil(cd)}s` : '[R] 回30血';
+  }
+
+  function useBloodPotion() {
+    if (!player || state !== 'playing') return;
+    initAudio();
+    if ((player.potions || 0) <= 0) { SFX.block(); addFloatText(player.x, player.y - 26, '无血瓶可用', '#a8a29e', 15); return; }
+    if ((player.potionCd || 0) > 0) { SFX.block(); addFloatText(player.x, player.y - 26, `血瓶冷却中 ${Math.ceil(player.potionCd)}s`, '#d97706', 15); return; }
+    if (player.noHealTimer > 0) { SFX.block(); addFloatText(player.x, player.y - 26, '禁疗中无法饮用', '#b91c1c', 15); return; }
+    if (player.hp >= player.maxHp) { SFX.sheathClick(); addFloatText(player.x, player.y - 26, '气血已满', '#15803d', 15); return; }
+    player.potions--;
+    player.potionCd = 30.0;
+    const before = player.hp;
+    player.hp = Math.min(player.maxHp, player.hp + 30);
+    const healed = Math.max(1, Math.round(player.hp - before));
+    SFX.spring();
+    vfx.push({ type: 'ring', x: player.x, y: player.y, r: 10, maxR: 78, color: '#16a34a', life: 0.42, maxLife: 0.42, lineW: 3.4 });
+    addParticles(player.x, player.y, '#4ade80', 12, 160, '血');
+    addFloatText(player.x, player.y - 30, `饮血瓶 +${healed} 血`, '#15803d', 18);
+    updatePotionBtnUI();
+    updateHUD();
+  }
+
   function syncClassControls() {
     const playing = state === 'playing' && !!player;
     const inDungeonVis = playing || state === 'boss_intro' || state === 'execute' || state === 'berserk_rage' || state === 'zhanjue' || state === 'stealth_kill';
     hudTop.classList.toggle('hidden', !inDungeonVis);
     btnStealth.classList.toggle('hidden', !playing);
+    btnPotion.classList.toggle('hidden', !playing);
+    if (playing) updatePotionBtnUI();
     stealthVignette.classList.toggle('active', !!(playing && player && player.isStealth));
     assassinControls.classList.toggle('hidden', !(playing && player.classId === 'assassin'));
     warriorControls.classList.toggle('hidden', !(playing && player.classId === 'warrior'));
@@ -3024,6 +3169,7 @@
     elapsedTime += sdt;
 
     if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - sdt);
+    if (player.potionCd > 0) { player.potionCd = Math.max(0, player.potionCd - sdt); updatePotionBtnUI(); }
     if (player.fireCd > 0) player.fireCd = Math.max(0, player.fireCd - sdt);
     if (player.weaponSwingAnim > 0) player.weaponSwingAnim = Math.max(0, player.weaponSwingAnim - sdt);
     if (player.blockCd > 0) player.blockCd = Math.max(0, player.blockCd - sdt);
@@ -3188,7 +3334,13 @@
     for (let i = drops.length - 1; i >= 0; i--) {
       const d = drops[i]; d.life -= sdt;
       if (dist2(player.x, player.y, d.x, d.y) <= (player.r + 24) ** 2) {
-        if (d.type === 'heal' && !(player.noHealTimer > 0)) { const heal = Math.round(player.maxHp * 0.22); player.hp = Math.min(player.maxHp, player.hp + heal); SFX.spring(); addFloatText(player.x, player.y - 26, `+${heal} 血`, '#15803d', 16); }
+        if (d.type === 'potion') {
+          player.potions = (player.potions || 0) + 1;
+          SFX.spring();
+          vfx.push({ type: 'ring', x: d.x, y: d.y, r: 6, maxR: 38, color: '#dc2626', life: 0.28, maxLife: 0.28, lineW: 2.2 });
+          addFloatText(player.x, player.y - 26, `拾取血瓶 +1 (共${player.potions})`, '#b91c1c', 16);
+          updatePotionBtnUI();
+        }
         drops.splice(i, 1);
       } else if (d.life <= 0) drops.splice(i, 1);
     }
@@ -3471,7 +3623,7 @@
     if (!curRoom || dungeon.lockedRoomId !== null) { btnInteract.classList.add('hidden'); return; }
     const dCenter = Math.hypot(player.x - curRoom.cx, player.y - curRoom.cy);
     if (curRoom.type === 'spring' && !curRoom.used && dCenter < 92) activeInteractable = { type: 'spring', room: curRoom, label: '饮泉回满血 [E]' };
-    else if (curRoom.type === 'forge' && !curRoom.used && dCenter < 92) activeInteractable = { type: 'forge', room: curRoom, label: '剑碑淬锋 +1 [E]' };
+    else if (curRoom.type === 'apothecary' && !curRoom.used && dCenter < 92) activeInteractable = { type: 'apothecary', room: curRoom, label: '丹房取药 · 血瓶+2 [E]' };
     else if (curRoom.type === 'shrine' && !curRoom.used && dCenter < 92) activeInteractable = { type: 'shrine', room: curRoom, label: '品茗悟道 [E]' };
     else if (curRoom.type === 'bell' && !curRoom.used && dCenter < 92) activeInteractable = { type: 'bell', room: curRoom, label: '鸣钟静心 · 暴击+8% [E]' };
     else if (curRoom.type === 'chest' && !curRoom.chestPicked && curRoom.chests) {
@@ -3501,11 +3653,16 @@
       room.used = true; player.hp = player.maxHp; SFX.spring();
       vfx.push({ type: 'ring', x: room.cx, y: room.cy, r: 12, maxR: 120, color: '#16a34a', life: 0.45, maxLife: 0.45, lineW: 4 });
       addFloatText(player.x, player.y - 30, '灵泉回春 · 气血全满！', '#15803d', 18); showBanner('灵泉回春 · 气血全满', 1.4);
-    } else if (type === 'forge') {
+    } else if (type === 'apothecary') {
       room.used = true;
-      if (player.weaponTier < MAX_WEAPON_LEVEL - 1) { player.weaponTier++; SFX.upgrade(); showBanner(`剑碑共鸣 · 神兵 Lv.${player.weaponTier + 1}`, 1.6); }
-      else { player.dmgMult += 0.20; showBanner('神兵圆满 · 伤害 +20%', 1.6); }
-      persistActiveSlot();
+      player.potions = (player.potions || 0) + 2;
+      player.potionCd = 0;
+      SFX.spring(); SFX.upgrade();
+      vfx.push({ type: 'ring', x: room.cx, y: room.cy, r: 12, maxR: 135, color: '#059669', life: 0.48, maxLife: 0.48, lineW: 3.8 });
+      addParticles(room.cx, room.cy, '#10b981', 16, 175, '药');
+      addFloatText(player.x, player.y - 32, '丹房取药 · 血瓶 +2 且重置冷却', '#047857', 18);
+      showBanner('济世药庐 · 获得 2 瓶血瓶', 1.7);
+      updatePotionBtnUI();
     } else if (type === 'shrine') {
       room.used = true; openSkillUpgradeModal('品茗悟道 · 奇遇赐技', '茶香袅袅，双流派各呈 3 技，择一习得', () => persistActiveSlot());
     } else if (type === 'bell') {
@@ -3626,9 +3783,43 @@
         .forEach(([bx, by]) => { ctx.fillRect(bx, by, cSize, cSize); ctx.strokeRect(bx, by, cSize, cSize); });
       ctx.restore();
 
-      // Room Xuan-Paper Floor with rich warm parchment texture
-      ctx.fillStyle = isBoss ? '#ece0d0' : (r.type === 'spring' ? '#e3ede5' : (r.type === 'forge' ? '#ede1cb' : (r.type === 'chest' ? '#eee4cc' : '#efe8d8')));
+      // Room Xuan-Paper / Palace Flagstone Floor
+      ctx.fillStyle = isBoss ? '#ebe0cf' : (r.type === 'spring' ? '#e3ede5' : (r.type === 'apothecary' ? '#e5ede7' : (r.type === 'chest' ? '#eee4cc' : '#efe8d8')));
       ctx.fillRect(r.x, r.y, r.w, r.h);
+
+      // Decorated Alternating Antique Indoor Flagstone Tiles (subtle warm checkerboard masonry)
+      ctx.save();
+      const tileS = 64;
+      for (let gx = r.x; gx < r.x + r.w; gx += tileS) {
+        for (let gy = r.y; gy < r.y + r.h; gy += tileS) {
+          const ix = Math.floor((gx - r.x) / tileS), iy = Math.floor((gy - r.y) / tileS);
+          if ((ix + iy) % 2 === 0) {
+            ctx.fillStyle = isBoss ? 'rgba(127, 29, 29, 0.032)' : 'rgba(68, 56, 44, 0.036)';
+            ctx.fillRect(gx, gy, Math.min(tileS, r.x + r.w - gx), Math.min(tileS, r.y + r.h - gy));
+          }
+        }
+      }
+      ctx.strokeStyle = 'rgba(28, 25, 23, 0.075)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let gx = r.x + tileS; gx < r.x + r.w; gx += tileS) { ctx.moveTo(gx, r.y); ctx.lineTo(gx, r.y + r.h); }
+      for (let gy = r.y + tileS; gy < r.y + r.h; gy += tileS) { ctx.moveTo(r.x, gy); ctx.lineTo(r.x + r.w, gy); }
+      ctx.stroke();
+
+      // Inlaid Dark-Wood & Gold Indoor Hall Border Runner (室内回廊地框)
+      const ins = 22;
+      ctx.strokeStyle = isBoss ? 'rgba(153, 27, 27, 0.28)' : 'rgba(87, 65, 44, 0.22)'; ctx.lineWidth = 2.2;
+      ctx.strokeRect(r.x + ins, r.y + ins, r.w - ins * 2, r.h - ins * 2);
+      ctx.strokeStyle = isBoss ? 'rgba(217, 119, 6, 0.28)' : 'rgba(180, 138, 72, 0.20)'; ctx.lineWidth = 1.0;
+      ctx.strokeRect(r.x + ins + 5, r.y + ins + 5, r.w - (ins + 5) * 2, r.h - (ins + 5) * 2);
+
+      // Woven Jianghu Silk Hall Carpet / Inlaid Floor Rug in center of chamber
+      const rugW = r.w * (isBoss ? 0.54 : 0.44), rugH = r.h * (isBoss ? 0.48 : 0.40);
+      ctx.fillStyle = isBoss ? 'rgba(153, 27, 27, 0.13)' : (r.type === 'apothecary' ? 'rgba(16, 128, 92, 0.10)' : (r.type === 'shrine' ? 'rgba(107, 33, 168, 0.08)' : 'rgba(120, 82, 46, 0.085)'));
+      ctx.fillRect(r.cx - rugW * 0.5, r.cy - rugH * 0.5, rugW, rugH);
+      ctx.strokeStyle = isBoss ? 'rgba(217, 119, 6, 0.36)' : 'rgba(120, 82, 46, 0.22)'; ctx.lineWidth = 1.6;
+      ctx.strokeRect(r.cx - rugW * 0.5, r.cy - rugH * 0.5, rugW, rugH);
+      ctx.strokeRect(r.cx - rugW * 0.5 + 6, r.cy - rugH * 0.5 + 6, rugW - 12, rugH - 12);
+      ctx.restore();
 
       // Soft inner wall shadow cast onto floor
       ctx.save();
@@ -3640,38 +3831,32 @@
       ctx.fillStyle = leftSh; ctx.fillRect(r.x, r.y, 22, r.h);
       ctx.restore();
 
-      // Soft ink-wash cloud blot in center
-      const blot = ctx.createRadialGradient(r.cx, r.cy, 12, r.cx, r.cy, Math.min(r.w, r.h) * 0.46);
-      blot.addColorStop(0, isBoss ? 'rgba(153, 27, 27, 0.10)' : 'rgba(38, 34, 30, 0.06)');
-      blot.addColorStop(1, 'rgba(38, 34, 30, 0)');
-      ctx.fillStyle = blot;
-      ctx.beginPath(); ctx.arc(r.cx, r.cy, Math.min(r.w, r.h) * 0.46, 0, Math.PI * 2); ctx.fill();
-
-      // Faint ink flagstone grid + courtyard centerpiece diamond motif
-      ctx.strokeStyle = 'rgba(28, 25, 23, 0.075)'; ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let gx = r.x + 80; gx < r.x + r.w; gx += 80) { ctx.moveTo(gx, r.y); ctx.lineTo(gx, r.y + r.h); }
-      for (let gy = r.y + 80; gy < r.y + r.h; gy += 80) { ctx.moveTo(r.x, gy); ctx.lineTo(r.x + r.w, gy); }
-      ctx.stroke();
-
-      // Delicate Jianghu Ink-Wash Floor Art: Corner Swaying Bamboo Fronds & Plum Sprigs painted on Xuan paper
+      // Indoor Wall Furnishings (non-blocking perimeter decor: hanging scrolls, weapon racks & corner porcelain vases)
       ctx.save();
-      ctx.strokeStyle = isBoss ? 'rgba(127, 29, 29, 0.14)' : 'rgba(28, 45, 36, 0.13)';
-      ctx.fillStyle = isBoss ? 'rgba(153, 27, 27, 0.13)' : 'rgba(28, 52, 40, 0.12)';
-      ctx.lineWidth = 2.2; ctx.lineCap = 'round';
-      // Top-left ink bamboo stalk & leaves
-      ctx.beginPath(); ctx.moveTo(r.x + 10, r.y + 82); ctx.quadraticCurveTo(r.x + 34, r.y + 44, r.x + 76, r.y + 12); ctx.stroke();
-      [[r.x + 38, r.y + 42, -0.5], [r.x + 52, r.y + 28, -0.9], [r.x + 28, r.y + 56, 0.2]].forEach(([lx, ly, la]) => {
-        ctx.save(); ctx.translate(lx, ly); ctx.rotate(la); ctx.beginPath(); ctx.ellipse(10, 0, 12, 3.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      // Twin hanging ink-wash scrolls mounted along top wall (left & right of center)
+      [-r.w * 0.28, r.w * 0.28].forEach(ox => {
+        const sx = r.cx + ox - 24, sy = r.y + 4;
+        ctx.fillStyle = '#3b2619'; ctx.fillRect(sx - 3, sy, 54, 4);
+        ctx.fillStyle = '#f4ead5'; ctx.strokeStyle = '#78522a'; ctx.lineWidth = 1.2;
+        ctx.fillRect(sx, sy + 4, 48, 13); ctx.strokeRect(sx, sy + 4, 48, 13);
+        ctx.strokeStyle = 'rgba(28, 25, 23, 0.45)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(sx + 6, sy + 13); ctx.quadraticCurveTo(sx + 18, sy + 6, sx + 28, sy + 12); ctx.quadraticCurveTo(sx + 36, sy + 7, sx + 43, sy + 13); ctx.stroke();
       });
-      // Bottom-right mirrored ink bamboo stalk & leaves
-      ctx.beginPath(); ctx.moveTo(r.x + r.w - 10, r.y + r.h - 82); ctx.quadraticCurveTo(r.x + r.w - 34, r.y + r.h - 44, r.x + r.w - 76, r.y + r.h - 12); ctx.stroke();
-      [[r.x + r.w - 38, r.y + r.h - 42, Math.PI - 0.5], [r.x + r.w - 52, r.y + r.h - 28, Math.PI - 0.9], [r.x + r.w - 28, r.y + r.h - 56, Math.PI + 0.2]].forEach(([lx, ly, la]) => {
-        ctx.save(); ctx.translate(lx, ly); ctx.rotate(la); ctx.beginPath(); ctx.ellipse(10, 0, 12, 3.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      // Indoor carved side wooden tables / weapon racks flush against bottom corners
+      [[r.x + 36, r.y + r.h - 14], [r.x + r.w - 84, r.y + r.h - 14]].forEach(([tx, ty]) => {
+        ctx.fillStyle = '#4a301e'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 1.4;
+        ctx.fillRect(tx, ty, 48, 10); ctx.strokeRect(tx, ty, 48, 10);
+        ctx.fillStyle = '#d97706'; ctx.fillRect(tx + 8, ty + 3, 32, 3);
       });
-      // Courtyard concentric ink compass ring in normal rooms
+      // Blue-and-white porcelain floor vases (青花瓷瓶) tucked into the 4 inner corners
+      [[r.x + 15, r.y + 15], [r.x + r.w - 15, r.y + 15], [r.x + 15, r.y + r.h - 15], [r.x + r.w - 15, r.y + r.h - 15]].forEach(([vx, vy]) => {
+        ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(vx, vy, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1d4ed8'; ctx.beginPath(); ctx.arc(vx, vy, 2.8, 0, Math.PI * 2); ctx.fill();
+      });
+      // Courtyard concentric inlaid stone compass ring in normal rooms
       if (r.type === 'normal') {
-        ctx.strokeStyle = 'rgba(28, 25, 23, 0.08)'; ctx.lineWidth = 1.6;
+        ctx.strokeStyle = 'rgba(28, 25, 23, 0.11)'; ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.arc(r.cx, r.cy, 88, 0, Math.PI * 2); ctx.stroke();
         ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.arc(r.cx, r.cy, 108, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
       }
@@ -3745,12 +3930,20 @@
         ctx.fillStyle = r.used ? '#57534e' : '#166534'; ctx.font = `700 32px ${FONT_JH}`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(r.used ? '涸' : '泉', r.cx, r.cy);
         ctx.restore();
-      } else if (r.type === 'forge') {
+      } else if (r.type === 'apothecary') {
+        // New Harmless Room: Jianghu Apothecary (济世药庐 · 丹鼎药案)
         ctx.save();
-        ctx.fillStyle = r.used ? '#a8a29e' : '#292524'; ctx.strokeStyle = r.used ? '#57534e' : '#b45309'; ctx.lineWidth = 2.8;
-        ctx.fillRect(r.cx - 24, r.cy - 40, 48, 80); ctx.strokeRect(r.cx - 24, r.cy - 40, 48, 80);
-        ctx.fillStyle = r.used ? '#44403c' : '#fde047'; ctx.font = `700 34px ${FONT_JH}`;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('碑', r.cx, r.cy);
+        const glow = r.used ? 0.08 : (0.28 + Math.sin(elapsedTime * 3.0) * 0.08);
+        const grad = ctx.createRadialGradient(r.cx, r.cy, 8, r.cx, r.cy, 62);
+        grad.addColorStop(0, `rgba(16, 185, 129, ${glow})`); grad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(r.cx, r.cy, 62, 0, Math.PI * 2); ctx.fill();
+        // Carved apothecary table + jade elixir cauldron
+        ctx.fillStyle = r.used ? '#78716c' : '#3b2619'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.4;
+        ctx.fillRect(r.cx - 42, r.cy - 22, 84, 44); ctx.strokeRect(r.cx - 42, r.cy - 22, 84, 44);
+        ctx.fillStyle = r.used ? '#a8a29e' : '#065f46'; ctx.strokeStyle = r.used ? '#57534e' : '#fde047'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(r.cx, r.cy, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = r.used ? '#44403c' : '#fef3c7'; ctx.font = `700 28px ${FONT_JH}`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(r.used ? '空' : '药', r.cx, r.cy + 1);
         ctx.restore();
       } else if (r.type === 'shrine') {
         ctx.save();
@@ -3826,39 +4019,52 @@
         ctx.restore();
       }
 
-      // Symmetrical Jianghu Obstacles + Stealth-Interactive Ink Bamboo Groves
+      // Symmetrical Indoor Jianghu Obstacles + Silk-Gauze Canopy Stealth Cover (垂纱帷幔)
       if (r.obstacles && r.obstacles.length > 0) {
         for (const o of r.obstacles) {
           ctx.save();
-          if (o.kind === 'bamboo') {
-            // Passable Stealth Cover: Ink-Wash Bamboo Grove (墨竹暗丛)
+          if (o.kind === 'curtain' || o.kind === 'bamboo') {
+            // Indoor Passable Stealth Cover: Translucent Silk-Gauze Canopy (垂纱帷幔 / 朱漆纱帐)
             const playerInside = player && dist2(player.x, player.y, o.x, o.y) <= (o.r + 6) * (o.r + 6);
-            const sway = Math.sin(elapsedTime * 2.1 + o.x * 0.03) * 2.4;
-            // Soft ground shadow / moss pool
-            const bg = ctx.createRadialGradient(o.x, o.y, 4, o.x, o.y, o.r + 8);
-            bg.addColorStop(0, playerInside ? 'rgba(21, 128, 61, 0.34)' : 'rgba(28, 62, 46, 0.26)');
-            bg.addColorStop(1, 'rgba(28, 62, 46, 0)');
-            ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(o.x, o.y, o.r + 8, 0, Math.PI * 2); ctx.fill();
-            // Subtle concealment boundary dashed ring when player hides inside
-            if (playerInside) {
-              ctx.strokeStyle = 'rgba(22, 163, 74, 0.72)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
-              ctx.beginPath(); ctx.arc(o.x, o.y, o.r + 3, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+            const sway = Math.sin(elapsedTime * 2.0 + o.x * 0.03) * 2.6;
+            const hs = o.r * 0.88;
+            // Soft warm floor shadow beneath hanging silk canopy
+            ctx.fillStyle = 'rgba(22, 19, 16, 0.14)';
+            ctx.fillRect(o.x - hs + 4, o.y - hs + 5, hs * 2, hs * 2);
+            // Translucent layered ink-jade / imperial silk veil drape
+            ctx.fillStyle = isBoss
+              ? (playerInside ? 'rgba(153, 27, 27, 0.36)' : 'rgba(127, 29, 29, 0.26)')
+              : (playerInside ? 'rgba(21, 128, 61, 0.34)' : 'rgba(30, 58, 72, 0.25)');
+            ctx.strokeStyle = playerInside ? '#16a34a' : (isBoss ? 'rgba(180, 83, 9, 0.72)' : 'rgba(92, 68, 44, 0.72)');
+            ctx.lineWidth = playerInside ? 2.4 : 1.8;
+            ctx.beginPath();
+            ctx.moveTo(o.x - hs, o.y - hs);
+            ctx.quadraticCurveTo(o.x, o.y - hs + sway, o.x + hs, o.y - hs);
+            ctx.quadraticCurveTo(o.x + hs - sway * 0.7, o.y, o.x + hs, o.y + hs);
+            ctx.quadraticCurveTo(o.x, o.y + hs - sway, o.x - hs, o.y + hs);
+            ctx.quadraticCurveTo(o.x - hs + sway * 0.7, o.y, o.x - hs, o.y - hs);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            // Delicate inner silk fold creases
+            ctx.strokeStyle = isBoss ? 'rgba(253, 224, 71, 0.28)' : 'rgba(244, 234, 213, 0.34)'; ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(o.x - hs + 6, o.y - hs + 6); ctx.lineTo(o.x + hs - 6, o.y + hs - 6);
+            ctx.moveTo(o.x + hs - 6, o.y - hs + 6); ctx.lineTo(o.x - hs + 6, o.y + hs - 6);
+            ctx.stroke();
+
+            // 4 Slender Dark-Wood Canopy Posts with Golden Corner Caps
+            [[-hs, -hs], [hs, -hs], [-hs, hs], [hs, hs]].forEach(([px, py]) => {
+              ctx.fillStyle = '#3b2619'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.arc(o.x + px, o.y + py, 4.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.arc(o.x + px, o.y + py, 1.8, 0, Math.PI * 2); ctx.fill();
+            });
+            // Subtle centered calligraphy watermark '幔' when unoccupied
+            if (!playerInside) {
+              ctx.fillStyle = isBoss ? 'rgba(254, 243, 199, 0.42)' : 'rgba(244, 234, 213, 0.48)';
+              ctx.font = `700 14px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText('幔', o.x, o.y + 1);
             }
-            // Swaying painterly ink-bamboo leaves (6 fronds radiating around cluster)
-            for (let k = 0; k < 7; k++) {
-              const ang = (Math.PI * 2 * k) / 7 + sway * 0.04;
-              const dist = (k % 2 === 0 ? 0.45 : 0.65) * o.r;
-              const lx = o.x + Math.cos(ang) * dist, ly = o.y + Math.sin(ang) * dist;
-              ctx.save(); ctx.translate(lx, ly); ctx.rotate(ang + 0.35);
-              ctx.fillStyle = k % 2 === 0 ? 'rgba(22, 62, 46, 0.78)' : 'rgba(38, 92, 66, 0.68)';
-              ctx.beginPath(); ctx.ellipse(0, 0, 14, 4.2, 0, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = 'rgba(14, 34, 24, 0.55)'; ctx.lineWidth = 0.9;
-              ctx.beginPath(); ctx.moveTo(-11, 0); ctx.lineTo(11, 0); ctx.stroke();
-              ctx.restore();
-            }
-            // Bamboo culm nodes in center
-            ctx.fillStyle = '#143628'; ctx.strokeStyle = '#0c241a'; ctx.lineWidth = 1.4;
-            [[-5, -3], [5, 2], [-1, 6]].forEach(([bx, by]) => { ctx.beginPath(); ctx.arc(o.x + bx, o.y + by, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
           } else if (o.shape === 'circle') {
             ctx.fillStyle = 'rgba(22, 19, 16, 0.20)';
             ctx.beginPath(); ctx.ellipse(o.x + 5, o.y + 7, o.r * 1.06, o.r * 0.86, 0, 0, Math.PI * 2); ctx.fill();
@@ -3869,7 +4075,7 @@
               ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.66, 0, Math.PI * 2); ctx.stroke();
               ctx.fillStyle = 'rgba(245, 196, 81, 0.22)'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.35, 0, Math.PI * 2); ctx.fill();
             } else if (o.kind === 'lantern') {
-              // Warm flickering amber brazier glow pool on Xuan paper!
+              // Warm flickering amber palace brazier glow pool
               const flick = 0.24 + Math.sin(elapsedTime * 5.2 + o.x) * 0.05;
               const lg = ctx.createRadialGradient(o.x, o.y, 4, o.x, o.y, o.r * 4.4);
               lg.addColorStop(0, `rgba(245, 158, 11, ${flick.toFixed(3)})`);
@@ -3880,16 +4086,17 @@
               ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
               ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.52, 0, Math.PI * 2); ctx.fill();
               ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.24, 0, Math.PI * 2); ctx.fill();
-            } else if (o.kind === 'rock') {
-              ctx.fillStyle = '#44403c'; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2.2;
-              ctx.beginPath();
-              for (let k = 0; k < 7; k++) {
-                const a = (Math.PI * 2 * k) / 7, rr = o.r * (0.85 + Math.sin(k * 2.3 + o.x) * 0.16);
-                if (k === 0) ctx.moveTo(o.x + Math.cos(a) * rr, o.y + Math.sin(a) * rr);
-                else ctx.lineTo(o.x + Math.cos(a) * rr, o.y + Math.sin(a) * rr);
-              }
-              ctx.closePath(); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = 'rgba(239, 232, 216, 0.16)'; ctx.beginPath(); ctx.arc(o.x - o.r * 0.25, o.y - o.r * 0.25, o.r * 0.32, 0, Math.PI * 2); ctx.fill();
+            } else if (o.kind === 'urn' || o.kind === 'rock') {
+              // Indoor Antique Bronze Incense Censer (青铜香炉鼎) with curling smoke
+              ctx.fillStyle = '#36453b'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.2;
+              ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.strokeStyle = 'rgba(217, 174, 108, 0.72)'; ctx.lineWidth = 1.6;
+              ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.68, 0, Math.PI * 2); ctx.stroke();
+              ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.42, 0, Math.PI * 2); ctx.fill();
+              // Gently rising pale incense smoke wisp
+              const sw = Math.sin(elapsedTime * 2.2 + o.x) * 4;
+              ctx.strokeStyle = 'rgba(244, 234, 213, 0.42)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+              ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.quadraticCurveTo(o.x + sw, o.y - 10, o.x - sw * 0.6, o.y - 20); ctx.stroke();
             } else {
               ctx.fillStyle = '#2b2520'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.5;
               ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -4706,7 +4913,7 @@
       if (!a.visited && !b.visited) continue;
       miniCtx.beginPath(); miniCtx.moveTo(a.cx * scale + ox, a.cy * scale + oy); miniCtx.lineTo(b.cx * scale + ox, b.cy * scale + oy); miniCtx.stroke();
     }
-    const icons = { spawn: '亭', normal: '兵', chest: '箱', spring: '泉', forge: '碑', shrine: '茶', bell: '钟', boss: currentFloor >= 3 ? '魔' : '王' };
+    const icons = { spawn: '亭', normal: '兵', chest: '箱', spring: '泉', apothecary: '药', shrine: '茶', bell: '钟', boss: currentFloor >= 3 ? '魔' : '王' };
     for (const r of dungeon.rooms) {
       const rx = r.x * scale + ox, ry = r.y * scale + oy, rw = r.w * scale, rh = r.h * scale, isCur = r.id === dungeon.currentRoomId;
       miniCtx.fillStyle = !r.visited ? 'rgba(255,255,255,0.06)'
@@ -4756,7 +4963,19 @@
       ctx.beginPath(); ctx.arc(m.x, m.y, m.r + Math.sin(m.pulse) * 2, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = '#be185d'; ctx.font = `700 15px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('樱', m.x, m.y); ctx.restore();
     }
-    for (const d of drops) drawCharEntity(d.x, d.y, 12, d.char, d.color, d.color, 8);
+    for (const d of drops) {
+      if (d.type === 'potion') {
+        const pulse = Math.sin(elapsedTime * 5 + d.x) * 2.5;
+        ctx.save();
+        const pg = ctx.createRadialGradient(d.x, d.y, 2, d.x, d.y, 20 + pulse);
+        pg.addColorStop(0, 'rgba(220, 38, 38, 0.36)'); pg.addColorStop(1, 'rgba(220, 38, 38, 0)');
+        ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(d.x, d.y, 20 + pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        drawCharEntity(d.x, d.y, 13, '瓶', '#fef3c7', '#dc2626', 10, 1.15);
+      } else {
+        drawCharEntity(d.x, d.y, 12, d.char, d.color, d.color, 8);
+      }
+    }
 
     drawEnemiesAndStealth();
 
@@ -4816,7 +5035,7 @@
       ctx.fillStyle = '#fde047'; ctx.font = `700 34px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(executionState.title, viewW / 2, viewH * 0.14 + 32); ctx.restore();
     }
-    if (zhanjueState) {
+    if (zhanjueState && state === 'zhanjue') {
       ctx.save();
       if (zhanjueState.flashAlpha > 0) { ctx.fillStyle = `rgba(244,238,224,${zhanjueState.flashAlpha * 0.8})`; ctx.fillRect(0, 0, viewW, viewH); }
       const txt = zhanjueState.unleashed ? '斩 绝' : '拔刀……'.slice(0, zhanjueState.charsShown);
@@ -4876,82 +5095,61 @@
     const slot = activeSlotIdx >= 0 ? saveSlots[activeSlotIdx] : null;
     const clearedSet = new Set(slot ? (slot.clearedMountains || []) : []);
 
-    // Direct Building & Mountain Peak Interactive Silhouettes (no cluttered rings; mountain peaks & houses themselves are clickable!)
+    // Direct Building & Mountain Peak Interactive Regions (exact yellow-reference polygons, NO cards, NO visible yellow lines!)
     mountainHitboxes = [];
     MOUNTAINS.forEach((m, idx) => {
       const cx = imgX + m.u * imgW;
       const cy = imgY + m.v * imgH;
+      const lx = imgX + (m.labelU !== undefined ? m.labelU : m.u) * imgW;
+      const ly = imgY + (m.labelV !== undefined ? m.labelV : m.v) * imgH;
       const pts = (m.poly || []).map(([pu, pv]) => [imgX + pu * imgW, imgY + pv * imgH]);
       const isCleared = clearedSet.has(m.id);
       const isHover = mapHoverId === m.id;
-      const pw = 122, ph = 38, px = cx - pw * 0.5, py = cy + 28;
-      mountainHitboxes.push({ id: m.id, pts, plaque: { x: px, y: py, w: pw, h: ph } });
+      mountainHitboxes.push({ id: m.id, pts, plaque: { x: lx - 56, y: ly - 18, w: 112, h: 36 } });
 
       wmCtx.save();
-      // Only illuminate the exact mountain peak & buildings silhouette when hovered (or subtle golden glow if playable/cleared)
+      // Subtle translucent golden mist glow ONLY when hovering over that mountain/building region (no yellow border line!)
       if (pts.length >= 3 && isHover) {
         wmCtx.save();
         wmCtx.beginPath();
         pts.forEach(([x, y], i) => (i === 0 ? wmCtx.moveTo(x, y) : wmCtx.lineTo(x, y)));
         wmCtx.closePath();
-        const sg = wmCtx.createRadialGradient(cx, cy, 12, cx, cy, Math.max(imgW, imgH) * 0.16);
-        sg.addColorStop(0, m.playable ? 'rgba(254, 240, 138, 0.28)' : 'rgba(255, 255, 255, 0.18)');
-        sg.addColorStop(1, m.playable ? 'rgba(245, 196, 81, 0.06)' : 'rgba(255, 255, 255, 0.03)');
+        const sg = wmCtx.createRadialGradient(cx, cy, 12, cx, cy, Math.max(imgW, imgH) * 0.22);
+        sg.addColorStop(0, m.playable ? 'rgba(254, 240, 138, 0.24)' : 'rgba(255, 255, 255, 0.14)');
+        sg.addColorStop(1, 'rgba(255, 255, 255, 0.02)');
         wmCtx.fillStyle = sg; wmCtx.fill();
-        wmCtx.strokeStyle = isCleared ? '#f5c451' : (m.playable ? '#fde047' : 'rgba(244, 234, 213, 0.65)');
-        wmCtx.lineWidth = 2.6;
-        wmCtx.shadowColor = m.playable ? '#fde047' : '#ffffff'; wmCtx.shadowBlur = 14;
-        wmCtx.lineJoin = 'round'; wmCtx.stroke();
         wmCtx.restore();
-      } else if (m.playable || isCleared) {
-        // Gentle ethereal spirit mist over playable/cleared peak without any geometric ring clutter
-        const pulse = Math.sin(worldMapAnimT * 2.4 + idx) * 5;
-        const rad = 58 + pulse;
-        const halo = wmCtx.createRadialGradient(cx, cy, 6, cx, cy, rad);
-        halo.addColorStop(0, isCleared ? 'rgba(217, 119, 6, 0.22)' : 'rgba(254, 240, 138, 0.22)');
-        halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        wmCtx.fillStyle = halo;
-        wmCtx.beginPath(); wmCtx.arc(cx, cy, rad, 0, Math.PI * 2); wmCtx.fill();
       }
 
-      // Floating spirit motes drifting gently above each peak & pavilion
-      for (let k = 0; k < 3; k++) {
-        const mt = (worldMapAnimT * 0.34 + idx * 0.6 + k * 0.33) % 1;
-        const sx = cx + Math.sin(worldMapAnimT * 1.3 + k * 2 + idx) * 42;
-        const sy = cy + 28 - mt * 82;
-        wmCtx.fillStyle = isCleared ? `rgba(253, 224, 71, ${(Math.sin(mt * Math.PI) * 0.85).toFixed(2)})` : `rgba(255, 252, 240, ${(Math.sin(mt * Math.PI) * 0.62).toFixed(2)})`;
-        wmCtx.beginPath(); wmCtx.arc(sx, sy, 2.2, 0, Math.PI * 2); wmCtx.fill();
-      }
+      // Clean unobtrusive Jianghu Ink-Calligraphy Stage Name beside each mountain (NO card box!)
+      const lift = isHover ? -2 : 0;
+      wmCtx.font = `700 ${isHover ? 24 : 22}px ${FONT_JH}`;
+      wmCtx.textAlign = 'center'; wmCtx.textBaseline = 'middle';
+      wmCtx.lineJoin = 'round';
+      // Soft Xuan-paper halo behind ink text for clean legibility over clouds/sky
+      wmCtx.strokeStyle = isHover ? 'rgba(255, 250, 232, 0.94)' : 'rgba(244, 238, 224, 0.84)';
+      wmCtx.lineWidth = 4.5;
+      wmCtx.strokeText(m.name, lx, ly + lift);
+      wmCtx.fillStyle = isHover ? (m.playable ? '#7f1d1d' : '#1c1917') : (m.playable ? '#161310' : 'rgba(41, 37, 36, 0.72)');
+      wmCtx.fillText(m.name, lx, ly + lift);
 
-      // Clean Jianghu Mountain Title Tag (scales gently on hover)
-      const lift = isHover ? -3 : 0;
-      wmCtx.fillStyle = isHover ? 'rgba(20, 16, 13, 0.92)' : 'rgba(20, 16, 13, 0.72)';
-      wmCtx.strokeStyle = isCleared ? '#f5c451' : (isHover ? '#fde047' : (m.playable ? 'rgba(253, 224, 71, 0.68)' : 'rgba(217, 174, 108, 0.36)'));
-      wmCtx.lineWidth = isHover ? 2.2 : 1.3;
-      wmCtx.beginPath(); wmCtx.roundRect ? wmCtx.roundRect(px, py + lift, pw, ph, 7) : wmCtx.rect(px, py + lift, pw, ph);
-      wmCtx.fill(); wmCtx.stroke();
+      // Tiny unobtrusive cinnabar seal beside the calligraphy name ('破' if cleared, '一'..'五' seal stamp)
+      const sealX = lx + wmCtx.measureText(m.name).width * 0.5 + 14;
+      const sealY = ly + lift;
+      wmCtx.fillStyle = isCleared ? '#991b1b' : (m.playable ? '#b91c1c' : 'rgba(120, 113, 108, 0.65)');
+      wmCtx.strokeStyle = 'rgba(254, 243, 199, 0.88)'; wmCtx.lineWidth = 1.2;
+      wmCtx.fillRect(sealX - 9, sealY - 9, 18, 18); wmCtx.strokeRect(sealX - 9, sealY - 9, 18, 18);
+      wmCtx.fillStyle = '#fef9eb'; wmCtx.font = `700 12px ${FONT_JH}`;
+      wmCtx.fillText(isCleared ? '破' : m.seal, sealX, sealY + 0.5);
 
-      wmCtx.fillStyle = m.playable ? '#fef3c7' : '#d6d3d1';
-      wmCtx.font = `700 18px ${FONT_JH}`; wmCtx.textAlign = 'center'; wmCtx.textBaseline = 'top';
-      wmCtx.fillText(m.name, cx, py + lift + 4);
-
-      wmCtx.fillStyle = isCleared ? '#4ade80' : (m.playable ? '#fde047' : '#a8a29e');
-      wmCtx.font = `700 11.5px ${FONT_JH}`;
-      wmCtx.fillText(isCleared ? '已破 · 点击重游' : (m.playable ? `第 ${idx + 1} 关 · 点击山殿入局` : `第 ${idx + 1} 关 · 暂未开放`), cx, py + lift + 22);
-
-      // Cinnabar Seal「破」or Pulsing Sword Marker above peak
-      if (isCleared) {
-        const sy = cy - 26 + lift + Math.sin(worldMapAnimT * 2.4 + idx) * 3;
-        wmCtx.fillStyle = '#991b1b'; wmCtx.strokeStyle = '#fef3c7'; wmCtx.lineWidth = 1.5;
-        wmCtx.fillRect(cx - 13, sy - 13, 26, 26); wmCtx.strokeRect(cx - 13, sy - 13, 26, 26);
-        wmCtx.fillStyle = '#fef9eb'; wmCtx.font = `700 17px ${FONT_JH}`; wmCtx.textAlign = 'center'; wmCtx.textBaseline = 'middle';
-        wmCtx.fillText('破', cx, sy + 1);
-      } else if (m.playable) {
-        const sy = cy - 24 + lift + Math.sin(worldMapAnimT * 3) * 3.5;
-        wmCtx.fillStyle = '#991b1b'; wmCtx.strokeStyle = '#fef3c7'; wmCtx.lineWidth = 1.4;
-        wmCtx.beginPath(); wmCtx.arc(cx, sy, 12.5, 0, Math.PI * 2); wmCtx.fill(); wmCtx.stroke();
-        wmCtx.fillStyle = '#fef3c7'; wmCtx.font = `700 14px ${FONT_JH}`; wmCtx.textAlign = 'center'; wmCtx.textBaseline = 'middle';
-        wmCtx.fillText('剑', cx, sy + 1);
+      // Subtle status hint underneath ONLY when hovered
+      if (isHover) {
+        wmCtx.font = `700 13px ${FONT_JH}`;
+        wmCtx.strokeStyle = 'rgba(255, 250, 232, 0.92)'; wmCtx.lineWidth = 3.2;
+        const sub = isCleared ? '已破 · 点击重游' : (m.playable ? `第 ${idx + 1} 关 · 点击入局` : `第 ${idx + 1} 关 · 暂未开放`);
+        wmCtx.strokeText(sub, lx, ly + 20);
+        wmCtx.fillStyle = isCleared ? '#15803d' : (m.playable ? '#991b1b' : '#57534e');
+        wmCtx.fillText(sub, lx, ly + 20);
       }
       wmCtx.restore();
     });
@@ -5061,6 +5259,8 @@
     currentMountainIdx = mountainIdx; currentFloor = 1; elapsedTime = 0;
     const cls = CLASSES[player.classId];
     player.hp = cls.hp; player.maxHp = cls.hp; player.shieldHp = 0; player.noHealTimer = 0; player.berserkTimer = 0;
+    player.potions = 0; player.potionCd = 0;
+    zhanjueState = null; bossIntroState = null; executionState = null;
     toggleStealth(false);
     playJianghuTransition(mt.seal, mt.name, `第一层 · ${mt.subtitle}`, () => {
       hideAllOverlays(); generateDungeonFloor(mountainIdx, 1); state = 'playing'; syncClassControls();
@@ -5126,6 +5326,42 @@
     btnReroll.classList.add('hidden'); btnCloseCheatUpgrade.classList.remove('hidden'); renderCheatSkillList(); upgradeOverlay.classList.remove('hidden');
   }
 
+  function renderEquipmentModal() {
+    if (!player) return;
+    const cls = CLASSES[player.classId];
+    const w = player.equippedWeapon || { name: cls.weapons[getWeaponVisualTier()], glyph: cls.id === 'warrior' ? '剑' : '刀', desc: '当前佩兵', color: cls.color };
+    const a = player.equippedArmor;
+    equipEquippedGrid.innerHTML = `
+      <div class="equip-slot-card">
+        <div class="equip-slot-icon" style="color:${w.color || cls.color}">${w.glyph}</div>
+        <div>
+          <div class="equip-slot-type">武器（已装备）</div>
+          <div class="equip-slot-name">${w.name}</div>
+          <div class="equip-slot-desc">${w.desc}</div>
+        </div>
+      </div>
+      <div class="equip-slot-card${a ? '' : ' empty'}">
+        <div class="equip-slot-icon" style="color:${a ? (a.color || '#38bdf8') : '#78716c'}">${a ? a.glyph : '甲'}</div>
+        <div>
+          <div class="equip-slot-type">护甲（已装备）</div>
+          <div class="equip-slot-name">${a ? a.name : '未装备护甲'}</div>
+          <div class="equip-slot-desc">${a ? a.desc : '暂未穿戴护甲'}</div>
+        </div>
+      </div>`;
+    const stash = player.equipStash || [];
+    const totalSlots = 12;
+    let html = '';
+    for (let i = 0; i < totalSlots; i++) {
+      const it = stash[i];
+      if (it) {
+        html += `<div class="equip-stash-cell filled"><span style="font-size:20px;color:${it.color || '#fde047'}">${it.glyph || '器'}</span><span>${it.name}</span></div>`;
+      } else {
+        html += `<div class="equip-stash-cell"><span>空</span></div>`;
+      }
+    }
+    equipStashGrid.innerHTML = html;
+  }
+
   function renderCharStatsModal() {
     if (!player) return;
     const cls = CLASSES[player.classId];
@@ -5150,7 +5386,7 @@
   }
 
   function hideAllOverlays() {
-    [startOverlay, saveOverlay, classOverlay, mapOverlay, tutorialOverlay, settingsOverlay, upgradeOverlay, charStatsOverlay, pauseOverlay, gameOverOverlay, cheatOverlay, coopOverlay].forEach(el => el.classList.add('hidden'));
+    [startOverlay, saveOverlay, classOverlay, mapOverlay, tutorialOverlay, settingsOverlay, upgradeOverlay, equipOverlay, charStatsOverlay, pauseOverlay, gameOverOverlay, cheatOverlay, coopOverlay].forEach(el => el.classList.add('hidden'));
   }
   function openClassSelect() { hideAllOverlays(); state = 'class'; classOverlay.classList.remove('hidden'); }
   function syncSettingsUI() { document.querySelectorAll('.seg-group[data-setting]').forEach(grp => { const k = grp.dataset.setting; grp.querySelectorAll('.seg-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.val === settings[k])); }); }
@@ -5199,8 +5435,11 @@
   btnLeaveStage.addEventListener('click', leaveStageToMap);
   btnReroll.addEventListener('click', () => { if (rerollsLeft <= 0) return; rerollsLeft--; btnReroll.textContent = `换 一 批 (${rerollsLeft})`; btnReroll.disabled = rerollsLeft <= 0; rollUpgradeChoices(); });
   btnCloseCheatUpgrade.addEventListener('click', () => { cheatModalMode = false; upgradeOverlay.classList.add('hidden'); state = 'playing'; syncClassControls(); lastTime = performance.now(); });
+  document.getElementById('btnEquip').addEventListener('click', () => { if (state !== 'playing') return; state = 'equip'; resetAllWeaponHolds(); renderEquipmentModal(); equipOverlay.classList.remove('hidden'); });
+  document.getElementById('btnCloseEquip').addEventListener('click', () => { equipOverlay.classList.add('hidden'); state = 'playing'; lastTime = performance.now(); });
   document.getElementById('btnStats').addEventListener('click', () => { if (state !== 'playing') return; state = 'char_stats'; renderCharStatsModal(); charStatsOverlay.classList.remove('hidden'); });
   document.getElementById('btnCloseCharStats').addEventListener('click', () => { charStatsOverlay.classList.add('hidden'); state = 'playing'; lastTime = performance.now(); });
+  btnPotion.addEventListener('click', useBloodPotion);
   btnSpeed.addEventListener('click', () => { speedIndex = (speedIndex + 1) % SPEED_STEPS.length; gameSpeed = SPEED_STEPS[speedIndex]; syncHUDToggles(); });
   btnMute.addEventListener('click', () => { muted = !muted; settings.sound = muted ? 'off' : 'on'; saveStorage(SETTINGS_KEY, settings); syncSettingsUI(); syncHUDToggles(); });
   function openPauseModal() {
@@ -5343,8 +5582,15 @@
     if (e.code === 'Escape') {
       if (state === 'playing') { openPauseModal(); return; }
       if (state === 'pause') { closePauseModal(); return; }
+      if (state === 'equip') { equipOverlay.classList.add('hidden'); state = 'playing'; lastTime = performance.now(); return; }
+      if (state === 'char_stats') { charStatsOverlay.classList.add('hidden'); state = 'playing'; lastTime = performance.now(); return; }
+    }
+    if (e.code === 'KeyI' && player) {
+      if (state === 'playing') { state = 'equip'; resetAllWeaponHolds(); renderEquipmentModal(); equipOverlay.classList.remove('hidden'); return; }
+      if (state === 'equip') { equipOverlay.classList.add('hidden'); state = 'playing'; lastTime = performance.now(); return; }
     }
     if (state !== 'playing' || !player) return;
+    if (e.code === 'KeyR') useBloodPotion();
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyC') toggleStealth();
     if (e.code === 'KeyE' || e.code === 'KeyF') triggerInteract();
     if (e.code === 'KeyJ' || e.code === 'Space') {
