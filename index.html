@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.2.3</title>
+<title>墨锋斩潮 v0.2.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -981,7 +981,7 @@
     backdrop-filter: blur(6px);
     z-index: 35;
   }
-  #settingsOverlay, #tutorialOverlay, #changelogOverlay, #cheatOverlay, #cheatEquipOverlay { z-index: 55; }
+  #settingsOverlay, #tutorialOverlay, #changelogOverlay, #cheatOverlay, #cheatEquipOverlay, #cheatLevelOverlay { z-index: 55; }
   .modal-card {
     width: 100%; max-width: 560px;
     background: linear-gradient(180deg, rgba(24, 21, 18, 0.96), rgba(16, 14, 12, 0.98));
@@ -1274,6 +1274,7 @@
     <div class="skill-strip" id="skillStrip"></div>
     <div class="hud-cheat-bar hidden" id="hudCheatBar">
       <button class="hud-cheat-btn" id="btnHudCheatSkill">无限选技能</button>
+      <button class="hud-cheat-btn" id="btnHudCheatLevel" style="border-color:rgba(125,211,252,0.75);color:#bae6fd;">编辑等级</button>
       <button class="hud-cheat-btn" id="btnHudCheatKillRoom" style="border-color:rgba(248,113,113,0.75);color:#fecaca;">一键秒杀本房</button>
     </div>
   </div>
@@ -1469,7 +1470,7 @@
 
   <div class="menu-footer">
     <div class="menu-credits">特别鸣谢：蓝灯 · Gemini</div>
-    <div class="version-pill" id="versionPill">v0.2.3</div>
+    <div class="version-pill" id="versionPill">v0.2.4</div>
   </div>
 </div>
 
@@ -1644,7 +1645,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.2.3</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.2.4</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -1774,7 +1775,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">2. 局内快捷修改栏</div>
-          <div class="setting-hint">开启左上角无限选技能 &amp; 一键秒杀本房</div>
+          <div class="setting-hint">开启左上角无限选技能、编辑等级与一键秒杀本房</div>
         </div>
         <button class="seg-btn" id="cheatHudPanel">关</button>
       </div>
@@ -1785,18 +1786,32 @@
         </div>
         <button class="seg-btn" id="cheatEquipToggle">关</button>
       </div>
-      <div class="setting-row">
-        <div>
-          <div class="setting-label">4. 编辑角色等级</div>
-          <div class="setting-hint">直接调整当前存档等级（1 ~ 50 级）</div>
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;">
-          <input type="number" id="cheatLevelInput" min="1" max="50" value="1" style="width:62px;padding:4px 6px;border-radius:6px;border:1px solid rgba(217,174,108,0.45);background:#12100e;color:#fde047;text-align:center;font-size:14px;">
-          <button class="seg-btn active" id="btnApplyCheatLevel">应 用</button>
-        </div>
-      </div>
     </div>
     <button class="primary-btn" id="btnCloseCheat">收 起</button>
+  </div>
+</div>
+
+<!-- In-Game Cheat Level Editor Modal -->
+<div class="overlay hidden" id="cheatLevelOverlay">
+  <div class="modal-card" style="max-width:390px;">
+    <h2 class="modal-title" style="color:#bae6fd;font-size:21px;">编 辑 角 色 等 级</h2>
+    <p class="modal-sub" style="margin-bottom:10px;">调整当前角色等级（1 ~ 50 级，立即重算属性并存档）</p>
+    <div class="settings-list">
+      <div class="setting-row">
+        <div class="setting-label">目标等级</div>
+        <input type="number" id="cheatLevelInput" min="1" max="50" value="1" style="width:82px;padding:5px 8px;border-radius:6px;border:1px solid rgba(125,211,252,0.55);background:#12100e;color:#fde047;text-align:center;font-size:16px;">
+      </div>
+      <div class="setting-row" style="justify-content:center;gap:6px;">
+        <button class="seg-btn" data-lvpreset="10">Lv.10</button>
+        <button class="seg-btn" data-lvpreset="20">Lv.20</button>
+        <button class="seg-btn" data-lvpreset="30">Lv.30</button>
+        <button class="seg-btn" data-lvpreset="50">Lv.50</button>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="primary-btn" id="btnApplyCheatLevel">确 定 修 改</button>
+      <button class="secondary-btn" id="btnCloseCheatLevel">取 消</button>
+    </div>
   </div>
 </div>
 
@@ -1889,7 +1904,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.2.3';
+  const GAME_VERSION = '0.2.4';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -1996,6 +2011,7 @@
   const gameOverStats = document.getElementById('gameOverStats');
   const cheatOverlay = document.getElementById('cheatOverlay');
   const cheatEquipOverlay = document.getElementById('cheatEquipOverlay');
+  const cheatLevelOverlay = document.getElementById('cheatLevelOverlay');
   const coopOverlay = document.getElementById('coopOverlay');
 
   const btnSpeed = document.getElementById('btnSpeed');
@@ -8942,7 +8958,7 @@
   }
 
   function hideAllOverlays() {
-    [startOverlay, saveOverlay, classOverlay, mapOverlay, tutorialOverlay, changelogOverlay, settingsOverlay, upgradeOverlay, equipOverlay, equipUpgradeOverlay, charStatsOverlay, pauseOverlay, gameOverOverlay, cheatOverlay, cheatEquipOverlay, coopOverlay].forEach(el => { if (el) el.classList.add('hidden'); });
+    [startOverlay, saveOverlay, classOverlay, mapOverlay, tutorialOverlay, changelogOverlay, settingsOverlay, upgradeOverlay, equipOverlay, equipUpgradeOverlay, charStatsOverlay, pauseOverlay, gameOverOverlay, cheatOverlay, cheatEquipOverlay, cheatLevelOverlay, coopOverlay].forEach(el => { if (el) el.classList.add('hidden'); });
   }
   function openClassSelect() { hideAllOverlays(); state = 'class'; classOverlay.classList.remove('hidden'); }
   function syncSettingsUI() { document.querySelectorAll('.seg-group[data-setting]').forEach(grp => { const k = grp.dataset.setting; grp.querySelectorAll('.seg-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.val === settings[k])); }); }
@@ -8960,8 +8976,6 @@
       cheatGodBtn.textContent = cheats.god ? '开' : '关'; cheatGodBtn.classList.toggle('active', cheats.god);
       cheatHudPanelBtn.textContent = cheats.hudPanel ? '开' : '关'; cheatHudPanelBtn.classList.toggle('active', cheats.hudPanel);
       if (cheatEquipToggleBtn) { cheatEquipToggleBtn.textContent = cheats.equipSpawner ? '开' : '关'; cheatEquipToggleBtn.classList.toggle('active', cheats.equipSpawner); }
-      const lvInput = document.getElementById('cheatLevelInput');
-      if (lvInput) lvInput.value = String(player ? (player.level || 1) : 1);
       cheatOverlay.classList.remove('hidden');
     }
   });
@@ -8975,16 +8989,33 @@
       if (btnBagCheatEquip) btnBagCheatEquip.classList.toggle('hidden', !cheats.equipSpawner);
     });
   }
+  const btnHudCheatLevel = document.getElementById('btnHudCheatLevel');
+  const btnCloseCheatLevel = document.getElementById('btnCloseCheatLevel');
   const btnApplyCheatLevel = document.getElementById('btnApplyCheatLevel');
+  function openCheatLevelModal() {
+    if (!player || state !== 'playing' || !cheatLevelOverlay) return;
+    state = 'cheat_level'; resetAllWeaponHolds(); syncClassControls();
+    const lvInput = document.getElementById('cheatLevelInput');
+    if (lvInput) lvInput.value = String(player.level || 1);
+    cheatLevelOverlay.classList.remove('hidden');
+  }
+  function closeCheatLevelModal() {
+    if (cheatLevelOverlay) cheatLevelOverlay.classList.add('hidden');
+    if (state === 'cheat_level') { state = 'playing'; syncClassControls(); lastTime = performance.now(); }
+  }
+  if (btnHudCheatLevel) btnHudCheatLevel.addEventListener('click', openCheatLevelModal);
+  if (btnCloseCheatLevel) btnCloseCheatLevel.addEventListener('click', closeCheatLevelModal);
+  if (cheatLevelOverlay) {
+    cheatLevelOverlay.querySelectorAll('[data-lvpreset]').forEach(b => b.addEventListener('click', () => {
+      const lvInput = document.getElementById('cheatLevelInput');
+      if (lvInput) lvInput.value = b.dataset.lvpreset;
+    }));
+  }
   if (btnApplyCheatLevel) {
     btnApplyCheatLevel.addEventListener('click', () => {
-      if (!player) {
-        if (activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) hydratePlayerFromSlot(saveSlots[activeSlotIdx]);
-        else { alert('请先进入一个存档后再编辑等级！'); return; }
-      }
+      if (!player) return;
       const lvInput = document.getElementById('cheatLevelInput');
       const targetLv = Math.max(1, Math.min(MAX_PLAYER_LEVEL, parseInt(lvInput ? lvInput.value : '1', 10) || 1));
-      if (lvInput) lvInput.value = String(targetLv);
       player.level = targetLv;
       player.xp = 0;
       recalcPlayerStats(player, false);
@@ -8992,15 +9023,9 @@
       SFX.upgrade();
       refreshMapTopBar();
       updateHUD();
-      if (state === 'equip') renderEquipmentModal();
-      if (state === 'forge') renderForgeModal();
-      if (state === 'char_stats') renderCharStatsModal();
-      if (dungeon) {
-        vfx.push({ type: 'ring', x: player.x, y: player.y, r: 10, maxR: 120, color: '#fbbf24', life: 0.45, maxLife: 0.45, lineW: 4 });
-        showBanner(`角色等级已设为 Lv.${targetLv}！`, 1.6);
-      } else {
-        alert(`角色等级已成功调整为 Lv.${targetLv}！`);
-      }
+      closeCheatLevelModal();
+      vfx.push({ type: 'ring', x: player.x, y: player.y, r: 10, maxR: 120, color: '#fbbf24', life: 0.45, maxLife: 0.45, lineW: 4 });
+      showBanner(`角色等级已设为 Lv.${targetLv}！`, 1.6);
     });
   }
   document.getElementById('btnCloseCheat').addEventListener('click', () => { cheatOverlay.classList.add('hidden'); state = cheatReturnState; });
@@ -9313,6 +9338,7 @@
     if (e.code === 'Escape') {
       if (changelogOverlay && !changelogOverlay.classList.contains('hidden')) { changelogOverlay.classList.add('hidden'); return; }
       if (cheatEquipOverlay && !cheatEquipOverlay.classList.contains('hidden')) { cheatEquipOverlay.classList.add('hidden'); return; }
+      if (cheatLevelOverlay && !cheatLevelOverlay.classList.contains('hidden')) { closeCheatLevelModal(); return; }
       if (state === 'playing') { openPauseModal(); return; }
       if (state === 'pause') { closePauseModal(); return; }
       if (state === 'equip') { closeEquipModal(); return; }
