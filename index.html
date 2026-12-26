@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.2.7</title>
+<title>墨锋斩潮 v0.2.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -1470,7 +1470,7 @@
 
   <div class="menu-footer">
     <div class="menu-credits">特别鸣谢：蓝灯 · Gemini</div>
-    <div class="version-pill" id="versionPill">v0.2.7</div>
+    <div class="version-pill" id="versionPill">v0.2.8</div>
   </div>
 </div>
 
@@ -1536,7 +1536,14 @@
     <h2 class="modal-title">江 湖 更 新 日 志</h2>
     <div class="changelog-list">
       <div class="changelog-item">
-        <div class="changelog-ver"><span>v0.2.7 · 全武器统一 6 帧丝滑序列帧与 1:1 判定范围对齐</span><span>最新</span></div>
+        <div class="changelog-ver"><span>v0.2.8 · 全武器全新统一画风 24 帧超丝滑特效实装</span><span>最新</span></div>
+        <div class="changelog-body">
+          · 全面换装全新统一水墨画风的全星级（1★~5★）24 帧高帧率武器特效图集，覆盖全部 14 把重剑与 14 把太刀的普攻、旋斩、十字斩、居合、蓄力光环与防御护盾。<br>
+          · 升级渲染引擎至原生 24 帧流畅播放，彻底精简冗余贴图资源，保持 1:1 实际攻击与防御判定范围精准贴合。
+        </div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-ver"><span>v0.2.7 · 全武器统一 6 帧丝滑序列帧与 1:1 判定范围对齐</span><span>历史</span></div>
         <div class="changelog-body">
           · 全部 28 把武器（含 1★~4★ 与 5★）全面统一为完整 6 帧序列帧动画，并修正重剑 1★~4★ 普攻弧向，彻底消除静态贴图违和感。<br>
           · 实装前快后缓打击时间曲线与极轻帧间过渡算法，普攻、旋斩、十字斩、居合、蓄力与格挡播放更加丝滑连贯。<br>
@@ -1665,7 +1672,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.2.7</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.2.8</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -1924,7 +1931,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.2.7';
+  const GAME_VERSION = '0.2.8';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -2626,6 +2633,8 @@
   // =========================================================================
   const GS_1_4_IDS = ['gs_1_xuantie','gs_1_qinggang','gs_2_hanshuang','gs_2_huben','gs_2_mozhu','gs_3_chiyan','gs_3_canglan','gs_3_pojun','gs_4_zhenyue','gs_4_xiuluo','gs_4_jilei','gs_4_liekong'];
   const KT_1_4_IDS = ['kt_1_yeying','kt_1_qingzhu','kt_2_shuangye','kt_2_liuying','kt_2_zidian','kt_3_feiying','kt_3_youlan','kt_3_leiming','kt_4_longyue','kt_4_qianben','kt_4_jifeng','kt_4_yingyue'];
+  const GS_ALL_IDS = [...GS_1_4_IDS, 'gs_5_kaitian', 'gs_5_molong'];
+  const KT_ALL_IDS = [...KT_1_4_IDS, 'kt_5_yanmo', 'kt_5_jiuxiao'];
   const AR_1_5_IDS = ['ar_1_buxan','ar_1_pijia','ar_2_qinglan','ar_2_xuantie','ar_3_cangyun','ar_3_jinsi','ar_3_xuanwu','ar_4_hanshuang','ar_4_chixiao','ar_4_baihu','ar_4_xiuluo','ar_5_qilin','ar_5_tianyi','ar_5_shanhe'];
   const W5_IDS     = ['gs_5_kaitian','gs_5_molong','kt_5_yanmo','kt_5_jiuxiao'];
 
@@ -2663,17 +2672,9 @@
     loadAssetImage('items_kt5_blades',     'assets/items_kt5_blades.png',     invalidateItemCachesAndRefreshUI);
     loadAssetImage('items_kt5_sheaths',    'assets/items_kt5_sheaths.png',    invalidateItemCachesAndRefreshUI);
 
-    // 2. 1★~4★ Per-Weapon VFX Atlases (6 cols x 2 rows = 12 bespoke weapon VFX per atlas!)
+    // 2. Unified 24-Frame Full-Roster (1★~5★) Per-Weapon VFX Atlases (24 cols x 14 rows!)
     ['vfx_gs_basic','vfx_gs_spin','vfx_gs_charge','vfx_gs_block','vfx_kt_basic','vfx_kt_cross','vfx_kt_iaido','vfx_kt_charge']
       .forEach(k => loadAssetImage(k, `assets/${k}.png`));
-
-    // 3. 5★ 6-Frame Animated Sprite Sheets (18 bespoke sheets across 4 legendary weapons!)
-    [
-      'vfx_gs_5_kaitian_basic','vfx_gs_5_kaitian_spin','vfx_gs_5_kaitian_charge','vfx_gs_5_kaitian_block',
-      'vfx_gs_5_molong_basic','vfx_gs_5_molong_spin','vfx_gs_5_molong_charge','vfx_gs_5_molong_block',
-      'vfx_kt_5_jiuxiao_combo1','vfx_kt_5_jiuxiao_combo2','vfx_kt_5_jiuxiao_combo3','vfx_kt_5_jiuxiao_charge','vfx_kt_5_jiuxiao_iaido',
-      'vfx_kt_5_yanmo_combo1','vfx_kt_5_yanmo_combo2','vfx_kt_5_yanmo_combo3','vfx_kt_5_yanmo_charge','vfx_kt_5_yanmo_iaido'
-    ].forEach(k => loadAssetImage(k, `assets/${k}.png`));
   }
 
   function getItemAtlasSlice(itemId, mode = 'icon') {
@@ -4615,36 +4616,30 @@
   // =========================================================================
   // --- ASSASSIN & WARRIOR COMBAT LOGIC
   // =========================================================================
-  // --- Unified 6-Frame Smooth Per-Weapon VFX Resolver, Helper & Spawner (ALL 28 Weapons: 1★~5★ Full 6-Frame!) ---
+  // --- Unified 24-Frame Silky Per-Weapon VFX Resolver, Helper & Spawner (ALL 28 Weapons: 1★~5★ Native 24-Frame!) ---
   function getWeaponVfxResource(weaponId, action) {
     // action: 'basic' | 'spin' | 'charge' | 'block' | 'combo1' | 'combo2' | 'combo3' | 'iaido'
     const isIaido = action === 'iaido';
-    // 1. 5★ Original 6-Frame Sprite Sheets
-    const sheetKey = `vfx_${weaponId}_${action}`;
-    const sheetImg = ASSET_IMGS[sheetKey];
-    if (sheetImg && sheetImg._ok) {
-      return { img: sheetImg, frames: 6, rowY: 0, fw: isIaido ? 384 : 256, fh: 256, isIaido, is5Star: true };
-    }
-    // 2. 1★~4★ Greatsword 6-Frame Atlas (6 cols = frames, 12 rows = weapons, 160x160 per frame)
-    const gsIdx = GS_1_4_IDS.indexOf(weaponId);
+    // 1. All 14 Greatswords (1★~5★) — 24 cols x 14 rows (128x128 per frame)
+    const gsIdx = GS_ALL_IDS.indexOf(weaponId);
     if (gsIdx >= 0) {
       const mapA = { basic: 'vfx_gs_basic', spin: 'vfx_gs_spin', charge: 'vfx_gs_charge', block: 'vfx_gs_block' };
       const img = ASSET_IMGS[mapA[action] || 'vfx_gs_basic'];
-      if (img && img._ok) return { img, frames: 6, rowY: gsIdx * 160, fw: 160, fh: 160, isIaido: false, is5Star: false };
+      if (img && img._ok) return { img, frames: 24, rowY: gsIdx * 128, fw: 128, fh: 128, isIaido: false };
     }
-    // 3. 1★~4★ Katana 6-Frame Atlas (6 cols = frames, 12 rows = weapons; 240x120 for iaido, 160x160 otherwise)
-    const ktIdx = KT_1_4_IDS.indexOf(weaponId);
+    // 2. All 14 Katanas (1★~5★) — 24 cols x 14 rows (192x96 for iaido, 128x128 otherwise)
+    const ktIdx = KT_ALL_IDS.indexOf(weaponId);
     if (ktIdx >= 0) {
       const mapA = { combo1: 'vfx_kt_basic', combo2: 'vfx_kt_basic', combo3: 'vfx_kt_cross', iaido: 'vfx_kt_iaido', charge: 'vfx_kt_charge' };
       const img = ASSET_IMGS[mapA[action] || 'vfx_kt_basic'];
-      const fw = isIaido ? 240 : 160, fh = isIaido ? 120 : 160;
-      if (img && img._ok) return { img, frames: 6, rowY: ktIdx * fh, fw, fh, isIaido, is5Star: false };
+      const fw = isIaido ? 192 : 128, fh = isIaido ? 96 : 128;
+      if (img && img._ok) return { img, frames: 24, rowY: ktIdx * fh, fw, fh, isIaido };
     }
     return null;
   }
 
-  function drawSmooth6Frame(res, fFloat, dx, dy, dw, dh, baseAlpha = 1, loop = false) {
-    const frames = res.frames || 6;
+  function drawSmoothFrames(res, fFloat, dx, dy, dw, dh, baseAlpha = 1, loop = false) {
+    const frames = res.frames || 24;
     let f0, f1, frac;
     if (loop) {
       const wrapped = ((fFloat % frames) + frames) % frames;
@@ -4657,10 +4652,10 @@
       f1 = Math.min(frames - 1, f0 + 1);
       frac = clamped - f0;
     }
-    // Crisp hold for first 62% of frame + smoothstep cross-fade in final 38% (silk-smooth without blur!)
+    // Native 24-frame playback with ultra-subtle micro-blend in final 25% for 120Hz+ silky smoothness
     let blend = 0;
-    if (f1 !== f0 && frac > 0.62) {
-      const t = (frac - 0.62) / 0.38;
+    if (f1 !== f0 && frac > 0.75) {
+      const t = (frac - 0.75) / 0.25;
       blend = t * t * (3 - 2 * t);
     }
     if (blend <= 0.002) {
@@ -4731,7 +4726,7 @@
 
     const comboActs = ['combo1', 'combo2', 'combo3'];
     const cAct = comboActs[player.comboStep];
-    spawnWeaponActionVfx(cAct, player.x, player.y, angle, radius, player.comboStep === 2 ? 0.27 : 0.23, player.comboStep === 1);
+    spawnWeaponActionVfx(cAct, player.x, player.y, angle, radius, player.comboStep === 2 ? 0.32 : 0.28, player.comboStep === 1);
 
     // Lv.10 Shadow Double-Hit Breakthrough: fire piercing sakura blade wave on bonus chain hits!
     if (extraChain > 0 && (player.skills.aDouble || 0) >= 10) {
@@ -4797,7 +4792,7 @@
     SFX.katanaDraw(); addShake(4); player.weaponSwingAnim = 0.28; player.swingDir *= -1;
     const wDef = getEquippedWeapon(player);
     const radius = (40 + Math.min(5, player.skills.aReach || 0) * 8) * PX_PER_UNIT * (player.reachMult || 1);
-    spawnWeaponActionVfx('combo1', player.x, player.y, angle, radius, 0.24, player.swingDir < 0);
+    spawnWeaponActionVfx('combo1', player.x, player.y, angle, radius, 0.28, player.swingDir < 0);
     for (let j = enemies.length - 1; j >= 0; j--) {
       const e = enemies[j], dx = e.x - player.x, dy = e.y - player.y;
       if (Math.hypot(dx, dy) <= radius + e.r && Math.abs(normalizeAngle(Math.atan2(dy, dx) - angle)) <= 1.15) {
@@ -4821,7 +4816,7 @@
     addShake(Math.min(14, 7 + extraSec * 1.8));
     const segDx = nx - ox, segDy = ny - oy, segLen2 = segDx * segDx + segDy * segDy || 1;
     const hitWidth = 52 + getWeaponVisualTier() * 8;
-    spawnWeaponActionVfx('iaido', (ox + nx) * 0.5, (oy + ny) * 0.5, angle, hitWidth, 0.32, false, { len: Math.max(56, actualDist), hitW: hitWidth });
+    spawnWeaponActionVfx('iaido', (ox + nx) * 0.5, (oy + ny) * 0.5, angle, hitWidth, 0.36, false, { len: Math.max(56, actualDist), hitW: hitWidth });
     addFloatText(nx, ny - 28, opts.isAutoChain ? `绝影连闪 ×${chain}` : (opts.isFreeFlash ? '连环瞬闪!' : `一闪 · ${chargeSec.toFixed(1)}s`), '#b45309', 19);
     const hitTargets = [];
     for (let j = enemies.length - 1; j >= 0; j--) {
@@ -4933,7 +4928,7 @@
     const radius = getWarriorBasicRadius() + (empowered ? 2 * PX_PER_UNIT : 0);
     const wDef = getEquippedWeapon(player), vTier = getWeaponVisualTier(), arc = 2.05 + Math.min(3, vTier) * 0.08;
     const col = fromShield ? '#6d28d9' : (isBonusHit ? (wDef.vfx2 || '#b45309') : (wDef.vfx || '#1c1917'));
-    spawnWeaponActionVfx('basic', player.x, player.y, angle, radius, 0.24, player.swingDir < 0);
+    spawnWeaponActionVfx('basic', player.x, player.y, angle, radius, 0.28, player.swingDir < 0);
 
     // Shield Break buff (崩山碎盾) consumption
     const sbLv = Math.min(MAX_SKILL_LV, player.skills.wShieldBreak || 0);
@@ -7180,7 +7175,7 @@
       ctx.moveTo(player.r + 18, 0); ctx.lineTo(player.r + 8.5, -5.5); ctx.lineTo(player.r + 11, 0); ctx.lineTo(player.r + 8.5, 5.5); ctx.closePath();
       ctx.fill(); ctx.restore();
 
-      // 2. Warrior Charge-Up — Unified Smooth 6-Frame Qi Aura (1:1 Snug Around Body)
+      // 2. Warrior Charge-Up — Unified Native 24-Frame Qi Aura (1:1 Snug Around Body)
       if (player.classId === 'warrior' && player.isWarriorCharging) {
         const wId = player.equippedWeaponId || 'gs_1_xuantie';
         const res = getWeaponVfxResource(wId, 'charge');
@@ -7188,13 +7183,13 @@
         if (res) {
           const sz = (ready ? 84 : 66 + pct * 14) * (1 + Math.sin(elapsedTime * 8) * 0.025);
           ctx.save(); ctx.translate(player.x, player.y);
-          const fFloat = elapsedTime * (ready ? 11 : 8);
-          drawSmooth6Frame(res, fFloat, -sz * 0.5, -sz * 0.5, sz, sz, 0.72 + pct * 0.24, true);
+          const fFloat = elapsedTime * (ready ? 30 : 22);
+          drawSmoothFrames(res, fFloat, -sz * 0.5, -sz * 0.5, sz, sz, 0.76 + pct * 0.22, true);
           ctx.restore();
         }
       }
 
-      // 3. Warrior Shield Blocking — Unified Smooth 6-Frame Shield Barrier (1:1 Matched to Shield Radius)
+      // 3. Warrior Shield Blocking — Unified Native 24-Frame Shield Barrier (1:1 Matched to Shield Radius)
       if (player.classId === 'warrior' && player.isBlocking) {
         const wId = player.equippedWeaponId || 'gs_1_xuantie';
         const res = getWeaponVfxResource(wId, 'block');
@@ -7203,7 +7198,7 @@
         ctx.save(); ctx.translate(player.x, player.y); ctx.rotate(player.aimAngle);
         if (res) {
           const sz = isParry ? 76 : 68;
-          drawSmooth6Frame(res, elapsedTime * 10, -sz * 0.34, -sz * 0.5, sz, sz, isParry ? 0.96 : 0.84, true);
+          drawSmoothFrames(res, elapsedTime * 24, -sz * 0.34, -sz * 0.5, sz, sz, isParry ? 0.96 : 0.86, true);
         } else {
           ctx.strokeStyle = isParry ? 'rgba(253, 224, 71, 0.72)' : 'rgba(56, 189, 248, 0.62)';
           ctx.lineWidth = 3;
@@ -7212,7 +7207,7 @@
         ctx.restore();
       }
 
-      // 4. Assassin Sheath Charge — Unified Smooth 6-Frame Sheath Aura (1:1 Snug Around Body)
+      // 4. Assassin Sheath Charge — Unified Native 24-Frame Sheath Aura (1:1 Snug Around Body)
       if (player.classId === 'assassin' && player.isSheathed) {
         const wId = player.equippedWeaponId || 'kt_1_yeying';
         const res = getWeaponVfxResource(wId, 'charge');
@@ -7220,8 +7215,8 @@
         if (res) {
           const sz = (aReady ? 86 : 64 + pct * 18) * (1 + Math.sin(elapsedTime * 8.5) * 0.025);
           ctx.save(); ctx.translate(player.x, player.y);
-          const fFloat = elapsedTime * (aReady ? 12 : 8.5);
-          drawSmooth6Frame(res, fFloat, -sz * 0.5, -sz * 0.5, sz, sz, 0.70 + pct * 0.26, true);
+          const fFloat = elapsedTime * (aReady ? 32 : 22);
+          drawSmoothFrames(res, fFloat, -sz * 0.5, -sz * 0.5, sz, sz, 0.74 + pct * 0.24, true);
           ctx.restore();
         }
         if (player.skills.fSlow > 0) {
@@ -7448,29 +7443,28 @@
           ctx.translate(v.x, v.y);
           ctx.rotate(v.angle || 0);
           if (v.flipY) ctx.scale(1, -1);
-          // Fast-start, smooth-dissipate timing curve (spin stays linear to match body spin)
-          const eased = (v.action === 'spin') ? prog : Math.pow(prog, 0.76);
-          const fFloat = eased * (res.frames - 1);
-          const tailFade = alpha < 0.16 ? (alpha / 0.16) : 1.0;
+          // Native 24-frame sheets already encode exact ignite -> peak -> dissipate pacing!
+          const fFloat = prog * (res.frames - 1);
+          const tailFade = alpha < 0.12 ? (alpha / 0.12) : 1.0;
           const R = v.size || 90;
 
           if (res.isIaido) {
             // 1:1 exact dash capsule hitbox: length = actualDist, height = 2 * hitWidth
             const dw = Math.max(56, v.len || R * 2.2);
             const dh = (v.hitW || R || 56) * 2.0;
-            drawSmooth6Frame(res, fFloat, -dw * 0.5, -dh * 0.5, dw, dh, tailFade * 0.96, false);
+            drawSmoothFrames(res, fFloat, -dw * 0.5, -dh * 0.5, dw, dh, tailFade * 0.96, false);
           } else if (v.action === 'combo3') {
             // 1:1 exact forward slash zone [0, R]: compact crisp cross centered at +0.44*R
             const sz = R * 1.12;
-            drawSmooth6Frame(res, fFloat, R * 0.44 - sz * 0.5, -sz * 0.5, sz, sz, tailFade * 0.96, false);
+            drawSmoothFrames(res, fFloat, R * 0.44 - sz * 0.5, -sz * 0.5, sz, sz, tailFade * 0.96, false);
           } else if (v.action === 'spin') {
             // 1:1 exact 360-degree circular hitbox centered on player (diameter = 2 * R)
             const sz = R * 2.04;
-            drawSmooth6Frame(res, fFloat, -sz * 0.5, -sz * 0.5, sz, sz, tailFade * 0.95, false);
+            drawSmoothFrames(res, fFloat, -sz * 0.5, -sz * 0.5, sz, sz, tailFade * 0.95, false);
           } else {
             // 1:1 exact melee slash arc (diameter = 2 * R, centered cleanly on player)
             const sz = R * 2.04;
-            drawSmooth6Frame(res, fFloat, -sz * 0.5, -sz * 0.5, sz, sz, tailFade * 0.96, false);
+            drawSmoothFrames(res, fFloat, -sz * 0.5, -sz * 0.5, sz, sz, tailFade * 0.96, false);
           }
         }
       } else if (v.type === 'ring') {
