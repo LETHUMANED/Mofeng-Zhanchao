@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.1.1</title>
+<title>墨锋斩潮 v0.1.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -1039,7 +1039,7 @@
 
   <div class="menu-footer">
     <div>山河地牢肉鸽 · 横屏水墨执剑</div>
-    <div class="version-pill" id="versionPill">v0.1.1</div>
+    <div class="version-pill" id="versionPill">v0.1.2</div>
   </div>
 </div>
 
@@ -1159,7 +1159,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.1.1</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.1.2</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -1288,7 +1288,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.1.1';
+  const GAME_VERSION = '0.1.2';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -1381,31 +1381,41 @@
     {
       id: 0, name: '青岚竹峰', seal: '岚', subtitle: '翠竹飞瀑，持锋入阵',
       layers: 3, playable: true,
-      u: 0.83, v: 0.69, rx: 0.155, ry: 0.215, accent: '#2c6e5b',
+      u: 0.84, v: 0.67, accent: '#2c6e5b',
+      // Exact polygon framing the green bamboo mountain peak + riverside pavilion & courtyard buildings
+      poly: [[0.78, 0.56], [0.85, 0.43], [0.92, 0.54], [0.98, 0.62], [0.97, 0.82], [0.84, 0.88], [0.71, 0.78], [0.70, 0.61]],
       layerTitles: ['竹径山门', '翠微古寨', '青岚绝顶']
     },
     {
       id: 1, name: '寒霜雪堡', seal: '霜', subtitle: '孤雪雄关，寒刃凌风',
       layers: 3, playable: false,
-      u: 0.165, v: 0.68, rx: 0.155, ry: 0.215, accent: '#3b82f6',
+      u: 0.17, v: 0.64, accent: '#3b82f6',
+      // Exact polygon framing the snowy mountain summit + stone snow fortress & cliff stairways
+      poly: [[0.04, 0.57], [0.12, 0.41], [0.22, 0.53], [0.30, 0.62], [0.35, 0.77], [0.24, 0.86], [0.05, 0.81], [0.02, 0.68]],
       layerTitles: ['雪阶外城', '寒关内垒', '冰峰极顶']
     },
     {
       id: 2, name: '紫云古刹', seal: '紫', subtitle: '紫雾缭绕，古刹藏锋',
       layers: 3, playable: false,
-      u: 0.215, v: 0.265, rx: 0.145, ry: 0.185, accent: '#9333ea',
+      u: 0.21, v: 0.26, accent: '#9333ea',
+      // Exact polygon framing the purple mountain peak + monastery halls & gate archway
+      poly: [[0.11, 0.22], [0.21, 0.06], [0.29, 0.18], [0.35, 0.29], [0.31, 0.41], [0.18, 0.38], [0.09, 0.32]],
       layerTitles: ['山门牌坊', '紫云大殿', '后崖禅院']
     },
     {
       id: 3, name: '断剑孤崖', seal: '剑', subtitle: '巨剑镇峰，铁索凌空',
       layers: 3, playable: false,
-      u: 0.815, v: 0.24, rx: 0.145, ry: 0.195, accent: '#d97706',
+      u: 0.81, v: 0.23, accent: '#d97706',
+      // Exact polygon framing the giant sword summit + cliff temple pavilion & upper rock spire
+      poly: [[0.73, 0.20], [0.80, 0.05], [0.88, 0.10], [0.92, 0.26], [0.88, 0.41], [0.73, 0.39], [0.69, 0.29]],
       layerTitles: ['悬索古道', '孤崖剑阁', '天剑绝巅']
     },
     {
       id: 4, name: '赤霄圣殿', seal: '霄', subtitle: '朱墙九塔，万刃归宗',
       layers: 3, playable: false,
-      u: 0.51, v: 0.425, rx: 0.165, ry: 0.215, accent: '#b91c1c',
+      u: 0.51, v: 0.41, accent: '#b91c1c',
+      // Exact polygon framing the central mountain peak + 7-tier pagoda + grand crimson palace complex
+      poly: [[0.42, 0.21], [0.55, 0.10], [0.65, 0.24], [0.68, 0.43], [0.58, 0.59], [0.43, 0.62], [0.36, 0.46], [0.39, 0.32]],
       layerTitles: ['飞瀑正阶', '赤霄主殿', '七层镇魔塔']
     }
   ];
@@ -2408,10 +2418,26 @@
     if (!z.unleashed && t >= 2.15) {
       z.unleashed = true; z.flashAlpha = 1.0; SFX.execute(); SFX.katanaDraw(); SFX.thunder(); addShake(22);
       const curRoomId = dungeon ? dungeon.currentRoomId : -1;
+      const curRoom = (dungeon && curRoomId >= 0) ? dungeon.rooms[curRoomId] : null;
+      const wasStealth = !!(curRoom && curRoom.state === 'stealth');
+      if (wasStealth && curRoom) {
+        // Prevent softlock when Zhanjue wipes a stealth room:
+        // Non-boss rooms clear immediately (unlocking exit doors); Boss room clears minion quota to trigger Boss!
+        curRoom.remainingToSpawn = 0;
+        if (curRoom.type === 'boss') {
+          curRoom.state = 'combat';
+          dungeon.lockedRoomId = curRoom.id;
+        }
+      }
       for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i]; if (e.roomId !== curRoomId || e.hp <= 0) continue;
         e.hp = 0; addFloatText(e.x, e.y - 16, '斩绝 · 归零!', '#991b1b', 22);
-        enemies.splice(i, 1); onEnemyDeath(e);
+        enemies.splice(i, 1); onEnemyDeath(e, wasStealth && curRoom && curRoom.type !== 'boss');
+      }
+      // Extra failsafe: if stealth normal room now has 0 enemies left, ensure doors unlock!
+      if (curRoom && !curRoom.cleared && curRoom.type !== 'boss' && curRoom.state === 'stealth' && getRoomEnemiesCount(curRoom.id) === 0) {
+        curRoom.remainingToSpawn = 0;
+        finishRoomClear(curRoom, false, true);
       }
       player.hp = 1; player.noHealTimer = 3.0; player.invuln = Math.max(player.invuln, 1.6);
       addFloatText(player.x, player.y - 40, '血祭 · 生命归1(禁疗3秒)', '#b91c1c', 17); updateHUD();
@@ -4299,80 +4325,34 @@
         ctx.restore();
       }
 
-      // 4. Upgraded Assassin Sakura-Lightning Sheath Aura: Inward Sakura Vortex, Crackling Arcs, Katana Hilt Glint & Dimension Ripples!
+      // 4. Assassin Sheath Charge — Pure Crackling Lightning Effect Only!
       if (player.classId === 'assassin' && player.isSheathed) {
         const aReady = player.sheathTime >= 2.0, aRoot = player.sheathTime >= 3.5;
         const pct = Math.min(1, player.sheathTime / 2.0);
+        const boltCount = aRoot ? 8 : (aReady ? 6 : 4);
         ctx.save(); ctx.translate(player.x, player.y);
-        const auraR = player.r + (aRoot ? 50 : (aReady ? 42 : 28 + pct * 10));
-        const aGrad = ctx.createRadialGradient(0, 0, player.r * 0.3, 0, 0, auraR);
-        aGrad.addColorStop(0, aRoot ? 'rgba(253, 224, 71, 0.46)' : (aReady ? 'rgba(192, 132, 252, 0.42)' : 'rgba(244, 114, 182, 0.30)'));
-        aGrad.addColorStop(0.55, aReady ? 'rgba(190, 24, 93, 0.22)' : 'rgba(126, 34, 206, 0.14)');
-        aGrad.addColorStop(1, 'rgba(190, 24, 93, 0)');
-        ctx.fillStyle = aGrad; ctx.beginPath(); ctx.arc(0, 0, auraR, 0, Math.PI * 2); ctx.fill();
-
-        // 8 Inward-Swirling Sakura Petals & Ink-Mist Streams pulling into scabbard
-        for (let k = 0; k < 8; k++) {
-          const ph = (elapsedTime * (aReady ? 2.2 : 1.4) + k / 8) % 1;
-          const inv = 1 - ph;
-          const r = player.r + 6 + inv * (aReady ? 42 : 30);
-          const ang = (Math.PI * 2 * k) / 8 - elapsedTime * (aReady ? 4.2 : 2.3) + inv * 1.4;
-          const px = Math.cos(ang) * r, py = Math.sin(ang) * r;
-          ctx.save(); ctx.translate(px, py); ctx.rotate(ang + elapsedTime * 4);
-          ctx.fillStyle = k % 3 === 0 ? `rgba(253, 224, 71, ${(Math.sin(ph * Math.PI) * 0.9).toFixed(2)})` : (k % 2 === 0 ? `rgba(255, 126, 182, ${(Math.sin(ph * Math.PI) * 0.92).toFixed(2)})` : `rgba(22, 19, 16, ${(Math.sin(ph * Math.PI) * 0.65).toFixed(2)})`);
-          ctx.beginPath(); ctx.ellipse(0, 0, 6.2, 2.5, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-        }
-
-        // Counter-rotating Ink & Sakura Calligraphy Seal Rings
-        ctx.save(); ctx.rotate(-elapsedTime * (aReady ? 5.6 : 2.8));
-        ctx.strokeStyle = aRoot ? '#fde047' : (aReady ? '#c084fc' : '#be185d');
-        ctx.lineWidth = aReady ? 2.8 : 2.0; ctx.shadowColor = aReady ? '#d97706' : '#be185d'; ctx.shadowBlur = aReady ? 14 : 6;
-        ctx.setLineDash([16, 8]); ctx.beginPath(); ctx.arc(0, 0, player.r + 14 + Math.sin(elapsedTime * 15) * 2, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]); ctx.restore();
-
-        ctx.save(); ctx.rotate(elapsedTime * (aReady ? 3.8 : 1.9));
-        ctx.strokeStyle = aReady ? 'rgba(253, 224, 71, 0.72)' : 'rgba(168, 85, 247, 0.55)'; ctx.lineWidth = 1.6;
-        ctx.setLineDash([6, 11]); ctx.beginPath(); ctx.arc(0, 0, player.r + 24, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-        ctx.restore();
-
-        // Snapping Sakura-Gold Lightning Arcs when Ready (>= 2.0s)
-        if (aReady) {
-          for (let k = 0; k < 6; k++) {
-            const ang = elapsedTime * 5.2 + (Math.PI * 2 * k) / 6;
-            const r1 = player.r + 9, r2 = player.r + 26 + (k % 2) * 8 + Math.sin(elapsedTime * 22 + k) * 3;
-            const midA = ang + (k % 2 === 0 ? 0.24 : -0.24);
-            ctx.strokeStyle = k % 2 === 0 ? '#fde047' : '#ff7eb6'; ctx.lineWidth = 2.2;
-            ctx.shadowColor = k % 2 === 0 ? '#f59e0b' : '#be185d'; ctx.shadowBlur = 12;
-            ctx.beginPath();
-            ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
-            ctx.lineTo(Math.cos(midA) * ((r1 + r2) * 0.5), Math.sin(midA) * ((r1 + r2) * 0.5));
-            ctx.lineTo(Math.cos(ang + 0.08) * r2, Math.sin(ang + 0.08) * r2);
-            ctx.stroke();
-          }
-          // Luminous Katana Hilt 4-Point Cross-Star Glint (十)
-          const glintX = Math.cos(player.aimAngle + 0.35) * 14, glintY = Math.sin(player.aimAngle + 0.35) * 14;
-          const gR = 13 + Math.sin(elapsedTime * 16) * 3.5;
-          ctx.save(); ctx.translate(glintX, glintY);
-          ctx.fillStyle = '#ffffff'; ctx.shadowColor = '#fde047'; ctx.shadowBlur = 16;
+        for (let k = 0; k < boltCount; k++) {
+          const ang = elapsedTime * (aRoot ? 6.8 : (aReady ? 5.2 : 3.4)) + (Math.PI * 2 * k) / boltCount;
+          const r1 = player.r + 7;
+          const r2 = player.r + (aRoot ? 34 : (aReady ? 27 : 18 + pct * 8)) + (k % 2) * 5 + Math.sin(elapsedTime * 26 + k * 2.1) * 3;
+          const midA1 = ang + (k % 2 === 0 ? 0.26 : -0.26);
+          const midA2 = ang + (k % 2 === 0 ? -0.16 : 0.16);
+          const rMid1 = r1 + (r2 - r1) * 0.38, rMid2 = r1 + (r2 - r1) * 0.72;
+          const mainCol = aRoot ? (k % 2 === 0 ? '#fde047' : '#fb7185') : (aReady ? (k % 2 === 0 ? '#fde047' : '#ff7eb6') : (k % 2 === 0 ? '#c084fc' : '#ff7eb6'));
+          ctx.strokeStyle = mainCol;
+          ctx.lineWidth = aReady ? 2.4 : 1.8;
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.shadowColor = mainCol; ctx.shadowBlur = aReady ? 14 : 8;
           ctx.beginPath();
-          ctx.moveTo(0, -gR); ctx.lineTo(2.4, -2.4); ctx.lineTo(gR * 1.4, 0); ctx.lineTo(2.4, 2.4);
-          ctx.lineTo(0, gR); ctx.lineTo(-2.4, 2.4); ctx.lineTo(-gR * 1.4, 0); ctx.lineTo(-2.4, -2.4);
-          ctx.closePath(); ctx.fill(); ctx.restore();
-        }
-
-        // Rooted Supreme-Intent Dimensional Ripples (>= 3.5s)
-        if (aRoot) {
-          const rip = (elapsedTime * 1.6) % 1;
-          ctx.shadowBlur = 0; ctx.strokeStyle = `rgba(253, 224, 71, ${((1 - rip) * 0.85).toFixed(2)})`; ctx.lineWidth = 2.4;
-          ctx.beginPath(); ctx.arc(0, 0, player.r + 12 + rip * 42, 0, Math.PI * 2); ctx.stroke();
-          const rSeals = ['极', '闪'];
-          for (let k = 0; k < 2; k++) {
-            const sa = elapsedTime * 2.8 + k * Math.PI;
-            const sx = Math.cos(sa) * (player.r + 32), sy = Math.sin(sa) * (player.r + 32);
-            ctx.font = `900 13px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.6; ctx.strokeText(rSeals[k], sx, sy);
-            ctx.fillStyle = '#fde047'; ctx.fillText(rSeals[k], sx, sy);
+          ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+          ctx.lineTo(Math.cos(midA1) * rMid1, Math.sin(midA1) * rMid1);
+          ctx.lineTo(Math.cos(midA2) * rMid2, Math.sin(midA2) * rMid2);
+          ctx.lineTo(Math.cos(ang + 0.06) * r2, Math.sin(ang + 0.06) * r2);
+          ctx.stroke();
+          // Crisp bright white inner lightning filament when ready
+          if (aReady) {
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.0; ctx.shadowBlur = 0;
+            ctx.stroke();
           }
         }
         ctx.restore();
@@ -4383,20 +4363,8 @@
         }
         if (aReady) {
           const previewDist = 195 + (player.sheathTime - 2.0) * 115;
-          const endX = player.x + Math.cos(player.aimAngle) * previewDist, endY = player.y + Math.sin(player.aimAngle) * previewDist;
-          ctx.save();
-          const lg = ctx.createLinearGradient(player.x, player.y, endX, endY);
-          lg.addColorStop(0, 'rgba(253, 224, 71, 0.78)'); lg.addColorStop(0.7, 'rgba(190, 24, 93, 0.65)'); lg.addColorStop(1, 'rgba(190, 24, 93, 0.12)');
-          ctx.strokeStyle = lg; ctx.lineWidth = 3.4; ctx.setLineDash([12, 7]);
-          ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.lineTo(endX, endY); ctx.stroke(); ctx.setLineDash([]);
-          // Animated wind chevrons racing along Iaido trajectory
-          ctx.translate(player.x, player.y); ctx.rotate(player.aimAngle);
-          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
-          for (let k = 0; k < 3; k++) {
-            const cx = ((k * 70 + elapsedTime * 220) % Math.max(40, previewDist - 20)) + 16;
-            ctx.beginPath(); ctx.moveTo(cx - 7, -6); ctx.lineTo(cx + 5, 0); ctx.lineTo(cx - 7, 6); ctx.stroke();
-          }
-          ctx.restore();
+          ctx.save(); ctx.strokeStyle = 'rgba(180, 83, 9, 0.55)'; ctx.lineWidth = 2.6; ctx.setLineDash([8, 6]);
+          ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.lineTo(player.x + Math.cos(player.aimAngle) * previewDist, player.y + Math.sin(player.aimAngle) * previewDist); ctx.stroke(); ctx.restore();
         }
       }
 
@@ -4908,98 +4876,81 @@
     const slot = activeSlotIdx >= 0 ? saveSlots[activeSlotIdx] : null;
     const clearedSet = new Set(slot ? (slot.clearedMountains || []) : []);
 
-    // Draw full-mountain interactive territory circles, glowing halos & scroll name tags on each of the 5 mountains!
+    // Direct Building & Mountain Peak Interactive Silhouettes (no cluttered rings; mountain peaks & houses themselves are clickable!)
     mountainHitboxes = [];
     MOUNTAINS.forEach((m, idx) => {
       const cx = imgX + m.u * imgW;
       const cy = imgY + m.v * imgH;
-      const rx = Math.max(88, (m.rx || 0.15) * imgW);
-      const ry = Math.max(72, (m.ry || 0.20) * imgH);
+      const pts = (m.poly || []).map(([pu, pv]) => [imgX + pu * imgW, imgY + pv * imgH]);
       const isCleared = clearedSet.has(m.id);
       const isHover = mapHoverId === m.id;
-      mountainHitboxes.push({ id: m.id, cx, cy, rx, ry });
+      const pw = 122, ph = 38, px = cx - pw * 0.5, py = cy + 28;
+      mountainHitboxes.push({ id: m.id, pts, plaque: { x: px, y: py, w: pw, h: ph } });
 
       wmCtx.save();
-      const pulse = Math.sin(worldMapAnimT * 2.6 + idx) * 4;
-
-      // 1. Whole-Mountain Interactive Territory Aura Fill (lights up whole peak region on hover / playable)
-      if (isHover || m.playable || isCleared) {
-        const rad = Math.max(rx, ry) + pulse;
-        const halo = wmCtx.createRadialGradient(cx, cy, Math.min(rx, ry) * 0.2, cx, cy, rad);
-        halo.addColorStop(0, isHover
-          ? (m.playable ? 'rgba(254, 240, 138, 0.34)' : 'rgba(255, 255, 255, 0.20)')
-          : (isCleared ? 'rgba(217, 119, 6, 0.20)' : 'rgba(254, 240, 138, 0.16)'));
-        halo.addColorStop(0.72, isHover ? 'rgba(245, 196, 81, 0.12)' : 'rgba(245, 196, 81, 0.04)');
+      // Only illuminate the exact mountain peak & buildings silhouette when hovered (or subtle golden glow if playable/cleared)
+      if (pts.length >= 3 && isHover) {
+        wmCtx.save();
+        wmCtx.beginPath();
+        pts.forEach(([x, y], i) => (i === 0 ? wmCtx.moveTo(x, y) : wmCtx.lineTo(x, y)));
+        wmCtx.closePath();
+        const sg = wmCtx.createRadialGradient(cx, cy, 12, cx, cy, Math.max(imgW, imgH) * 0.16);
+        sg.addColorStop(0, m.playable ? 'rgba(254, 240, 138, 0.28)' : 'rgba(255, 255, 255, 0.18)');
+        sg.addColorStop(1, m.playable ? 'rgba(245, 196, 81, 0.06)' : 'rgba(255, 255, 255, 0.03)');
+        wmCtx.fillStyle = sg; wmCtx.fill();
+        wmCtx.strokeStyle = isCleared ? '#f5c451' : (m.playable ? '#fde047' : 'rgba(244, 234, 213, 0.65)');
+        wmCtx.lineWidth = 2.6;
+        wmCtx.shadowColor = m.playable ? '#fde047' : '#ffffff'; wmCtx.shadowBlur = 14;
+        wmCtx.lineJoin = 'round'; wmCtx.stroke();
+        wmCtx.restore();
+      } else if (m.playable || isCleared) {
+        // Gentle ethereal spirit mist over playable/cleared peak without any geometric ring clutter
+        const pulse = Math.sin(worldMapAnimT * 2.4 + idx) * 5;
+        const rad = 58 + pulse;
+        const halo = wmCtx.createRadialGradient(cx, cy, 6, cx, cy, rad);
+        halo.addColorStop(0, isCleared ? 'rgba(217, 119, 6, 0.22)' : 'rgba(254, 240, 138, 0.22)');
         halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
         wmCtx.fillStyle = halo;
-        wmCtx.beginPath(); wmCtx.ellipse(cx, cy, rx + pulse * 0.6, ry + pulse * 0.6, 0, 0, Math.PI * 2); wmCtx.fill();
+        wmCtx.beginPath(); wmCtx.arc(cx, cy, rad, 0, Math.PI * 2); wmCtx.fill();
       }
 
-      // 2. Jianghu Brush-Ink Territory Boundary Ring encircling the ENTIRE mountain region!
-      wmCtx.save();
-      // Outer subtle dark-ink brush contour
-      wmCtx.strokeStyle = isHover
-        ? 'rgba(22, 19, 16, 0.55)'
-        : (m.playable ? 'rgba(22, 19, 16, 0.34)' : 'rgba(22, 19, 16, 0.20)');
-      wmCtx.lineWidth = isHover ? 5.5 : 3.5;
-      wmCtx.beginPath(); wmCtx.ellipse(cx, cy, rx + (isHover ? 3 : 0), ry + (isHover ? 3 : 0), 0, 0, Math.PI * 2); wmCtx.stroke();
-
-      // Primary gilded/cinnabar dashed mountain territory ring
-      wmCtx.strokeStyle = isCleared
-        ? '#f5c451'
-        : (isHover ? '#fde047' : (m.playable ? 'rgba(253, 224, 71, 0.85)' : 'rgba(244, 234, 213, 0.42)'));
-      wmCtx.lineWidth = isHover ? 3.2 : (m.playable ? 2.4 : 1.5);
-      if (isHover || m.playable) { wmCtx.shadowColor = isCleared ? '#f59e0b' : '#fde047'; wmCtx.shadowBlur = isHover ? 16 : 8; }
-      wmCtx.setLineDash(isHover ? [] : [14, 9]);
-      wmCtx.lineDashOffset = -worldMapAnimT * (isHover ? 24 : 10);
-      wmCtx.beginPath(); wmCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); wmCtx.stroke();
-      wmCtx.setLineDash([]);
-
-      // Inner delicate antique gold ring on hover
-      if (isHover) {
-        wmCtx.shadowBlur = 0;
-        wmCtx.strokeStyle = 'rgba(255, 251, 235, 0.68)'; wmCtx.lineWidth = 1.4;
-        wmCtx.beginPath(); wmCtx.ellipse(cx, cy, rx - 7, ry - 7, 0, 0, Math.PI * 2); wmCtx.stroke();
-      }
-      wmCtx.restore();
-
-      // 3. Floating Golden Spirit Motes drifting across the entire circled mountain region
-      for (let k = 0; k < 4; k++) {
-        const mt = (worldMapAnimT * 0.34 + idx * 0.6 + k * 0.25) % 1;
-        const sx = cx + Math.sin(worldMapAnimT * 1.3 + k * 1.9 + idx) * (rx * 0.65);
-        const sy = cy + ry * 0.55 - mt * (ry * 1.15);
-        wmCtx.fillStyle = isCleared ? `rgba(253, 224, 71, ${(Math.sin(mt * Math.PI) * 0.88).toFixed(2)})` : `rgba(255, 252, 240, ${(Math.sin(mt * Math.PI) * 0.68).toFixed(2)})`;
-        wmCtx.beginPath(); wmCtx.arc(sx, sy, 2.4, 0, Math.PI * 2); wmCtx.fill();
+      // Floating spirit motes drifting gently above each peak & pavilion
+      for (let k = 0; k < 3; k++) {
+        const mt = (worldMapAnimT * 0.34 + idx * 0.6 + k * 0.33) % 1;
+        const sx = cx + Math.sin(worldMapAnimT * 1.3 + k * 2 + idx) * 42;
+        const sy = cy + 28 - mt * 82;
+        wmCtx.fillStyle = isCleared ? `rgba(253, 224, 71, ${(Math.sin(mt * Math.PI) * 0.85).toFixed(2)})` : `rgba(255, 252, 240, ${(Math.sin(mt * Math.PI) * 0.62).toFixed(2)})`;
+        wmCtx.beginPath(); wmCtx.arc(sx, sy, 2.2, 0, Math.PI * 2); wmCtx.fill();
       }
 
-      // 4. Compact Jianghu Mountain Name Ribbon anchored cleanly at bottom rim of the circled territory
-      const pw = 132, ph = 42, px = cx - pw / 2, py = cy + ry - ph * 0.62;
-      wmCtx.fillStyle = isHover ? 'rgba(20, 16, 13, 0.94)' : 'rgba(20, 16, 13, 0.80)';
-      wmCtx.strokeStyle = isCleared ? '#f5c451' : (isHover ? '#fde047' : (m.playable ? 'rgba(253, 224, 71, 0.78)' : 'rgba(217, 174, 108, 0.42)'));
-      wmCtx.lineWidth = isHover ? 2.4 : 1.5;
-      wmCtx.beginPath(); wmCtx.roundRect ? wmCtx.roundRect(px, py, pw, ph, 7) : wmCtx.rect(px, py, pw, ph);
+      // Clean Jianghu Mountain Title Tag (scales gently on hover)
+      const lift = isHover ? -3 : 0;
+      wmCtx.fillStyle = isHover ? 'rgba(20, 16, 13, 0.92)' : 'rgba(20, 16, 13, 0.72)';
+      wmCtx.strokeStyle = isCleared ? '#f5c451' : (isHover ? '#fde047' : (m.playable ? 'rgba(253, 224, 71, 0.68)' : 'rgba(217, 174, 108, 0.36)'));
+      wmCtx.lineWidth = isHover ? 2.2 : 1.3;
+      wmCtx.beginPath(); wmCtx.roundRect ? wmCtx.roundRect(px, py + lift, pw, ph, 7) : wmCtx.rect(px, py + lift, pw, ph);
       wmCtx.fill(); wmCtx.stroke();
 
       wmCtx.fillStyle = m.playable ? '#fef3c7' : '#d6d3d1';
-      wmCtx.font = `700 19px ${FONT_JH}`; wmCtx.textAlign = 'center'; wmCtx.textBaseline = 'top';
-      wmCtx.fillText(m.name, cx, py + 4);
+      wmCtx.font = `700 18px ${FONT_JH}`; wmCtx.textAlign = 'center'; wmCtx.textBaseline = 'top';
+      wmCtx.fillText(m.name, cx, py + lift + 4);
 
       wmCtx.fillStyle = isCleared ? '#4ade80' : (m.playable ? '#fde047' : '#a8a29e');
-      wmCtx.font = `700 12px ${FONT_JH}`;
-      wmCtx.fillText(isCleared ? '已破 · 点击重游' : (m.playable ? `第 ${idx + 1} 关 · 点击此峰入局` : `第 ${idx + 1} 关 · 暂未开放`), cx, py + 24);
+      wmCtx.font = `700 11.5px ${FONT_JH}`;
+      wmCtx.fillText(isCleared ? '已破 · 点击重游' : (m.playable ? `第 ${idx + 1} 关 · 点击山殿入局` : `第 ${idx + 1} 关 · 暂未开放`), cx, py + lift + 22);
 
-      // 5. Cinnabar Seal「破」or Pulsing Sword Badge at upper rim of the circled mountain territory
+      // Cinnabar Seal「破」or Pulsing Sword Marker above peak
       if (isCleared) {
-        const sy = cy - ry + 6 + Math.sin(worldMapAnimT * 2.4 + idx) * 3;
-        wmCtx.fillStyle = '#991b1b'; wmCtx.strokeStyle = '#fef3c7'; wmCtx.lineWidth = 1.6;
-        wmCtx.fillRect(cx - 14, sy - 14, 28, 28); wmCtx.strokeRect(cx - 14, sy - 14, 28, 28);
-        wmCtx.fillStyle = '#fef9eb'; wmCtx.font = `700 18px ${FONT_JH}`; wmCtx.textAlign = 'center'; wmCtx.textBaseline = 'middle';
+        const sy = cy - 26 + lift + Math.sin(worldMapAnimT * 2.4 + idx) * 3;
+        wmCtx.fillStyle = '#991b1b'; wmCtx.strokeStyle = '#fef3c7'; wmCtx.lineWidth = 1.5;
+        wmCtx.fillRect(cx - 13, sy - 13, 26, 26); wmCtx.strokeRect(cx - 13, sy - 13, 26, 26);
+        wmCtx.fillStyle = '#fef9eb'; wmCtx.font = `700 17px ${FONT_JH}`; wmCtx.textAlign = 'center'; wmCtx.textBaseline = 'middle';
         wmCtx.fillText('破', cx, sy + 1);
       } else if (m.playable) {
-        const sy = cy - ry + 6 + Math.sin(worldMapAnimT * 3) * 3.5;
-        wmCtx.fillStyle = '#991b1b'; wmCtx.strokeStyle = '#fef3c7'; wmCtx.lineWidth = 1.5;
-        wmCtx.beginPath(); wmCtx.arc(cx, sy, 13.5, 0, Math.PI * 2); wmCtx.fill(); wmCtx.stroke();
-        wmCtx.fillStyle = '#fef3c7'; wmCtx.font = `700 15px ${FONT_JH}`; wmCtx.textAlign = 'center'; wmCtx.textBaseline = 'middle';
+        const sy = cy - 24 + lift + Math.sin(worldMapAnimT * 3) * 3.5;
+        wmCtx.fillStyle = '#991b1b'; wmCtx.strokeStyle = '#fef3c7'; wmCtx.lineWidth = 1.4;
+        wmCtx.beginPath(); wmCtx.arc(cx, sy, 12.5, 0, Math.PI * 2); wmCtx.fill(); wmCtx.stroke();
+        wmCtx.fillStyle = '#fef3c7'; wmCtx.font = `700 14px ${FONT_JH}`; wmCtx.textAlign = 'center'; wmCtx.textBaseline = 'middle';
         wmCtx.fillText('剑', cx, sy + 1);
       }
       wmCtx.restore();
@@ -5278,14 +5229,20 @@
     else { hideAllOverlays(); state = 'start'; startOverlay.classList.remove('hidden'); syncClassControls(); }
   });
 
-  function hitTestMountainRegion(x, y) {
-    let bestId = -1, bestScore = Infinity;
-    for (const hb of mountainHitboxes) {
-      const nx = (x - hb.cx) / hb.rx, ny = (y - hb.cy) / hb.ry;
-      const score = nx * nx + ny * ny;
-      if (score <= 1.0 && score < bestScore) { bestScore = score; bestId = hb.id; }
+  function pointInPoly(px, py, pts) {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+      if (((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-9) + xi)) inside = !inside;
     }
-    return bestId;
+    return inside;
+  }
+  function hitTestMountainRegion(x, y) {
+    for (const hb of mountainHitboxes) {
+      if (hb.pts && hb.pts.length >= 3 && pointInPoly(x, y, hb.pts)) return hb.id;
+      if (hb.plaque && x >= hb.plaque.x && x <= hb.plaque.x + hb.plaque.w && y >= hb.plaque.y && y <= hb.plaque.y + hb.plaque.h) return hb.id;
+    }
+    return -1;
   }
   worldMapCanvas.addEventListener('mousemove', (e) => {
     if (state !== 'map') return;
