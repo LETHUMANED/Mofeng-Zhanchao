@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.2.9</title>
+<title>墨锋斩潮 v0.3.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -1470,7 +1470,7 @@
 
   <div class="menu-footer">
     <div class="menu-credits">特别鸣谢：蓝灯 · Gemini</div>
-    <div class="version-pill" id="versionPill">v0.2.9</div>
+    <div class="version-pill" id="versionPill">v0.3.0</div>
   </div>
 </div>
 
@@ -1489,17 +1489,6 @@
   <div class="modal-card" style="max-width:580px;">
     <h2 class="modal-title">择 道 入 局</h2>
     <div class="class-grid" id="classGrid"></div>
-    <div class="setting-row" style="margin-bottom:12px;">
-      <div>
-        <div class="setting-label">行囊难度</div>
-        <div class="setting-hint">影响敌方血量与压迫感</div>
-      </div>
-      <div class="seg-group" id="runDiffGroup">
-        <button class="seg-btn" data-rundiff="easy">轻松</button>
-        <button class="seg-btn active" data-rundiff="normal">标准</button>
-        <button class="seg-btn" data-rundiff="hard">狂潮</button>
-      </div>
-    </div>
     <button class="secondary-btn" id="btnBackFromClass">返 回 存 档</button>
   </div>
 </div>
@@ -1536,7 +1525,15 @@
     <h2 class="modal-title">江 湖 更 新 日 志</h2>
     <div class="changelog-list">
       <div class="changelog-item">
-        <div class="changelog-ver"><span>v0.2.9 · 5★神兵 2×高清 24 帧特效实装与全分辨率动态适配</span><span>最新</span></div>
+        <div class="changelog-ver"><span>v0.3.0 · 5★ 装备门槛调整至 40 级 & 精简难度选项</span><span>最新</span></div>
+        <div class="changelog-body">
+          · 全部 5★ 传说神兵与圣甲的穿戴等级门槛由 50 级下调至 40 级。<br>
+          · 同步下调 5★ 获取门槛：角色达到 40 级起即可通过三箱阁高星秘藏（10%）与斩杀渊魔（5%）获取 5★ 装备。<br>
+          · 移除角色创建与联机大厅的难度选择功能，全模式统一采用标准江湖平衡数值。
+        </div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-ver"><span>v0.2.9 · 5★神兵 2×高清 24 帧特效实装与全分辨率动态适配</span><span>历史</span></div>
         <div class="changelog-body">
           · 全部 4 把 5★ 传说神兵（开天诛神、墨龙吞日剑、天照·阎魔、九霄樱雷神刃）全面升级为 2× 高清（256×256 / 居合 384×192）原生 24 帧特效。<br>
           · 特效引擎升级为动态分辨率自动适配，并针对移动端安全纹理上限对 5★ 居合宽幅图集进行无损重排，电脑与手机端均清晰锐利。
@@ -1679,7 +1676,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.2.9</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.3.0</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -1903,14 +1900,6 @@
         </div>
         <button class="seg-btn active" id="btnCoopChangeSave" style="padding:4px 11px;flex-shrink:0;">换 档</button>
       </div>
-      <div class="setting-row">
-        <div class="setting-label">房间难度（房主）</div>
-        <div class="seg-group" id="coopDiffGroup">
-          <button class="seg-btn" data-coopdiff="easy">轻松</button>
-          <button class="seg-btn active" data-coopdiff="normal">标准</button>
-          <button class="seg-btn" data-coopdiff="hard">狂潮</button>
-        </div>
-      </div>
     </div>
     <div class="coop-box">
       <div class="btn-row">
@@ -1938,7 +1927,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.2.9';
+  const GAME_VERSION = '0.3.0';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -2000,7 +1989,7 @@
   const saveGrid = document.getElementById('saveGrid');
   const classOverlay = document.getElementById('classOverlay');
   const classGrid = document.getElementById('classGrid');
-  const runDiffGroup = document.getElementById('runDiffGroup');
+  // removed runDiffGroup
   const mapOverlay = document.getElementById('mapOverlay');
   const mapSaveInfo = document.getElementById('mapSaveInfo');
   const mapCopperText = document.getElementById('mapCopperText');
@@ -2218,7 +2207,7 @@
     2: { star: 2, reqLv: 10, label: '2★', color: '#4ade80', border: '#22c55e', bg: 'rgba(74,222,128,0.16)',  glow: 'rgba(34,197,94,0.55)' },
     3: { star: 3, reqLv: 20, label: '3★', color: '#38bdf8', border: '#0ea5e9', bg: 'rgba(56,189,248,0.18)',  glow: 'rgba(14,165,233,0.62)' },
     4: { star: 4, reqLv: 30, label: '4★', color: '#c084fc', border: '#a855f7', bg: 'rgba(192,132,252,0.20)', glow: 'rgba(168,85,247,0.72)' },
-    5: { star: 5, reqLv: 50, label: '5★', color: '#fbbf24', border: '#f59e0b', bg: 'rgba(251,191,36,0.24)',  glow: 'rgba(245,158,11,0.85)' }
+    5: { star: 5, reqLv: 40, label: '5★', color: '#fbbf24', border: '#f59e0b', bg: 'rgba(251,191,36,0.24)',  glow: 'rgba(245,158,11,0.85)' }
   };
 
   const DEFAULT_WEAPON_ID = { warrior: 'gs_1_xuantie', assassin: 'kt_1_yeying' };
@@ -2237,8 +2226,8 @@
     { id: 'gs_4_xiuluo',    slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 4, reqLv: 30, name: '修罗血煞刃', dmg: 31, sell: 260, style: '暴击流',   critChance: 0.14, critMult: 0.20, desc: '暗红煞铁锯刃，赤玉魔瞳', vfx: '#991b1b', vfx2: '#f43f5e', art: { shape: 'crimson_saw', c1: '#27272a', c2: '#e11d48', guard: '#7f1d1d', gem: '#ff2e55' } },
     { id: 'gs_4_jilei',     slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 4, reqLv: 30, name: '疾雷奔云剑', dmg: 30, sell: 260, style: '攻速流',   atkSpd: 0.22, desc: '亮银雷纹窄重剑，紫晶格', vfx: '#7c3aed', vfx2: '#c4b5fd', art: { shape: 'lightning',   c1: '#e2e8f0', c2: '#a78bfa', guard: '#6d28d9', gem: '#e9d5ff' } },
     { id: 'gs_4_liekong',   slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 4, reqLv: 30, name: '裂空阔岳剑', dmg: 32, sell: 260, style: '阔斩流',   reachMult: 0.20, desc: '巨幅扇形阔刃，青铜龙纹', vfx: '#0f766e', vfx2: '#5eead4', art: { shape: 'cleaver',     c1: '#115e59', c2: '#5eead4', guard: '#b45309', gem: '#fde047' } },
-    { id: 'gs_5_kaitian',   slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 5, reqLv: 50, name: '开天诛神',   dmg: 52, sell: 600, style: '霸王破阵', critChance: 0.12, reachMult: 0.18, trait: '（预留·暂未实装）蓄力旋斩必触发天火余震', desc: '炽金天陨神铁，双龙盘脊', vfx: '#ea580c', vfx2: '#fde047', art: { shape: 'dragon_sun',  c1: '#fde047', c2: '#ff4d5a', guard: '#b91c1c', gem: '#ffffff' } },
-    { id: 'gs_5_molong',    slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 5, reqLv: 50, name: '墨龙吞日剑', dmg: 46, sell: 600, style: '狂潮疾斩', atkSpd: 0.28, critMult: 0.35, trait: '（预留·暂未实装）完美格挡唤墨龙冲击波', desc: '太初玄墨玉刃，金鳞剑脊', vfx: '#1c1917', vfx2: '#fbbf24', art: { shape: 'ink_dragon',  c1: '#09090b', c2: '#fbbf24', guard: '#d97706', gem: '#f97316' } },
+    { id: 'gs_5_kaitian',   slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 5, reqLv: 40, name: '开天诛神',   dmg: 52, sell: 600, style: '霸王破阵', critChance: 0.12, reachMult: 0.18, trait: '（预留·暂未实装）蓄力旋斩必触发天火余震', desc: '炽金天陨神铁，双龙盘脊', vfx: '#ea580c', vfx2: '#fde047', art: { shape: 'dragon_sun',  c1: '#fde047', c2: '#ff4d5a', guard: '#b91c1c', gem: '#ffffff' } },
+    { id: 'gs_5_molong',    slot: 'weapon', classId: 'warrior', weaponType: 'greatsword', star: 5, reqLv: 40, name: '墨龙吞日剑', dmg: 46, sell: 600, style: '狂潮疾斩', atkSpd: 0.28, critMult: 0.35, trait: '（预留·暂未实装）完美格挡唤墨龙冲击波', desc: '太初玄墨玉刃，金鳞剑脊', vfx: '#1c1917', vfx2: '#fbbf24', art: { shape: 'ink_dragon',  c1: '#09090b', c2: '#fbbf24', guard: '#d97706', gem: '#f97316' } },
 
     // --- Katanas (居合刺客专属 · 14 种: 2 / 3 / 3 / 4 / 2) ---
     { id: 'kt_1_yeying',    slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 1, reqLv: 1,  name: '夜樱太刀',   dmg: 9,  sell: 12,  style: '',           desc: '乌木鞘配樱粉刃纹，素钢刀身', vfx: '#be185d', vfx2: '#fda4af', art: { shape: 'sakura',          c1: '#f8fafc', c2: '#ff7eb6', saya: '#18181b', trim: '#f5c451' } },
@@ -2253,8 +2242,8 @@
     { id: 'kt_4_qianben',   slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 4, reqLv: 30, name: '千本落樱',   dmg: 42, sell: 260, style: '暴击流',     critChance: 0.16, critMult: 0.25, desc: '绯金雕花长鞘，樱晶透刃', vfx: '#be185d', vfx2: '#fde047', art: { shape: 'thousand_sakura', c1: '#fce7f3', c2: '#ec4899', saya: '#831843', trim: '#fde047' } },
     { id: 'kt_4_jifeng',    slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 4, reqLv: 30, name: '疾风断魂刃', dmg: 40, sell: 260, style: '普攻疾影流', atkSpd: 0.25, desc: '轻羽玄钢细刀，风纹流线', vfx: '#0d9488', vfx2: '#99f6e4', art: { shape: 'wind_kt',         c1: '#ccfbf1', c2: '#14b8a6', saya: '#134e4a', trim: '#5eead4' } },
     { id: 'kt_4_yingyue',   slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 4, reqLv: 30, name: '影月长太刀', dmg: 44, sell: 260, style: '延锋流',     reachMult: 0.22, desc: '加长野太刀身，玄铁暗纹', vfx: '#4c1d95', vfx2: '#a78bfa', art: { shape: 'nodachi',         c1: '#312e81', c2: '#c084fc', saya: '#0f172a', trim: '#a78bfa' } },
-    { id: 'kt_5_yanmo',     slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 5, reqLv: 50, name: '天照·阎魔',  dmg: 68, sell: 600, style: '极意一闪',   critChance: 0.18, critMult: 0.35, trait: '（预留·暂未实装）一闪路径追加空间斩爆', desc: '漆黑阎魔鞘，炽金血纹妖刃', vfx: '#dc2626', vfx2: '#fde047', art: { shape: 'enma',            c1: '#18181b', c2: '#ef4444', saya: '#09090b', trim: '#fbbf24' } },
-    { id: 'kt_5_jiuxiao',   slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 5, reqLv: 50, name: '九霄樱雷神刃', dmg: 60, sell: 600, style: '无间连斩', atkSpd: 0.30, reachMult: 0.20, trait: '（预留·暂未实装）普攻第三段必落樱雷', desc: '绯玉金雷神鞘，流光星辰刃', vfx: '#9333ea', vfx2: '#ff7eb6', art: { shape: 'celestial',       c1: '#fdf4ff', c2: '#d946ef', saya: '#581c87', trim: '#fde047' } },
+    { id: 'kt_5_yanmo',     slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 5, reqLv: 40, name: '天照·阎魔',  dmg: 68, sell: 600, style: '极意一闪',   critChance: 0.18, critMult: 0.35, trait: '（预留·暂未实装）一闪路径追加空间斩爆', desc: '漆黑阎魔鞘，炽金血纹妖刃', vfx: '#dc2626', vfx2: '#fde047', art: { shape: 'enma',            c1: '#18181b', c2: '#ef4444', saya: '#09090b', trim: '#fbbf24' } },
+    { id: 'kt_5_jiuxiao',   slot: 'weapon', classId: 'assassin', weaponType: 'katana', star: 5, reqLv: 40, name: '九霄樱雷神刃', dmg: 60, sell: 600, style: '无间连斩', atkSpd: 0.30, reachMult: 0.20, trait: '（预留·暂未实装）普攻第三段必落樱雷', desc: '绯玉金雷神鞘，流光星辰刃', vfx: '#9333ea', vfx2: '#ff7eb6', art: { shape: 'celestial',       c1: '#fdf4ff', c2: '#d946ef', saya: '#581c87', trim: '#fde047' } },
 
     // --- Universal Armors (全职业通用 · 14 种 · 生命增幅已降50%且移除移速) ---
     { id: 'ar_1_buxan',     slot: 'armor', classId: 'all', star: 1, reqLv: 1,  name: '游侠布衫',     hp: 6,   def: 3,  sell: 12,  style: '',         desc: '素灰粗麻交领劲装，布带束腰', art: { shape: 'robe',           c1: '#78716c', c2: '#d6d3d1', trim: '#a8a29e' } },
@@ -2268,9 +2257,9 @@
     { id: 'ar_4_chixiao',   slot: 'armor', classId: 'all', star: 4, reqLv: 30, name: '赤霄血龙甲',   hp: 83,  def: 24, sell: 260, style: '气血流',   desc: '朱红鎏金厚重龙铠，战气盎然', art: { shape: 'blood_dragon',   c1: '#991b1b', c2: '#ef4444', trim: '#fbbf24' } },
     { id: 'ar_4_baihu',     slot: 'armor', classId: 'all', star: 4, reqLv: 30, name: '白虎御风甲',   hp: 48,  def: 24, sell: 260, style: '疾攻流',   atkSpd: 0.10, desc: '素白银虎轻甲，飘逸羽肩', art: { shape: 'white_tiger',    c1: '#e2e8f0', c2: '#94a3b8', trim: '#38bdf8' } },
     { id: 'ar_4_xiuluo',    slot: 'armor', classId: 'all', star: 4, reqLv: 30, name: '修罗狂战铠',   hp: 58,  def: 25, sell: 260, style: '狂攻流',   critChance: 0.10, dmgMult: 0.12, desc: '黑红煞纹战铠，暗金棘肩', art: { shape: 'asura_plate',    c1: '#18181b', c2: '#dc2626', trim: '#f59e0b' } },
-    { id: 'ar_5_qilin',     slot: 'armor', classId: 'all', star: 5, reqLv: 50, name: '镇魔麒麟神铠', hp: 105, def: 52, sell: 600, style: '不动如山', trait: '（预留·暂未实装）每 12 秒生成坚壁护盾', desc: '鎏金瑞兽重铠，麒麟护心宝镜', art: { shape: 'qilin',          c1: '#b45309', c2: '#fde047', trim: '#fffbeb' } },
-    { id: 'ar_5_tianyi',    slot: 'armor', classId: 'all', star: 5, reqLv: 50, name: '苍穹金缕天衣', hp: 85,  def: 38, sell: 600, style: '踏云绝影', atkSpd: 0.16, trait: '（预留·暂未实装）受击短暂隐身并提速', desc: '玉白金丝仙袍，云霞霓裳流光', art: { shape: 'celestial_robe', c1: '#f8fafc', c2: '#c084fc', trim: '#fde047' } },
-    { id: 'ar_5_shanhe',    slot: 'armor', classId: 'all', star: 5, reqLv: 50, name: '山河玄墨圣甲', hp: 98,  def: 42, sell: 600, style: '墨锋破阵', critChance: 0.14, dmgMult: 0.18, trait: '（预留·暂未实装）击杀敌怪回复生命并叠威势', desc: '墨玉鎏金帝甲，山河浮雕披风', art: { shape: 'imperial_ink',   c1: '#0c0a09', c2: '#d97706', trim: '#fef08a' } }
+    { id: 'ar_5_qilin',     slot: 'armor', classId: 'all', star: 5, reqLv: 40, name: '镇魔麒麟神铠', hp: 105, def: 52, sell: 600, style: '不动如山', trait: '（预留·暂未实装）每 12 秒生成坚壁护盾', desc: '鎏金瑞兽重铠，麒麟护心宝镜', art: { shape: 'qilin',          c1: '#b45309', c2: '#fde047', trim: '#fffbeb' } },
+    { id: 'ar_5_tianyi',    slot: 'armor', classId: 'all', star: 5, reqLv: 40, name: '苍穹金缕天衣', hp: 85,  def: 38, sell: 600, style: '踏云绝影', atkSpd: 0.16, trait: '（预留·暂未实装）受击短暂隐身并提速', desc: '玉白金丝仙袍，云霞霓裳流光', art: { shape: 'celestial_robe', c1: '#f8fafc', c2: '#c084fc', trim: '#fde047' } },
+    { id: 'ar_5_shanhe',    slot: 'armor', classId: 'all', star: 5, reqLv: 40, name: '山河玄墨圣甲', hp: 98,  def: 42, sell: 600, style: '墨锋破阵', critChance: 0.14, dmgMult: 0.18, trait: '（预留·暂未实装）击杀敌怪回复生命并叠威势', desc: '墨玉鎏金帝甲，山河浮雕披风', art: { shape: 'imperial_ink',   c1: '#0c0a09', c2: '#d97706', trim: '#fef08a' } }
   ];
 
   const ITEMS_DB = {};
@@ -2287,7 +2276,7 @@
     return ITEMS_DB[p.equippedArmorId] || null;
   }
   function getMaxUnlockedStar(lv = 1) {
-    if (lv >= 50) return 5;
+    if (lv >= 40) return 5;
     if (lv >= 30) return 4;
     if (lv >= 20) return 3;
     if (lv >= 10) return 2;
@@ -2926,7 +2915,7 @@
 
   const cheats = { god: false, hudPanel: false, equipSpawner: false };
   let cheatModalMode = false;
-  let selectedRunDifficulty = 'normal', runDifficulty = 'normal';
+  const runDifficulty = 'normal';
 
   let player = null;
   let camera = { x: 0, y: 0, shake: 0 };
@@ -3641,13 +3630,12 @@
   }
 
   function spawnEnemyInRoom(room, ex, ey, type, alerted = true) {
-    const diffHp = runDifficulty === 'easy' ? 0.82 : (runDifficulty === 'hard' ? 1.28 : 1.0);
     const mt = MOUNTAINS[currentMountainIdx] || MOUNTAINS[0];
     const effLv = Math.max(mt.minLv || 1, player ? (player.level || 1) : 1);
     const tierSc = getEnemyTierScales(effLv);
     const floorHpMult = currentFloor <= 1 ? 1.0 : (currentFloor === 2 ? 1.28 : 1.58);
     const floorDmgMult = currentFloor <= 1 ? 1.0 : (currentFloor === 2 ? 1.12 : 1.25);
-    const hpScale = tierSc.hp * floorHpMult * diffHp;
+    const hpScale = tierSc.hp * floorHpMult;
     const dmgScale = tierSc.dmg * floorDmgMult;
     const defs = {
       soldier:  { char: '兵', r: 15, hp: 18 * hpScale,  spd: 100, dmg: 7,  color: '#f87171', kb: 0.90 },
@@ -4466,8 +4454,8 @@
         if (eqDef) addFloatText(ex, ey - 32, `妖王掉落 ${STAR_META[eqDef.star].label} ${eqDef.name}！`, STAR_META[eqDef.star].color, 18);
       }
     } else if (eType === 'demon') {
-      // 5-star drops ONLY at Lv.50 with 5% probability from Demon; otherwise 100% 1★~4★!
-      const rolled5 = (player.level || 1) >= 50 && Math.random() < 0.05;
+      // 5-star drops at Lv.40+ with 5% probability from Demon; otherwise 100% 1★~4★!
+      const rolled5 = (player.level || 1) >= 40 && Math.random() < 0.05;
       const eqId = rolled5 ? rollEquipIdByExactStar(5) : rollWeightedEquipId(player.level || 1);
       const eqDef = getItemDef(eqId);
       spawnGroundEquipDrop(ex, ey, eqId, 0.35, 0);
@@ -6168,11 +6156,11 @@
       const pLv = player ? (player.level || 1) : 1;
       const isHighStar = (idx === room.winningChestIdx);
       let rolledStar = 1;
-      if (pLv >= 50) {
-        // Lv.50 Three-Chest Rule: 1 of 3 chests has 10% chance for 5★, else 4★
+      if (pLv >= 40) {
+        // Lv.40+ Three-Chest Rule: 1 of 3 chests has 10% chance for 5★, else 4★
         rolledStar = (isHighStar && Math.random() < 0.10) ? 5 : 4;
       } else {
-        // Below Lv.50: capped at 4★ (2 chests = curMaxStar, 1 chest = curMaxStar + 1 up to 4★)
+        // Below Lv.40: capped at 4★ (2 chests = curMaxStar, 1 chest = curMaxStar + 1 up to 4★)
         const baseStar = Math.min(4, getMaxUnlockedStar(pLv));
         rolledStar = isHighStar ? Math.min(4, baseStar + 1) : baseStar;
       }
@@ -8344,12 +8332,11 @@
         div.addEventListener('click', () => { initAudio(); activeSlotIdx = i; openClassSelect(); });
       } else {
         const cls = CLASSES[slot.classId] || CLASSES.warrior, clearedCnt = (slot.clearedMountains || []).length;
-        const diffName = slot.difficulty === 'easy' ? '轻松' : (slot.difficulty === 'hard' ? '狂潮' : '标准');
         const lv = slot.level || 1;
         const wDef = getItemDef(slot.equippedWeaponId) || getItemDef(DEFAULT_WEAPON_ID[cls.id]);
         const copperVal = slot.copper || 0;
         div.innerHTML = `
-          <div class="save-slot-head"><span class="save-slot-idx">档位 ${i + 1} · ${diffName} · Lv.${lv}</span><button class="save-slot-del">删档</button></div>
+          <div class="save-slot-head"><span class="save-slot-idx">档位 ${i + 1} · Lv.${lv}</span><button class="save-slot-del">删档</button></div>
           <div class="save-slot-main"><div class="save-glyph" style="color:${cls.color}">${cls.char}</div><div><div style="font-size:17px;">${cls.name}</div><div class="save-meta" style="color:${STAR_META[wDef.star].color}">${STAR_META[wDef.star].label} ${wDef.name} · 铜币 ${copperVal}</div><div class="save-meta">已破 ${clearedCnt}/5 山 · 斩 ${slot.kills || 0}</div></div></div>`;
         div.querySelector('.save-slot-del').addEventListener('click', (ev) => {
           ev.stopPropagation();
@@ -8386,7 +8373,7 @@
       card.addEventListener('click', () => {
         initAudio();
         const newSlot = {
-          classId: cls.id, difficulty: selectedRunDifficulty,
+          classId: cls.id, difficulty: 'normal',
           level: 1, xp: 0, copper: 0,
           equippedWeaponId: DEFAULT_WEAPON_ID[cls.id], equippedWeaponEnhance: 0,
           equippedArmorId: null, equippedArmorEnhance: 0, equipStash: [],
@@ -8415,7 +8402,6 @@
   }
 
   function hydratePlayerFromSlot(slot) {
-    runDifficulty = slot.difficulty || 'normal';
     player = createPlayer(slot.classId);
     player.level = Math.max(1, Math.min(MAX_PLAYER_LEVEL, slot.level || 1));
     player.xp = Math.max(0, slot.xp || 0);
@@ -9318,7 +9304,6 @@
   document.getElementById('btnPauseSettings').addEventListener('click', () => { settingsReturnState = 'pause'; settingsOverlay.classList.remove('hidden'); });
   document.getElementById('btnCloseSettings').addEventListener('click', () => { settingsOverlay.classList.add('hidden'); state = settingsReturnState; });
 
-  runDiffGroup.querySelectorAll('.seg-btn').forEach(btn => btn.addEventListener('click', () => { selectedRunDifficulty = btn.dataset.rundiff; runDiffGroup.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn)); }));
   document.querySelectorAll('.seg-group[data-setting]').forEach(grp => grp.querySelectorAll('.seg-btn').forEach(btn => btn.addEventListener('click', () => { settings[grp.dataset.setting] = btn.dataset.val; muted = settings.sound === 'off'; saveStorage(SETTINGS_KEY, settings); syncSettingsUI(); syncHUDToggles(); layoutJoysticks(); })));
 
   btnInteract.addEventListener('click', triggerInteract);
@@ -9508,7 +9493,6 @@
   });
 
   // --- Co-op P2P Lobby (Save-Slot First + World Map Selection) ---
-  const coopDiffGroup = document.getElementById('coopDiffGroup');
   const coopSaveGlyph = document.getElementById('coopSaveGlyph');
   const coopSaveTitle = document.getElementById('coopSaveTitle');
   const coopSaveMeta = document.getElementById('coopSaveMeta');
@@ -9587,14 +9571,13 @@
     coopSaveTitle.textContent = `档位 ${activeSlotIdx + 1} · ${cls.name} · Lv.${player.level || 1}`;
     const armorTxt = aDef ? ` · ${STAR_META[aDef.star].label}${aDef.name}` : '';
     coopSaveMeta.textContent = `${STAR_META[wDef.star].label}${wDef.name}${armorTxt} · 铜币 ${player.copper || 0}`;
-    coopDiffGroup.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.coopdiff === coop.diff));
   }
 
   function openCoopLobbyForSlot(slot, fromState = 'start') {
     if (!coop.connected) teardownCoop();
     hydratePlayerFromSlot(slot);
     coopReturnState = fromState;
-    if (!coop.connected) coop.diff = slot.difficulty || 'normal';
+    if (!coop.connected) coop.diff = 'normal';
     resetCoopLobbyUI();
     renderCoopSaveSummary();
     btnCoopBack.textContent = fromState === 'map' ? '返 回 五 岳' : '返 回 主 菜 单';
@@ -9633,8 +9616,6 @@
       hideAllOverlays(); state = 'start'; startOverlay.classList.remove('hidden');
     }
   });
-  coopDiffGroup.querySelectorAll('.seg-btn').forEach(btn => btn.addEventListener('click', () => { coop.diff = btn.dataset.coopdiff; coopDiffGroup.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn)); }));
-
   function handleCoopDataMessage(msg, senderPeerId = null) {
     if (!msg || !msg.type) return;
     if (msg.type === 'room_full') {
@@ -9675,11 +9656,8 @@
         coopStatusText.textContent = `已连接房间 ${coop.roomCode} · ${buildCoopRosterText()}`;
       }
     } else if (msg.type === 'enter_map') {
-      runDifficulty = msg.diff || 'normal';
-      coop.diff = runDifficulty;
       if (activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) loadSlotIntoWorldMap(saveSlots[activeSlotIdx]);
     } else if (msg.type === 'start_dungeon') {
-      runDifficulty = msg.diff || 'normal';
       if (!player && activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) hydratePlayerFromSlot(saveSlots[activeSlotIdx]);
       if (!player) player = createPlayer(coop.myClassId);
       enterMountainStage(msg.mountainIdx || 0, msg.payload || null);
@@ -9897,8 +9875,7 @@
   });
   btnCoopStart.addEventListener('click', () => {
     if (!isCoopHost()) return;
-    runDifficulty = coop.diff;
-    coopSend({ type: 'enter_map', diff: coop.diff });
+    coopSend({ type: 'enter_map', diff: 'normal' });
     if (activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) loadSlotIntoWorldMap(saveSlots[activeSlotIdx]);
   });
 
