@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.3.1</title>
+<title>墨锋斩潮 v0.3.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -1470,7 +1470,7 @@
 
   <div class="menu-footer">
     <div class="menu-credits">特别鸣谢：蓝灯 · Gemini</div>
-    <div class="version-pill" id="versionPill">v0.3.1</div>
+    <div class="version-pill" id="versionPill">v0.3.2</div>
   </div>
 </div>
 
@@ -1525,7 +1525,15 @@
     <h2 class="modal-title">江 湖 更 新 日 志</h2>
     <div class="changelog-list">
       <div class="changelog-item">
-        <div class="changelog-ver"><span>v0.3.1 · 武器特效按需优先加载与防空白优化</span><span>最新</span></div>
+        <div class="changelog-ver"><span>v0.3.2 · 像素水墨风 24 帧特效重绘 & 武器同步挥砍动作</span><span>最新</span></div>
+        <div class="changelog-body">
+          · 全部 28 把武器底层重绘为统一「像素水墨风」原生 24 帧序列帧特效（低饱和国画矿物色 + 浓墨飞白，柔和不扎眼），并严格区分 1★~5★ 阶梯表现：1★ 极简纯墨、2★ 矿物变色、3★ 像素微粒点缀、4★ 流派专属辨识纹路、5★ 显著传说水墨特效。<br>
+          · 实装与特效完全同步的手持武器挥砍动作与刀身残影：普攻起手急斩收刀、太刀三段双连交叉挥砍、重剑 360° 旋斩随身挥转、居合拔刀横斩、蓄力后拉与格挡横架全面联动。<br>
+          · 全量特效图集总大小精简至 2.97 MB，画布自动关闭平滑插值以呈现纯正锐利像素质感。
+        </div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-ver"><span>v0.3.1 · 武器特效按需优先加载与防空白优化</span><span>历史</span></div>
         <div class="changelog-body">
           · 优化武器特效资源加载机制：由启动时一次性并发下载全部 16 张特效图集，改为按当前出战武器优先按需加载对应 4 张特效图，大幅降低首屏加载耗时与手机显存占用。<br>
           · 线上模式自动附带版本号防旧缓存，新增加载失败自动重试与下载期间的轻量水墨过渡弧影，彻底避免弱网下特效短暂消失。
@@ -1683,7 +1691,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.3.1</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.3.2</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -1934,7 +1942,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.3.1';
+  const GAME_VERSION = '0.3.2';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -2678,11 +2686,7 @@
 
   function ensureWeaponVfxLoaded(weaponId) {
     if (!weaponId) return;
-    if (GS5_IDS.includes(weaponId)) {
-      ['vfx_gs5_basic','vfx_gs5_spin','vfx_gs5_charge','vfx_gs5_block'].forEach(k => loadAssetImage(k, `assets/${k}.png`));
-    } else if (KT5_IDS.includes(weaponId)) {
-      ['vfx_kt5_basic','vfx_kt5_cross','vfx_kt5_iaido','vfx_kt5_charge'].forEach(k => loadAssetImage(k, `assets/${k}.png`));
-    } else if (GS_ALL_IDS.includes(weaponId)) {
+    if (GS_ALL_IDS.includes(weaponId)) {
       ['vfx_gs_basic','vfx_gs_spin','vfx_gs_charge','vfx_gs_block'].forEach(k => loadAssetImage(k, `assets/${k}.png`));
     } else if (KT_ALL_IDS.includes(weaponId)) {
       ['vfx_kt_basic','vfx_kt_cross','vfx_kt_iaido','vfx_kt_charge'].forEach(k => loadAssetImage(k, `assets/${k}.png`));
@@ -4656,43 +4660,22 @@
     ensureWeaponVfxLoaded(weaponId);
     const isIaido = action === 'iaido';
 
-    // 1. Check 5★ 2× HD 24-Frame Override Sheets first!
-    const gs5Idx = GS5_IDS.indexOf(weaponId);
-    if (gs5Idx >= 0) {
-      const map5 = { basic: 'vfx_gs5_basic', spin: 'vfx_gs5_spin', charge: 'vfx_gs5_charge', block: 'vfx_gs5_block' };
-      const img = ASSET_IMGS[map5[action] || 'vfx_gs5_basic'];
-      if (isAssetReady(img)) {
-        return { img, frames: 24, cols: 24, baseRow: gs5Idx, fw: img.naturalWidth / 24, fh: img.naturalHeight / 2, isIaido: false, is5StarHd: true };
-      }
-    }
-    const kt5Idx = KT5_IDS.indexOf(weaponId);
-    if (kt5Idx >= 0) {
-      const map5 = { combo1: 'vfx_kt5_basic', combo2: 'vfx_kt5_basic', combo3: 'vfx_kt5_cross', iaido: 'vfx_kt5_iaido', charge: 'vfx_kt5_charge' };
-      const img = ASSET_IMGS[map5[action] || 'vfx_kt5_basic'];
-      if (isAssetReady(img)) {
-        if (isIaido) {
-          return { img, frames: 24, cols: 12, baseRow: kt5Idx * 2, fw: img.naturalWidth / 12, fh: img.naturalHeight / 4, isIaido: true, is5StarHd: true };
-        }
-        return { img, frames: 24, cols: 24, baseRow: kt5Idx, fw: img.naturalWidth / 24, fh: img.naturalHeight / 2, isIaido: false, is5StarHd: true };
-      }
-    }
-
-    // 2. All 14 Greatswords (1★~5★) — Dynamic 24 cols x 14 rows
+    // 1. All 14 Greatswords (1★~5★) — Unified Pixel-Ink 24 cols x 14 rows (auto-adapts to any resolution!)
     const gsIdx = GS_ALL_IDS.indexOf(weaponId);
     if (gsIdx >= 0) {
       const mapA = { basic: 'vfx_gs_basic', spin: 'vfx_gs_spin', charge: 'vfx_gs_charge', block: 'vfx_gs_block' };
       const img = ASSET_IMGS[mapA[action] || 'vfx_gs_basic'];
       if (isAssetReady(img)) {
-        return { img, frames: 24, cols: 24, baseRow: gsIdx, fw: img.naturalWidth / 24, fh: img.naturalHeight / 14, isIaido: false, is5StarHd: false };
+        return { img, frames: 24, cols: 24, baseRow: gsIdx, fw: img.naturalWidth / 24, fh: img.naturalHeight / 14, isIaido: false };
       }
     }
-    // 3. All 14 Katanas (1★~5★) — Dynamic 24 cols x 14 rows
+    // 2. All 14 Katanas (1★~5★) — Unified Pixel-Ink 24 cols x 14 rows
     const ktIdx = KT_ALL_IDS.indexOf(weaponId);
     if (ktIdx >= 0) {
       const mapA = { combo1: 'vfx_kt_basic', combo2: 'vfx_kt_basic', combo3: 'vfx_kt_cross', iaido: 'vfx_kt_iaido', charge: 'vfx_kt_charge' };
       const img = ASSET_IMGS[mapA[action] || 'vfx_kt_basic'];
       if (isAssetReady(img)) {
-        return { img, frames: 24, cols: 24, baseRow: ktIdx, fw: img.naturalWidth / 24, fh: img.naturalHeight / 14, isIaido, is5StarHd: false };
+        return { img, frames: 24, cols: 24, baseRow: ktIdx, fw: img.naturalWidth / 24, fh: img.naturalHeight / 14, isIaido };
       }
     }
     return null;
@@ -4702,39 +4685,27 @@
     const frames = res.frames || 24;
     const cols = res.cols || frames;
     const baseRow = res.baseRow || 0;
-    let f0, f1, frac;
-    if (loop) {
-      const wrapped = ((fFloat % frames) + frames) % frames;
-      f0 = Math.floor(wrapped);
-      f1 = (f0 + 1) % frames;
-      frac = wrapped - f0;
-    } else {
-      const clamped = Math.max(0, Math.min(frames - 1, fFloat));
-      f0 = Math.floor(clamped);
-      f1 = Math.min(frames - 1, f0 + 1);
-      frac = clamped - f0;
-    }
-    const sx0 = (f0 % cols) * res.fw, sy0 = (baseRow + Math.floor(f0 / cols)) * res.fh;
-    // Native 24-frame playback with ultra-subtle micro-blend in final 25% for 120Hz+ silky smoothness
-    let blend = 0;
-    if (f1 !== f0 && frac > 0.75) {
-      const t = (frac - 0.75) / 0.25;
-      blend = t * t * (3 - 2 * t);
-    }
-    if (blend <= 0.002) {
-      ctx.globalAlpha = baseAlpha;
-      ctx.drawImage(res.img, sx0, sy0, res.fw, res.fh, dx, dy, dw, dh);
-    } else {
-      const sx1 = (f1 % cols) * res.fw, sy1 = (baseRow + Math.floor(f1 / cols)) * res.fh;
-      ctx.globalAlpha = baseAlpha * (1 - blend);
-      ctx.drawImage(res.img, sx0, sy0, res.fw, res.fh, dx, dy, dw, dh);
-      ctx.globalAlpha = baseAlpha * blend;
-      ctx.drawImage(res.img, sx1, sy1, res.fw, res.fh, dx, dy, dw, dh);
-    }
+    const fi = loop
+      ? (Math.floor(((fFloat % frames) + frames) % frames))
+      : Math.max(0, Math.min(frames - 1, Math.floor(fFloat)));
+    const sx = (fi % cols) * res.fw, sy = (baseRow + Math.floor(fi / cols)) * res.fh;
+    const prevSmooth = ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled = false;
+    ctx.globalAlpha = baseAlpha;
+    ctx.drawImage(res.img, sx, sy, res.fw, res.fh, dx, dy, dw, dh);
+    ctx.imageSmoothingEnabled = prevSmooth;
   }
 
   function spawnWeaponActionVfx(action, x, y, angle, hitRadius = 90, dur = 0.24, flipY = false, extra = null) {
     const wId = player ? (player.equippedWeaponId || DEFAULT_WEAPON_ID[player.classId]) : 'gs_1_xuantie';
+    // Synchronize player's physical weapon swing animation 1:1 with the 24-frame VFX!
+    if (player && action !== 'charge' && action !== 'block') {
+      player.weaponSwingMax = dur;
+      player.weaponSwingAnim = dur;
+      player.weaponSwingKind = action;
+      player.weaponSwingBaseAngle = angle;
+      player.weaponSwingFlip = !!flipY;
+    }
     const v = { type: 'weaponArtVfx', weaponId: wId, action, x, y, angle, size: hitRadius, flipY: !!flipY, life: dur, maxLife: dur, ...(extra || {}) };
     vfx.push(v);
     if (isCoopLive()) coopSend({ type: 'p_vfx', fromId: coop.myId, kind: 'weaponArtVfx', weaponId: wId, action, x: Math.round(x), y: Math.round(y), angle: +(angle || 0).toFixed(2), size: Math.round(hitRadius), flipY: !!flipY, life: dur, len: extra && extra.len ? Math.round(extra.len) : 0, hitW: extra && extra.hitW ? Math.round(extra.hitW) : 0 });
@@ -7204,20 +7175,107 @@
   function drawPlayerWeapon() {
     if (!player) return;
     const wDef = getEquippedWeapon(player);
-    const sprite = getWeaponInHandSprite(wDef.id, player.classId === 'assassin' && player.isSheathed);
+    const isSheathed = player.classId === 'assassin' && player.isSheathed;
+    const sprite = getWeaponInHandSprite(wDef.id, isSheathed);
     if (!sprite) return;
     ctx.save();
     ctx.translate(player.x, player.y);
-    let drawAngle = player.aimAngle;
-    if (player.classId === 'warrior' && player.warriorSpinTimer > 0) {
-      const prog = 1 - Math.max(0, player.warriorSpinTimer / player.warriorSpinTotal);
-      drawAngle = player.warriorSpinStartAngle + (prog < 0.5 ? (-Math.PI * 0.5 + prog * 2 * Math.PI) : (Math.PI * 0.5 - (prog - 0.5) * 2 * Math.PI));
-    } else if (player.classId === 'warrior' && player.isBlocking) drawAngle = player.aimAngle - 1.15;
-    else if (player.classId === 'warrior' && player.isWarriorCharging) drawAngle = player.aimAngle - 1.55 + (player.warriorChargeTime >= 1.0 ? Math.sin(performance.now() * 0.05) * 0.08 : 0);
-    else if (player.weaponSwingAnim > 0) drawAngle += player.swingDir * (player.weaponSwingAnim / 0.24 - 0.5) * 2.1;
 
-    if (player.classId === 'assassin' && player.isSheathed) { ctx.rotate(drawAngle + 0.35); ctx.drawImage(sprite, -36, -24, 78, 78); }
-    else { ctx.rotate(drawAngle); ctx.drawImage(sprite, -23, -45, 90, 90); }
+    let drawAngle = player.aimAngle;
+    let lungeX = 0;
+    let trailAngles = null; // Optional synced motion-blur weapon afterimages during fast slashes!
+
+    if (player.classId === 'warrior' && player.warriorSpinTimer > 0) {
+      // Full 360° whirlwind spin synced with 24-frame spin vortex!
+      const prog = 1 - Math.max(0, player.warriorSpinTimer / Math.max(0.01, player.warriorSpinTotal));
+      drawAngle = player.warriorSpinStartAngle - 2.35 + prog * Math.PI * 2.2;
+      lungeX = 6;
+      trailAngles = [drawAngle - 0.26, drawAngle - 0.52];
+    } else if (player.classId === 'warrior' && player.isBlocking) {
+      const isParry = player.blockTime <= getWarriorParryWin();
+      drawAngle = player.aimAngle - 1.38;
+      lungeX = isParry ? 7 : 3;
+    } else if (player.classId === 'warrior' && player.isWarriorCharging) {
+      const pct = Math.min(1, player.warriorChargeTime / 1.0);
+      const vib = pct >= 1.0 ? Math.sin(elapsedTime * 48) * 0.06 : 0;
+      drawAngle = player.aimAngle - (0.45 + pct * 1.25) + vib;
+      lungeX = -4 * pct;
+    } else if (isSheathed) {
+      const ready = player.sheathTime >= 2.0;
+      const vib = ready ? Math.sin(elapsedTime * 52) * 0.05 : 0;
+      drawAngle = player.aimAngle + 0.35 + vib;
+      lungeX = -3;
+    } else if (player.weaponSwingAnim > 0) {
+      // 1:1 Synchronized Weapon Swing Trajectory matching the 24-frame Pixel-Ink VFX!
+      const maxDur = Math.max(0.05, player.weaponSwingMax || 0.28);
+      const prog = 1 - Math.max(0, Math.min(1, player.weaponSwingAnim / maxDur));
+      const baseA = (typeof player.weaponSwingBaseAngle === 'number') ? player.weaponSwingBaseAngle : player.aimAngle;
+      const kind = player.weaponSwingKind || 'basic';
+      const dir = player.weaponSwingFlip ? -1 : 1; // Matches flipY on VFX!
+
+      if (kind === 'combo3') {
+        // Twin rapid cross-slash (\ then /) synced with F01-08 of Cross-Slash VFX!
+        if (prog < 0.24) {
+          const t = Math.pow(prog / 0.24, 0.7);
+          drawAngle = baseA + (-1.95 + t * 3.85);
+          lungeX = Math.sin(t * Math.PI) * 10;
+          trailAngles = [drawAngle - 0.32];
+        } else if (prog < 0.50) {
+          const t = Math.pow((prog - 0.24) / 0.26, 0.7);
+          drawAngle = baseA + (1.95 - t * 3.85);
+          lungeX = Math.sin(t * Math.PI) * 11;
+          trailAngles = [drawAngle + 0.32];
+        } else {
+          const rt = (prog - 0.50) / 0.50;
+          const ease = rt * rt * (3 - 2 * rt);
+          drawAngle = baseA + (-1.90) * (1 - ease);
+        }
+      } else if (kind === 'iaido') {
+        // Lightning unsheathe thrust + sweeping zanshin follow-through!
+        if (prog < 0.36) {
+          const t = Math.pow(prog / 0.36, 0.6);
+          drawAngle = baseA + (-0.95 + t * 2.55);
+          lungeX = 14 * Math.sin(t * Math.PI * 0.75);
+          trailAngles = [drawAngle - 0.35, drawAngle - 0.65];
+        } else {
+          const rt = (prog - 0.36) / 0.64;
+          const ease = rt * rt * (3 - 2 * rt);
+          drawAngle = baseA + 1.60 * (1 - ease);
+          lungeX = 4 * (1 - ease);
+        }
+      } else {
+        // Basic / Combo 1 / Combo 2: rapid arc sweep (-112° -> +112°) synced with F01-F09 of slash VFX!
+        if (prog < 0.42) {
+          const t = Math.pow(prog / 0.42, 0.65);
+          drawAngle = baseA + dir * (-1.95 + t * 3.90);
+          lungeX = Math.sin(t * Math.PI) * 9;
+          trailAngles = [drawAngle - dir * 0.28, drawAngle - dir * 0.54];
+        } else {
+          const rt = (prog - 0.42) / 0.58;
+          const ease = rt * rt * (3 - 2 * rt);
+          drawAngle = baseA + dir * 1.95 * (1 - ease);
+        }
+      }
+    }
+
+    // Draw subtle weapon afterimage trails during peak swing velocity
+    if (trailAngles && !isSheathed) {
+      for (let i = 0; i < trailAngles.length; i++) {
+        ctx.save();
+        ctx.globalAlpha = i === 0 ? 0.34 : 0.16;
+        ctx.rotate(trailAngles[i]);
+        ctx.drawImage(sprite, -23 + lungeX * 0.6, -45, 90, 90);
+        ctx.restore();
+      }
+    }
+
+    if (isSheathed) {
+      ctx.rotate(drawAngle);
+      ctx.drawImage(sprite, -36 + lungeX, -24, 78, 78);
+    } else {
+      ctx.rotate(drawAngle);
+      ctx.drawImage(sprite, -23 + lungeX, -45, 90, 90);
+    }
     ctx.restore();
   }
 
@@ -7507,10 +7565,9 @@
           ctx.translate(v.x, v.y);
           ctx.rotate(v.angle || 0);
           if (v.flipY) ctx.scale(1, -1);
-          // Native 24-frame sheets: smooth end fade (extended to final 28% for full-opacity 5★ HD sheets)
+          // Native 24-frame Pixel-Ink sheets already encode full ignite -> peak -> feibai dissipate!
           const fFloat = prog * (res.frames - 1);
-          const fadeWin = res.is5StarHd ? 0.28 : 0.12;
-          const tailFade = alpha < fadeWin ? Math.pow(alpha / fadeWin, 1.25) : 1.0;
+          const tailFade = alpha < 0.10 ? (alpha / 0.10) : 1.0;
           const R = v.size || 90;
 
           if (res.isIaido) {
