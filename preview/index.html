@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>墨锋斩潮 · 竹涧试锋 v0.3.6 试玩版 1</title>
+<style>
+@font-face{font-family:jh;src:url('../assets/ink/pixel.woff2')}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{background:#111914;margin:0;display:grid;place-items:center;height:100dvh;overflow:hidden;color:#f9efd3;font-family:jh,monospace;touch-action:none}
+main{position:relative;width:min(100vw,177.778dvh);aspect-ratio:16/9;container-type:inline-size;background:#202722;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;image-rendering:auto}
+button{cursor:pointer;color:inherit;font:inherit;letter-spacing:.04em;border:none;padding:0;background:none}
+button:focus-visible{outline:2px solid #ffe69c}
+#load{position:absolute;inset:0;background:#18201d;display:grid;place-items:center;color:#ead2a4;font-size:2cqw;letter-spacing:.4em}
+#top{display:flex;position:absolute;top:1.8%;right:1.2%;align-items:start;gap:.52cqw}
+.seal{background:#191c16e8;border:.16cqw solid #121410;box-shadow:inset 0 0 0 .106cqw #998c6c,0 .16cqw #19140f80;text-shadow:0 .12em #1a1511}
+#top button{font-size:1.28cqw;min-width:3.1cqw;height:3.1cqw;padding:0 .68cqw}
+#top .pause{font-family:sans-serif;font-weight:bold;padding:0;font-size:1.15cqw}
+#top button:hover,.options button:hover,#top .on{color:#ffe598;background:#493422ed}
+#portrait,#map{position:absolute;top:1%;left:1%;width:8.6%;height:15%}
+#map{left:auto;right:.9%;top:8.3%;height:11%;width:14%}
+#bar{position:absolute;bottom:1.45%;display:flex;gap:1.18cqw;align-items:center;left:50%;transform:translateX(-50%);font-size:1.16cqw;white-space:nowrap;padding:.48cqw 1.1cqw .57cqw;color:#eddfbd;background:#131711d9;border-top:1px solid #ad9260;border-bottom:1px solid #ad9260}
+#bar b{font-weight:normal;color:#ffd481;margin-right:.32em}
+#bar button:hover{color:#fff}
+#panel{position:absolute;inset:0;background:#10191388;display:grid;place-items:center}
+#panel[hidden],#load[hidden]{display:none}
+.card{background:#1e241fee;width:40cqw;padding:1.9cqw 2.4cqw 1.65cqw;text-align:center;border:.32cqw solid #161711;box-shadow:inset 0 0 0 .13cqw #ae9564,0 .6cqw 3cqw #08100f88}
+h1{font-weight:normal;font-size:2.28cqw;color:#ffe2a6;letter-spacing:.24em;margin:0 0 1.25cqw}
+.options{display:flex;justify-content:space-between;align-items:center;font-size:1.36cqw;margin:.8cqw 0;gap:.35cqw}
+.options label{color:#bdb295;margin-right:auto}
+.options button{padding:.46cqw .76cqw;border:1px solid #6a6757}
+.options button.on{background:#863928;color:#fff1cb;border-color:#c7835b}
+.card p{line-height:1.7;font-size:1.18cqw;color:#cabda5;text-align:left;margin:1.2cqw 0}
+#resume{background:#883427;color:#ffe6ae;padding:.54cqw 2.85cqw;font-size:1.5cqw;border:1px solid #be784d}
+#touch{display:none}
+.mobile #touch{display:block}.mobile #bar{display:none}
+#touch button{position:absolute;bottom:5%;right:2.5%;font-size:2.2cqw;width:9cqw;height:9cqw;background:#281d16cc;border:.23cqw solid #c2a977;box-shadow:inset 0 0 0 .42cqw #1a1712aa,0 0 0 .25cqw #241c17;border-radius:50%}
+#touch button:nth-child(2){right:13.5%;font-size:1.8cqw;width:7cqw;height:7cqw;bottom:3%}
+#touch button:nth-child(3){right:5%;font-size:1.8cqw;width:7cqw;height:7cqw;bottom:24%}
+#touch button:active{background:#934532}
+.mobile #top button{height:3.8cqw;min-width:3.8cqw;font-size:1.7cqw}
+@media(orientation:portrait){body:after{content:'横屏游玩可看清动作细节';position:absolute;bottom:12%;font-size:4vw;color:#b9ac8c}}
+</style></head>
+<body><main>
+<canvas width="1536" height="864" aria-label="竹涧试锋动态样板"></canvas>
+<button id="portrait" title="切换重锋与无影，快捷键 Q" aria-label="切换职业"></button>
+<button id="map" title="切换庭院、连廊与首领演武场" aria-label="场景地图"></button>
+<div id="top"><button class="seal" id="demo">演武</button><button class="seal" id="swap">换人</button><button class="seal pause" id="pause" aria-label="暂停与设置">Ⅱ</button></div>
+<nav id="bar"><span><b>WASD</b>移动</span><button data-act="cut"><b>J</b>挥刀</button><button data-act="dodge"><b>空格</b>闪避</button><button data-act="hold"><b>K</b>蓄势</button><button data-act="change"><b>Q</b>换人</button><button data-act="scene"><b>M</b>换景</button><button data-act="reset"><b>R</b>重来</button></nav>
+<div id="touch"><button data-key="j">斩</button><button data-key=" ">闪</button><button data-key="k" id="hold">蓄</button></div>
+<div id="panel" hidden><div class="card"><h1>竹涧试锋 · 试玩版 1</h1>
+<div class="options" id="scenes"><label>场景</label><button>竹林庭院</button><button>听泉连廊</button><button>妖王殿前</button></div>
+<div class="options" id="classes"><label>侠客</label><button>无影 · 太刀</button><button>重锋 · 重剑</button></div>
+<div class="options" id="tiers"><label>刀光</label><button>一星</button><button>二星</button><button>三星</button><button>四星</button><button>五星</button></div>
+<div class="options" id="quality"><label>特效</label><button>精简</button><button>标准</button><button>极致</button></div>
+<div class="options" id="spar"><label>敌人</label><button>木桩练习</button><button>实战</button></div>
+<p id="help">走进庭院上方的山门可进入连廊。穿过连廊右端挑战妖王。按住 K 蓄势，松开施展居合或重劈。按 1–5 切换刀光，按 P 观看演武。</p>
+<button id="resume">返 回</button></div></div>
+<div id="load">竹涧试锋</div></main>
+<script src="game.js?v=036p1"></script></body></html>
