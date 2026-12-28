@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.4.0-preview.1';
+  const GAME_VERSION = '0.4.0-preview.2';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY='mfzc_preview040_saves';
   const SETTINGS_KEY='mfzc_preview040_options';
@@ -2894,20 +2894,21 @@
     player.warriorSpinStartAngle = angle; player.warriorSpinDmgMult = dmgBonusMult;
     player.fireCd = Math.max(player.fireCd, spinDur - 0.02);
     SFX.heavySwing(); SFX.slash(); addShake(6);
-    spawnWeaponActionVfx('spin', player.x, player.y, angle, getWarriorSpinRadius(), spinDur, false, { followPlayer: true });
+    player.spinOrigin = castPoint(player);
+    spawnWeaponActionVfx('spin', player.x, player.y, angle, getWarriorSpinRadius(), spinDur);
   }
 
   function triggerWarriorSpinHit(hitIndex) {
-    const rad = getWarriorSpinRadius(), aimAng = player.warriorSpinStartAngle;
+    const origin=player.spinOrigin, rad = getWarriorSpinRadius(), aimAng = player.warriorSpinStartAngle;
     SFX.heavySwing(); addShake(5);
 
     let hitCount = 0;
     for (let j = enemies.length - 1; j >= 0; j--) {
-      const e = enemies[j], dx = e.x - player.x, dy = e.y - player.y;
+      const e = enemies[j], dx = e.x - origin.x, dy = e.y - origin.y;
       if (Math.hypot(dx, dy) <= rad + e.r && Math.abs(normalizeAngle(Math.atan2(dy, dx) - (aimAng+Math.PI*hitIndex))) <= Math.PI * 0.5) {
         hitCount++;
         const ang=Math.atan2(dy,dx);
-        dealDamage(e,player.dmgBase*1.55*player.warriorSpinDmgMult+2,Math.cos(ang)*230,Math.sin(ang)*230,true,'#d97706');
+        dealDamage(e,player.dmgBase*1.55*player.warriorSpinDmgMult+2,Math.cos(ang)*230,Math.sin(ang)*230,true,'#d97706',false,origin.x,origin.y);
 
         if (state === 'execute') return;
       }
@@ -3447,7 +3448,6 @@
     for (let i = vfx.length - 1; i >= 0; i--) {
       const v = vfx[i]; v.life -= sdt;
 
-      if (v.followPlayer && player) { v.x = player.x; v.y = player.y; }
       if (v.life <= 0) vfx.splice(i, 1);
     }
     for (let i = afterimages.length - 1; i >= 0; i--) { afterimages[i].life -= sdt; if (afterimages[i].life <= 0) afterimages.splice(i, 1); }
@@ -4744,12 +4744,12 @@
       const prog = 1 - alpha;
       ctx.save();
       if (v.type === 'fallen') {ctx.globalAlpha=Math.min(1,alpha*1.7);fighter(v,v.kind,v.r,4);} else if (v.type === 'weaponArtVfx') {
-        const owner=v.fromId?allies.get(v.fromId):player;
-        const dash=v.action==='iaido', attach=!dash&&owner?.activeCut===v;
+        // activeCut animates the hand only. Slash coordinates belong to the world.
+        const dash=v.action==='iaido';
         const sweep=!dash&&v.action!=='spin';
         const frame=bladeFrame(prog), combo=v.action==='combo3';
         const radius=v.size||90;
-        ctx.translate(attach?owner.x:v.x,(attach?owner.y:v.y)-(sweep?21:0));
+        ctx.translate(v.x,v.y-(sweep?21:0));
         ctx.rotate(v.angle||0);
         if(sweep&&((Math.cos(v.angle||0)<0)!==(v.action==='combo2')))ctx.scale(1,-1);
         const trail=sweep&&KT_ALL_IDS.includes(v.weaponId)?Math.min(radius,91+Math.max(0,radius-151)*.48):radius;
@@ -6646,7 +6646,7 @@ const arts=[
  ['镇岳',800,14,153,.51,'生成5秒领域，每秒45%伤害，减速35%。','#f9a53d'],
  ['反震',800,9,128,1,'1秒内减伤70%，结束震击150%。每次受击增加50%，至多3次。','#e69a73'],
  ['天崩',1500,20,245,1.16,'蓄力0.8秒后劈出520%剑气，每层破甲追加40%。','#fff291'],
- ['龙卷',1000,16,116,2.4,'移动旋转2.4秒，吸附敌人，连续造成8次65%伤害。','#b6ebdf'],
+ ['龙卷',1000,16,116,2.4,'在出招处留下龙卷，持续2.4秒，吸附敌人并造成8次65%伤害。','#b6ebdf'],
  ['闪避',0,1,115,.22,'向移动方向闪避，前0.16秒无敌。','#ebdfc7']
 ].map(([name,price,cd,r,dur,desc,color],id)=>({id,name,price,cd,r,dur,desc,color}));
 const links2=[
@@ -6700,7 +6700,9 @@ const direction=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const at=(o,a,d)=>({x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d});
 const clampPoint=(o,a,d)=>{const p=at(o,a,d);return clampDashToWalkable(o.x,o.y,p.x,p.y,o.r||7)};
-const liveFoes=(o=player,r=500)=>enemies.filter(e=>e.hp>0 && distance(o,e)<=r+e.r&&e.roomId===dungeon.currentRoomId&&hasLineOfSight(o.x,o.y,e.x,e.y,dungeon.rooms[e.roomId]));
+// Timer callbacks capture this value, never a mutable player or ally.
+function castPoint(o){return {x:o.x,y:o.y,roomId:dungeon.currentRoomId}}
+const liveFoes=(o=player,r=500)=>enemies.filter(e=>e.hp>0 && distance(o,e)<=r+e.r&&e.roomId===(o.roomId??dungeon.currentRoomId)&&hasLineOfSight(o.x,o.y,e.x,e.y,dungeon.rooms[e.roomId]));
 const arcFoes=(o,a,r,w)=>liveFoes(o,r).filter(e=>Math.abs(normalizeAngle(direction(o,e)-a))<=w);
 function targetFor(a,r,manual){
  const list=manual?arcFoes(player,a,r,.83):liveFoes(player,r);
@@ -6718,10 +6720,10 @@ function unlock(i){
  return true;
 }
 function later(time,fn){player.kit.tasks.push({time,fn})}
-function hurtArt(e,m,id,forceCrit=false,kb=0,a=0){
+function hurtArt(e,m,id,forceCrit=false,kb=0,a=0,origin=player){
  if(e.hp<=0||state!=='playing')return;
  if(major(e))kb=0;
- dealDamage(e,player.dmgBase*m,Math.cos(a)*kb,Math.sin(a)*kb,true,arts[id].color,false,null,null,{forceCrit});
+ dealDamage(e,player.dmgBase*m,Math.cos(a)*kb,Math.sin(a)*kb,true,arts[id].color,false,origin.x,origin.y,{forceCrit});
 }
 function ailment(e,key,amount){
  if(key==='pull'&&!major(e)){const a=direction(e,{x:amount.x,y:amount.y});e.vx+=Math.cos(a)*60;e.vy+=Math.sin(a)*60;return}
@@ -6736,8 +6738,8 @@ function stack(e,kind,n=1){
  if(kind==='bleed'&&!e.pulse)e.pulse=1;
 }
 function markPose(u,id,a,t){u.artPose={id,a,left:t,dur:t}}
-function stroke(id,o,a=0,r=arts[id].r,t=arts[id].dur,follow=false,variant=0,remote=''){
- const f={id,x:o.x,y:o.y,a,r,t,left:t,follow,variant,remote};
+function stroke(id,o,a=0,r=arts[id].r,t=arts[id].dur,variant=0,remote=''){
+ const f={id,x:o.x,y:o.y,a,r,t,left:t,variant,remote};
  strokes.push(f);
  if(!remote&&isCoopLive())coopSend({type:'art_fx',...f,fromId:coop.myId});
 }
@@ -6745,14 +6747,22 @@ function receiveArt(m,sender){
  if(!m||!isCoopLive())return false;
  if(m.type==='art_status'&&isCoopHost()){
   const e=enemies.find(e=>e.uid===m.uid);
-  if(e&&m.key==='pull'&&allies.has(sender))ailment(e,'pull',allies.get(sender));
+  if(e&&m.key==='pull'){
+   const center=allies.get(sender)?.vortex;
+   if(center&&center.until>=elapsedTime&&distance(e,center)<=162+e.r)ailment(e,'pull',center);
+  }
   else if(e&&Number.isFinite(m.amount))ailment(e,m.key,Math.min(2,Math.max(0,m.amount)));return true;
  }
  if(m.type==='art_fx'||m.type==='art_pose'){
   const pid=sender||m.fromId;
   if(!Number.isInteger(m.id)||!arts[m.id]||!Number.isFinite(m.a)||!(m.t>0&&m.t<=6)||!dungeon||pid===coop.myId)return true;
   if(m.type==='art_pose'){const u=allies.get(pid);if(u)markPose(u,m.id,m.a,m.t)}
-  else if(m.r>=0&&m.r<=350)stroke(m.id,m,m.a,m.r,m.t,m.follow,m.variant,pid);
+  else if(Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.r>=0&&m.r<=350){
+   stroke(m.id,m,m.a,m.r,m.t,m.variant,pid);
+   if(m.id===15&&isCoopHost()&&allies.has(pid)){
+    allies.get(pid).vortex={x:m.x,y:m.y,until:elapsedTime+m.t};
+   }
+  }
   if(isCoopHost())coopSend({...m,fromId:pid},pid);return true;
  }
  if(m.type==='paid_return'){
@@ -6766,7 +6776,7 @@ function receiveArt(m,sender){
 function stride(id,a,d,t){
  const p=player,start={x:p.x,y:p.y},end=clampPoint(p,a,d);
  p.kit.travel={id,a,start,end,t,time:0,hits:new Set()};
- stroke(id,p,a,d,t,false);
+ stroke(id,p,a,d,t);
 }
 function stepTravel(k,dt){
  const m=k.travel;if(!m)return;
@@ -6784,7 +6794,7 @@ function stepTravel(k,dt){
 }
 function copySlash(a,r,w){
  const c=player.kit.copy;if(!c)return;
- stroke(2,c,a,r,.29,false,1);
+ stroke(2,c,a,r,.29,1);
  for(const e of arcFoes(c,a,r,w*.58))hurtArt(e,.45,5);
 }
 function counterStrike(x,y,attacker){
@@ -6808,7 +6818,7 @@ function flying(a){
   const mid=split?at(o,ang,Math.max(0,distance(o,lotus)-lotus.r*.75)):b;
   const shoot=(start,end,small)=>{
    const angle=direction(start,end),len=distance(start,end);
-   stroke(1,start,angle,len,Math.max(.12,len/710),false,small?1:0);
+   stroke(1,start,angle,len,Math.max(.12,len/710),small?1:0);
    for(const e of liveFoes(start,len+5)){
     if(pointSeg(start,end,e)>e.r+7)continue;
     const hits=counts.get(e)||0;if(hits>=3)continue;
@@ -6855,7 +6865,7 @@ function cast(id,angle=null,range=null){
   p.invuln=Math.max(p.invuln,.18);stride(0,a,160,.23);if(k.copy)k.copy.swap=true;break;
  case 1:flying(a);break;
  case 2:{
-  stroke(id,p,a,s.r,t,true);let seeded=false;
+  stroke(id,p,a,s.r,t);let seeded=false;
   for(const e of arcFoes(p,a,s.r,1.49)){
    const n=e.bleed||0,det=n&&wears(4);
    if(det){
@@ -6881,62 +6891,66 @@ function cast(id,angle=null,range=null){
   for(let i=0;i<7;i++)later(.08*i,()=>{
    const list=liveFoes(p,180);if(!list.length)return;
    const e=list[i%list.length],ang=a+i*2.41;
-   stroke(6,e,ang,64,.21);if(double)stroke(6,e,ang+1.2,52,.24,false,1);
+   stroke(6,e,ang,64,.21);if(double)stroke(6,e,ang+1.2,52,.24,1);
    hurtArt(e,.85*(double?1.35:1),6);
   });
   if(extra)later(.63,()=>{for(const e of liveFoes(p,180)){
    for(let j=0;j<3;j++)stroke(6,e,j*1.05,70,.27);
    hurtArt(e,1.35,6);
   }});break}
- case 7:k.counter=.6;stroke(7,p,a,48,t,true);break;
+ case 7:k.counter=.6;stroke(7,p,a,48,t);break;
  case 8:{
+  const origin=castPoint(p);
   const plus=k.rush&&wears(10),r=119*(plus?1.3:1);
   later(.32,()=>{
-   stroke(8,p,a,r,.49);addShake(5);
+   stroke(8,origin,a,r,.49);addShake(5);
    const extra=plus&&k.guard&&unlock(7);
-   for(const e of liveFoes(p,r)){
+   for(const e of liveFoes(origin,r)){
     e.smashed=3;ailment(e,'stun',.7);if(plus)ailment(e,'break',1);
-    hurtArt(e,2.3,8);
+    hurtArt(e,2.3,8,false,0,0,origin);
    }
-   if(extra)later(.28,()=>{stroke(8,p,a,r*.9,.34);for(const e of liveFoes(p,r*.9))hurtArt(e,.9,8)});
+   if(extra)later(.28,()=>{stroke(8,origin,a,r*.9,.34);for(const e of liveFoes(origin,r*.9))hurtArt(e,.9,8,false,0,0,origin)});
   });break}
- case 9:k.guard=5;p.shieldHp=Math.ceil(p.maxHp*.22);stroke(9,p,a,49,5,true);break;
+ case 9:k.guard=5;p.shieldHp=Math.ceil(p.maxHp*.22);stroke(9,p,a,49,5);break;
  case 10:stride(10,a,140,.29);break;
  case 11:{
+  const origin=castPoint(p);
   const bonus=k.wind&&wears(15);
   for(let i=0;i<(bonus?3:2);i++)later(.07+i*.25,()=>{
-    stroke(11,p,a,131,.29,true,i%2);
-    for(const e of arcFoes(p,a,131,1.81)){
+    stroke(11,origin,a,131,.29,i%2);
+    for(const e of arcFoes(origin,a,131,1.81)){
      if(i===2&&k.storm&&unlock(6))ailment(e,'stun',.7);
-     hurtArt(e,i===2?1:1.35,11);
+     hurtArt(e,i===2?1:1.35,11,false,0,0,origin);
     }
   });break}
  case 12:k.fields.push({x:p.x,y:p.y,r:s.r,id,left:5,tick:1});stroke(id,p,a,s.r,5);break;
- case 13:k.echo=1;k.absorb=0;k.wall=k.guard>0&&p.shieldHp>0&&wears(9);stroke(13,p,a,52,1,true);break;
+ case 13:k.echo=1;k.absorb=0;k.wall=k.guard>0&&p.shieldHp>0&&wears(9);k.echoOrigin=castPoint(p);stroke(13,k.echoOrigin,a,52,1);break;
  case 14:{
+  const origin=castPoint(p);
   const delay=quick?.4:.8;
-  stroke(14,p,a,245,delay,true,1);
+  stroke(14,origin,a,245,delay,1);
   later(delay,()=>{
-   stroke(14,p,a,245,.42);SFX.heavySwing();addShake(7);
+   stroke(14,origin,a,245,.42);SFX.heavySwing();addShake(7);
    let again=false;
-   for(const e of arcFoes(p,a,245,.58)){
+   for(const e of arcFoes(origin,a,245,.58)){
     const crush=e.smashed>0&&wears(8);
     if(crush&&e.rushed>0&&unlock(4))again=true;
     if(crush)stroke(8,e,a,68,.38);
-    hurtArt(e,5.2+(e.fracture||0)*.4+(crush?1.2:0),14);
+    hurtArt(e,5.2+(e.fracture||0)*.4+(crush?1.2:0),14,false,0,0,origin);
    }
-   if(again)later(.26,()=>{stroke(14,p,a,240,.4);for(const e of arcFoes(p,a,240,.58))hurtArt(e,1.6,14)});
+   if(again)later(.26,()=>{stroke(14,origin,a,240,.4);for(const e of arcFoes(origin,a,240,.58))hurtArt(e,1.6,14,false,0,0,origin)});
   });break}
  case 15:{
   const boosted=inMountain(),n=boosted?10:8;
-  k.whirl=2.4;k.pull=boosted?162:116;stroke(15,p,a,116,2.4,true);
-  for(let i=0;i<n;i++)later(.03+2.4*i/n,()=>{for(const e of liveFoes(p,116))hurtArt(e,.65,15)});
+  const center=castPoint(p);
+  k.vortex=center;k.whirl=2.4;k.pull=boosted?162:116;stroke(15,center,a,116,2.4);
+  for(let i=0;i<n;i++)later(.03+2.4*i/n,()=>{for(const e of liveFoes(center,116))hurtArt(e,.65,15,false,0,0,center)});
   later(2.4,()=>{k.wind=3;k.storm=boosted?3:0});break}
  }
  return true;
 }
 
-function inMountain(){return player.kit.fields.some(f=>f.id===12&&distance(f,player)<=f.r)}
+function inMountain(o=player){return player.kit.fields.some(f=>f.id===12&&distance(f,o)<=f.r)}
 function stepMoves(dt){
  const p=player,k=p.kit;
  for(const u of [p,...allies.values()])if(u.artPose&&(u.artPose.left-=dt)<=0)u.artPose=null;
@@ -6952,20 +6966,20 @@ function stepMoves(dt){
   else if(distance(c,p)>75)Object.assign(c,clampPoint(p,direction(p,c),64));
  }
  if(k.echo&&(k.echo=Math.max(0,k.echo-dt))===0){
-  const fortified=k.wall&&inMountain()&&k.absorb>0&&unlock(5);
+  const fortified=k.wall&&inMountain(k.echoOrigin)&&k.absorb>0&&unlock(5);
   if(k.wall&&!(p.noHealTimer>0))p.hp=Math.min(p.maxHp,p.hp+Math.round(p.shieldHp*.25));
-  if(fortified){k.guard=5;p.shieldHp+=Math.ceil(p.maxHp*.12);stroke(9,p,0,50,5,true)}
-  stroke(13,p,0,128,.42,false,1);
-  for(const e of liveFoes(p,128))hurtArt(e,1.5+.5*k.absorb,13);
+  if(fortified){k.guard=5;p.shieldHp+=Math.ceil(p.maxHp*.12);stroke(9,p,0,50,5)}
+  stroke(13,k.echoOrigin,0,128,.42,1);
+  for(const e of liveFoes(k.echoOrigin,128))hurtArt(e,1.5+.5*k.absorb,13,false,0,0,k.echoOrigin);
  }
  if(k.whirl>0){
   k.whirl-=dt;
-  for(const e of liveFoes(p,k.pull))if(!major(e)&&distance(e,p)>38){
+  for(const e of liveFoes(k.vortex,k.pull))if(!major(e)&&distance(e,k.vortex)>38){
    if(isCoopGuest()){
     if(!e.pullWait||e.pullWait<=elapsedTime){e.pullWait=elapsedTime+.1;coopSend({type:'art_status',uid:e.uid,key:'pull'})}
     continue
    }
-   const a=direction(e,p);e.vx+=Math.cos(a)*620*dt;e.vy+=Math.sin(a)*620*dt;
+   const a=direction(e,k.vortex);e.vx+=Math.cos(a)*620*dt;e.vy+=Math.sin(a)*620*dt;
   }
  }
  for(const e of [...enemies]){
@@ -7121,9 +7135,8 @@ function paintMoves(){
   fighter({...player,x:c.x,y:c.y,artPose:null},player.classId,player.r);ctx.restore();
  }
  for(const f of strokes){
-  const o=f.follow?(f.remote?allies.get(f.remote):player):f;
-  if(!o||(!f.remote&&f.id===9&&player.shieldHp<=0))continue;
-  ctx.save();ctx.translate(o.x,o.y-([4,8,12,16].includes(f.id)?0:19));ctx.rotate(f.a);
+  if(!f.remote&&f.id===9&&player.shieldHp<=0)continue;
+  ctx.save();ctx.translate(f.x,f.y-([4,8,12,16].includes(f.id)?0:19));ctx.rotate(f.a);
   ctx.globalAlpha=Math.min(1,f.left/f.t*5)*([4,12].includes(f.id)?.81:1);
   const blade=getEquippedWeapon(player);
   motif(ctx,f.id,f.r,1-f.left/f.t,f.variant,blade.star>=4?blade.vfx:null);
