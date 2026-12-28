@@ -6,10 +6,8 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.3.3</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<title>墨锋斩潮 v0.3.4</title>
+<link rel="preload" href="assets/ink/pixel.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <style>
   :root {
@@ -1290,68 +1288,7 @@
     pointer-events: none;
     z-index: 1;
   }
-  .menu-scenery-seal-box {
-    border-radius: 0 !important;
-    background: #a3352b !important;
-    color: #f4efe4 !important;
-    border: 2px solid #74241d !important;
-    box-shadow: 3px 3px 0 #1b1917 !important;
-  }
-  .menu-scenery-verse { color: #4b4641 !important; letter-spacing: 3px; }
-  .menu-main-title {
-    color: #1b1917 !important;
-    text-shadow: 4px 4px 0 #c3baa7 !important;
-  }
-  .menu-panel {
-    width: min(360px, 88vw) !important;
-    max-width: 360px !important;
-    gap: 10px !important;
-  }
-  .menu-row-3 {
-    display: grid !important;
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 8px !important;
-  }
-  .menu-action-btn {
-    border-radius: 0 !important;
-    background: #f4efe4 !important;
-    color: #1b1917 !important;
-    border: 2px solid #1b1917 !important;
-    box-shadow: 3px 3px 0 #1b1917 !important;
-    white-space: nowrap !important;
-    padding: 9px 10px !important;
-    font-size: 16px !important;
-    letter-spacing: 2px !important;
-    transition: transform 0.06s steps(2), background 0.08s !important;
-  }
-  .menu-action-btn:hover {
-    background: #d8d0bf !important;
-    transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 #1b1917 !important;
-  }
-  .menu-action-btn:active {
-    transform: translate(2px, 2px) !important;
-    box-shadow: 1px 1px 0 #1b1917 !important;
-  }
-  .menu-action-btn.primary {
-    background: #1b1917 !important;
-    color: #f4efe4 !important;
-    border: 2px solid #1b1917 !important;
-    box-shadow: 4px 4px 0 #4b4641 !important;
-  }
-  .menu-action-btn.primary:hover {
-    background: #2f2b27 !important;
-  }
-  .menu-action-btn.coop {
-    background: #e9e3d5 !important;
-    color: #1b1917 !important;
-    border: 2px solid #1b1917 !important;
-  }
-  .menu-row-3 .menu-action-btn {
-    font-size: 14px !important;
-    letter-spacing: 1px !important;
-    padding: 8px 6px !important;
-  }
+
   .menu-footer {
     color: #4b4641 !important;
     z-index: 4;
@@ -1772,6 +1709,115 @@
     border: 3px solid #74241d !important;
     box-shadow: 4px 4px 0 #1b1917 !important;
   }
+
+  /* 五岳新颜 · keep every control selectable and independent of the artwork */
+  @font-face{font-family:JianghuPixel;src:url('assets/ink/pixel.woff2') format('woff2');font-display:swap}
+  :root{--font-jianghu:JianghuPixel,KaiTi,serif}
+  body,body *{font-family:var(--font-jianghu)!important;font-synthesis:none}
+  #startOverlay{background:#e8decb url('assets/ink/menu.webp') center/100% 100% no-repeat!important;
+    padding:0;overflow:hidden;image-rendering:pixelated}
+  #startOverlay::before,#startOverlay::after{display:none}
+  #startOverlay .menu-stage{position:absolute;left:3%;top:47%;transform:translateY(-50%);width:min(45vw,86vh);
+    display:flex;flex-direction:column;gap:4vh;padding:0;margin:0;align-items:center;justify-content:center}
+  #startOverlay .menu-hero,#startOverlay .menu-panel,#titleSeal{position:relative;inset:auto;display:block;
+    width:100%;max-width:none;flex:none;min-width:0;padding:0;margin:0;background:transparent!important;
+    border:0!important;box-shadow:none!important;animation:none;filter:none;transform:none}
+  #titleSeal img{width:100%;height:auto;display:block}
+  #startOverlay .menu-panel{width:87%;margin-right:6%;display:grid;gap:1.2vh}
+  #startOverlay .menu-action-btn{background:none!important;box-shadow:none!important;border:0!important;
+    padding:0;height:auto;min-height:0;color:#211c16!important;text-shadow:none!important;
+    font-size:clamp(15px,min(3vw,6.5vh),64px);line-height:1.6;letter-spacing:0;transform:none}
+  #startOverlay #btnPlaySaves{background:transparent url('assets/ink/stroke.webp') center/100% 100% no-repeat!important;
+    color:#fff7df!important;font-size:clamp(18px,min(3.4vw,7vh),72px);line-height:2.1;text-shadow:2px 2px #732118!important}
+  #startOverlay .menu-action-btn:is(:focus-visible,:hover){color:#a02a19!important;transform:translateY(-2px)}
+  #startOverlay #btnPlaySaves:hover{filter:brightness(1.15)}
+  #startOverlay .menu-row-3{display:flex;gap:0;justify-content:space-between;width:100%;border-top:2px solid #6d503359;padding-top:1.4vh}
+  #startOverlay .menu-row-3 button{width:auto;white-space:nowrap;font-size:clamp(11px,min(1.55vw,3.4vh),32px)}
+  #startOverlay .menu-footer{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:2vw;right:2vw;width:auto;
+    background:none!important;box-shadow:none!important;border:0!important;padding:0;display:flex;justify-content:space-between}
+  #startOverlay .menu-credits,#versionPill{font-size:13px;color:#fff2d7!important;background:#231f19d9!important;padding:5px 9px}
+  @media(max-aspect-ratio:1/1){
+    #startOverlay{background-size:auto 56%!important;background-position:88% bottom!important}
+    #startOverlay::before{display:block;position:absolute;inset:0;background:linear-gradient(#ebe2ce 43%,transparent 64%)!important;opacity:1}
+    #startOverlay .menu-stage{width:min(90vw,66vh);left:50%;top:27%;transform:translate(-50%,-50%);gap:1.4vh}
+    #startOverlay .menu-panel{margin:0;width:96%}
+    #startOverlay #btnPlaySaves{font-size:min(7.8vw,5.5vh)}
+    #startOverlay .menu-action-btn{font-size:min(6.3vw,4vh)}
+    #startOverlay .menu-row-3 button{font-size:min(3.5vw,2.6vh)}
+  }
+  #minimapCanvas{background:#151819db!important;border:2px solid #c2a471!important}
+  #roomTitle,#roomSub{color:#241e19!important;text-shadow:none!important}
+  .equip-slot-card,.equip-selected,.equip-detail-box,.forge-item-card,.equip-meta-bar,.equip-batch-bar{
+    background:#efe5d0!important;color:#292019!important;border-radius:0!important}
+  .equip-slot-card .equip-slot-name,.equip-slot-card .equip-slot-desc,.equip-slot-card .equip-slot-type,
+  .equip-detail-box :is(.equip-slot-name,.equip-slot-type,.equip-slot-desc),.equip-slot-card span:not(.weapon-badge,.star-tag),
+  .equip-meta-bar span,.affix-pill,.forge-item-card .equip-slot-desc,.equip-stash-hint,.equip-slot-card.empty{
+    color:#38291e!important;text-shadow:none!important;opacity:1}
+  .affix-pill{background:#dfcfad!important;border-color:#876443!important}
+  .equip-slot-card .equip-slot-name,.equip-detail-box .equip-slot-name{font-size:18px;color:#75291e!important}
+  .equip-slot-desc,.equip-slot-type,.setting-hint,.save-meta,.changelog-body,.upgrade-desc,.class-desc{line-height:1.55!important;font-size:14px!important}
+  .equip-slot-icon{background:#d2c2a3!important}
+  .slot-star,.stash-cell span,.stash-cell [class*="star"]{text-shadow:1px 1px #1c1812}
+  .modal-title{letter-spacing:2px;text-shadow:1px 1px #bbab91!important}
+  .modal-card{background-color:#ece1ca!important}
+  .modal-card .changelog-body,.modal-card .setting-hint,.modal-card .coop-status{color:#42362a!important}
+  #startOverlay .menu-action-btn:focus-visible{outline:2px solid #98291c;outline-offset:2px}
+
+
+  #startOverlay .menu-stage{animation:none;top:45%}
+  #startOverlay .menu-action-btn{font-weight:400;text-indent:0}
+  #startOverlay .menu-panel{margin-right:4%}
+  @media(max-aspect-ratio:1/1){
+    #startOverlay .menu-stage{top:27%}
+    #startOverlay .menu-panel{margin-right:0}
+  }
+  .hud-center{background:#211d18ef!important;border:1px solid #9f845a!important}
+  #roomTitle{color:#fff0cd!important}#roomSub{color:#e0c898!important}
+  .equip-header-bar,.batch-sell-bar{background:#3c3027!important;border-radius:0}
+  .equip-header-bar span,.batch-star-pills>span,#equipBagCount{color:#fff1cf!important}
+  .equip-section-title,.equip-section-title span,.equip-detail-box span:not(.equip-enh-badge,.star-tag),
+  .forge-item-card :is(span,.equip-slot-type,.equip-slot-name),.empty-hint,.equip-unequip-btn{
+    color:#4c301e!important;text-shadow:none!important}
+  .equip-stash-cell.unusable,.equip-stash-cell.filled,.equip-stash-cell{
+    background:#e1d4ba!important;opacity:1!important;color:#665340!important;
+    border-radius:0!important;filter:none!important}
+  .equip-stash-cell.filled{background:#f4ead7!important}
+  .equip-stash-cell.selected{outline:2px solid #ae3126;outline-offset:-3px}
+  .equip-cell-name,.equip-cell-star{color:#352619!important;text-shadow:none!important;font-size:12px!important}
+  .equip-cell-star,.equip-enh-badge{background:#34261e!important;color:#fff0c4!important}
+  .equip-stash-cell.unusable .equip-cell-name{color:#842f21!important}
+  .eq-act-btn,.eq-act-btn.sell,.eq-act-btn.drop,.eq-act-btn.enhance,.equip-unequip-btn{
+    background:#463a2d!important;color:#fff6e0!important;border:1px solid #a28d6d!important;border-radius:0!important}
+  .eq-act-btn.primary,.eq-act-btn.enhance{background:#8d2d20!important}
+  .eq-act-btn:disabled{opacity:1!important;background:#635b53!important;color:#f6e8cf!important}
+  .eq-act-btn:hover:enabled,.equip-unequip-btn:hover{background:#a13728!important}
+  .equip-detail-box .affix-pill,.equip-slot-card .affix-pill{color:#43291a!important}
+  .equip-detail-box .equip-slot-desc,.equip-detail-box .equip-slot-type{color:#543f25!important}
+  @media(max-width:650px){
+    .equip-section-title,.equip-header-bar,.batch-sell-bar{flex-wrap:wrap;gap:5px}
+    .equip-equipped-grid{grid-template-columns:1fr!important}
+    .equip-stash-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+    .equip-detail-box .equip-slot-card{flex-wrap:wrap}
+  }
+
+  .forge-panel,.forge-panel.empty-hint{background:#e2d5ba;border:2px solid #85633e;color:#342618;border-radius:0}
+  .forge-panel :is(.equip-slot-desc,.equip-slot-type,.equip-slot-name,span),.trait-reserved,
+  .forge-panel .forge-stat-arrow,.equip-detail-box .trait-reserved{color:#473320!important;opacity:1!important}
+  .forge-panel .forge-stat-arrow{color:#14513b!important}
+  .equip-slot-type,.equip-detail-actions{flex-wrap:wrap}
+  .equip-slot-card .star-tag,.forge-panel .star-tag,.equip-detail-box .star-tag{background:#47382e!important;color:#ffe4a9!important}
+  #equipOverlay .modal-card,#equipUpgradeOverlay .modal-card{max-width:820px!important}
+  #btnCloseEquip{position:sticky;bottom:0;z-index:2}
+  #bossHudBar{background:#211c16ed!important;border:2px solid #b79255!important;box-shadow:0 0 0 2px #1a1613!important;padding:4px 10px 6px}
+  #bossHudName,#bossHudHpNum{color:#ffe6aa!important;text-shadow:1px 1px #281306!important}
+  #bossHudFill{background:linear-gradient(#e35336 20%,#af201a 24%,#8f1715)!important}
+  .boss-hud-track{border:1px solid #ceab68!important}
+  .skill-pill,.skill-pill span{color:#f8dfab!important;background:#291c16!important}
+  .map-topbar .map-top-btn{font-size:16px}
+  .class-card .class-name,.class-card .class-desc,.save-slot .save-meta{color:#37291f!important}
+  @media(max-width:600px){#equipOverlay .equip-detail-box,.forge-panel{flex-direction:column;align-items:stretch}}
+
+
 </style>
 </head>
 <body>
@@ -1914,97 +1960,17 @@
 
 <!-- Dedicated Full-Screen Main Menu (v0.0.4.8 Jianghu Ink-Wash Scroll) -->
 <div class="main-menu-screen" id="startOverlay">
-  <div class="menu-scenery" aria-hidden="true">
-    <div class="menu-scenery-sun"></div>
-    <div class="menu-scenery-seal">
-      <div class="menu-scenery-seal-box">墨</div>
-      <div class="menu-scenery-verse">一剑霜寒十九州</div>
-    </div>
-    <div class="menu-scenery-mist-a"></div>
-    <svg class="menu-scenery-bamboo-left" viewBox="0 0 220 520" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M32,520 C36,410 44,300 62,180 C70,126 82,76 96,24" stroke="#1c1917" stroke-width="5" stroke-linecap="round"/>
-      <path d="M78,520 C80,430 88,336 108,220 C118,164 130,118 148,72" stroke="#1c1917" stroke-width="3.2" stroke-linecap="round"/>
-      <path d="M46,296 L74,290 M54,220 L80,214 M66,144 L92,138 M96,340 L122,334 M108,248 L134,242" stroke="#1c1917" stroke-width="2" stroke-linecap="round"/>
-      <path d="M62,180 C88,162 114,158 134,166 C112,174 88,178 62,180 Z" fill="#1c1917"/>
-      <path d="M74,132 C102,110 128,104 150,110 C124,122 98,128 74,132 Z" fill="#1c1917"/>
-      <path d="M54,226 C30,208 14,206 2,216 C22,222 38,226 54,226 Z" fill="#1c1917"/>
-      <path d="M110,234 C138,216 164,214 186,222 C160,232 136,236 110,234 Z" fill="#1c1917"/>
-      <path d="M126,160 C152,144 176,144 198,154 C172,160 148,162 126,160 Z" fill="#1c1917"/>
-      <path d="M90,348 C62,330 40,330 22,340 C46,346 68,350 90,348 Z" fill="#1c1917"/>
-    </svg>
-    <svg class="menu-scenery-branch" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M360,18 C312,38 272,62 224,96 C192,118 164,132 128,142" stroke="#1c1917" stroke-width="4.5" stroke-linecap="round"/>
-      <path d="M276,60 C252,44 226,38 198,42" stroke="#1c1917" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M226,95 C208,118 194,138 178,162" stroke="#1c1917" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M198,42 C180,34 168,38 158,48 C172,46 186,47 198,42 Z" fill="#1c1917"/>
-      <path d="M214,44 C202,26 190,22 178,26 C192,32 204,38 214,44 Z" fill="#1c1917"/>
-      <path d="M148,136 C126,128 108,134 94,146 C112,144 130,142 148,136 Z" fill="#1c1917"/>
-      <path d="M168,128 C154,108 140,104 126,112 C142,118 156,124 168,128 Z" fill="#1c1917"/>
-      <path d="M182,158 C164,166 154,178 148,192 C160,180 172,170 182,158 Z" fill="#1c1917"/>
-      <circle cx="242" cy="76" r="5" fill="#991b1b" opacity="0.82"/>
-      <circle cx="192" cy="48" r="4.2" fill="#b91c1c" opacity="0.78"/>
-      <circle cx="156" cy="130" r="4.8" fill="#991b1b" opacity="0.82"/>
-      <circle cx="182" cy="154" r="3.8" fill="#b91c1c" opacity="0.75"/>
-      <circle cx="296" cy="46" r="4.4" fill="#991b1b" opacity="0.78"/>
-    </svg>
-    <div class="menu-petal" style="left:82%;top:8%;animation-duration:9s;animation-delay:0s;"></div>
-    <div class="menu-petal" style="left:68%;top:4%;animation-duration:11s;animation-delay:2.2s;"></div>
-    <div class="menu-petal" style="left:90%;top:14%;animation-duration:10s;animation-delay:4.5s;"></div>
-    <div class="menu-petal" style="left:54%;top:6%;animation-duration:12s;animation-delay:6.2s;"></div>
-    <div class="menu-petal" style="left:75%;top:12%;animation-duration:8.5s;animation-delay:3.1s;"></div>
-    <svg class="menu-scenery-mountains" viewBox="0 0 1440 380" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M312,92 Q320,84 328,91 Q336,84 344,92" stroke="rgba(28,25,23,0.34)" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <path d="M356,108 Q362,102 368,107 Q374,102 380,108" stroke="rgba(28,25,23,0.28)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      <path d="M282,112 Q287,107 292,111 Q297,107 302,112" stroke="rgba(28,25,23,0.22)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-      <path d="M1080,82 Q1088,74 1096,81 Q1104,74 1112,82" stroke="rgba(28,25,23,0.28)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-      <path d="M0,260 Q140,140 290,210 T610,168 T960,192 T1260,126 L1440,185 L1440,380 L0,380 Z" fill="rgba(42,37,32,0.11)"/>
-      <!-- Distant Cliffside Jianghu Pavilion Silhouette -->
-      <g fill="rgba(28,24,20,0.28)" transform="translate(1235,96)">
-        <path d="M2,22 Q25,8 48,22 L42,25 L8,25 Z"/>
-        <path d="M10,13 Q25,2 40,13 L36,16 L14,16 Z"/>
-        <rect x="14" y="25" width="3" height="12"/>
-        <rect x="33" y="25" width="3" height="12"/>
-        <rect x="11" y="36" width="28" height="4"/>
-      </g>
-      <path d="M0,295 Q110,205 230,255 Q370,155 520,235 Q690,170 860,245 Q1040,150 1210,230 Q1330,180 1440,220 L1440,380 L0,380 Z" fill="rgba(28,24,20,0.19)"/>
-      <path d="M0,335 Q160,245 340,315 Q540,260 760,330 Q990,250 1200,310 Q1330,275 1440,295 L1440,380 L0,380 Z" fill="rgba(20,17,14,0.32)"/>
-    </svg>
-    <div class="menu-scenery-mist-b"></div>
-  </div>
 
   <div class="menu-stage">
     <div class="menu-hero">
       <button class="menu-title-btn" id="titleSeal" type="button" aria-label="墨锋斩潮">
-        <svg class="menu-title-ink-bg" viewBox="0 0 560 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="inkSlashGrad" x1="15" y1="168" x2="545" y2="54" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#181411" stop-opacity="0.02"/>
-              <stop offset="18%" stop-color="#181411" stop-opacity="0.22"/>
-              <stop offset="52%" stop-color="#181411" stop-opacity="0.16"/>
-              <stop offset="82%" stop-color="#7f1d1d" stop-opacity="0.22"/>
-              <stop offset="100%" stop-color="#991b1b" stop-opacity="0"/>
-            </linearGradient>
-            <linearGradient id="bladeGlintGrad" x1="40" y1="152" x2="528" y2="62" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#991b1b" stop-opacity="0"/>
-              <stop offset="35%" stop-color="#b91c1c" stop-opacity="0.58"/>
-              <stop offset="68%" stop-color="#991b1b" stop-opacity="0.72"/>
-              <stop offset="100%" stop-color="#7f1d1d" stop-opacity="0"/>
-            </linearGradient>
-          </defs>
-          <path d="M18,162 C110,126 245,98 378,76 C452,64 508,58 548,46 C500,72 436,92 362,108 C236,135 112,158 28,178 Z" fill="url(#inkSlashGrad)"/>
-          <path d="M56,144 C172,114 316,86 492,62" stroke="rgba(24,20,17,0.16)" stroke-width="5" stroke-linecap="round" stroke-dasharray="140 16 86 12 64"/>
-          <path d="M44,154 C190,118 355,88 526,58" stroke="url(#bladeGlintGrad)" stroke-width="2.4" stroke-linecap="round"/>
-          <circle cx="96" cy="116" r="3.2" fill="rgba(22,19,16,0.26)"/>
-          <circle cx="428" cy="54" r="3.6" fill="rgba(153,27,27,0.30)"/>
-          <circle cx="298" cy="148" r="2.6" fill="rgba(22,19,16,0.18)"/>
-        </svg>
-        <h1 class="menu-main-title"><span class="title-char c1">墨</span><span class="title-char c2">锋</span><span class="title-char c3">斩</span><span class="title-char c4">潮</span></h1>
+        <img src="assets/ink/title.webp" alt="墨锋斩潮" width="514" height="174">
       </button>
     </div>
 
     <div class="menu-panel">
       <button class="menu-action-btn primary" id="btnPlaySaves">开 始 游 戏</button>
-      <button class="menu-action-btn coop" id="btnCoop">多 人 联 机 (1~4人)</button>
+      <button class="menu-action-btn coop" id="btnCoop">多 人 联 机</button>
       <div class="menu-row-3">
         <button class="menu-action-btn" id="btnTutorial">游 戏 教 程</button>
         <button class="menu-action-btn" id="btnChangelog">更 新 日 志</button>
@@ -2015,7 +1981,7 @@
 
   <div class="menu-footer">
     <div class="menu-credits">特别鸣谢：蓝灯 · Gemini</div>
-    <div class="version-pill" id="versionPill">v0.3.3</div>
+    <div class="version-pill" id="versionPill">v0.3.4</div>
   </div>
 </div>
 
@@ -2070,7 +2036,14 @@
     <h2 class="modal-title">江 湖 更 新 日 志</h2>
     <div class="changelog-list">
       <div class="changelog-item">
-        <div class="changelog-ver"><span>v0.3.3 · 像素水墨黑白江湖风全 UI 重构 & 职业代号焕新</span><span>最新</span></div>
+        <div class="changelog-ver"><span>v0.3.4 · 五岳新颜</span><span>最新</span></div>
+        <div class="changelog-body">· 五岳换装，重绘山门、殿宇、行囊装备与刀光剑影。新增八套角色动作和像素字体。<br>
+        · 进入房间后地图显示邻室，暗格表示尚未探索。房门仍需按原规则开启。<br>
+        · 每层至多遇到一位悍将，击败后只掉落血瓶。普通敌人气血提高 10%，悍将、妖王与渊魔提高 15%。<br>
+        · 普通移动无法穿过敌人，突进仍可穿越。修复特效加载及行囊文字显示问题。</div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-ver"><span>v0.3.3 · 像素水墨黑白江湖风全 UI 重构 & 职业代号焕新</span></div>
         <div class="changelog-body">
           · 全界面彻底重构为「像素 × 江湖 × 水墨黑白」风格（宣纸浅底 + 浓墨双线框 + 硬边像素投影 + 暗朱砂印泥点缀，保留 1★~5★ 装备星级辨识色）。<br>
           · 全面替换浏览器原生滚动条为黑白像素墨条，战斗技能键改为黑白像素八角印钮，小地图与摇杆同步升级为像素宣纸水墨风。<br>
@@ -2245,7 +2218,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.3.3</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.3.4</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -2281,7 +2254,7 @@
       <span id="equipBagCount" style="color:rgba(231,222,203,0.78);">行囊 0 / 36</span>
       <button class="eq-act-btn primary hidden" id="btnBagCheatEquip" style="padding:3px 10px;font-size:12.5px;">+ 添加装备</button>
     </div>
-    <div class="equip-section-title"><span>当前穿戴（已装备）</span><span style="font-size:12px;color:rgba(231,222,203,0.62);letter-spacing:1px;">1★无限制 · 2★Lv.10 · 3★Lv.20 · 4★Lv.30 · 5★Lv.50</span></div>
+    <div class="equip-section-title"><span>当前穿戴（已装备）</span><span style="font-size:12px;color:rgba(231,222,203,0.62);letter-spacing:1px;">1★无限制 · 2★Lv.10 · 3★Lv.20 · 4★Lv.30 · 5★Lv.40</span></div>
     <div class="equip-equipped-grid" id="equipEquippedGrid"></div>
     <div class="equip-detail-box empty-hint" id="equipDetailBox">点击行囊中任意兵甲查看属性、穿戴、锁定、贩卖或丢弃</div>
     <div class="batch-sell-bar">
@@ -2496,13 +2469,13 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.3.3';
+  const GAME_VERSION = '0.3.4';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
   const MAX_PLAYER_LEVEL = 50;
   const MAX_STASH_SLOTS = 36;
-  const FONT_JH = '"Ma Shan Zheng", "STXingkai", "KaiTi", serif';
+  const FONT_JH = 'JianghuPixel, KaiTi, serif';
 
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
@@ -3211,40 +3184,28 @@
     return !!(img && (img._ok || (img.complete && img.naturalWidth > 0)));
   }
   function loadAssetImage(key, relPath, onReady = null) {
-    const existing = ASSET_IMGS[key];
-    if (existing && (existing._ok || existing._loading)) return existing;
-    const img = new Image();
-    img._loading = true;
-    img._ok = false;
-    img._retries = existing ? (existing._retries || 0) : 0;
+    if (ASSET_IMGS[key]) return ASSET_IMGS[key];
+    const img = ASSET_IMGS[key] = new Image();
+    let attempt = 0, timer = 0;
+    function request() {
+      clearTimeout(timer);
+      img._loading = true;
+      img.src = relPath + ASSET_VER_Q + (attempt && ASSET_VER_Q ? '&retry=' + Date.now() : '');
+    }
     img.onload = () => {
-      img._loading = false;
-      img._ok = true;
+      img._ok = true; img._loading = false;
+      clearTimeout(timer); window.removeEventListener('online', request);
       if (onReady) onReady();
     };
     img.onerror = () => {
       img._loading = false;
-      img._ok = false;
-      if (img._retries < 1) {
-        img._retries++;
-        setTimeout(() => {
-          img._loading = true;
-          img.src = relPath + (ASSET_VER_Q ? `${ASSET_VER_Q}&r=${Date.now()}` : '');
-        }, 1200);
-      }
+      timer = setTimeout(request, Math.min(60000, 800 * 2 ** Math.min(attempt++, 7)));
     };
-    img.src = relPath + ASSET_VER_Q;
-    ASSET_IMGS[key] = img;
-    return img;
+    window.addEventListener('online', request);
+    request(); return img;
   }
-
-  function ensureWeaponVfxLoaded(weaponId) {
-    if (!weaponId) return;
-    if (GS_ALL_IDS.includes(weaponId)) {
-      ['vfx_gs_basic','vfx_gs_spin','vfx_gs_charge','vfx_gs_block'].forEach(k => loadAssetImage(k, `assets/${k}.png`));
-    } else if (KT_ALL_IDS.includes(weaponId)) {
-      ['vfx_kt_basic','vfx_kt_cross','vfx_kt_iaido','vfx_kt_charge'].forEach(k => loadAssetImage(k, `assets/${k}.png`));
-    }
+  function ensureWeaponVfxLoaded() {
+    return loadAssetImage('effects', 'assets/ink/effects.webp');
   }
 
   function invalidateItemCachesAndRefreshUI() {
@@ -3258,48 +3219,29 @@
   }
 
   function initExternalAssets() {
-    // 1. Load only the 8 lightweight Equipment & Weapon Icon Atlases upfront (~1.9 MB total -> instant startup!)
-    loadAssetImage('items_gs_1_4',         'assets/items_gs_1_4.png',         invalidateItemCachesAndRefreshUI);
-    loadAssetImage('items_kt_1_4',         'assets/items_kt_1_4.png',         invalidateItemCachesAndRefreshUI);
-    loadAssetImage('items_kt_1_4_blades',  'assets/items_kt_1_4_blades.png',  invalidateItemCachesAndRefreshUI);
-    loadAssetImage('items_kt_1_4_sheaths', 'assets/items_kt_1_4_sheaths.png', invalidateItemCachesAndRefreshUI);
-    loadAssetImage('items_ar_1_5',         'assets/items_ar_1_5.png',         invalidateItemCachesAndRefreshUI);
-    loadAssetImage('items_w5',             'assets/items_w5.png',             invalidateItemCachesAndRefreshUI);
-    loadAssetImage('items_kt5_blades',     'assets/items_kt5_blades.png',     invalidateItemCachesAndRefreshUI);
-    loadAssetImage('items_kt5_sheaths',    'assets/items_kt5_sheaths.png',    invalidateItemCachesAndRefreshUI);
-    // 2. Weapon VFX sheets are loaded on-demand via ensureWeaponVfxLoaded(weaponId) for 75% faster startup & mobile safety!
+    ensureWeaponVfxLoaded();
+    loadAssetImage('equipment', 'assets/ink/equipment.webp', invalidateItemCachesAndRefreshUI);
+    for (const key of ['actors','floors','gates','props','mountains'])
+      loadAssetImage(key, 'assets/ink/' + key + '.webp');
   }
 
-  function getItemAtlasSlice(itemId, mode = 'icon') {
-    // mode: 'icon' | 'blade' | 'sheath'
-    const gsIdx = GS_1_4_IDS.indexOf(itemId);
-    if (gsIdx >= 0) {
-      const img = ASSET_IMGS.items_gs_1_4;
-      if (img && img._ok) return { img, sx: (gsIdx % 6) * 192, sy: Math.floor(gsIdx / 6) * 192, sw: 192, sh: 192 };
-    }
-    const ktIdx = KT_1_4_IDS.indexOf(itemId);
-    if (ktIdx >= 0) {
-      const key = mode === 'blade' ? 'items_kt_1_4_blades' : (mode === 'sheath' ? 'items_kt_1_4_sheaths' : 'items_kt_1_4');
-      const img = ASSET_IMGS[key] || ASSET_IMGS.items_kt_1_4;
-      if (img && img._ok) return { img, sx: (ktIdx % 6) * 192, sy: Math.floor(ktIdx / 6) * 192, sw: 192, sh: 192 };
-    }
-    const arIdx = AR_1_5_IDS.indexOf(itemId);
-    if (arIdx >= 0) {
-      const img = ASSET_IMGS.items_ar_1_5;
-      if (img && img._ok) return { img, sx: (arIdx % 7) * 192, sy: Math.floor(arIdx / 7) * 192, sw: 192, sh: 192 };
-    }
-    const w5Idx = W5_IDS.indexOf(itemId);
-    if (w5Idx >= 0) {
-      if (w5Idx >= 2 && (mode === 'blade' || mode === 'sheath')) {
-        const key = mode === 'blade' ? 'items_kt5_blades' : 'items_kt5_sheaths';
-        const img = ASSET_IMGS[key];
-        if (img && img._ok) return { img, sx: (w5Idx - 2) * 192, sy: 0, sw: 192, sh: 192 };
-      }
-      const img = ASSET_IMGS.items_w5;
-      if (img && img._ok) return { img, sx: w5Idx * 192, sy: 0, sw: 192, sh: 192 };
-    }
-    return null;
+  // Equipment atlas: 14 greatswords, 14 blades, 14 armors, 14 sheaths.
+  function itemCell(id, mode) {
+    let i=GS_ALL_IDS.indexOf(id);
+    if (i >= 0) return i;
+    i=KT_ALL_IDS.indexOf(id);
+    if (i >= 0) return i + (mode === 'sheath' ? 42 : 14);
+    i=AR_1_5_IDS.indexOf(id);
+    return i < 0 ? -1 : 28+i;
   }
+  function getItemAtlasSlice(itemId, mode = 'icon') {
+    const img=ASSET_IMGS.equipment, i=itemCell(itemId,mode);
+    if (i<0 || !isAssetReady(img)) return null;
+    return {img, sx:i%7*128, sy:Math.floor(i/7)*128, sw:128, sh:128};
+  }
+
+
+  initExternalAssets();
 
   function getWeaponInHandSprite(itemId, sheathed = false) {
     const def = getItemDef(itemId) || ITEMS_DB.gs_1_xuantie;
@@ -3368,29 +3310,11 @@
   }
 
   function getItemIconHtml(itemId) {
-    const def = getItemDef(itemId);
-    if (!def) return '';
-    const gsIdx = GS_1_4_IDS.indexOf(def.id);
-    if (gsIdx >= 0) {
-      const c = gsIdx % 6, r = Math.floor(gsIdx / 6);
-      return `<div style="width:100%;height:100%;background-image:url('assets/items_gs_1_4.png');background-size:600% 200%;background-position:${(c / 5 * 100).toFixed(2)}% ${r * 100}%;background-repeat:no-repeat;"></div>`;
-    }
-    const ktIdx = KT_1_4_IDS.indexOf(def.id);
-    if (ktIdx >= 0) {
-      const c = ktIdx % 6, r = Math.floor(ktIdx / 6);
-      return `<div style="width:100%;height:100%;background-image:url('assets/items_kt_1_4.png');background-size:600% 200%;background-position:${(c / 5 * 100).toFixed(2)}% ${r * 100}%;background-repeat:no-repeat;"></div>`;
-    }
-    const arIdx = AR_1_5_IDS.indexOf(def.id);
-    if (arIdx >= 0) {
-      const c = arIdx % 7, r = Math.floor(arIdx / 7);
-      return `<div style="width:100%;height:100%;background-image:url('assets/items_ar_1_5.png');background-size:700% 200%;background-position:${(c / 6 * 100).toFixed(2)}% ${r * 100}%;background-repeat:no-repeat;"></div>`;
-    }
-    const w5Idx = W5_IDS.indexOf(def.id);
-    if (w5Idx >= 0) {
-      return `<div style="width:100%;height:100%;background-image:url('assets/items_w5.png');background-size:400% 100%;background-position:${(w5Idx / 3 * 100).toFixed(2)}% 0%;background-repeat:no-repeat;"></div>`;
-    }
-    return `<img src="${getItemIconUrl(def.id)}" alt="${def.name}">`;
+    const i=itemCell(itemId);
+    if (i<0) return '';
+    return `<div style="width:100%;height:100%;image-rendering:pixelated;background:url('assets/ink/equipment.webp?v=${GAME_VERSION}') ${i%7*100/6}% ${Math.floor(i/7)*100/7}%/700% 800% no-repeat"></div>`;
   }
+
 
   function getItemIconUrl(itemId) {
     if (itemIconUrlCache[itemId]) return itemIconUrlCache[itemId];
@@ -4050,6 +3974,8 @@
     }
 
     dungeon = { mountainIdx, floorNum, rooms, corridors, currentRoomId: 0, lockedRoomId: null, bossDefeated: false, stageCompleted: false };
+    const candidates = rooms.filter(r => r.type === 'normal');
+    if (candidates.length && Math.random() < 0.5) candidates[Math.floor(Math.random() * candidates.length)].hasGeneral = true;
     enemies = []; spawnTelegraphs = []; bullets = []; enemyBullets = [];
     drops = []; particles = []; floatTexts = []; vfx = []; sakuraMines = []; afterimages = [];
 
@@ -4071,7 +3997,7 @@
         x: r.x, y: r.y, w: r.w, h: r.h, cx: r.cx, cy: r.cy,
         visited: r.visited, peeked: r.peeked, fogAlpha: r.fogAlpha, cleared: r.cleared, state: r.state,
         totalQuota: r.totalQuota, remainingToSpawn: r.remainingToSpawn,
-        minibossSpawned: r.minibossSpawned, bossSpawned: r.bossSpawned, used: r.used, stairsOpen: r.stairsOpen,
+        hasGeneral: !!r.hasGeneral, minibossSpawned: r.minibossSpawned, bossSpawned: r.bossSpawned, used: r.used, stairsOpen: r.stairsOpen,
         chests: r.chests ? r.chests.map(ch => ({ x: ch.x, y: ch.y, opened: false, vanished: false })) : null,
         obstacles: (r.obstacles || []).map(o => ({ ...o }))
       })),
@@ -4240,7 +4166,7 @@
     const pCnt = getCoopPlayerCount();
     const bossScales = [1.0, 1.8, 2.6, 3.4];
     const coopBossMult = (type === 'miniboss' || type === 'boss' || type === 'demon') ? bossScales[Math.min(3, pCnt - 1)] : 1;
-    const finalHp = Math.round(d.hp * coopBossMult);
+    const finalHp = Math.round(d.hp * coopBossMult * (['miniboss','boss','demon'].includes(type) ? 1.15 : 1.10));
     const finalDmg = Math.max(1, Math.round(d.dmg * dmgScale));
 
     const e = {
@@ -4421,7 +4347,36 @@
     }
   }
 
+  // Split fast steps and project inward motion onto the contact tangent.
+  // Intentional teleports/dashes use clampDashToWalkable, not this path.
+  function separateFighters(ent, ox, oy, roomId) {
+    const local = ent === player;
+    const contacts = local ? enemies : [player];
+    for (let pass=0; pass<3; pass++) {
+      let moved=false;
+      for (const other of contacts) {
+        if (!other || other.hp <= 0 || other.downed || other === ent) continue;
+        const dx=ent.x-other.x, dy=ent.y-other.y, min=ent.r+other.r;
+        if (dx*dx+dy*dy >= min*min-0.001) continue;
+        const len=Math.hypot(dx,dy), nx=len ? dx/len : 1, ny=len ? dy/len : 0;
+        const x=other.x+nx*min, y=other.y+ny*min;
+        if (isPointWalkable(x,y,ent.r,roomId)) { ent.x=x; ent.y=y; }
+        else { ent.x=ox; ent.y=oy; }
+        moved=true;
+      }
+      if (!moved) return;
+    }
+    // A tight group or a wall can block the projected position.
+    const blocked = (x,y) => contacts.some(o => o && o.hp>0 && !o.downed &&
+      (x-o.x)**2+(y-o.y)**2 < (ent.r+o.r)**2-0.001);
+    if (blocked(ent.x,ent.y) && !blocked(ox,oy)) { ent.x=ox; ent.y=oy; }
+  }
   function moveEntityWalkable(ent, dx, dy, onlyRoomId = null) {
+    const steps=Math.max(1, Math.ceil(Math.hypot(dx,dy)/8));
+    for(let i=0;i<steps;i++) moveStep(ent, dx/steps, dy/steps, onlyRoomId);
+  }
+  function moveStep(ent, dx, dy, onlyRoomId) {
+    const ox=ent.x, oy=ent.y;
     if (isPointInDungeonGeometry(ent.x + dx, ent.y, ent.r, onlyRoomId)) ent.x += dx;
     if (isPointInDungeonGeometry(ent.x, ent.y + dy, ent.r, onlyRoomId)) ent.y += dy;
     const rm = onlyRoomId !== null ? dungeon.rooms[onlyRoomId] : findRoomContaining(ent.x, ent.y);
@@ -4433,6 +4388,7 @@
         ent.y = Math.max(rm.y + ent.r, Math.min(rm.y + rm.h - ent.r, ent.y));
       }
     }
+    separateFighters(ent,ox,oy,onlyRoomId);
   }
 
   function clampDashToWalkable(ox, oy, tx, ty, radius, onlyRoomId = null) {
@@ -4569,7 +4525,7 @@
       if (r.visited || r.id === curId) litRoomIds.add(r.id);
     }
     for (const c of dungeon.corridors) {
-      if (!isCorridorUnlockedByClear(c)) continue;
+
       const aLit = litRoomIds.has(c.aId), bLit = litRoomIds.has(c.bId);
       if (aLit || bLit) {
         visCorrIds.add(c.id);
@@ -5004,16 +4960,25 @@
     }
   }
 
-  // --- Personal Kill Rewards (Stealth Assassination +80% XP; Mountain 1 full clear >= Lv.10; 5★ Demon 5% at Lv.50!) ---
+  // Generals award drops only, including on guests.
   function grantPersonalKillRewards(eType, ex, ey, isStealthKill = false) {
     if (!player) return;
     kills++; SFX.kill();
+    if (eType === 'miniboss') {
+      const potCnt = 1 + Math.floor(Math.random() * 2);
+      for (let k = 0; k < potCnt; k++) {
+        const ang = (Math.PI * 2 * k) / potCnt + Math.random() * 0.4;
+        drops.push({ x: ex + Math.cos(ang) * 20, y: ey + Math.sin(ang) * 20, type: 'potion', char: '瓶', color: '#dc2626', life: 28 });
+      }
+      addFloatText(ex, ey - 28, `悍将掉落 ${potCnt} 瓶血瓶！`, '#b91c1c', 16);
+      return;
+    }
     if (player.classId === 'warrior' && player.skills.wBattleFury > 0) {
       addWarriorFuryStack(player, 2);
     }
     if (eType === 'demon') { player.hpRegen = Math.round(player.hpRegen || 0) + 1; addFloatText(player.x, player.y - 36, `斩魔 · 持续回血 +1/秒`, '#15803d', 18); }
 
-    const baseXpMap = { soldier: 9, archer: 9, shield: 11, miniboss: 50, boss: 135, demon: 260 };
+    const baseXpMap = { soldier: 9, archer: 9, shield: 11, boss: 135, demon: 260 };
     const floorXpMult = currentFloor <= 1 ? 1.0 : (currentFloor === 2 ? 1.35 : 1.75);
     const mtXpMult = 1 + currentMountainIdx * 0.55;
     const stealthMult = isStealthKill ? 1.80 : 1.0;
@@ -5025,19 +4990,12 @@
     let coinGain = 0;
     if (eType === 'demon') coinGain = (80 + Math.floor(Math.random() * 41)) * mtCoinScale;
     else if (eType === 'boss') coinGain = (35 + Math.floor(Math.random() * 21)) * mtCoinScale;
-    else if (eType === 'miniboss') coinGain = (12 + Math.floor(Math.random() * 9)) * mtCoinScale;
+
     else coinGain = (1 + Math.floor(Math.random() * 3)) * mtCoinScale;
     player.copper = (player.copper || 0) + coinGain;
     if (coinGain >= 10) addFloatText(ex, ey - 16, `+${coinGain} 铜币`, '#fbbf24', 15);
 
-    if (eType === 'miniboss') {
-      const potCnt = 1 + Math.floor(Math.random() * 2);
-      for (let k = 0; k < potCnt; k++) {
-        const ang = (Math.PI * 2 * k) / potCnt + Math.random() * 0.4;
-        drops.push({ x: ex + Math.cos(ang) * 20, y: ey + Math.sin(ang) * 20, type: 'potion', char: '瓶', color: '#dc2626', life: 28 });
-      }
-      addFloatText(ex, ey - 28, `悍将掉落 ${potCnt} 瓶血瓶！`, '#b91c1c', 16);
-    } else if (eType === 'boss') {
+    if (eType === 'boss') {
       if (Math.random() < 0.30) {
         const eqId = rollWeightedEquipId(player.level || 1);
         const eqDef = getItemDef(eqId);
@@ -5059,7 +5017,7 @@
   // --- Enemy Death & Room Progression ---
   function onEnemyDeath(e, silentKill = false) {
     // Immediately purge dead enemy BEFORE skill modals or sync so dead Boss corpses NEVER linger or deal contact dmg!
-    e.hp = 0;
+    e.hp = 0; fallSprite(e);
     const deadIdx = enemies.indexOf(e);
     if (deadIdx >= 0) enemies.splice(deadIdx, 1);
 
@@ -5098,11 +5056,11 @@
 
     if (room.remainingToSpawn <= 0 && getRoomEnemiesCount(room.id) === 0) {
       if (room.type === 'normal') {
-        if (!room.minibossSpawned) {
-          room.minibossSpawned = true;
-          if (Math.random() < 0.50) { room.state = 'boss_pending'; startBossIntro(room, 'miniboss'); return; }
-          else finishRoomClear(room, false);
-        } else finishRoomClear(room, true);
+        if (room.hasGeneral && !room.minibossSpawned) {
+          room.minibossSpawned = true; room.state = 'boss_pending';
+          startBossIntro(room, 'miniboss'); return;
+        }
+        finishRoomClear(room, e.type === 'miniboss');
       } else if (room.type === 'boss') {
         if (!room.bossSpawned) {
           room.bossSpawned = true; room.state = 'boss_pending';
@@ -5118,11 +5076,7 @@
     if (dungeon.lockedRoomId === room.id) dungeon.lockedRoomId = null;
     if (isCoopHost()) coopSend({ type: 'room_cleared', roomId: room.id, defeatedMiniboss, stealthCleared, isBoss: false, floorNum: currentFloor });
     SFX.upgrade();
-    if (defeatedMiniboss) {
-      if (!player.downed) player.hp = player.maxHp;
-      showBanner(`斩将破阵 · 血量回满`, 1.8);
-      openSkillUpgradeModal(`斩将悟道 · ${room.name}`, '击败「将」，双流派各呈 3 技，择一习得', () => persistActiveSlot());
-    } else if (stealthCleared) {
+    if (stealthCleared) {
       vfx.push({ type: 'ring', x: player.x, y: player.y, r: 12, maxR: 135, color: '#15803d', life: 0.45, maxLife: 0.45, lineW: 3.5 });
       showBanner(`${room.name} · 潜行肃清，兵不血刃！`, 1.9);
       persistActiveSlot();
@@ -5208,47 +5162,45 @@
   // =========================================================================
   // --- ASSASSIN & WARRIOR COMBAT LOGIC
   // =========================================================================
-  // --- Unified 24-Frame Dynamic-Resolution Per-Weapon VFX Resolver & Renderer (Auto-adapts to 128px / 256px / 384px+!) ---
+  // Share silhouettes, then tint the ink wash once per weapon and action.
+  const bladeTints = new Map();
   function getWeaponVfxResource(weaponId, action) {
-    // action: 'basic' | 'spin' | 'charge' | 'block' | 'combo1' | 'combo2' | 'combo3' | 'iaido'
-    ensureWeaponVfxLoaded(weaponId);
-    const isIaido = action === 'iaido';
-
-    // 1. All 14 Greatswords (1★~5★) — Unified Pixel-Ink 24 cols x 14 rows (auto-adapts to any resolution!)
-    const gsIdx = GS_ALL_IDS.indexOf(weaponId);
-    if (gsIdx >= 0) {
-      const mapA = { basic: 'vfx_gs_basic', spin: 'vfx_gs_spin', charge: 'vfx_gs_charge', block: 'vfx_gs_block' };
-      const img = ASSET_IMGS[mapA[action] || 'vfx_gs_basic'];
-      if (isAssetReady(img)) {
-        return { img, frames: 24, cols: 24, baseRow: gsIdx, fw: img.naturalWidth / 24, fh: img.naturalHeight / 14, isIaido: false };
-      }
-    }
-    // 2. All 14 Katanas (1★~5★) — Unified Pixel-Ink 24 cols x 14 rows
-    const ktIdx = KT_ALL_IDS.indexOf(weaponId);
-    if (ktIdx >= 0) {
-      const mapA = { combo1: 'vfx_kt_basic', combo2: 'vfx_kt_basic', combo3: 'vfx_kt_cross', iaido: 'vfx_kt_iaido', charge: 'vfx_kt_charge' };
-      const img = ASSET_IMGS[mapA[action] || 'vfx_kt_basic'];
-      if (isAssetReady(img)) {
-        return { img, frames: 24, cols: 24, baseRow: ktIdx, fw: img.naturalWidth / 24, fh: img.naturalHeight / 14, isIaido };
-      }
-    }
-    return null;
+    const sheet=ensureWeaponVfxLoaded();
+    if (!isAssetReady(sheet)) return null;
+    const heavy=GS_ALL_IDS.includes(weaponId);
+    const row=heavy ? ({basic:0,spin:1,charge:2,block:3}[action] ?? 0)
+                    : ({combo3:5,iaido:6,charge:7}[action] ?? 4);
+    const k=weaponId+'-'+row;
+    if (bladeTints.has(k)) return bladeTints.get(k);
+    const img=document.createElement('canvas');
+    img.width=768; img.height=192;
+    const g=img.getContext('2d');
+    g.drawImage(sheet,0,row*192,768,192,0,0,768,192);
+    g.globalCompositeOperation='source-atop';
+    g.fillStyle=getItemDef(weaponId)?.vfx || '#eac271'; g.globalAlpha=0.21;
+    g.fillRect(0,0,768,192);
+    const res={img,frames:24,isIaido:row===6,row};
+    if (bladeTints.size>=18) bladeTints.delete(bladeTints.keys().next().value);
+    bladeTints.set(k,res); return res;
   }
-
   function drawSmoothFrames(res, fFloat, dx, dy, dw, dh, baseAlpha = 1, loop = false) {
-    const frames = res.frames || 24;
-    const cols = res.cols || frames;
-    const baseRow = res.baseRow || 0;
-    const fi = loop
-      ? (Math.floor(((fFloat % frames) + frames) % frames))
-      : Math.max(0, Math.min(frames - 1, Math.floor(fFloat)));
-    const sx = (fi % cols) * res.fw, sy = (baseRow + Math.floor(fi / cols)) * res.fh;
-    const prevSmooth = ctx.imageSmoothingEnabled;
-    ctx.imageSmoothingEnabled = false;
-    ctx.globalAlpha = baseAlpha;
-    ctx.drawImage(res.img, sx, sy, res.fw, res.fh, dx, dy, dw, dh);
-    ctx.imageSmoothingEnabled = prevSmooth;
+    const phase=loop ? (fFloat%24)/24 : Math.min(1,fFloat/23);
+    const t=loop ? 1-Math.cos(phase*Math.PI*2) : phase*3;
+    const i=Math.floor(t), mix=t-i;
+    ctx.save();
+    ctx.imageSmoothingEnabled=false;
+    ctx.translate(dx+dw/2,dy+dh/2);
+    if (res.row===1 || res.row===7) ctx.rotate(phase*Math.PI*2);
+    if (res.row===3) ctx.rotate(Math.PI/2);
+    const scale=loop ? 1 : 0.84+0.16*Math.min(1,phase*3);
+    ctx.scale(scale,scale);
+    for (let j=i;j<=Math.min(3,i+1);j++) {
+      ctx.globalAlpha=baseAlpha*(j===i ? 1-mix : mix);
+      ctx.drawImage(res.img,j*192,0,192,192,-dw/2,-dh/2,dw,dh);
+    }
+    ctx.restore();
   }
+
 
   function spawnWeaponActionVfx(action, x, y, angle, hitRadius = 90, dur = 0.24, flipY = false, extra = null) {
     const wId = player ? (player.equippedWeaponId || DEFAULT_WEAPON_ID[player.classId]) : 'gs_1_xuantie';
@@ -5739,7 +5691,7 @@
       } else { dmg = Math.max(1, Math.round(dmg - player.shieldHp)); player.shieldHp = 0; }
     }
     if (dmg > 0) {
-      player.hp = Math.max(0, player.hp - dmg); player.invuln = Math.max(player.invuln, 0.45);
+      player.hurtEnd=elapsedTime+.16; player.hp = Math.max(0, player.hp - dmg); player.invuln = Math.max(player.invuln, 0.45);
       if (srcKey !== null) player.hitInvulnByEnemy[srcKey] = 0.7;
       addShake(7); SFX.hurt(); addFloatText(player.x, player.y - 22, `-${dmg}`, '#b91c1c', 18); addParticles(player.x, player.y, '#b91c1c', 8, 150);
       addWarriorFuryStack(player, 2);
@@ -5899,7 +5851,7 @@
         x: Math.round(e.x), y: Math.round(e.y), r: e.r,
         hp: Math.ceil(e.hp), maxHp: e.maxHp, shieldHp: Math.ceil(e.shieldHp || 0), maxShieldHp: e.maxShieldHp || 0,
         dmg: e.dmg, color: e.color, facingAngle: +(e.facingAngle || 0).toFixed(2), alerted: !!e.alerted,
-        spawnGrace: +(e.spawnGrace || 0).toFixed(2),
+        dashTimer: +(e.dashTimer || 0).toFixed(2), spawnGrace: +(e.spawnGrace || 0).toFixed(2),
         tg: e.telegraph ? { kind: e.telegraph.kind, timer: +e.telegraph.timer.toFixed(2), maxTimer: e.telegraph.maxTimer, angle: +(e.telegraph.angle || 0).toFixed(2), range: e.telegraph.range || 0, arc: e.telegraph.arc || 0, width: e.telegraph.width || 0, count: e.telegraph.count || 0, label: e.telegraph.label || '' } : null
       })),
       eBullets: enemyBullets.map(b => ({ x: Math.round(b.x), y: Math.round(b.y), vx: Math.round(b.vx), vy: Math.round(b.vy), r: b.r, char: b.char, color: b.color, dmg: b.dmg, life: +b.life.toFixed(2), srcUid: b.srcUid }))
@@ -5934,7 +5886,8 @@
         if (se.hp <= 0) continue;
         const ex = prevByUid.get(se.uid);
         if (ex) {
-          ex.tx = se.x; ex.ty = se.y;
+          ex.tx = se.x; ex.ty = se.y; ex.dashTimer=se.dashTimer || 0;
+          if (se.hp<ex.hp) ex.hitFlash=0.11;
           ex.hp = se.hp; ex.maxHp = se.maxHp;
           ex.shieldHp = se.shieldHp; ex.maxShieldHp = se.maxShieldHp;
           ex.facingAngle = se.facingAngle; ex.alerted = se.alerted; ex.dmg = se.dmg;
@@ -5949,7 +5902,7 @@
             speed: 90, dmg: se.dmg, color: se.color, kb: 0.2,
             facingAngle: se.facingAngle, alerted: se.alerted, hitFlash: 0, alertAnimTimer: 0,
             heardTimer: 0, chatText: '', chatTimer: 0, freezeTimer: 0, spawnGrace: se.spawnGrace !== undefined ? se.spawnGrace : 1.0, rendStacks: 0, rendTimer: 0,
-            telegraph: se.tg ? { ...se.tg } : null
+            dashTimer: se.dashTimer || 0, telegraph: se.tg ? { ...se.tg } : null
           });
         }
       }
@@ -5965,6 +5918,7 @@
       const e = enemies[i];
       if (e.hp <= 0) { enemies.splice(i, 1); continue; }
       if (e.hitFlash > 0) e.hitFlash -= sdt;
+      if (isCoopGuest() && e.dashTimer>0) e.dashTimer=Math.max(0,e.dashTimer-sdt);
       if (e._pathTimer > 0) e._pathTimer -= sdt;
       if (e.spawnGrace > 0) e.spawnGrace = Math.max(0, e.spawnGrace - sdt);
       if (typeof e.tx === 'number' && typeof e.ty === 'number') {
@@ -5972,8 +5926,8 @@
         e.y += (e.ty - e.y) * Math.min(1, sdt * 16);
       }
       if (e.telegraph && e.telegraph.timer > 0) e.telegraph.timer = Math.max(0, e.telegraph.timer - sdt);
-      if (e.alerted && !(e.spawnGrace > 0) && !player.downed && dist2(player.x, player.y, e.x, e.y) <= (player.r + e.r - 3) ** 2) {
-        hurtPlayer(e.dmg, e.x, e.y, e, e.uid);
+      if (e.alerted && e.dashTimer > 0 && !(e.spawnGrace > 0) && !player.downed && dist2(player.x, player.y, e.x, e.y) <= (player.r + e.r + 1) ** 2) {
+        e.dashTimer=0; hurtPlayer(e.dmg, e.x, e.y, e, e.uid);
       }
     }
   }
@@ -6094,8 +6048,8 @@
 
     // PC Raw Mouse Aiming: always face cursor when using mouse
     if (mouse.active && !warriorDefDrag.active && !warriorAtkDrag.active && !assassinAtkDrag.active) {
-      const worldMx = camera.x + (mouse.x - viewW / 2);
-      const worldMy = camera.y + (mouse.y - viewH / 2);
+      const worldMx = camera.x + (mouse.x - viewW / 2) / (worldZoom()*aspectX());
+      const worldMy = camera.y + (mouse.y - viewH / 2) / worldZoom();
       player.aimAngle = Math.atan2(worldMy - player.y, worldMx - player.x);
     }
 
@@ -6146,26 +6100,16 @@
       }
     }
 
+    if (!player.downed) separateFighters(player, player.x, player.y, null);
     const curRoom = findRoomContaining(player.x, player.y);
     if (curRoom) { dungeon.currentRoomId = curRoom.id; if (!curRoom.visited) { curRoom.visited = true; curRoom.peeked = true; } }
 
-    // Update Fog-of-War: Visited rooms stay permanently lit (0.0); unvisited rooms behind open doors have dark mist; all others pitch-black
+    // Discovery follows entry, separately from movement and combat locks.
     const vis = getDungeonVisibilitySets();
-    for (const c of dungeon.corridors) {
-      if (!vis.visCorrIds.has(c.id)) continue;
-      const nearCorr = (player.x >= c.x - 110 && player.x <= c.x + c.w + 110 && player.y >= c.y - 110 && player.y <= c.y + c.h + 110);
-      if (nearCorr) {
-        if (dungeon.rooms[c.aId]) dungeon.rooms[c.aId].peeked = true;
-        if (dungeon.rooms[c.bId]) dungeon.rooms[c.bId].peeked = true;
-      }
-    }
     for (const rm of dungeon.rooms) {
-      let targetFog = 1.0;
-      if (vis.litRoomIds.has(rm.id)) targetFog = 0.0;
-      else if (vis.adjRoomIds.has(rm.id)) {
-        const nearDoor = dungeon.corridors.some(c => vis.visCorrIds.has(c.id) && (c.aId === rm.id || c.bId === rm.id) && player.x >= c.x - 105 && player.x <= c.x + c.w + 105 && player.y >= c.y - 105 && player.y <= c.y + c.h + 105);
-        targetFog = nearDoor ? 0.56 : 0.84;
-      }
+      const known = vis.litRoomIds.has(rm.id), adjacent = vis.adjRoomIds.has(rm.id);
+      rm.peeked = known || adjacent;
+      const targetFog = known ? 0 : adjacent ? 0.52 : 1;
       rm.fogAlpha += (targetFog - rm.fogAlpha) * Math.min(1, dt * 7.5);
     }
 
@@ -6183,8 +6127,12 @@
       }
     }
 
-    camera.x += (player.x - camera.x) * Math.min(1, dt * 8.5);
-    camera.y += (player.y - camera.y) * Math.min(1, dt * 8.5);
+    // Keep the arena centered while sealed, track the hero on small screens.
+    const arena = dungeon.rooms[dungeon.lockedRoomId];
+    const fullView = arena && viewW >= (arena.w+60)*worldZoom()*aspectX() && viewH >= (arena.h+40)*worldZoom();
+    const focus = fullView ? { x:arena.cx, y:arena.cy-18 } : player;
+    camera.x += (focus.x - camera.x) * Math.min(1, dt * 8.5);
+    camera.y += (focus.y - camera.y) * Math.min(1, dt * 8.5);
     if (camera.shake > 0) camera.shake = Math.max(0, camera.shake - dt * 22);
 
     updateInteractables(curRoom);
@@ -6204,6 +6152,7 @@
       updateEnemies(sdt);
     } else {
       updateGuestEnemySync(sdt);
+      if (!player.downed) separateFighters(player,player.x,player.y,null);
     }
     updateBullets(sdt);
 
@@ -6480,7 +6429,7 @@
             if (Math.hypot(pdx, pdy) <= tg.range + player.r && Math.abs(normalizeAngle(Math.atan2(pdy, pdx) - tg.angle)) <= tg.arc + 0.14) {
               hurtPlayer(e.dmg, e.x, e.y, e, `${e.uid}_atk`);
             }
-            e.attackCd = isShield ? 1.45 : 1.05;
+            e.strikeEnd=elapsedTime+.18; e.attackCd = isShield ? 1.45 : 1.05;
           } else if (tg.kind === 'bossDash') {
             e.dashTimer = 0.42; const spd = e.type === 'demon' ? 300 : 260;
             e.dashVx = Math.cos(tg.angle) * spd; e.dashVy = Math.sin(tg.angle) * spd;
@@ -6565,7 +6514,9 @@
         const sdx = e.x - o.x, sdy = e.y - o.y, minD = e.r + o.r, d2 = sdx * sdx + sdy * sdy;
         if (d2 > 0 && d2 < minD * minD) { const dist = Math.sqrt(d2), push = (minD - dist) * 0.35; moveEntityWalkable(e, (sdx / dist) * push, (sdy / dist) * push, e.roomId); }
       }
-      if (e.hp > 0 && !(e.spawnGrace > 0) && dist2(player.x, player.y, e.x, e.y) <= (player.r + e.r - 3) ** 2) hurtPlayer(e.dmg, e.x, e.y, e, e.uid);
+      if (e.hp>0 && e.dashTimer>0 && !(e.spawnGrace>0) && dist2(player.x,player.y,e.x,e.y)<=(player.r+e.r+1)**2) {
+        e.dashTimer=0; hurtPlayer(e.dmg,e.x,e.y,e,e.uid);
+      }
     }
   }
 
@@ -6788,448 +6739,123 @@
   }
 
   // --- Cached Offscreen 5-Mountain Xuan-Paper Floor Renderer (Hand-Crafted Flagstones, Huiwen Border, Lotus Arena, NO Center Rectangle, Subtle '人类Zzz' Watermark!) ---
-  const roomFloorCache = new Map();
-  function getRoomFloorSprite(mIdx, rType, w, h) {
-    const key = `${mIdx}_${rType}_${w}_${h}`;
-    if (roomFloorCache.has(key)) return roomFloorCache.get(key);
-    const c = document.createElement('canvas');
-    c.width = w; c.height = h;
-    const g = c.getContext('2d');
-    const isBoss = rType === 'boss';
-    const mt = MOUNTAINS[mIdx] || MOUNTAINS[0];
-    const mtTheme = mt.theme || { kind: 'bamboo', floor0: '#e2efe4', floor1: '#c6decb', trim: 'rgba(120,82,46,0.35)' };
-    const mKind = mtTheme.kind || 'bamboo';
-
-    // Deterministic PRNG for consistent organic flagstones & cracks
-    let seed = (mIdx + 1) * 7919 + w * 13 + h * 7 + (isBoss ? 997 : 0);
-    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-
-    // Per-mountain stone base RGB palettes
-    const stonePal = {
-      bamboo: { r: 224, g: 220, b: 202, accent: 'rgba(42, 86, 58, 0.16)', border: 'rgba(58, 44, 30, 0.68)', gold: 'rgba(172, 132, 66, 0.56)', disc: 'rgba(56, 86, 72, 0.16)' },
-      frost:  { r: 214, g: 227, b: 238, accent: 'rgba(14, 116, 174, 0.16)', border: 'rgba(30, 58, 86, 0.66)', gold: 'rgba(125, 211, 252, 0.60)', disc: 'rgba(14, 116, 174, 0.14)' },
-      temple: { r: 228, g: 216, b: 228, accent: 'rgba(107, 33, 168, 0.14)', border: 'rgba(72, 34, 82, 0.66)', gold: 'rgba(196, 152, 74, 0.62)', disc: 'rgba(107, 33, 168, 0.13)' },
-      cliff:  { r: 226, g: 220, b: 208, accent: 'rgba(120, 82, 42, 0.16)', border: 'rgba(62, 50, 38, 0.68)', gold: 'rgba(180, 128, 56, 0.56)', disc: 'rgba(92, 74, 52, 0.15)' },
-      palace: { r: 236, g: 222, b: 200, accent: 'rgba(153, 27, 27, 0.15)', border: 'rgba(108, 28, 28, 0.70)', gold: 'rgba(217, 158, 48, 0.68)', disc: 'rgba(153, 27, 27, 0.14)' }
-    };
-    const pal = isBoss
-      ? { r: 234, g: 220, b: 198, accent: 'rgba(153, 27, 27, 0.18)', border: 'rgba(115, 24, 24, 0.74)', gold: 'rgba(217, 148, 42, 0.68)', disc: 'rgba(153, 27, 27, 0.16)' }
-      : (rType === 'spring' || rType === 'apothecary'
-        ? { r: 218, g: 232, b: 222, accent: 'rgba(16, 128, 92, 0.15)', border: 'rgba(34, 72, 56, 0.64)', gold: 'rgba(160, 140, 74, 0.56)', disc: 'rgba(16, 128, 92, 0.14)' }
-        : (stonePal[mKind] || stonePal.bamboo));
-
-    // 1. Base radial stone parchment gradient
-    const bg = g.createRadialGradient(w * 0.5, h * 0.5, 24, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-    bg.addColorStop(0, `rgb(${Math.min(248, pal.r + 12)}, ${Math.min(246, pal.g + 12)}, ${Math.min(242, pal.b + 10)})`);
-    bg.addColorStop(1, `rgb(${Math.max(150, pal.r - 28)}, ${Math.max(145, pal.g - 28)}, ${Math.max(135, pal.b - 28)})`);
-    g.fillStyle = bg;
-    g.fillRect(0, 0, w, h);
-
-    // 2. Staggered antique hand-cut flagstones with bevel highlight, shadow & hairline fissures
-    const tileW = 64, tileH = 46;
-    const rows = Math.ceil(h / tileH) + 1, cols = Math.ceil(w / tileW) + 2;
-    for (let r = 0; r < rows; r++) {
-      const xOff = (r % 2 === 1) ? -tileW * 0.5 : 0;
-      for (let col = 0; col < cols; col++) {
-        const tx = Math.round(col * tileW + xOff), ty = Math.round(r * tileH);
-        const dv = Math.round((rnd() - 0.5) * 18);
-        g.fillStyle = `rgba(${Math.max(130, Math.min(250, pal.r + dv))}, ${Math.max(130, Math.min(250, pal.g + dv))}, ${Math.max(120, Math.min(248, pal.b + dv))}, 0.55)`;
-        g.fillRect(tx + 1, ty + 1, tileW - 2, tileH - 2);
-        // Subtle bevel highlight top/left
-        g.strokeStyle = 'rgba(255, 250, 238, 0.24)'; g.lineWidth = 1;
-        g.beginPath(); g.moveTo(tx + 1.5, ty + tileH - 2); g.lineTo(tx + 1.5, ty + 1.5); g.lineTo(tx + tileW - 2, ty + 1.5); g.stroke();
-        // Stone seam shadow bottom/right
-        g.strokeStyle = 'rgba(48, 40, 32, 0.24)'; g.lineWidth = 1.1;
-        g.beginPath(); g.moveTo(tx + 1, ty + tileH - 0.5); g.lineTo(tx + tileW - 0.5, ty + tileH - 0.5); g.lineTo(tx + tileW - 0.5, ty + 1); g.stroke();
-        // Weathered hairline stone cracks (~24% of slabs)
-        if (rnd() < 0.24) {
-          const cx0 = tx + 10 + rnd() * (tileW - 20), cy0 = ty + 8 + rnd() * (tileH - 16);
-          const cx1 = cx0 + (rnd() - 0.5) * 20, cy1 = cy0 + (rnd() - 0.5) * 14;
-          const cx2 = cx1 + (rnd() - 0.5) * 16, cy2 = cy1 + (rnd() - 0.5) * 12;
-          g.strokeStyle = 'rgba(52, 44, 36, 0.20)'; g.lineWidth = 0.85;
-          g.beginPath(); g.moveTo(cx0, cy0); g.lineTo(cx1, cy1); g.lineTo(cx2, cy2); g.stroke();
-        }
-      }
-    }
-
-    // 3. Organic perimeter ink-wash / moss / frost / incense cloud patina (perimeter ONLY so center stays super readable!)
-    for (let i = 0; i < 36; i++) {
-      const side = Math.floor(rnd() * 4);
-      let px, py;
-      if (side === 0) { px = rnd() * w; py = rnd() * 72; }
-      else if (side === 1) { px = rnd() * w; py = h - rnd() * 72; }
-      else if (side === 2) { px = rnd() * 88; py = rnd() * h; }
-      else { px = w - rnd() * 88; py = rnd() * h; }
-      const rad = 26 + rnd() * 58;
-      const pg = g.createRadialGradient(px, py, 2, px, py, rad);
-      pg.addColorStop(0, rnd() < 0.48 ? pal.accent : 'rgba(38, 32, 26, 0.10)');
-      pg.addColorStop(1, 'rgba(38, 32, 26, 0)');
-      g.fillStyle = pg; g.beginPath(); g.arc(px, py, rad, 0, Math.PI * 2); g.fill();
-    }
-
-    // 4. Double-Layered Carved Fretwork Border (回纹双层雕花地框) + Ruyi Cloud Corners (如意云头角花)
-    const m1 = 19, m2 = 30;
-    g.strokeStyle = pal.border; g.lineWidth = 2.6;
-    g.strokeRect(m1, m1, w - m1 * 2, h - m1 * 2);
-    g.strokeStyle = pal.gold; g.lineWidth = 1.25;
-    g.strokeRect(m1 + 3.5, m1 + 3.5, w - (m1 + 3.5) * 2, h - (m1 + 3.5) * 2);
-    g.strokeRect(m2, m2, w - m2 * 2, h - m2 * 2);
-
-    // Periodic Huiwen (回纹) inlays along perimeter band
-    g.strokeStyle = pal.border; g.lineWidth = 1.0;
-    for (let x = m2 + 16; x < w - m2 - 26; x += 20) {
-      g.strokeRect(x, m1 + 5.5, 11, 4.2);
-      g.strokeRect(x, h - m2 + 1.3, 11, 4.2);
-    }
-    for (let y = m2 + 16; y < h - m2 - 26; y += 20) {
-      g.strokeRect(m1 + 5.5, y, 4.2, 11);
-      g.strokeRect(w - m2 + 1.3, y, 4.2, 11);
-    }
-
-    // Ruyi Cloud Corner Inlays
-    const corners = [[m2 + 3, m2 + 3, 1, 1], [w - m2 - 3, m2 + 3, -1, 1], [m2 + 3, h - m2 - 3, 1, -1], [w - m2 - 3, h - m2 - 3, -1, -1]];
-    g.strokeStyle = pal.border; g.lineWidth = 1.7; g.fillStyle = pal.gold;
-    for (const [cx0, cy0, sx, sy] of corners) {
-      g.beginPath();
-      g.moveTo(cx0, cy0 + sy * 32);
-      g.bezierCurveTo(cx0 + sx * 18, cy0 + sy * 32, cx0 + sx * 12, cy0 + sy * 12, cx0 + sx * 32, cy0);
-      g.stroke();
-      g.beginPath(); g.arc(cx0 + sx * 11, cy0 + sy * 11, 4, 0, Math.PI * 2); g.fill(); g.stroke();
-    }
-
-    // 5. Centerpiece (NO rectangular rug!): Sunken Carved Bluestone Martial Ring + 8-Petal Lotus & Cardinal Diamond Inlays
-    const cx = w * 0.5, cy = h * 0.5;
-    const r1 = isBoss ? 142 : Math.min(w, h) * 0.22;
-    const r2 = r1 * 0.85, r3 = r1 * 0.36;
-    g.fillStyle = pal.disc;
-    g.beginPath(); g.arc(cx, cy, r1, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = pal.border; g.lineWidth = 2.0;
-    g.beginPath(); g.arc(cx, cy, r1, 0, Math.PI * 2); g.stroke();
-    g.beginPath(); g.arc(cx, cy, r2, 0, Math.PI * 2); g.stroke();
-    g.strokeStyle = pal.gold; g.lineWidth = 1.15;
-    g.beginPath(); g.arc(cx, cy, r1 - 4, 0, Math.PI * 2); g.stroke();
-    g.beginPath(); g.arc(cx, cy, r3, 0, Math.PI * 2); g.stroke();
-
-    // 16 radial compass ticks between outer & inner stone rings
-    for (let k = 0; k < 16; k++) {
-      const a = (Math.PI * k) / 8;
-      g.beginPath(); g.moveTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.stroke();
-    }
-    // 8-Petal Carved Lotus Relief
-    g.fillStyle = pal.accent; g.strokeStyle = pal.border; g.lineWidth = 1.25;
-    for (let k = 0; k < 8; k++) {
-      g.save(); g.translate(cx, cy); g.rotate((Math.PI * k) / 4);
-      g.beginPath();
-      g.moveTo(0, 0);
-      g.bezierCurveTo(r2 * 0.34, -r2 * 0.21, r2 * 0.74, -r2 * 0.15, r2 * 0.96, 0);
-      g.bezierCurveTo(r2 * 0.74, r2 * 0.15, r2 * 0.34, r2 * 0.21, 0, 0);
-      g.fill(); g.stroke();
-      g.strokeStyle = pal.gold; g.lineWidth = 0.9;
-      g.beginPath(); g.moveTo(r2 * 0.14, 0); g.lineTo(r2 * 0.82, 0); g.stroke();
-      g.restore();
-    }
-    // 4 Cardinal Bronze Diamond Inlays
-    g.fillStyle = pal.gold; g.strokeStyle = pal.border; g.lineWidth = 1.4;
-    for (let k = 0; k < 4; k++) {
-      const a = (Math.PI * 0.5) * k;
-      const bx = cx + Math.cos(a) * (r1 + 14), by = cy + Math.sin(a) * (r1 + 14);
-      g.beginPath(); g.moveTo(bx, by - 8); g.lineTo(bx + 8, by); g.lineTo(bx, by + 8); g.lineTo(bx - 8, by); g.closePath();
-      g.fill(); g.stroke();
-    }
-
-    // 6. Per-Mountain Bespoke Diagonal Corner Motifs (竹影 / 冰晶 / 禅云 / 剑痕 / 龙云)
-    const drawCornerMotif = (ox, oy, sx, sy) => {
-      g.save(); g.translate(ox, oy); g.scale(sx, sy);
-      if (mKind === 'bamboo') {
-        g.strokeStyle = 'rgba(32, 56, 40, 0.22)'; g.lineWidth = 2.0;
-        g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(42, 32, 92, 68); g.moveTo(12, -4); g.quadraticCurveTo(52, 10, 96, 28); g.stroke();
-        g.fillStyle = 'rgba(32, 62, 44, 0.20)';
-        [[34, 24, 0.3], [44, 30, 0.95], [64, 46, 0.15], [74, 52, 1.15], [58, 16, -0.25], [80, 24, 0.42]].forEach(([lx, ly, lr]) => {
-          g.save(); g.translate(lx, ly); g.rotate(lr);
-          g.beginPath(); g.ellipse(12, 0, 15, 3.4, 0, 0, Math.PI * 2); g.fill();
-          g.restore();
-        });
-      } else if (mKind === 'frost') {
-        g.strokeStyle = 'rgba(14, 116, 174, 0.24)'; g.lineWidth = 1.5;
-        [[36, 30, 22], [74, 20, 14], [24, 66, 15]].forEach(([fx, fy, fr]) => {
-          for (let k = 0; k < 6; k++) { const a = (Math.PI / 3) * k; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + Math.cos(a) * fr, fy + Math.sin(a) * fr); g.stroke(); }
-        });
-      } else if (mKind === 'temple') {
-        g.strokeStyle = 'rgba(107, 33, 168, 0.20)'; g.lineWidth = 1.6;
-        g.beginPath(); g.arc(42, 34, 18, 0, Math.PI * 1.4); g.stroke();
-        g.beginPath(); g.arc(64, 46, 13, 0.6, Math.PI * 1.8); g.stroke();
-      } else if (mKind === 'cliff') {
-        g.strokeStyle = 'rgba(54, 44, 34, 0.26)'; g.lineWidth = 1.8;
-        g.beginPath(); g.moveTo(14, 62); g.lineTo(86, 16); g.moveTo(26, 78); g.lineTo(74, 42); g.stroke();
-      } else {
-        g.strokeStyle = 'rgba(180, 115, 32, 0.26)'; g.lineWidth = 1.6;
-        g.beginPath(); g.moveTo(16, 22); g.quadraticCurveTo(46, 14, 58, 40); g.quadraticCurveTo(72, 62, 94, 52); g.stroke();
-      }
-      g.restore();
-    };
-    drawCornerMotif(m2 + 6, m2 + 6, 1, 1);
-    drawCornerMotif(w - m2 - 6, h - m2 - 6, -1, -1);
-
-    // 7. Subtle '人类Zzz' Ink-Wash Watermark tucked delicately on normal room floor
-    if (rType === 'normal') {
-      g.save();
-      g.fillStyle = 'rgba(42, 34, 26, 0.085)';
-      g.font = `700 16px ${FONT_JH}`;
-      g.textAlign = 'right'; g.textBaseline = 'bottom';
-      g.fillText('人类Zzz', w - m2 - 14, h - m2 - 10);
-      g.restore();
-    }
-
-    // 8. Soft wall-cast inner vignette + mineral Xuan-paper speckles
-    const vt = g.createLinearGradient(0, 0, 0, 26); vt.addColorStop(0, 'rgba(22,19,16,0.28)'); vt.addColorStop(1, 'rgba(22,19,16,0)'); g.fillStyle = vt; g.fillRect(0, 0, w, 26);
-    const vb = g.createLinearGradient(0, h, 0, h - 24); vb.addColorStop(0, 'rgba(22,19,16,0.22)'); vb.addColorStop(1, 'rgba(22,19,16,0)'); g.fillStyle = vb; g.fillRect(0, h - 24, w, 24);
-    const vl = g.createLinearGradient(0, 0, 24, 0); vl.addColorStop(0, 'rgba(22,19,16,0.24)'); vl.addColorStop(1, 'rgba(22,19,16,0)'); g.fillStyle = vl; g.fillRect(0, 0, 24, h);
-    const vr = g.createLinearGradient(w, 0, w - 24, 0); vr.addColorStop(0, 'rgba(22,19,16,0.24)'); vr.addColorStop(1, 'rgba(22,19,16,0)'); g.fillStyle = vr; g.fillRect(w - 24, 0, 24, h);
-    for (let i = 0; i < 420; i++) {
-      g.fillStyle = (i % 2 === 0) ? 'rgba(56,46,34,0.08)' : 'rgba(255,248,232,0.10)';
-      g.fillRect(rnd() * w, rnd() * h, 1.5, 1.5);
-    }
-
-    roomFloorCache.set(key, c);
-    return c;
+  const inkCells = {
+    props:[4,160,152], floors:[4,432,432], gates:[2,512,224], mountains:[2,672,336], actors:[5,128,80]
+  };
+  function inkTile(name,id,x,y,w,h) {
+    const img=ASSET_IMGS[name];
+    if (!isAssetReady(img)) return false;
+    const [cols,sw,sh]=inkCells[name];
+    ctx.drawImage(img,id%cols*sw,Math.floor(id/cols)*sh,sw,sh,Math.round(x),Math.round(y),w,h);
+    return true;
   }
-
-  function drawDungeonWorld() {
-    if (!dungeon) return;
-
-    const vis = getDungeonVisibilitySets();
-    const wallT = 14;
-    const mtThemeGlobal = (MOUNTAINS[currentMountainIdx] && MOUNTAINS[currentMountainIdx].theme) ? MOUNTAINS[currentMountainIdx].theme : { kind: 'bamboo', floor0: '#e2efe4', floor1: '#c6decb', wall: '#24201c', trim: 'rgba(180, 138, 72, 0.48)', rug0: 'rgba(120,82,46,0.14)', lantern: '#f59e0b' };
-
-    // 1. Decorated 5-Mountain Corridors (100% obstacle-free: staggered stone slabs, brocade runner, flanking glowing wall lanterns & carved arch thresholds!)
-    for (const c of dungeon.corridors) {
-      if (!vis.visCorrIds.has(c.id)) continue;
+  function landscape() {
+    const w=Math.max(viewW,viewH*2);
+    ctx.imageSmoothingEnabled=false;
+    inkTile('mountains',currentMountainIdx,(viewW-w)/2,(viewH-w/2)/2,w,w/2);
+    ctx.fillStyle='rgba(14,20,24,0.56)';ctx.fillRect(0,0,viewW,viewH);
+  }
+  const aspectX=()=>Math.max(1,Math.min(1.25,viewW/viewH*0.71));
+  const worldZoom=()=>Math.max(1,Math.min(1.85,viewW/1020,viewH/655));
+  function prop(id,x,y,w,h=w) {
+    if (!inkTile('props',id,x-w/2,y-h,w,h)) {
+      ctx.fillStyle='#49382b';ctx.fillRect(x-w*.35,y-h*.48,w*.7,h*.48);
+    }
+  }
+  const floorKinds={spawn:4,spring:5,apothecary:6,shrine:7,bell:8,chest:9,boss:11};
+  const roomAltars={spring:8,apothecary:9,shrine:10,bell:11};
+  const obstacleArt={bamboo_pot:0,ice_crystal:1,urn:2,sword_stele:3,crimson_pillar:4,lantern:7,screen:6,curtain:14};
+  function paintRoom(r,m) {
+    const {x,y,w,h,cx,cy}=r, royal=r.type==='boss';
+    const floor=floorKinds[r.type] ?? (r.id+m+currentFloor)%4;
+    ctx.fillStyle=royal?'#4d443b':'#aea58c';ctx.fillRect(x,y,w,h);
+    inkTile('floors',floor,x,y,w,h);
+    if(royal){ctx.fillStyle='rgba(28,26,23,.32)';ctx.fillRect(x,y,w,h);}
+    ctx.fillStyle=['#b8c7a122','#d7eeff50','#8969ab2b','#d4853a26','#b1381924'][m];
+    ctx.fillRect(x,y,w,h);
+    ctx.strokeStyle=royal?'#bc8d4e':'#393634';ctx.lineWidth=3;ctx.strokeRect(x+6,y+6,w-12,h-12);
+    // Leave the actual openings clear on all four sides.
+    const links=dungeon.corridors.filter(c=>c.aId===r.id || c.bId===r.id);
+    const north=links.some(c=>c.dir==='v' && c.y<cy);
+    const south=links.some(c=>c.dir==='v' && c.y>cy);
+    for (const sign of [-1,1]) {
+      const side=sign===1?x+w:x;
+      const sideExit=links.some(c=>c.dir==='h' && Math.sign(c.x-cx)===sign);
+      const post=(yy,hh)=>{
+        ctx.fillStyle='#312d25';ctx.fillRect(side-9,yy,18,hh);
+        ctx.fillStyle='#776854';ctx.fillRect(side-6,yy,9,hh);
+        for(let j=0;j<=hh;j+=48) {
+          ctx.fillStyle='#1c1c18';ctx.fillRect(side-10,yy+j-10,20,20);
+          ctx.fillStyle='#a09074';ctx.fillRect(side-8,yy+j-9,16,8);
+        }
+      };
+      if(sideExit){post(y,h/2-68);post(cy+68,h/2-68);} else post(y,h);
+      const edge=sign===1?cx+68:x;
+      const len=w/2-68;
+      for(let i=0;i<2;i++) prop(13,edge+(i+.5)*len/2,y+h+7,len/2+3,45);
+      prop(13,cx+sign*(w/2-47),y+5,96,51);
+      prop(royal?14:m,x+(sign===1?w-23:23),y+27,royal?78:62,royal?110:68);
+      if (royal) prop(4,cx+sign*(w/2-44),y+h-6,87,124);
+      if (r.type==='normal') prop(5,cx+sign*(w/2-75),y+39,46,38);
+    }
+    if(!south) prop(13,cx,y+h+7,143,45);
+    // Shallow roof elevation does not distort the world or targeting coordinates.
+    const gateWidth=royal?w-88:w-112;
+    inkTile('gates',royal&&!north?5:m,cx-gateWidth/2,y-(north?86:120),gateWidth,north?94:132);
+    if(!north&&!royal) {
+      ctx.fillStyle='#30291f';ctx.fillRect(cx-52,y-50,104,31);
+      ctx.font='18px '+FONT_JH;ctx.fillStyle='#ffe1a3';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(r.name,cx,y-34,96);
+    }
+    if (Object.hasOwn(roomAltars, r.type)) {
+      ctx.save();ctx.globalAlpha=r.used ? 0.48 : 1;
+      prop(roomAltars[r.type],cx,cy+17,108,96);ctx.restore();
+    }
+    for(const ch of r.chests||[]) if(!ch.vanished) prop(ch.opened?15:5,ch.x,ch.y+14,58,52);
+    for(const o of r.obstacles||[]) {
+      const id=obstacleArt[o.kind]??5;
       ctx.save();
-      // Outer mountain-tinted ink-stone wall border
-      ctx.fillStyle = mtThemeGlobal.wall || '#24201c';
-      if (c.dir === 'h') ctx.fillRect(c.x - 4, c.y - wallT, c.w + 8, c.h + wallT * 2);
-      else ctx.fillRect(c.x - wallT, c.y - 4, c.w + wallT * 2, c.h + 8);
-
-      // Inner mountain-tinted paved stone floor
-      ctx.fillStyle = mtThemeGlobal.floor1 || '#ddd2bc';
-      ctx.fillRect(c.x, c.y, c.w, c.h);
-
-      // Staggered stone slab joints along corridor
-      ctx.strokeStyle = 'rgba(28, 25, 23, 0.16)'; ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      if (c.dir === 'h') {
-        for (let sx = c.x + 28; sx < c.x + c.w; sx += 36) { ctx.moveTo(sx, c.y); ctx.lineTo(sx, c.y + c.h); }
-        ctx.moveTo(c.x, c.y + c.h * 0.5); ctx.lineTo(c.x + c.w, c.y + c.h * 0.5);
+      if (o.shape==='rect') {
+        const vertical=o.h>o.w;
+        if (vertical) {
+          for(let j=0;j<3;j++) prop(id,o.x+o.w/2,o.y+(j+1)*o.h/3,32,54);
+        } else prop(id,o.x+o.w/2,o.y+o.h,o.w,56);
       } else {
-        for (let sy = c.y + 28; sy < c.y + c.h; sy += 36) { ctx.moveTo(c.x, sy); ctx.lineTo(c.x + c.w, sy); }
-        ctx.moveTo(c.x + c.w * 0.5, c.y); ctx.lineTo(c.x + c.w * 0.5, c.y + c.h);
-      }
-      ctx.stroke();
-
-      // Central restrained brocade walkway runner strip (100% flat & passable!)
-      ctx.fillStyle = mtThemeGlobal.rug0 || 'rgba(120, 82, 46, 0.14)';
-      ctx.strokeStyle = mtThemeGlobal.trim || 'rgba(180, 138, 72, 0.45)'; ctx.lineWidth = 1.4;
-      if (c.dir === 'h') {
-        const rh = c.h * 0.46, ry = c.y + (c.h - rh) * 0.5;
-        ctx.fillRect(c.x, ry, c.w, rh);
-        ctx.beginPath(); ctx.moveTo(c.x, ry); ctx.lineTo(c.x + c.w, ry); ctx.moveTo(c.x, ry + rh); ctx.lineTo(c.x + c.w, ry + rh); ctx.stroke();
-        // Repeating diamond carpet ornaments down center
-        for (let dx = c.x + 34; dx < c.x + c.w - 24; dx += 48) {
-          const cy0 = c.y + c.h * 0.5;
-          ctx.beginPath(); ctx.moveTo(dx, cy0 - 7); ctx.lineTo(dx + 10, cy0); ctx.lineTo(dx, cy0 + 7); ctx.lineTo(dx - 10, cy0); ctx.closePath(); ctx.stroke();
-        }
-      } else {
-        const rw = c.w * 0.46, rx = c.x + (c.w - rw) * 0.5;
-        ctx.fillRect(rx, c.y, rw, c.h);
-        ctx.beginPath(); ctx.moveTo(rx, c.y); ctx.lineTo(rx, c.y + c.h); ctx.moveTo(rx + rw, c.y); ctx.lineTo(rx + rw, c.y + c.h); ctx.stroke();
-        for (let dy = c.y + 34; dy < c.y + c.h - 24; dy += 48) {
-          const cx0 = c.x + c.w * 0.5;
-          ctx.beginPath(); ctx.moveTo(cx0, dy - 10); ctx.lineTo(cx0 + 7, dy); ctx.lineTo(cx0, dy + 10); ctx.lineTo(cx0 - 7, dy); ctx.closePath(); ctx.stroke();
-        }
-      }
-
-      // Crisp double antique gold edge trim
-      ctx.strokeStyle = 'rgba(180, 138, 72, 0.54)'; ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      if (c.dir === 'h') { ctx.moveTo(c.x, c.y + 4); ctx.lineTo(c.x + c.w, c.y + 4); ctx.moveTo(c.x, c.y + c.h - 4); ctx.lineTo(c.x + c.w, c.y + c.h - 4); }
-      else { ctx.moveTo(c.x + 4, c.y); ctx.lineTo(c.x + 4, c.y + c.h); ctx.moveTo(c.x + c.w - 4, c.y); ctx.lineTo(c.x + c.w - 4, c.y + c.h); }
-      ctx.stroke();
-
-      // Flanking Wall-Mounted Palace Lanterns (mounted on the outer corridor walls — zero collision!)
-      const lCol = mtThemeGlobal.lantern || '#f59e0b';
-      const lanternPts = [];
-      if (c.dir === 'h') {
-        const mid1 = c.x + c.w * 0.30, mid2 = c.x + c.w * 0.70;
-        lanternPts.push([mid1, c.y - 4], [mid1, c.y + c.h + 4], [mid2, c.y - 4], [mid2, c.y + c.h + 4]);
-      } else {
-        const mid1 = c.y + c.h * 0.30, mid2 = c.y + c.h * 0.70;
-        lanternPts.push([c.x - 4, mid1], [c.x + c.w + 4, mid1], [c.x - 4, mid2], [c.x + c.w + 4, mid2]);
-      }
-      for (const [lx, ly] of lanternPts) {
-        const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, 26);
-        lg.addColorStop(0, lCol + '55'); lg.addColorStop(1, lCol + '00');
-        ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, ly, 26, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#3b1d14'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.arc(lx, ly, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(lx, ly, 2.2, 0, Math.PI * 2); ctx.fill();
+        if(o.passable) ctx.globalAlpha=0.52;
+        const sz=o.r*(id===4?4.7:id===7?3.6:3.05);
+        prop(id,o.x,o.y+o.r*.75,sz,sz);
       }
       ctx.restore();
     }
-
-    // 2. Rooms — render all visited/lit rooms + unvisited rooms adjacent via open doors (others remain pitch-black!)
+  }
+  function drawDungeonWorld() {
+    if(!dungeon)return;
+    const vis=getDungeonVisibilitySets(), wallT=12;
+    const visible=r=>r.x<camera.x+viewW/2+90 && r.x+r.w>camera.x-viewW/2-90 && r.y<camera.y+viewH/2+145 && r.y+r.h>camera.y-viewH/2-50;
+    ctx.save();ctx.imageSmoothingEnabled=false;
+    for (const c of dungeon.corridors) {
+      if(!vis.visCorrIds.has(c.id)||!visible(c))continue;
+      ctx.fillStyle='#332922';ctx.fillRect(c.x-8,c.y-8,c.w+16,c.h+16);
+      ctx.save();ctx.translate(c.x+c.w/2,c.y+c.h/2);
+      if(c.dir==='h')ctx.rotate(Math.PI/2);
+      const len=c.dir==='h'?c.w:c.h, width=c.dir==='h'?c.h:c.w;
+      inkTile('floors',10,-width/2,-len/2,width,len);
+      ctx.restore();
+      if(c.dir==='h')for(const edge of [c.y,c.y+c.h])prop(13,c.x+c.w/2,edge+3,c.w,35);
+    }
     for (const r of dungeon.rooms) {
-      if (!vis.litRoomIds.has(r.id) && !vis.adjRoomIds.has(r.id)) continue;
-      const isBoss = r.type === 'boss';
-      const isLocked = dungeon.lockedRoomId === r.id;
-      const mtTheme = mtThemeGlobal;
+      if(!visible(r)||(!vis.litRoomIds.has(r.id) && !vis.adjRoomIds.has(r.id)))continue;
+      const isBoss=r.type==='boss', isLocked=dungeon.lockedRoomId===r.id;
+      ctx.fillStyle='#292620';ctx.fillRect(r.x-wallT,r.y-wallT,r.w+wallT*2,r.h+wallT*2);
+      paintRoom(r,currentMountainIdx);
 
-      // Thick Architectural Dark-Ink Masonry Outer Wall
-      ctx.save();
-      ctx.fillStyle = isBoss ? '#2c1618' : mtTheme.wall;
-      ctx.fillRect(r.x - wallT, r.y - wallT, r.w + wallT * 2, r.h + wallT * 2);
-      ctx.strokeStyle = isBoss ? 'rgba(217, 119, 6, 0.62)' : 'rgba(217, 174, 108, 0.38)';
-      ctx.lineWidth = 1.8;
-      ctx.strokeRect(r.x - wallT + 2, r.y - wallT + 2, r.w + wallT * 2 - 4, r.h + wallT * 2 - 4);
-      const cSize = 18;
-      ctx.fillStyle = isBoss ? '#7f1d1d' : '#3a332c';
-      [[r.x - wallT, r.y - wallT], [r.x + r.w + wallT - cSize, r.y - wallT], [r.x - wallT, r.y + r.h + wallT - cSize], [r.x + r.w + wallT - cSize, r.y + r.h + wallT - cSize]]
-        .forEach(([bx, by]) => { ctx.fillRect(bx, by, cSize, cSize); ctx.strokeRect(bx, by, cSize, cSize); });
-      ctx.restore();
-
-      // Blit Cached Hand-Crafted 5-Mountain Xuan-Paper Flagstone Floor (NO center rectangle, includes Huiwen border, Lotus arena & subtle '人类Zzz' watermark!)
-      const floorSprite = getRoomFloorSprite(currentMountainIdx, r.type, r.w, r.h);
-      ctx.drawImage(floorSprite, r.x, r.y);
-
-      // Rich Indoor Architectural Furnishings (hanging landscape scrolls, carved weapon racks, red palace wall lanterns & rosewood corner pilasters)
-      ctx.save();
-      // Top-wall Twin Hanging Ink-Landscape Scrolls + Cinnabar Calligraphy Couplets (山水挂轴 + 朱红对联)
-      [-r.w * 0.28, r.w * 0.28].forEach(ox => {
-        const sx = r.cx + ox - 28, sy = r.y + 3;
-        ctx.fillStyle = '#3b2619'; ctx.fillRect(sx - 4, sy, 64, 4);
-        ctx.fillStyle = '#f5eedc'; ctx.strokeStyle = '#78522a'; ctx.lineWidth = 1.2;
-        ctx.fillRect(sx, sy + 4, 56, 14); ctx.strokeRect(sx, sy + 4, 56, 14);
-        ctx.strokeStyle = 'rgba(28, 25, 23, 0.48)'; ctx.lineWidth = 1.3;
-        ctx.beginPath(); ctx.moveTo(sx + 6, sy + 14); ctx.quadraticCurveTo(sx + 18, sy + 6, sx + 30, sy + 13); ctx.quadraticCurveTo(sx + 40, sy + 7, sx + 50, sy + 14); ctx.stroke();
-        // Flanking crimson couplet strips
-        ctx.fillStyle = '#8b1d1d';
-        ctx.fillRect(sx - 9, sy + 4, 5, 13); ctx.fillRect(sx + 60, sy + 4, 5, 13);
-      });
-      // Bottom-wall Carved Weapon Racks (刀剑兵器架) & Lacquered Incense Tables (朱漆长案)
-      [[r.x + 42, r.y + r.h - 15], [r.x + r.w - 102, r.y + r.h - 15]].forEach(([tx, ty]) => {
-        ctx.fillStyle = '#4a2b18'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 1.4;
-        ctx.fillRect(tx, ty, 60, 11); ctx.strokeRect(tx, ty, 60, 11);
-        ctx.fillStyle = '#d97706'; ctx.fillRect(tx + 8, ty + 2.5, 44, 2.2);
-        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(tx + 12, ty + 6.5, 36, 1.8);
-      });
-      // Warm Glowing Crimson-Gold Corner Wall Lanterns (四隅宫灯, replacing the blue dots!)
-      [[r.x + 15, r.y + 15], [r.x + r.w - 15, r.y + 15], [r.x + 15, r.y + r.h - 15], [r.x + r.w - 15, r.y + r.h - 15]].forEach(([lx, ly]) => {
-        const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, 28);
-        lg.addColorStop(0, 'rgba(245, 158, 11, 0.24)'); lg.addColorStop(1, 'rgba(245, 158, 11, 0)');
-        ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, ly, 28, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#7f1d1d'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.arc(lx, ly, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(lx, ly, 2.6, 0, Math.PI * 2); ctx.fill();
-      });
-      ctx.restore();
-
-      // Traditional Jianghu Corner Fretwork Accent (回纹角饰)
-      ctx.save();
-      ctx.strokeStyle = isBoss ? 'rgba(153, 27, 27, 0.28)' : 'rgba(28, 25, 23, 0.18)';
-      ctx.lineWidth = 1.6;
-      const fm = 14, fl = 28;
-      ctx.beginPath();
-      ctx.moveTo(r.x + fm, r.y + fm + fl); ctx.lineTo(r.x + fm, r.y + fm); ctx.lineTo(r.x + fm + fl, r.y + fm);
-      ctx.moveTo(r.x + r.w - fm - fl, r.y + fm); ctx.lineTo(r.x + r.w - fm, r.y + fm); ctx.lineTo(r.x + r.w - fm, r.y + fm + fl);
-      ctx.moveTo(r.x + fm, r.y + r.h - fm - fl); ctx.lineTo(r.x + fm, r.y + r.h - fm); ctx.lineTo(r.x + fm + fl, r.y + r.h - fm);
-      ctx.moveTo(r.x + r.w - fm - fl, r.y + r.h - fm); ctx.lineTo(r.x + r.w - fm, r.y + r.h - fm); ctx.lineTo(r.x + r.w - fm, r.y + r.h - fm - fl);
-      ctx.stroke();
-      ctx.restore();
-
-      // Boss Room Palace Emblem
-      if (isBoss) {
-        ctx.save();
-        ctx.strokeStyle = currentFloor >= 3 ? 'rgba(153, 27, 27, 0.34)' : 'rgba(180, 83, 9, 0.32)';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.arc(r.cx, r.cy, 145, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([8, 8]);
-        ctx.beginPath(); ctx.arc(r.cx, r.cy, 166, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = currentFloor >= 3 ? 'rgba(153, 27, 27, 0.14)' : 'rgba(180, 83, 9, 0.13)';
-        ctx.font = `700 120px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(currentFloor >= 3 ? '魔' : '王', r.cx, r.cy + 4);
-        ctx.restore();
-      }
-
-      // Harmless Room Props
-      if (r.type === 'spawn') {
-        ctx.save();
-        ctx.strokeStyle = 'rgba(28, 25, 23, 0.18)'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(r.cx, r.cy, 58, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = 'rgba(28, 25, 23, 0.18)'; ctx.font = `700 38px ${FONT_JH}`;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('亭', r.cx, r.cy);
-        ctx.restore();
-      } else if (r.type === 'chest' && r.chests) {
-        for (const ch of r.chests) {
-          if (ch.vanished) continue;
-          ctx.save();
-          ctx.fillStyle = ch.opened ? '#3f3832' : '#5c3a21';
-          ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.4;
-          ctx.fillRect(ch.x - 24, ch.y - 16, 48, 32); ctx.strokeRect(ch.x - 24, ch.y - 16, 48, 32);
-          ctx.fillStyle = ch.opened ? '#78716c' : '#d97706'; ctx.fillRect(ch.x - 24, ch.y - 2, 48, 4);
-          ctx.fillStyle = ch.opened ? '#a8a29e' : '#fef3c7'; ctx.font = `700 16px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(ch.opened ? '启' : '箱', ch.x, ch.y + 1);
-          ctx.restore();
-        }
-      } else if (r.type === 'bell') {
-        ctx.save();
-        ctx.strokeStyle = r.used ? 'rgba(87, 83, 78, 0.45)' : '#b45309'; ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.arc(r.cx, r.cy, 44, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = r.used ? 'rgba(120,113,108,0.16)' : 'rgba(180,83,9,0.14)';
-        ctx.beginPath(); ctx.arc(r.cx, r.cy, 38, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = r.used ? '#57534e' : '#92400e'; ctx.font = `700 34px ${FONT_JH}`;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(r.used ? '寂' : '钟', r.cx, r.cy);
-        ctx.restore();
-      } else if (r.type === 'spring') {
-        ctx.save();
-        const glow = r.used ? 0.12 : (0.35 + Math.sin(elapsedTime * 3.2) * 0.1);
-        const grad = ctx.createRadialGradient(r.cx, r.cy, 8, r.cx, r.cy, 62);
-        grad.addColorStop(0, `rgba(22, 163, 74, ${glow})`); grad.addColorStop(1, 'rgba(22, 163, 74, 0)');
-        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(r.cx, r.cy, 62, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = r.used ? 'rgba(87, 83, 78, 0.45)' : '#15803d'; ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.arc(r.cx, r.cy, 44, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = r.used ? '#57534e' : '#166534'; ctx.font = `700 32px ${FONT_JH}`;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(r.used ? '涸' : '泉', r.cx, r.cy);
-        ctx.restore();
-      } else if (r.type === 'apothecary') {
-        // New Harmless Room: Jianghu Apothecary (济世药庐 · 丹鼎药案)
-        ctx.save();
-        const glow = r.used ? 0.08 : (0.28 + Math.sin(elapsedTime * 3.0) * 0.08);
-        const grad = ctx.createRadialGradient(r.cx, r.cy, 8, r.cx, r.cy, 62);
-        grad.addColorStop(0, `rgba(16, 185, 129, ${glow})`); grad.addColorStop(1, 'rgba(16, 185, 129, 0)');
-        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(r.cx, r.cy, 62, 0, Math.PI * 2); ctx.fill();
-        // Carved apothecary table + jade elixir cauldron
-        ctx.fillStyle = r.used ? '#78716c' : '#3b2619'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.4;
-        ctx.fillRect(r.cx - 42, r.cy - 22, 84, 44); ctx.strokeRect(r.cx - 42, r.cy - 22, 84, 44);
-        ctx.fillStyle = r.used ? '#a8a29e' : '#065f46'; ctx.strokeStyle = r.used ? '#57534e' : '#fde047'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.arc(r.cx, r.cy, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = r.used ? '#44403c' : '#fef3c7'; ctx.font = `700 28px ${FONT_JH}`;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(r.used ? '空' : '药', r.cx, r.cy + 1);
-        ctx.restore();
-      } else if (r.type === 'shrine') {
-        ctx.save();
-        ctx.strokeStyle = r.used ? 'rgba(87, 83, 78, 0.45)' : '#6b21a8'; ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.arc(r.cx, r.cy, 46, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = r.used ? '#57534e' : '#581c87'; ctx.font = `700 32px ${FONT_JH}`;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(r.used ? '歇' : '茶', r.cx, r.cy);
-        ctx.restore();
-      }
 
       if (r.type === 'boss' && r.stairsOpen) {
         ctx.save();
         ctx.strokeStyle = '#b45309'; ctx.lineWidth = 3.5;
         ctx.beginPath(); ctx.arc(r.cx, r.cy, 48 + Math.sin(elapsedTime * 4) * 4, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = 'rgba(217, 119, 6, 0.18)'; ctx.beginPath(); ctx.arc(r.cx, r.cy, 44, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#92400e'; ctx.font = `700 26px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#fff4b2'; ctx.font = `700 26px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('登阶', r.cx, r.cy);
         ctx.restore();
       }
@@ -7262,7 +6888,7 @@
         }
         if (!vis.visCorrIds.has(c.id)) continue;
         if (!isLocked) {
-          ctx.fillStyle = '#e4dac5';
+          ctx.fillStyle = '#79654f';
           if (c.dir === 'h') ctx.fillRect((c.x < r.cx) ? r.x - wallT - 2 : r.x + r.w - 2, c.y + 2, wallT + 4, c.h - 4);
           else ctx.fillRect(c.x + 2, (c.y < r.cy) ? r.y - wallT - 2 : r.y + r.h - 2, c.w - 4, wallT + 4);
         } else {
@@ -7288,206 +6914,40 @@
         for (const [px, py] of pillars) { ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
         ctx.restore();
       }
-
-      // Symmetrical Indoor Jianghu Obstacles + Silk-Gauze Canopy Stealth Cover (垂纱帷幔)
-      if (r.obstacles && r.obstacles.length > 0) {
-        for (const o of r.obstacles) {
-          ctx.save();
-          if (o.kind === 'curtain' || o.kind === 'bamboo') {
-            // Indoor Passable Stealth Cover: Translucent Silk-Gauze Canopy (垂纱帷幔 / 朱漆纱帐)
-            const playerInside = player && dist2(player.x, player.y, o.x, o.y) <= (o.r + 6) * (o.r + 6);
-            const sway = Math.sin(elapsedTime * 2.0 + o.x * 0.03) * 2.6;
-            const hs = o.r * 0.88;
-            // Soft warm floor shadow beneath hanging silk canopy
-            ctx.fillStyle = 'rgba(22, 19, 16, 0.14)';
-            ctx.fillRect(o.x - hs + 4, o.y - hs + 5, hs * 2, hs * 2);
-            // Translucent layered ink-jade / imperial silk veil drape
-            ctx.fillStyle = isBoss
-              ? (playerInside ? 'rgba(153, 27, 27, 0.36)' : 'rgba(127, 29, 29, 0.26)')
-              : (playerInside ? 'rgba(21, 128, 61, 0.34)' : 'rgba(30, 58, 72, 0.25)');
-            ctx.strokeStyle = playerInside ? '#16a34a' : (isBoss ? 'rgba(180, 83, 9, 0.72)' : 'rgba(92, 68, 44, 0.72)');
-            ctx.lineWidth = playerInside ? 2.4 : 1.8;
-            ctx.beginPath();
-            ctx.moveTo(o.x - hs, o.y - hs);
-            ctx.quadraticCurveTo(o.x, o.y - hs + sway, o.x + hs, o.y - hs);
-            ctx.quadraticCurveTo(o.x + hs - sway * 0.7, o.y, o.x + hs, o.y + hs);
-            ctx.quadraticCurveTo(o.x, o.y + hs - sway, o.x - hs, o.y + hs);
-            ctx.quadraticCurveTo(o.x - hs + sway * 0.7, o.y, o.x - hs, o.y - hs);
-            ctx.closePath();
-            ctx.fill(); ctx.stroke();
-
-            // Delicate inner silk fold creases
-            ctx.strokeStyle = isBoss ? 'rgba(253, 224, 71, 0.28)' : 'rgba(244, 234, 213, 0.34)'; ctx.lineWidth = 1.1;
-            ctx.beginPath();
-            ctx.moveTo(o.x - hs + 6, o.y - hs + 6); ctx.lineTo(o.x + hs - 6, o.y + hs - 6);
-            ctx.moveTo(o.x + hs - 6, o.y - hs + 6); ctx.lineTo(o.x - hs + 6, o.y + hs - 6);
-            ctx.stroke();
-
-            // 4 Slender Dark-Wood Canopy Posts with Golden Corner Caps
-            [[-hs, -hs], [hs, -hs], [-hs, hs], [hs, hs]].forEach(([px, py]) => {
-              ctx.fillStyle = '#3b2619'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 1.4;
-              ctx.beginPath(); ctx.arc(o.x + px, o.y + py, 4.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.arc(o.x + px, o.y + py, 1.8, 0, Math.PI * 2); ctx.fill();
-            });
-            // Subtle centered calligraphy watermark '幔' when unoccupied
-            if (!playerInside) {
-              ctx.fillStyle = isBoss ? 'rgba(254, 243, 199, 0.42)' : 'rgba(244, 234, 213, 0.48)';
-              ctx.font = `700 14px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-              ctx.fillText('幔', o.x, o.y + 1);
-            }
-          } else if (o.shape === 'circle') {
-            ctx.fillStyle = 'rgba(22, 19, 16, 0.20)';
-            ctx.beginPath(); ctx.ellipse(o.x + 5, o.y + 7, o.r * 1.06, o.r * 0.86, 0, 0, Math.PI * 2); ctx.fill();
-            if (o.kind === 'crimson_pillar') {
-              ctx.fillStyle = '#7f1d1d'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.8;
-              ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-              ctx.strokeStyle = 'rgba(245, 196, 81, 0.62)'; ctx.lineWidth = 1.8;
-              ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.66, 0, Math.PI * 2); ctx.stroke();
-              ctx.fillStyle = 'rgba(245, 196, 81, 0.22)'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.35, 0, Math.PI * 2); ctx.fill();
-            } else if (o.kind === 'lantern') {
-              // Warm flickering amber palace brazier glow pool
-              const flick = 0.24 + Math.sin(elapsedTime * 5.2 + o.x) * 0.05;
-              const lg = ctx.createRadialGradient(o.x, o.y, 4, o.x, o.y, o.r * 4.4);
-              lg.addColorStop(0, `rgba(245, 158, 11, ${flick.toFixed(3)})`);
-              lg.addColorStop(0.55, `rgba(217, 119, 6, ${(flick * 0.35).toFixed(3)})`);
-              lg.addColorStop(1, 'rgba(217, 119, 6, 0)');
-              ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 4.4, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#292524'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.2;
-              ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.52, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.24, 0, Math.PI * 2); ctx.fill();
-            } else if (o.kind === 'bamboo_pot') {
-              // Qinglan Bamboo Stone Planter (青岚石盆翠竹)
-              ctx.fillStyle = '#334139'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.2;
-              ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = '#14532d'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.72, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#4ade80';
-              for (let k = 0; k < 5; k++) {
-                const a = (Math.PI * 2 * k) / 5 + Math.sin(elapsedTime * 2 + o.x) * 0.08;
-                ctx.beginPath(); ctx.ellipse(o.x + Math.cos(a) * o.r * 0.55, o.y + Math.sin(a) * o.r * 0.55, 7, 2.6, a, 0, Math.PI * 2); ctx.fill();
-              }
-              ctx.fillStyle = '#bbf7d0'; ctx.beginPath(); ctx.arc(o.x, o.y, 3.5, 0, Math.PI * 2); ctx.fill();
-            } else if (o.kind === 'ice_crystal') {
-              // Frost Fortress Ice Crystal Pillar (玄冰棱柱)
-              const ig = ctx.createRadialGradient(o.x, o.y, 2, o.x, o.y, o.r * 2.2);
-              ig.addColorStop(0, 'rgba(56, 189, 248, 0.30)'); ig.addColorStop(1, 'rgba(56, 189, 248, 0)');
-              ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 2.2, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 2;
-              ctx.beginPath();
-              for (let k = 0; k < 6; k++) {
-                const a = (Math.PI / 3) * k - Math.PI / 6;
-                const px = o.x + Math.cos(a) * o.r, py = o.y + Math.sin(a) * o.r;
-                if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-              }
-              ctx.closePath(); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(o.x - 3, o.y - 3, o.r * 0.34, 0, Math.PI * 2); ctx.fill();
-            } else if (o.kind === 'sword_stele') {
-              // Broken Cliff Sword Stele (古剑残碑)
-              ctx.fillStyle = '#44403c'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.2;
-              ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-              ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.2;
-              ctx.beginPath(); ctx.moveTo(o.x, o.y - o.r * 0.72); ctx.lineTo(o.x, o.y + o.r * 0.72);
-              ctx.moveTo(o.x - 6, o.y + o.r * 0.25); ctx.lineTo(o.x + 6, o.y + o.r * 0.25); ctx.stroke();
-            } else if (o.kind === 'urn' || o.kind === 'rock') {
-              // Indoor Antique Bronze Incense Censer (青铜香炉鼎) with curling smoke
-              ctx.fillStyle = '#36453b'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.2;
-              ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-              ctx.strokeStyle = 'rgba(217, 174, 108, 0.72)'; ctx.lineWidth = 1.6;
-              ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.68, 0, Math.PI * 2); ctx.stroke();
-              ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.42, 0, Math.PI * 2); ctx.fill();
-              // Gently rising pale incense smoke wisp
-              const sw = Math.sin(elapsedTime * 2.2 + o.x) * 4;
-              ctx.strokeStyle = 'rgba(244, 234, 213, 0.42)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
-              ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.quadraticCurveTo(o.x + sw, o.y - 10, o.x - sw * 0.6, o.y - 20); ctx.stroke();
-            } else {
-              ctx.fillStyle = '#2b2520'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.5;
-              ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-              ctx.strokeStyle = 'rgba(217, 174, 108, 0.42)'; ctx.lineWidth = 1.6;
-              ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.64, 0, Math.PI * 2); ctx.stroke();
-            }
-          } else {
-            // Sight-Blocking Carved Jianghu Lattice Screen (雕花屏风)
-            ctx.fillStyle = 'rgba(22, 19, 16, 0.20)'; ctx.fillRect(o.x + 5, o.y + 6, o.w, o.h);
-            ctx.fillStyle = '#3b2619'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.4;
-            ctx.fillRect(o.x, o.y, o.w, o.h); ctx.strokeRect(o.x, o.y, o.w, o.h);
-            ctx.fillStyle = '#d6c6a5';
-            ctx.fillRect(o.x + 4, o.y + 4, o.w - 8, o.h - 8);
-            ctx.strokeStyle = 'rgba(120, 82, 42, 0.65)'; ctx.lineWidth = 1.2;
-            ctx.strokeRect(o.x + 4, o.y + 4, o.w - 8, o.h - 8);
-            // Ink panel dividers along screen
-            ctx.beginPath();
-            if (o.w > o.h) {
-              for (let sx = o.x + 32; sx < o.x + o.w - 10; sx += 32) { ctx.moveTo(sx, o.y + 3); ctx.lineTo(sx, o.y + o.h - 3); }
-            } else {
-              for (let sy = o.y + 28; sy < o.y + o.h - 10; sy += 28) { ctx.moveTo(o.x + 3, sy); ctx.lineTo(o.x + o.w - 3, sy); }
-            }
-            ctx.stroke();
-          }
-          ctx.restore();
-        }
-      }
-
-      // Room calligraphy title watermark
-      ctx.fillStyle = 'rgba(28, 25, 23, 0.36)';
-      ctx.font = `700 18px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      ctx.fillText(r.name, r.cx, r.y + 12);
     }
-
-    // 3. Floor 1 Jianghu Mountain Name Archway Signboard (山门牌坊匾额) on Corridor connecting Spawn (Room 0) -> First Room (Room 1)
-    if (dungeon.floorNum === 1) {
-      const entryCorr = dungeon.corridors.find(c => ((c.aId === 0 && c.bId === 1) || (c.aId === 1 && c.bId === 0)) && vis.visCorrIds.has(c.id));
-      if (entryCorr) {
-        const mt = MOUNTAINS[currentMountainIdx] || MOUNTAINS[0];
-        const midX = entryCorr.x + entryCorr.w * 0.5;
-        const topY = entryCorr.y - 10, botY = entryCorr.y + entryCorr.h + 10;
-        const sway = Math.sin(elapsedTime * 2.4) * 3;
-        ctx.save();
-        // Twin crimson-lacquered wooden archway pillars flanking corridor
-        ctx.fillStyle = '#6b1818'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.arc(midX, topY, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.arc(midX, botY, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#d97706';
-        ctx.beginPath(); ctx.arc(midX, topY, 4.5, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(midX, botY, 4.5, 0, Math.PI * 2); ctx.fill();
-
-        // Carved archway overhead beam + Jianghu mountain signboard above upper corridor wall
-        const pw = 186, ph = 54, px = midX - pw * 0.5, py = topY - ph - 12;
-        // Upturned timber eaves silhouette
-        ctx.fillStyle = '#241b16'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(px - 18, py + 6); ctx.quadraticCurveTo(midX, py - 14, px + pw + 18, py + 6);
-        ctx.lineTo(px + pw + 8, py + 12); ctx.lineTo(px - 8, py + 12); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-
-        // Hanging vermilion tassels on left & right eaves
-        ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 2.2;
-        [[px - 10, py + 10], [px + pw + 10, py + 10]].forEach(([tx, ty]) => {
-          ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx + sway * 0.6, ty + 14, tx + sway, ty + 26); ctx.stroke();
-          ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.arc(tx, ty + 2, 3, 0, Math.PI * 2); ctx.fill();
-        });
-
-        // Main Dark-Lacquered Gilded Plaque (匾额)
-        ctx.fillStyle = 'rgba(20, 16, 13, 0.96)';
-        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px, py + 8, pw, ph - 4, 6) : ctx.rect(px, py + 8, pw, ph - 4);
-        ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = 'rgba(245, 196, 81, 0.45)'; ctx.lineWidth = 1.1;
-        ctx.strokeRect(px + 5, py + 13, pw - 10, ph - 14);
-
-        // Vermilion Mountain Seal stamp on left
-        ctx.fillStyle = '#991b1b'; ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 1.2;
-        ctx.fillRect(px + 11, py + 19, 24, 24); ctx.strokeRect(px + 11, py + 19, 24, 24);
-        ctx.fillStyle = '#fef3c7'; ctx.font = `700 16px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(mt.seal, px + 23, py + 32);
-
-        // Calligraphic Mountain Name & Subtitle
-        ctx.fillStyle = '#fde047'; ctx.font = `700 22px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(mt.name.split('').join(' '), midX + 12, py + 28);
-        ctx.fillStyle = 'rgba(244, 234, 213, 0.72)'; ctx.font = `700 11px ${FONT_JH}`;
-        ctx.fillText('山 门 牌 坊 · 持 锋 入 阵', midX + 12, py + 47);
-        ctx.restore();
-      }
-    }
+    ctx.restore();
+  }
+  const spriteRows={warrior:0,assassin:1,soldier:2,archer:3,shield:4,miniboss:5,boss:6,demon:7};
+  const lastPose=new WeakMap();
+  function fighter(unit,kind,r,forced) {
+    if(!isAssetReady(ASSET_IMGS.actors) || !(kind in spriteRows))return false;
+    const row=spriteRows[kind], hero=row<2;
+    const {x,y}=unit, last=lastPose.get(unit);
+    if(last && Math.hypot(last.x-x,last.y-y)>.08)last.walk=elapsedTime+.10;
+    const walk=last?.walk||0;
+    lastPose.set(unit,{x,y,walk});
+    const moving=walk>elapsedTime || unit.curActualSpeed>1;
+    const attack=unit.weaponSwingAnim>0 || unit.warriorSpinTimer>0 || unit.dashTimer>0 ||
+      unit.telegraph || unit.strikeEnd>elapsedTime;
+    const hurt=unit.hitFlash>0 || unit.hurtEnd>elapsedTime;
+    const fallen=unit.downed || unit.hp<=0;
+    const frame=forced ?? (fallen ? 4 : hurt ? 3 : attack ? 2 : moving && Math.sin(elapsedTime*19)>-.35 ? 1 : 0);
+    const dir=Math.cos((hero ? unit.aimAngle : unit.facingAngle)||0)<0 ? -1:1;
+    const breathe=frame===0?Math.round(Math.sin(elapsedTime*3.3)*1.1):0;
+    const height=Math.round(r*(hero?3.85:3.7));
+    ctx.save();
+    ctx.imageSmoothingEnabled=false;
+    ctx.translate(Math.round(x),Math.round(y+r*.83));
+    ctx.fillStyle='rgba(25,17,14,.40)';ctx.beginPath();ctx.ellipse(0,-2,r*1.1,r*.35,0,0,Math.PI*2);ctx.fill();
+    ctx.scale(dir/aspectX(),1);
+    if(unit.freezeTimer>0)ctx.filter='hue-rotate(160deg) brightness(1.3)';
+    else if(hurt)ctx.filter='brightness(1.65)';
+    const hop=frame===1?Math.round(Math.abs(Math.sin(elapsedTime*9))*3):0;
+    inkTile('actors',row*5+frame,-height*.8,-height-breathe-hop,Math.round(height*1.6),height+breathe);
+    ctx.restore();return true;
+  }
+  function fallSprite(e) {
+    if(e) vfx.push({type:'fallen',x:e.x,y:e.y,r:e.r,kind:e.type,facingAngle:e.facingAngle,life:.55,maxLife:.55});
   }
 
   function drawRoomFogOverlay() {
@@ -7617,7 +7077,7 @@
     ctx.save();
     const isBossTier = e.type === 'miniboss' || e.type === 'boss' || e.type === 'demon';
     const fs = isBossTier ? 19 : 15;
-    const wy = e.y - e.r - (isBossTier ? 34 : 26) - Math.sin(prog * Math.PI) * 5;
+    const wy = e.y - e.r*2.9 - (isBossTier ? 34 : 26) - Math.sin(prog * Math.PI) * 5;
     ctx.font = `900 ${fs}px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
     ctx.strokeStyle = 'rgba(14, 10, 8, 0.92)'; ctx.lineWidth = 3.5;
     const txt = tg.label || '！';
@@ -7671,7 +7131,7 @@
 
       // 3. Ink Seal Glyph Entity
       const col = e.hitFlash > 0 ? '#ffffff' : (e.freezeTimer > 0 ? '#38bdf8' : e.color);
-      drawCharEntity(e.x, e.y, e.r, e.char, col, e.hitFlash > 0 ? '#fff' : e.color, (e.type === 'boss' || e.type === 'demon' || e.type === 'miniboss') ? 14 : 6);
+      if (!fighter(e,e.type,e.r)) drawCharEntity(e.x, e.y, e.r, e.char, col, e.hitFlash > 0 ? '#fff' : e.color, (e.type === 'boss' || e.type === 'demon' || e.type === 'miniboss') ? 14 : 6);
 
       // Stealth Assassination Target Seal Ring!
       if (stealthTarget === e) {
@@ -7689,8 +7149,8 @@
 
       // 4. HP Bar & Independent Shield Bar
       const bw = Math.max(32, e.r * 2.1), bx = e.x - bw / 2;
-      let by = e.y - e.r - 11;
-      if (e.hp < e.maxHp || e.type === 'boss' || e.type === 'demon' || e.type === 'miniboss' || e.type === 'shield') {
+      let by = e.y - e.r * 2.95 - 8;
+      if (e.hp > 0) {
         ctx.fillStyle = 'rgba(22, 19, 16, 0.78)'; ctx.fillRect(bx, by, bw, 4.5);
         ctx.fillStyle = '#dc2626'; ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), 4.5);
       }
@@ -7838,9 +7298,9 @@
     const clsColor = CLASSES[player.classId].color;
     const pBrkRatio = player.berserkTimer > 0 ? 1 : 0;
     const pDrawR = player.r * (1 + 0.55 * pBrkRatio);
-    const blink = !cheats.god && player.invuln > 0 && Math.floor(player.invuln * 18) % 2 === 0;
+    const blink = !player.downed && !(player.hurtEnd>elapsedTime) && !cheats.god && player.invuln > 0 && Math.floor(player.invuln * 18) % 2 === 0;
 
-    if (!blink) {
+    if (!blink || player.hp<=0) {
       // 1. Manual-aim directional chevron
       ctx.save();
       ctx.translate(player.x, player.y); ctx.rotate(player.aimAngle);
@@ -7903,7 +7363,7 @@
         }
       }
 
-      drawPlayerWeapon();
+      if (!player.downed && player.hp>0) drawPlayerWeapon();
 
       // 5. Painterly Aegis Shield Petals, Musou Golden-Dragon Plumes & Berserk Inferno Lotus Aura
       if (player.shieldHp > 0) {
@@ -7949,7 +7409,7 @@
         const a = Math.max(0, ai.life / ai.maxLife);
         ctx.save();
         ctx.globalAlpha = a * 0.52;
-        drawCharEntity(ai.x, ai.y, ai.r * (0.9 + 0.1 * a), ai.char || '影', ai.color, ai.strokeColor, 8, 1.1);
+        if (!fighter(ai,({将:'miniboss',王:'boss',魔:'demon'})[ai.char] || player.classId,ai.r,1)) drawCharEntity(ai.x, ai.y, ai.r * (0.9 + 0.1 * a), ai.char || '影', ai.color, ai.strokeColor, 8, 1.1);
         ctx.restore();
       }
 
@@ -7964,7 +7424,7 @@
       }
       ctx.save();
       if (hiddenInBamboo) ctx.globalAlpha = 0.78;
-      drawCharEntity(
+      if (!fighter(player,player.classId,pDrawR)) drawCharEntity(
         player.x, player.y, pDrawR, '我',
         cheats.god ? '#4de2ff' : (pBrkRatio > 0 ? '#fde047' : '#f5f2ea'),
         cheats.god ? '#4de2ff' : (pBrkRatio > 0 ? '#ef4444' : clsColor),
@@ -7982,7 +7442,7 @@
 
       // 7. Overhead Charge / Shield / Sheath Progress Bars — Seconds Label Clearly ABOVE Progress Bar!
       if (player.classId === 'warrior' && (player.isWarriorCharging || player.isBlocking)) {
-        const bw = 62, bh = 7, bx = player.x - bw / 2, by = player.y - pDrawR - 43;
+        const bw = 62, bh = 7, bx = player.x - bw / 2, by = player.y - pDrawR*2.95 - 38;
         ctx.save();
         ctx.fillStyle = 'rgba(12, 10, 8, 0.86)';
         ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx - 1.5, by - 1.5, bw + 3, bh + 3, 3.5) : ctx.rect(bx - 1.5, by - 1.5, bw + 3, bh + 3); ctx.fill();
@@ -8008,7 +7468,7 @@
         ctx.restore();
       }
       if (player.classId === 'assassin' && player.isSheathed) {
-        const pct = Math.min(1, player.sheathTime / 2.0), bw = 64, bh = 7, bx = player.x - bw / 2, by = player.y - pDrawR - 43;
+        const pct = Math.min(1, player.sheathTime / 2.0), bw = 64, bh = 7, bx = player.x - bw / 2, by = player.y - pDrawR*2.95 - 38;
         ctx.save();
         ctx.fillStyle = 'rgba(12, 10, 8, 0.86)';
         ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx - 1.5, by - 1.5, bw + 3, bh + 3, 3.5) : ctx.rect(bx - 1.5, by - 1.5, bw + 3, bh + 3); ctx.fill();
@@ -8025,7 +7485,7 @@
     }
 
     // 8. v0.0.4.8 Rounded Overhead HP Bar
-    const hpW = 54, hpH = 6, hpX = player.x - hpW / 2, hpY = player.y - pDrawR - 16;
+    const hpW = 54, hpH = 6, hpX = player.x - hpW / 2, hpY = player.y - pDrawR*2.95 - 12;
     const hpPct = Math.max(0, Math.min(1, player.hp / Math.max(1, player.maxHp)));
     ctx.save();
     ctx.fillStyle = 'rgba(0, 0, 0, 0.80)';
@@ -8113,13 +7573,13 @@
       const alpha = Math.max(0, Math.min(1, v.life / v.maxLife));
       const prog = 1 - alpha;
       ctx.save();
-      if (v.type === 'weaponArtVfx') {
+      if (v.type === 'fallen') {ctx.globalAlpha=Math.min(1,alpha*1.7);fighter(v,v.kind,v.r,4);} else if (v.type === 'weaponArtVfx') {
         const res = getWeaponVfxResource(v.weaponId, v.action);
         if (res) {
           ctx.translate(v.x, v.y);
           ctx.rotate(v.angle || 0);
           if (v.flipY) ctx.scale(1, -1);
-          // Native 24-frame Pixel-Ink sheets already encode full ignite -> peak -> feibai dissipate!
+          // Time the arc against the weapon swing.
           const fFloat = prog * (res.frames - 1);
           const tailFade = alpha < 0.10 ? (alpha / 0.10) : 1.0;
           const R = v.size || 90;
@@ -8495,22 +7955,23 @@
     const pad = 22, scale = Math.min((mw - pad * 2) / Math.max(1, maxX - minX), (mh - pad * 2) / Math.max(1, maxY - minY));
     const ox = (mw - (maxX - minX) * scale) / 2 - minX * scale, oy = (mh - (maxY - minY) * scale) / 2 - minY * scale;
 
-    // Only reveal corridor links once BOTH adjacent rooms have been entered! (Pixel-Ink Black & White)
+    const discovered = getDungeonVisibilitySets();
     miniCtx.strokeStyle = '#8c857a'; miniCtx.lineWidth = 4;
     for (const c of dungeon.corridors) {
       const a = dungeon.rooms[c.aId], b = dungeon.rooms[c.bId];
-      if (!a.visited || !b.visited) continue;
+      if (!discovered.visCorrIds.has(c.id)) continue;
+      miniCtx.strokeStyle = a.visited && b.visited ? '#c4ad83' : '#686157';
       miniCtx.beginPath(); miniCtx.moveTo(a.cx * scale + ox, a.cy * scale + oy); miniCtx.lineTo(b.cx * scale + ox, b.cy * scale + oy); miniCtx.stroke();
     }
     const icons = { spawn: '亭', normal: '兵', chest: '箱', spring: '泉', apothecary: '药', shrine: '茶', bell: '钟', boss: currentFloor >= 3 ? '魔' : '王' };
     for (const r of dungeon.rooms) {
-      if (!r.visited) continue;
+      if (!r.visited && !discovered.adjRoomIds.has(r.id)) continue;
       const rx = Math.round(r.x * scale + ox), ry = Math.round(r.y * scale + oy), rw = Math.round(r.w * scale), rh = Math.round(r.h * scale), isCur = r.id === dungeon.currentRoomId;
-      miniCtx.fillStyle = isCur ? '#1b1917' : (r.type === 'boss' ? '#f4efe4' : (r.cleared ? '#d8d0bf' : '#e9e3d5'));
+      miniCtx.fillStyle = isCur ? '#ad3427' : !r.visited ? '#484540' : '#eee4ca';
       miniCtx.fillRect(rx, ry, rw, rh);
-      miniCtx.strokeStyle = r.type === 'boss' ? '#a3352b' : (isCur ? '#1b1917' : '#4b4641');
+      miniCtx.strokeStyle = isCur ? '#ffdf95' : !r.visited ? '#928879' : '#bd9e70';
       miniCtx.lineWidth = (isCur || r.type === 'boss') ? 3 : 1.5; miniCtx.strokeRect(rx, ry, rw, rh);
-      miniCtx.fillStyle = isCur ? '#f4efe4' : (r.type === 'boss' ? '#a3352b' : '#1b1917');
+      miniCtx.fillStyle = isCur ? '#fff5d8' : !r.visited ? '#d3caba' : r.type === 'boss' ? '#99281a' : '#211b15';
       const mFont = Math.max(11, Math.min(16, Math.round(Math.min(rw, rh) * 0.62)));
       miniCtx.font = `700 ${mFont}px ${FONT_JH}`; miniCtx.textAlign = 'center'; miniCtx.textBaseline = 'middle';
       miniCtx.fillText(icons[r.type] || '房', rx + rw / 2, ry + rh / 2 + 1);
@@ -8524,7 +7985,7 @@
         cIdx++;
       }
     }
-    miniCtx.fillStyle = '#a3352b';
+    miniCtx.fillStyle = '#fff3a9';
     miniCtx.fillRect(Math.round(player.x * scale + ox) - 4, Math.round(player.y * scale + oy) - 4, 8, 8);
   }
 
@@ -8553,7 +8014,7 @@
         const pulse = 24 + Math.sin(elapsedTime * 6) * 5;
         ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(a.x, a.y, pulse, 0, Math.PI * 2); ctx.stroke();
-        drawCharEntity(a.x, a.y, 15, '危', '#fecaca', '#dc2626', 12, 1.15);
+        if (!fighter(a,a.classId,15,4)) drawCharEntity(a.x, a.y, 15, '危', '#fecaca', '#dc2626', 12, 1.15);
         if (player && player.revivingAlly && player.revivingAllyId === pid && player.reviveTimer > 0) {
           const prog = Math.min(1, player.reviveTimer / 5.0);
           ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 5; ctx.lineCap = 'round';
@@ -8565,7 +8026,7 @@
         ctx.strokeText(tip, a.x, a.y - 26); ctx.fillText(tip, a.x, a.y - 26);
       } else {
         ctx.globalAlpha = a.isStealth ? 0.58 : 1;
-        drawCharEntity(a.x, a.y, 15, cls.char, '#f8fafc', accent, 10, 1.18);
+        if (!fighter(a,a.classId,15)) drawCharEntity(a.x, a.y, 15, cls.char, '#f8fafc', accent, 10, 1.18);
         ctx.globalAlpha = 1;
         const bw = 40, bh = 4.5, bx = a.x - bw * 0.5, by = a.y - 25;
         ctx.fillStyle = 'rgba(22,19,16,0.75)'; ctx.fillRect(bx, by, bw, bh);
@@ -8581,10 +8042,9 @@
 
   function render() {
     ctx.clearRect(0, 0, viewW, viewH);
-    // Strict Pitch-Black Unexplored Void Backdrop (#070606)
-    ctx.fillStyle = '#070606';
-    ctx.fillRect(0, 0, viewW, viewH);
+    ctx.fillStyle='#1e2424';ctx.fillRect(0,0,viewW,viewH);
     if (!dungeon || !player) return;
+    landscape();
 
     const sx = (Math.random() - 0.5) * camera.shake, sy = (Math.random() - 0.5) * camera.shake;
     let camZoom = 1;
@@ -8595,7 +8055,7 @@
     }
     ctx.save();
     ctx.translate(viewW / 2 + sx, viewH / 2 + sy);
-    if (camZoom !== 1) ctx.scale(camZoom, camZoom);
+    ctx.scale(camZoom*worldZoom()*aspectX(), camZoom*worldZoom());
     ctx.translate(-camera.x, -camera.y);
 
     drawDungeonWorld();
@@ -8777,6 +8237,8 @@
     for (const ft of floatTexts) {
       ctx.save(); ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife); ctx.fillStyle = ft.color;
       ctx.font = `700 ${ft.size}px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.strokeStyle='#231912';ctx.lineWidth=3;ctx.lineJoin='round';
+      ctx.strokeText(ft.text,ft.x,ft.y);
       ctx.fillText(ft.text, ft.x, ft.y); ctx.restore();
     }
     ctx.restore();
@@ -10105,7 +9567,7 @@
     initAudio();
     const rect = canvas.getBoundingClientRect();
     mouse.x = e.clientX - rect.left; mouse.y = e.clientY - rect.top; mouse.active = true;
-    const worldMx = camera.x + (mouse.x - viewW / 2), worldMy = camera.y + (mouse.y - viewH / 2);
+    const worldMx = camera.x + (mouse.x - viewW / 2) / (worldZoom()*aspectX()), worldMy = camera.y + (mouse.y - viewH / 2) / worldZoom();
     player.aimAngle = Math.atan2(worldMy - player.y, worldMx - player.x);
 
     if (e.button === 0) {
@@ -10407,6 +9869,7 @@
         SFX.alert(); SFX.doorSeal();
       }
     } else if (msg.type === 'enemy_killed' && isCoopGuest()) {
+      fallSprite(enemies.find(e=>e.uid===msg.uid));
       enemies = enemies.filter(e => e.uid !== msg.uid);
       addParticles(msg.x, msg.y, msg.color || '#f87171', (msg.eType === 'boss' || msg.eType === 'miniboss' || msg.eType === 'demon') ? 22 : 8, 170);
       vfx.push({ type: 'ring', x: msg.x, y: msg.y, r: (msg.r || 15) * 0.5, maxR: (msg.r || 15) * 2.1, color: msg.color || '#f87171', life: 0.24, maxLife: 0.24, lineW: 2 });
@@ -10434,10 +9897,7 @@
           showBanner('渊魔伏诛 · 秘藏宝阁已启（每人可各自开启一次）！', 2.6);
           btnLeaveStage.classList.remove('hidden');
         }
-      } else if (msg.defeatedMiniboss) {
-        if (!player.downed) player.hp = player.maxHp;
-        showBanner('斩将破阵 · 血量回满', 1.8);
-        openSkillUpgradeModal(`斩将悟道 · ${rm ? rm.name : ''}`, '击败「将」，双流派各呈 3 技，择一习得', () => persistActiveSlot());
+
       } else if (msg.stealthCleared) {
         showBanner(`${rm ? rm.name : ''} · 潜行肃清，兵不血刃！`, 1.9);
       } else {
