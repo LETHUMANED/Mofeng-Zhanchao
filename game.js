@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.4.2';
+  const GAME_VERSION = '0.4.3';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY='mfzc_v040_saves';
   const SETTINGS_KEY='mofeng_dungeon_settings_v1';
@@ -2804,7 +2804,7 @@
   }
   // Rasterize only the requested pose. Reuse two scratch surfaces instead of keeping thousands of textures.
   const bladeSurfaces=new Map();
-  function paintBladeFrame(material,action,frame) {
+  function paintBladeFrame(material,action,frame,half) {
     const {ink,edge,theme,width,star,heavy}=material;
     const density=effectDensity(), rich=star===5, size=rich?768:512;
     if(!bladeSurfaces.has(size)){
@@ -2819,9 +2819,13 @@
     const thrust=action==='iaido', cross=action==='combo3', loop=guard||charge;
     const phase=t*tau, pulse=Math.sin(phase);
     const end=spin?23:cross?17:15;
-    const head=charge?phase*(heavy?1:-1):guard?1.25+.07*Math.cos(phase):thrust?0:swingPath(action,Math.min(end,frame));
-    const arc=charge?2.62:guard?2.5:spin?Math.min(5.4,.45+t*8):cross?Math.min(2.8,.38+(frame<=8?frame:frame-8)*.52):Math.max(.11,head+1.49-2.5*Math.pow(Math.max(0,(frame-11)/13),3));
-    const dir=(cross && frame>8)||(charge&&!heavy)?-1:1;
+    const dir=(cross&&frame>8)||(charge&&!heavy)?-1:1;
+    const sweep=!loop&&!spin&&!thrust;
+    const swing=sweep?Math.max(-1,Math.min(1,swingPath(action,Math.min(end,frame))/1.5)):0;
+    const head=sweep?swing*half:spin?-Math.PI/2+tau*frame/23:charge?phase*(heavy?1:-1):guard?1.25+.07*Math.cos(phase):0;
+    // A rolling trail follows the leading edge. It never outlines the entire hit area.
+    const arc=charge?2.62:guard?2.5:spin?Math.min(2.65,.5+t*9):
+      Math.max(.035,Math.min(half*1.68,half+dir*head)*(1-.82*Math.max(0,(frame-end)/(24-end))));
     const radius=guard?94+3*pulse:charge?91+6*pulse:98+7*Math.sin(t*Math.PI);
     const breadth=width*(loop?9:heavy?19:27)*(loop?1+.16*pulse:.48+.7*Math.sin(t*Math.PI));
     const rand=i=>{const x=Math.sin(78.23*i+3.17)*4367.19;return x-Math.floor(x)};
@@ -2842,7 +2846,8 @@
     // Sample the trail from its tip towards the receding edge.
     function point(q,d=0,shift=0){
       if(thrust)return [Math.min(119,-90+t*640)-q*Math.min(232,38+t*630),d+shift*40+8*Math.sin(q*3.14)*(1-t)];
-      return polar(head-dir*q*arc+shift,radius+d-(guard||charge||spin?0:18*q*q));
+      const trailAngle=head-dir*q*arc+shift;
+      return polar(trailAngle,radius+d-(sweep?9*q*q:0));
     }
     function ribbon(off,w,c,a,shift=0,length=1){
       const outer=[],inner=[];
@@ -2876,7 +2881,7 @@
       }
     }
     if(charge)ribbon(0,breadth,ink,.84,Math.PI);
-    if(spin)ribbon(-19,breadth*.48,ink,.64,Math.PI,.75);
+    if(spin)ribbon(-19,breadth*.48,ink,.64,-.14,.75);
     if(rich && density>.5) {
       const light=theme==='inferno'?'#ff3812':theme==='dragon'?'#ffc440':ink;
       for(let i=0;i<34*density;i++){
@@ -2997,14 +3002,14 @@
   const pixelInk=document.createElement('canvas');
   pixelInk.width=pixelInk.height=160;
   const pixelBrush=pixelInk.getContext('2d');
-  function drawBlade(id,action,f,x,y,w,h,opacity=1,target=ctx) {
+  function drawBlade(id,action,f,x,y,w,h,opacity=1,half) {
     const material=bladeMaterials.get(id)||bladeMaterials.get(GS_ALL_IDS[0]);
-    const tex=paintBladeFrame(material,action,f);
+    const tex=paintBladeFrame(material,action,f,half);
     pixelBrush.clearRect(0,0,160,160);
     pixelBrush.imageSmoothingEnabled=false;
     pixelBrush.drawImage(tex,0,0,160,160);
-    target.save();target.imageSmoothingEnabled=false;
-    target.globalAlpha*=opacity;target.drawImage(pixelInk,x,y,w,h);target.restore();
+    ctx.save();ctx.imageSmoothingEnabled=false;
+    ctx.globalAlpha*=opacity;ctx.drawImage(pixelInk,x,y,w,h);ctx.restore();
   }
   // Hit testing and painting consume the same immutable world coordinates.
   const disk=(o,r,inner=0)=>({x:o.x,y:o.y,r,inner});
@@ -3047,24 +3052,25 @@
     if([4,8,12,15].includes(id)||id===13&&r>60)return disk(o,r);
     return null;
   }
-  function drawWeaponReach(v,frame,alpha,prog){
-    const {size:r,x,y,angle:a,action}=v,dash=action==='iaido',spin=action==='spin';
-    const z=dash?lane(at(v,a,-v.len/2),at(v,a,v.len/2),v.hitW):spin?disk(v,r):sector(v,a,r,v.half??1.15);
-    const c=getItemDef(v.weaponId)?.vfx||brass;
-    const strength=Math.min(1,alpha*3.5);
-    edgeZone(z,ivory,.63*strength,.08);
+  function drawWeaponTrail(v,frame,alpha){
+    const {size:r,x,y,angle:a,action}=v,dash=action==='iaido';
+    const z=dash?lane(at(v,a,-v.len/2),at(v,a,v.len/2),v.hitW):action==='spin'?disk(v,r):sector(v,a,r,v.half??1.15);
+    // Invisible clipping only. All visible pixels belong to the weapon material.
     traceZone(z);ctx.clip();
     ctx.translate(x,y);ctx.rotate(a);
     const diameter=256*r/(98+7*Math.sin(Math.PI*frame/24));
     const w=dash?(v.len+r*2)*1.12:diameter,h=dash?r*2:diameter;
-    drawBlade(v.weaponId,action,frame,-w/2,-h/2,w,h,strength);
-    if(!dash){
-      const half=spin?Math.PI*.5:z.half;
-      const start=spin?(prog<.5?0:Math.PI):0;
-      const {ring}=inkBrush(ctx,1.65);
-      ctx.globalAlpha=strength;
-      ring(0,0,r-4,c,1,2,start-half,2*half);
-      ring(0,0,r-2,ivory,1,1,start-half,2*half);
+    const opacity=Math.min(1,alpha*3.5);
+    drawBlade(v.weaponId,action,frame,-w/2,-h/2,w,h,opacity,z.half??Math.PI);
+    if(dash){
+      const material=bladeMaterials.get(v.weaponId);
+      const pen=inkBrush(ctx,1.65),phase=frame/23;
+      ctx.globalAlpha=opacity*.8;
+      for(let i=0;i<Math.ceil(9*effectDensity());i++){
+        const q=(phase*1.6+i*.381)%1;
+        const sx=(v.len+r)*(q-.5),sy=(i%2?1:-1)*r*(.32+.62*((i*7)%9)/8);
+        pen.line(sx-r*.42,sy*.82,sx,sy,material?.edge||ivory);
+      }
     }
   }
   function spawnWeaponActionVfx(action, x, y, angle, hitRadius = 90, dur = 0.24, flipY = false, extra = null) {
@@ -5228,7 +5234,7 @@
         ctx.restore();continue;
       }
       if (v.type === 'fallen') {ctx.globalAlpha=Math.min(1,alpha*1.7);fighter(v,v.kind,v.r,4);} else if (v.type === 'weaponArtVfx') {
-        drawWeaponReach(v,bladeFrame(prog),alpha,prog);
+        drawWeaponTrail(v,bladeFrame(prog),alpha);
       } else if (v.type === 'ring') {
         const r=Math.max(4,v.r+(v.maxR-v.r)*(1-alpha**1.45));
         inkPulse(v.x,v.y,r,v.color,alpha);
@@ -7416,27 +7422,27 @@ function motif(g,id,r,q,v=0,tint=null){
   g.translate(f*r,0);L(-25,0,3,0,b,2);L(-18,0,5,0,w);L(-12,-4,4,0,c);L(-12,4,4,0,c);L(-16,-5,-16,5,'#e8bc76');
  }else if(id===2||id===11){
   if(v)g.scale(1,-1);
-  crescent(-1.1+2*f,r*(.64+.28*h),2.5);
-  if(id===11)crescent(-1.3+1.8*f,r*.69,2.05);
+  const half=id===11?1.81:v||1.49;
+  crescent((f-.5)*half,r*(.93+.07*h),half*1.42);
+  if(id===11)crescent((f-.6)*half,r*.76,half*1.18);
  }else if(id===3||id===6){
   for(const a of (id===3?[-.8,.8]:[-.45])){
    const x=Math.cos(a)*r,y=Math.sin(a)*r;
    L(-x,-y,x,y,b,3);L(-x,-y,x,y,c,2);L(-x*h,-y*h,x*h,y*h,w);
   }burst(10);
  }else if(id===4||id===12){
-  g.scale(1,.85);
-  R(0,0,r,c);R(0,0,r*.95,b);
+  // Petal tips and stone ridges mark the extent of the field naturally.
   for(let i=0;i<8;i++){
    g.rotate(pi/4);
    if(id===4){
-    const d=r*(.63+.25*h);
+    const d=r*(.91+.07*h);
     for(let j=0;j<28;j++){
      const x=j/28,y=Math.sin(pi*x)*r*.155;
      L(d*x,-y,d*x,y,'#8d103b42');D(d*x,y,c);D(d*x,-y,'#ff94a3');
     }
     D(d+5,-6,w);
    }else{
-    L(r*.72,0,r*.82,-r*.33,c);L(r*.72,0,r*.82,r*.33,c);
+    L(r*.72,0,r*.925,-r*.33,c);L(r*.72,0,r*.925,r*.33,c);
     ray(r*.83,0,f*4,r*.055,w,2);
     L(r*.26,0,r*.5,10,b,2);L(r*.5,10,r*.63,3,w);
    }
@@ -7452,20 +7458,28 @@ function motif(g,id,r,q,v=0,tint=null){
   }
  }else if(id===8||id===13){
   const d=v?r*Math.sqrt(f):r*(id===8?Math.min(1,3*f):.8+.18*h);
-  R(0,0,d,c,.82,2);R(0,0,d*.86,w,.82);
+  for(let j=0;j<8;j++){
+   const a=j*pi/4+f*.4;
+   ray(d*.73*Math.cos(a),d*.73*Math.sin(a),a,d*.26,c,2);
+   ray(d*.84*Math.cos(a),d*.84*Math.sin(a),a,d*.15,w);
+  }
   if(id===8)for(let i=0;i<10;i++){
    const a=i*2.4,x=Math.cos(a)*d*.58,y=Math.sin(a)*d*.58;
    L(0,0,x,y,b,2);ray(x,y,a+.45,d*.39,b,2);ray(x,y-2,a+.45,d*.34,c);
    D(x,y-33*h,'#43362a',3);D(x,y-34*h,'#c49259',2);
   }else burst(18,d);
  }else if(id===14){
-  if(v){L(0,0,r,0,c);L(r*f,-22*h,r*f,22*h,w);R(4,0,42*(1-f),w)}
+  if(v){L(0,0,r,0,c);L(r*f,-22*h,r*f,22*h,w)}
   else for(let i=-8;i<=8;i++){
    L(0,i*2,r*.8*h,i*2.5,Math.abs(i)<4?w:b);L(r*.8*h,i*2.5,r,0,c);
-   if(i%2)ray(i*11+120,0,Math.sign(i)*1.28,r*.26*h,w,2);
+   if(i%2){
+    const a=i*.073,dx=Math.cos(a)*r,dy=Math.sin(a)*r;
+    L(dx*.32,dy*.15,dx*.8,dy*.72,b,2);
+    L(dx*.8,dy*.72,dx,dy,c);D(dx,dy,w);
+   }
   }
  }else if(id===15){
-  for(let i=0;i<3;i++)crescent(f*6*pi+i*2*pi/3,r*(.8+i*.08),1.7);
+  for(let i=0;i<3;i++)crescent(f*6*pi+i*2*pi/3,r*(.8+i*.095),1.7);
   R(0,0,r*.66,b,.8,1,f*5,pi*1.5);
  }
  g.restore();
@@ -7481,10 +7495,7 @@ function paintMoves(){
   if(!f.remote&&f.id===9&&player.shieldHp<=0)continue;
   const area=artZone(f.id,f,f.a,f.r,f.variant);
   ctx.save();
-  if(area){
-    edgeZone(area,arts[f.id].color,.76*Math.min(1,f.left*12),.08);
-    traceZone(area);ctx.clip();
-  }
+  if(area){traceZone(area);ctx.clip()}
   ctx.translate(f.x,f.y-(area||f.id===16?0:19));ctx.rotate(f.a);
   ctx.globalAlpha=Math.min(1,f.left/f.t*5)*([4,12].includes(f.id)?.81:1);
   const blade=getEquippedWeapon(player);
@@ -7499,28 +7510,14 @@ function paintMoves(){
   }
  }
  if(aimDrag&&aimDrag.a!=null){
-  const a=aimDrag,id=a.id;
-  const col=a.cancel?'#e9684e':'#ffe6a6',r=arts[id].r;
-  const end=clampPoint(player,a.a,a.range??r);
-  ctx.save();ctx.globalAlpha=.88;
-  if(id===1){
-    for(let i=-2;i<=2;i++){
-      const dir=a.a+i*.19;
-      edgeZone(lane(player,clampPoint({x:player.x,y:player.y},dir,r),7),col,.75);
-    }
-  }else if(id===4){
-    edgeZone(disk(end,99),col,.9);
-  }else if(id===0||id===10){
-    edgeZone(lane(player,clampPoint(player,a.a,r),27),col,.9);
-  }else{
-    const radius=id===8&&player.kit.rush&&wears(10)?r*1.3:r;
-    const area=artZone(id,player,a.a,radius,0);
-    if(area)edgeZone(area,col,.9);
-    else if(id===3||id===6)edgeZone(sector(player,a.a,r,.83),col,.85);
-    else if(id===7)edgeZone(sector(player,a.a,r,1.9),col,.85);
-    else if(id===16)edgeZone(lane(player,clampPoint(player,a.a,player.classId==='warrior'?95:115),8),col,.9);
+  const a=aimDrag,col=a.cancel?'#e9684e':'#ffe6a6';
+  const end=clampPoint(player,a.a,a.range??arts[a.id].r);
+  ctx.save();ctx.translate(end.x,end.y);ctx.rotate(a.a);
+  const pen=inkBrush(ctx,1.6);
+  for(const sign of [-1,1]){
+    pen.line(-9,sign*6,0,0,lacquer,3);
+    pen.line(-9,sign*6,0,0,col,2);
   }
-  inkBrush(ctx).line(player.x,player.y,end.x,end.y,col);
   ctx.restore();
  }
 }
