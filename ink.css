@@ -109,3 +109,48 @@ body button.medal#btnWarriorDef.blocking{--tone:#98d3ac}
 body button.medal#btnWarriorDef.blocking:before{background:#263c35!important}
 body button.medal#btnAssassinAtk.charging:before{background:#39263b!important}
 body button.medal[id]:is(.ready-spin,.ready-flash,.parrying) img{filter:brightness(1.55)}
+
+/* Lacquer, brass inlay and carved notches for life and guard. */
+body #hudTop .hud-left .bar-shell{
+ position:relative;isolation:isolate;overflow:hidden;height:9px!important;
+ border:0!important;background:#251c19!important;box-shadow:inset 0 0 0 1px #a68357!important;
+ clip-path:polygon(0 50%,5px 0,calc(100% - 5px) 0,100% 50%,calc(100% - 5px) 100%,5px 100%);
+ padding:2px 4px!important
+}
+body #hudTop .hud-left .bar-row:first-child .bar-shell{
+ height:17px!important;background:linear-gradient(#eac184 0 12%,#33231c 12% 86%,#ad8051 86%)!important;
+ padding:3px 6px!important;box-shadow:none!important
+}
+body #hudTop #hpFill,body #bossHudBar #bossHudFill{
+ background:linear-gradient(#ffb270 0 14%,#df593a 14% 34%,#b62f23 34% 76%,#782223 76%)!important;
+ box-shadow:none!important
+}
+body #hudTop .bar-row:first-child .bar-shell:after,body #bossHudBar .boss-hud-track:after{
+ content:"";position:absolute;inset:2px 5px;pointer-events:none;z-index:1;
+ background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#3c1718a6 calc(10% - 2px) calc(10% - 1px),#ffe6a85e calc(10% - 1px) 10%)
+}
+body #hudTop #hpText{font-size:14px;color:#ffe3ac;text-shadow:1px 1px #120907,-1px -1px #120907;background:#1c1714e0;padding:1px 5px}
+body #hudTop #shFill{background:#7eb2a7!important}
+body #bossHudBar{
+ background:#181618ed!important;clip-path:polygon(0 50%,18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%);
+ padding:3px 24px 7px!important;border-width:2px 0!important;box-shadow:none!important
+}
+body #bossHudBar .boss-hud-track{position:relative;background:#321f20!important;height:10px!important}
+body #bossHudName{font-size:17px;letter-spacing:2px}
+body #bossHudName:before{content:'◆ ';color:#e2b164}
+body button.medal#btnPotion img{height:61%;width:61%;image-rendering:pixelated}
+body button.medal#btnPotion.empty img{filter:saturate(.45)}
+body #btnPotion #potionCountBadge{
+ display:flex;align-items:center;justify-content:center;top:9%;right:10%;width:auto;height:26%;min-width:25%;
+ padding:0 2px;background:#2b1912!important;border:1px solid #cfa367!important;border-radius:0;
+ color:#ffe9b3!important;box-shadow:none!important;font-size:clamp(9px,calc(var(--d)*.23),14px);z-index:3
+}
+body #stealthVignette{background:radial-gradient(ellipse,#07191400 48%,#0a1d19aa 100%)!important}
+body button.medal#btnStealth.active:before{background:#244537!important}
+
+@media(max-height:540px){
+ #hudTop.lord-active .hud-center{visibility:hidden}
+ body #bossHudBar{top:6px;width:min(60vw,560px)}
+ body #bossHudName{letter-spacing:0;font-size:16px}
+ #hudTop.lord-active~#waveBanner{top:58px;padding:4px 10px!important;font-size:13px}
+}
