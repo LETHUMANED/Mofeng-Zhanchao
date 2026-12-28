@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.4.4';
+  const GAME_VERSION = '0.4.6';
   const ASSASSIN_SLASH_RADIUS = 91.78;
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY='mfzc_v040_saves';
@@ -674,7 +674,7 @@
     loadAssetImage('blades','assets/ink/blades.webp');
     loadAssetImage('equipment', 'assets/ink/equipment.webp', invalidateItemCachesAndRefreshUI);
     for (const key of ['actors','floors','props','mountains','unit1','unit2','unit3','unit4','gallery','lords','grove','elixir','prowl','courtyard'])
-      loadAssetImage(key, 'assets/ink/'+key+'.webp');
+      loadAssetImage(key, 'assets/ink/'+(key==='lords'?'guardians':key)+'.webp');
   }
 
   // Equipment atlas: 14 greatswords, 14 blades, 14 armors, 14 sheaths.
@@ -903,7 +903,7 @@
   const keys = {};
   const joyMove = { id: null, baseX: 96, baseY: 300, knobX: 96, knobY: 300, vx: 0, vy: 0, radius: 52, active: false };
 
-  const COOP_PREFIX = 'mfzc-v040-';
+  const COOP_PREFIX = 'mfzc-v046-';
   const COOP_MAX_PLAYERS = 4;
   const ALLY_COLORS = ['#38bdf8', '#4ade80', '#c084fc', '#fb923c'];
   const coop = { active: false, role: null, peer: null, conns: new Map(), hostConn: null, myId: 'P1', roomCode: '', myClassId: 'warrior', diff: 'normal', connected: false, stateTimer: 0, worldTimer: 0, roster: [] };
@@ -1075,7 +1075,8 @@
     if (!def) return;
     const clampedEnh = Math.max(0, Math.min(getMaxEnhanceLv(def.star), enhance || 0));
     const finalAffixes = def.star >= 5 ? (Array.isArray(affixes) && affixes.length >= 3 ? affixes.map(a => ({ ...a })) : rollItemAffixes(def)) : [];
-    drops.push({ x, y, type: 'equip', itemId: def.id, enhance: clampedEnh, affixes: finalAffixes, star: def.star, color: STAR_META[def.star].color, life: 120, pickupDelay });
+    const drop={ x, y, type: 'equip', itemId: def.id, enhance: clampedEnh, affixes: finalAffixes, star: def.star, color: STAR_META[def.star].color, life: 120, pickupDelay };
+    drops.push(drop);return drop;
   }
 
   function getJoyRadius() {
@@ -1429,7 +1430,7 @@
       }
     }
 
-    dungeon = { mountainIdx, floorNum, rooms, corridors, currentRoomId: 0, lockedRoomId: null, bossDefeated: false, stageCompleted: false };
+    dungeon = { trip:++floorSerial, mountainIdx, floorNum, rooms, corridors, currentRoomId: 0, lockedRoomId: null, bossDefeated: false, stageCompleted: false };
     const candidates = rooms.filter(r => r.type === 'normal');
     if (candidates.length && Math.random() < 0.5) candidates[Math.floor(Math.random() * candidates.length)].hasGeneral = true;
     enemies = []; spawnTelegraphs = []; bullets = []; enemyBullets = [];
@@ -1450,7 +1451,7 @@
   function serializeDungeonPayload() {
     if (!dungeon) return null;
     return {
-      mountainIdx: dungeon.mountainIdx,
+      trip:dungeon.trip, mountainIdx: dungeon.mountainIdx,
       floorNum: dungeon.floorNum,
       rooms: dungeon.rooms.map(r => ({
         id: r.id, gx: r.gx, gy: r.gy, type: r.type, name: r.name, parentId: r.parentId,
@@ -1487,7 +1488,7 @@
       return rm;
     });
     const corridors = (payload.corridors || []).map(c => ({ ...c }));
-    dungeon = { mountainIdx: currentMountainIdx, floorNum: currentFloor, rooms, corridors, currentRoomId: 0, lockedRoomId: null, bossDefeated: false, stageCompleted: false };
+    dungeon = { trip:payload.trip, mountainIdx: currentMountainIdx, floorNum: currentFloor, rooms, corridors, currentRoomId: 0, lockedRoomId: null, bossDefeated: false, stageCompleted: false };
     enemies = (payload.enemies || []).map(e => ({
       ...e, tx: e.x, ty: e.y, vx: 0, vy: 0, hitFlash: 0, alertAnimTimer: 0, heardTimer: 0,
       patrolRoute: null, patrolIdx: 0, investigateX: null, investigateY: null,
@@ -1630,7 +1631,7 @@
     const pCnt = getCoopPlayerCount();
     const bossScales = [1.0, 1.8, 2.6, 3.4];
     const coopBossMult = (type === 'miniboss' || type === 'boss' || type === 'demon') ? bossScales[Math.min(3, pCnt - 1)] : 1;
-    const finalHp = Math.round(d.hp * coopBossMult * (['miniboss','boss','demon'].includes(type) ? 1.15 : 1.21));
+    const finalHp = Math.round(d.hp * coopBossMult * (['miniboss','boss','demon'].includes(type) ? 1.15 : 1.10));
     const finalDmg = Math.max(1, Math.round(d.dmg * dmgScale));
 
     const e = {
@@ -1656,7 +1657,12 @@
     if (!room || !player) return;
     const pad = player.r + 18;
     const inside = (player.x >= room.x + pad && player.x <= room.x + room.w - pad && player.y >= room.y + pad && player.y <= room.y + room.h - pad);
-    if (inside) return;
+    if(inside)return;
+    if(player.x>=room.x&&player.x<=room.x+room.w&&player.y>=room.y&&player.y<=room.y+room.h){
+      player.x=Math.max(room.x+player.r,Math.min(room.x+room.w-player.r,player.x));
+      player.y=Math.max(room.y+player.r,Math.min(room.y+room.h-player.r,player.y));
+      dungeon.currentRoomId=room.id;return;
+    }
     let tx = room.cx, ty = room.cy;
     const entryCorr = dungeon && dungeon.corridors.find(c => (c.aId === room.id && c.bId === room.parentId) || (c.bId === room.id && c.aId === room.parentId));
     if (entryCorr) {
@@ -1684,7 +1690,7 @@
     if (!room || room.state !== 'stealth') return;
     room.state = 'combat'; room.spawnTimer = 1.1; dungeon.lockedRoomId = room.id;
     teleportPlayerIntoRoom(room, true);
-    const pad = player.r + 14;
+    const pad = player.r;
     player.x = Math.max(room.x + pad, Math.min(room.x + room.w - pad, player.x));
     player.y = Math.max(room.y + pad, Math.min(room.y + room.h - pad, player.y));
     SFX.alert(); SFX.doorSeal(); addShake(7);
@@ -2222,8 +2228,21 @@
   }
 
   // --- Boss Intro, Execution & Easter Eggs ---
+  const impactTiles=new Map();
   function courtBurst(p,t,i,c){
-    const {x,y}=p,{line:L,dot:D,ring:R}=inkBrush(ctx,1.7);
+    const pose=Math.min(7,Math.floor(t*8)),variant=i%6;
+    const key=currentMountainIdx*48+pose*6+variant;
+    let tile=impactTiles.get(key);
+    if(!tile){
+      tile=document.createElement('canvas');tile.width=tile.height=100;
+      const paint=tile.getContext('2d');
+      makeImpactTile(paint,{x:50,y:71},pose/7,variant,c);
+      impactTiles.set(key,tile);
+    }
+    ctx.drawImage(tile,Math.round(p.x)-50,Math.round(p.y)-71);
+  }
+  function makeImpactTile(paint,p,t,i,c){
+    const {x,y}=p,{line:L,dot:D,ring:R}=inkBrush(paint,1.7);
     const len=(18+(i*17)%31)*Math.min(1,t*4),s=i%2?-1:1;
     switch(currentMountainIdx){
       case 0:{
@@ -2273,12 +2292,20 @@
     const tier=kind==='demon'?2:f===2?1:0,book=courts[m];
     return {tier,m,row:m*3+tier,name:book[tier+1],color:book[0],hint:book[4]};
   }
+  const demonArts=[
+    ['斜竹扫叶','青篁穿心','风过三林','竹影夹击'],
+    ['裂霜爪','踏雪追猎','冰牙散射','雪崩双落'],
+    ['金刚推掌','伏魔长印','五指拈花','双莲镇地'],
+    ['回身断水','御剑破空','千锋列阵','双剑合璧'],
+    ['赤翎剪','贯日流火','流焰飞羽','双星坠地']
+  ];
+  let castSerial=0;
   function planLord(e,tgt,room){
     const {tier,m}=lord(e.type),big=tier===2;
     const a=direction(e,tgt),c={x:room.cx,y:room.cy},turn=e.phaseStep++;
     const waves=[];
     const line=(o,b,length,width)=>lane(o,at(o,b,length),width);
-    const wave=(label,time,damage,...zones)=>waves.push({kind:'court',label,angle:a,timer:time,maxTimer:time,
+    const wave=(label,time,damage,...zones)=>waves.push({kind:'court',cast:++castSerial,label,angle:a,timer:time,maxTimer:time,
       damage:Math.round(e.dmg*damage),zones});
     const fan=(n,d,s,r)=>Array.from({length:n},(_,i)=>line(e,a+(i-(n-1)*.5)*s,d,r));
     const cross=(o,b,w,d)=>lane(at(o,b,d),at(o,b,-d),w);
@@ -2298,7 +2325,31 @@
       }
     }else{
       const enraged=e.hp<=e.maxHp*.5;
-      if(m===0){
+      const [sweep,pierce,spray,trap]=demonArts[m];
+      // Two regular turns between rituals. Aim is fixed when each warning appears.
+      const phase=turn%3,near=distance(e,tgt)<168;
+      const ritual=phase===0||(m===4&&enraged&&!e.awakened);
+      if(!ritual){
+        const tempo=enraged?.9:1;
+        if(phase===1&&near){
+          wave(sweep,.72*tempo,.49,sector(e,a,169,1.32));
+          if(m===1||m===3)wave('回锋',.58,.36,sector(e,a+1.25,152,1.04));
+        }else if(phase===1){
+          const length=Math.min(478,distance(e,tgt)+58);
+          wave(pierce,.89*tempo,.56,line(e,a,length,m===2?46:32));
+          if(m===0||m===1){
+            const end=at(e,a,Math.max(0,length-113));
+            waves[0].advance=clampDashToWalkable(e.x,e.y,end.x,end.y,e.r,e.roomId);
+          }
+        }else if(Math.floor(turn/3)%2===0){
+          wave(spray,.93*tempo,.43,...fan([3,5,5,4,7][m],382,.41,15));
+        }else{
+          const flank=at(tgt,a+Math.PI/2,118);
+          wave(trap,1.04*tempo,.48,disk(tgt,79),disk(flank,62));
+          if(m===2||m===4)wave('残响',.73,.37,disk(tgt,163,95));
+        }
+        for(const w of waves)w.basic=true;
+      }else if(m===0){
         // Parallel walls with half-pitch offsets. The central stalk locks on before winding up.
         const b=turn%2?Math.PI/2:0;
         for(let i=0;i<(enraged?3:2);i++){
@@ -2350,7 +2401,10 @@
   function courtPaint(zones,room,color,t,strike=false){
     if(!room)return;
     ctx.save();ctx.beginPath();ctx.rect(room.x,room.y,room.w,room.h);ctx.clip();
+    const density=effectDensity();
     for(const z of zones){
+      if(z.end&&(Math.max(z.x,z.end.x)+z.r<room.x||Math.min(z.x,z.end.x)-z.r>room.x+room.w||
+        Math.max(z.y,z.end.y)+z.r<room.y||Math.min(z.y,z.end.y)-z.r>room.y+room.h))continue;
       edgeZone(z,strike?color:'#ba311f',1,strike?.45:.18+.18*t);
       ctx.save();traceZone(z);ctx.clip();
       if(!strike){
@@ -2360,7 +2414,7 @@
           ctx.restore();edgeZone(disk(z,z.inner),jade,1,.23);continue;
         }
       }else{
-        const n=Math.ceil(24*effectDensity());
+        const n=Math.ceil(24*density);
         for(let k=0;k<n;k++){
           const a=k*2.4,d=z.inner+(z.r-z.inner)*((k*7%19)/19);
           const p=z.end?at(z,direction(z,z.end),distance(z,z.end)*k/n):at(z,a,d);
@@ -2382,6 +2436,7 @@
     const cfg={...info,r:general?25:big?35:32,name:general?'巡山悍将':info.name};
     const sp=remote||findSafeBossSpawnPoint(room,cfg.r);
     bannerTimer=0;waveBanner.classList.remove('show');bossHudBar.classList.add('hidden');
+    dismissTeamBag();
     state='boss_intro';resetAllWeaponHolds();syncClassControls();enemyBullets=[];
     bossIntroState={room,x:sp.x,y:sp.y,kind,cfg,timer:0,duration:big?3.65:general?.92:1.62,spawned:false,stage:0};
     if(isCoopHost())coopSend({type:'entrance',roomId:room.id,kind,x:sp.x,y:sp.y});
@@ -2476,6 +2531,7 @@
   function startBossExecution(boss, killerIsAlly = false) {
 
 
+    dismissTeamBag();
     boss.hp = 0; state = 'execute'; resetAllWeaponHolds(); syncClassControls(); enemyBullets = [];
     SFX.execute(); addShake(10);
     const firstAlly = allies.values().next().value || null;
@@ -2601,7 +2657,7 @@
     const mtCoinScale = 1 + currentMountainIdx;
     let coinGain = 0;
     if (eType === 'demon') coinGain = (80 + Math.floor(Math.random() * 41)) * mtCoinScale;
-    else if (eType === 'boss') coinGain = (35 + Math.floor(Math.random() * 21)) * mtCoinScale;
+    else if (eType === 'boss') coinGain = 120 + Math.floor(Math.random()*91);
 
     else coinGain = (1 + Math.floor(Math.random() * 3)) * mtCoinScale;
     player.copper = (player.copper || 0) + coinGain;
@@ -2754,6 +2810,7 @@
     if (!player.downed) player.hp = player.maxHp;
     if (isCoopHost()) coopSend({ type: 'room_cleared', roomId: room.id, defeatedMiniboss: false, stealthCleared: false, isBoss: true, floorNum: currentFloor });
     if (currentFloor < 3) {
+      persistActiveSlot();
       room.stairsOpen = true; SFX.upgrade(); showBanner(`${lord('boss').name}伏诛 · 登阶之路已开`, 2.2);
     } else {
       dungeon.stageCompleted = true;
@@ -3337,6 +3394,7 @@
         dealDamage(attacker, refl, 0, 0, false, '#e11d48', false, player.x, player.y);
       }
     }
+    if(teamBag&&player.hp<=0)dismissTeamBag();
     if (player.hp <= 0) {
       player.hp = 0; clearMoves(true);
       if (isCoopLive()) {
@@ -3478,6 +3536,25 @@
     });
   }
 
+  function packWarning(tg){
+    if(!tg)return null;
+    const timer=+tg.timer.toFixed(3);
+    if(tg.kind!=='court')return {...tg,timer};
+    if(tg.sent&&++tg.sent%8!==0)return {cast:tg.cast,timer};
+    tg.sent=1;
+    return {kind:tg.kind,cast:tg.cast,timer,maxTimer:tg.maxTimer,zones:tg.zones,label:tg.label,angle:tg.angle};
+  }
+  function changedRooms(){
+    const changes=[];
+    for(const r of dungeon.rooms){
+      const stamp=[r.visited,r.peeked,r.cleared,r.state,r.remainingToSpawn,r.stairsOpen].join('/');
+      if(r.sentRoom===stamp)continue;
+      r.sentRoom=stamp;
+      changes.push({id:r.id,visited:r.visited,peeked:r.peeked,cleared:r.cleared,state:r.state,
+        remainingToSpawn:r.remainingToSpawn,stairsOpen:r.stairsOpen});
+    }
+    return changes;
+  }
   function broadcastWorldSync() {
     if (!isCoopHost() || !dungeon) return;
     coopSend({
@@ -3485,14 +3562,14 @@
       lockedRoomId: dungeon.lockedRoomId,
       bossDefeated: !!dungeon.bossDefeated,
       stageCompleted: !!dungeon.stageCompleted,
-      rooms: dungeon.rooms.map(r => ({ id: r.id, visited: r.visited, peeked: r.peeked, cleared: r.cleared, state: r.state, remainingToSpawn: r.remainingToSpawn, stairsOpen: r.stairsOpen })),
+      trip:dungeon.trip,rooms:changedRooms(),
       enemies: enemies.filter(e => e.hp > 0).map(e => ({
         uid: e.uid, roomId: e.roomId, type: e.type, char: e.char, fracture:e.fracture,crackTime:e.crackTime,
         x: Math.round(e.x), y: Math.round(e.y), r: e.r,
         hp: Math.ceil(e.hp), maxHp: e.maxHp, shieldHp: Math.ceil(e.shieldHp || 0), maxShieldHp: e.maxShieldHp || 0,
         dmg: e.dmg, color: e.color, facingAngle: +(e.facingAngle || 0).toFixed(2), alerted: !!e.alerted,
         dashTimer: +(e.dashTimer || 0).toFixed(2), spawnGrace: +(e.spawnGrace || 0).toFixed(2),
-        tg: e.telegraph ? { zones:e.telegraph.zones,kind: e.telegraph.kind, timer: +e.telegraph.timer.toFixed(2), maxTimer: e.telegraph.maxTimer, angle: +(e.telegraph.angle || 0).toFixed(2), range: e.telegraph.range || 0, arc: e.telegraph.arc || 0, width: e.telegraph.width || 0, count: e.telegraph.count || 0, label: e.telegraph.label || '' } : null
+        tg:packWarning(e.telegraph)
       })),
       eBullets: enemyBullets.map(b => ({ x: Math.round(b.x), y: Math.round(b.y), vx: Math.round(b.vx), vy: Math.round(b.vy), r: b.r, char: b.char, color: b.color, dmg: b.dmg, life: +b.life.toFixed(2), srcUid: b.srcUid }))
     });
@@ -3500,12 +3577,13 @@
 
   function applyWorldSyncFromHost(msg) {
     if (!isCoopGuest() || !dungeon || !msg) return;
+    if(msg.trip!=null&&msg.trip!==dungeon.trip)return;
     const prevLocked = dungeon.lockedRoomId;
     dungeon.lockedRoomId = msg.lockedRoomId;
     dungeon.bossDefeated = !!msg.bossDefeated;
     dungeon.stageCompleted = !!msg.stageCompleted;
-    if (dungeon.lockedRoomId !== null && dungeon.rooms[dungeon.lockedRoomId]) {
-      teleportPlayerIntoRoom(dungeon.rooms[dungeon.lockedRoomId], prevLocked === dungeon.lockedRoomId);
+    if (prevLocked!==dungeon.lockedRoomId && dungeon.rooms[dungeon.lockedRoomId]) {
+      teleportPlayerIntoRoom(dungeon.rooms[dungeon.lockedRoomId], false);
     }
     if (Array.isArray(msg.rooms)) {
       for (const sr of msg.rooms) {
@@ -3533,7 +3611,9 @@
           ex.facingAngle = se.facingAngle; ex.alerted = se.alerted; ex.dmg = se.dmg;
           ex.spawnGrace = se.spawnGrace !== undefined ? se.spawnGrace : (ex.spawnGrace || 0);
           if(ex.telegraph&&!se.tg)ex.strikeEnd=elapsedTime+.18;
-          ex.telegraph = se.tg ? { ...se.tg } : null;
+          if(se.tg?.cast&&!se.tg.kind){
+            if(ex.telegraph?.cast===se.tg.cast)ex.telegraph.timer=se.tg.timer;
+          }else ex.telegraph=se.tg?{...se.tg}:null;
           nextEnemies.push(ex);
         } else {
           nextEnemies.push({
@@ -3543,7 +3623,7 @@
             speed: 90, dmg: se.dmg, color: se.color, kb: 0.2,
             facingAngle: se.facingAngle, alerted: se.alerted, hitFlash: 0, alertAnimTimer: 0,
             heardTimer: 0, chatText: '', chatTimer: 0, freezeTimer: 0, spawnGrace: se.spawnGrace !== undefined ? se.spawnGrace : 1.0,
-            dashTimer: se.dashTimer || 0, telegraph: se.tg ? { ...se.tg } : null
+            dashTimer: se.dashTimer || 0, telegraph: se.tg?.kind ? { ...se.tg } : null
           });
         }
       }
@@ -3594,6 +3674,7 @@
   // --- MAIN UPDATE LOOP
   // =========================================================================
   function update(dt) {
+    if(state==='pause')return;
     tickCoopSync(dt);
     if (bannerTimer > 0) { bannerTimer -= dt; if (bannerTimer <= 0) waveBanner.classList.remove('show'); }
     if (state === 'boss_intro') { updateBossIntro(dt); return; }
@@ -3658,6 +3739,7 @@
     if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
     if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
     if (joyMove.active) { mx += joyMove.vx; my += joyMove.vy; }
+    if(teamBag){mx=my=0}
     const mLen = Math.hypot(mx, my);
     if (mLen > 0.08) {
       mx /= Math.max(1, mLen); my /= Math.max(1, mLen); moveInputAngle = Math.atan2(my, mx);
@@ -3795,6 +3877,13 @@
 
     for (let i = drops.length - 1; i >= 0; i--) {
       const d = drops[i]; d.life -= sdt;
+      if(d.shared&&isCoopLive()&&d.life<=0){
+        if(isCoopHost()){
+          coopSend({type:'share_taken',trip:dungeon.trip,id:d.shared,winner:null});
+          drops.splice(i,1);
+        }
+        continue;
+      }
       if (d.pickupDelay > 0) d.pickupDelay = Math.max(0, d.pickupDelay - sdt);
       if (d.warnCd > 0) d.warnCd = Math.max(0, d.warnCd - sdt);
       if (!(d.pickupDelay > 0) && dist2(player.x, player.y, d.x, d.y) <= (player.r + 26) ** 2) {
@@ -3810,15 +3899,16 @@
           updatePotionBtnUI();
           drops.splice(i, 1);
         } else if (d.type === 'equip') {
-          const res = addItemToStash(d.itemId, d.enhance || 0, d.affixes || null);
-          if (res.ok) {
-            const sm = STAR_META[res.def.star];
-            const enhTxt = (d.enhance || 0) > 0 ? ` +${d.enhance}` : '';
-            SFX.upgrade();
-            vfx.push({ type: 'ring', x: d.x, y: d.y, r: 8, maxR: 54, color: sm.color, life: 0.38, maxLife: 0.38, lineW: 3 });
-            showStatus(`拾取 ${sm.label} ${res.def.name}${enhTxt}${res.def.star >= 5 ? ' (已自动锁定)' : ''}`);
-            drops.splice(i, 1);
-          } else if (res.reason === 'full' && !(d.warnCd > 0)) {
+          if(d.shared&&isCoopLive()&&(player.downed||(teamBag&&d.owner===coop.myId)))continue;
+          if(player.equipStash.length<MAX_STASH_SLOTS){
+            if(d.shared&&isCoopLive()){
+              if(isCoopHost())claimShared(d,coop.myId);
+              else if(!d.claiming){
+                d.claiming=true;sendPlayerStateNow();
+                coopSend({type:'share_claim',id:d.shared,trip:dungeon.trip});
+              }
+            }else if(receiveGroundItem(d))drops.splice(i,1);
+          }else if(!(d.warnCd>0)){
             d.warnCd = 2.0;
             showStatus('行囊已满(36/36)，请先前往铸魂炉熔炼装备！');
           }
@@ -3999,7 +4089,11 @@
             courtImpact(e,tg,room);
             if(isCoopHost())coopSend({type:'court_hit',uid:e.uid,roomId:room.id,w:tg});
             e.telegraph=e.ritual?.shift()||null;
-            e.specialCd=e.type==='demon'?(e.hp<e.maxHp*.5?1.23:1.67):1.75;
+            if(tg.advance&&e.hp>0){
+              spawnAfterimage(e.x,e.y,e.r,e.char,e.color,lacquer,.18);
+              e.x=tg.advance.x;e.y=tg.advance.y;
+            }
+            e.specialCd=tg.basic?1.03:e.type==='demon'?(e.hp<e.maxHp*.5?1.23:1.67):1.75;
             continue;
           }
           if (tg.kind === 'aimLine') {
@@ -4471,7 +4565,7 @@
   function smashBox(r,id){
     const o=r?.obstacles?.find(o=>o.kind==='supply'&&o.id===id);
     if(!o||o.broken)return;
-    const coins=3+currentMountainIdx+Math.floor(Math.random()*5),potion=Math.random()<.24;
+    const coins=9+currentMountainIdx*2+Math.floor(Math.random()*7),potion=Math.random()<.24;
     scatterBox(r,o,coins,potion);
     if(isCoopHost())coopSend({type:'supply_drop',room:r.id,id,coins,potion});
   }
@@ -5730,56 +5824,67 @@
   function playJianghuTransition(seal, title, sub, onMidpoint) {
     jhSeal.textContent = seal; jhTitle.textContent = title.split('').join(' '); jhSub.textContent = sub;
     jianghuTransition.classList.add('show'); SFX.array();
-    setTimeout(() => { if (onMidpoint) onMidpoint(); setTimeout(() => jianghuTransition.classList.remove('show'), 520); }, 620);
+    const token=++transitionId;
+    setTimeout(()=>{
+      if(transitionId!==token)return;
+      if(onMidpoint)onMidpoint();
+      setTimeout(()=>{if(transitionId===token)jianghuTransition.classList.remove('show')},520);
+    },isCoopGuest()?0:620);
   }
 
   // =========================================================================
   // --- UI, BOSS HUD BAR, SAVE SLOTS & MODALS
   // =========================================================================
+  function setHudText(node,value){if(node.textContent!==String(value))node.textContent=value}
   function updateHUD() {
     if (!player || !dungeon) return;
     if(hudTop.dataset.hero!==player.classId)hudTop.dataset.hero=player.classId;
     hpFill.style.width = `${Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100))}%`;
-    hpText.textContent = `${Math.ceil(player.hp)}/${player.maxHp}`;
+    setHudText(hpText,`${Math.ceil(player.hp)}/${player.maxHp}`);
     const isMaxLv = (player.level || 1) >= MAX_PLAYER_LEVEL;
     const needXp = getXpNeeded(player.level || 1);
     const xpPct = isMaxLv ? 100 : Math.max(0, Math.min(100, ((player.xp || 0) / needXp) * 100));
     xpFill.style.width = `${xpPct}%`;
-    xpText.textContent = isMaxLv ? `Lv.${MAX_PLAYER_LEVEL} 满级` : `Lv.${player.level || 1} ${Math.floor(xpPct)}%`;
-    hudLevelBadge.textContent = `Lv.${player.level || 1}`;
-    hudCopperText.textContent = String(player.copper || 0);
+    setHudText(xpText,isMaxLv ? `Lv.${MAX_PLAYER_LEVEL} 满级` : `Lv.${player.level || 1} ${Math.floor(xpPct)}%`);
+    setHudText(hudLevelBadge,`Lv.${player.level || 1}`);
+    setHudText(hudCopperText,String(player.copper || 0));
 
-    if (player.shieldHp > 0) { shieldRow.classList.remove('hidden'); shFill.style.width = `${Math.min(100, (player.shieldHp / 40) * 100)}%`; shText.textContent = Math.round(player.shieldHp); }
+    if (player.shieldHp > 0) { shieldRow.classList.remove('hidden'); shFill.style.width = `${Math.min(100, (player.shieldHp / 40) * 100)}%`; setHudText(shText,Math.round(player.shieldHp)); }
     else shieldRow.classList.add('hidden');
 
     const cls = CLASSES[player.classId];
     const wDef = getEquippedWeapon(player), wSm = STAR_META[wDef.star];
     const wEnh = player.equippedWeaponEnhance || 0;
-    classBadge.textContent = cls.name; classBadge.style.color = cls.color;
-    weaponNameEl.textContent = `${wSm.label} ${wDef.name}${wEnh > 0 ? ` +${wEnh}` : ''}`;
+    setHudText(classBadge,cls.name); classBadge.style.color = cls.color;
+    setHudText(weaponNameEl,`${wSm.label} ${wDef.name}${wEnh > 0 ? ` +${wEnh}` : ''}`);
     weaponNameEl.style.color = wSm.color;
-    regenHudEl.textContent = player.hpRegen > 0 ? `回复 ${player.hpRegen}/秒` : '';
+    setHudText(regenHudEl,player.hpRegen > 0 ? `回复 ${player.hpRegen}/秒` : '');
 
     const mt = MOUNTAINS[currentMountainIdx], curRoom = dungeon.rooms[dungeon.currentRoomId];
-    roomTitle.textContent = `${mt.name} · 第${currentFloor}层 · ${curRoom ? curRoom.name : '石廊'}`;
+    setHudText(roomTitle,`${mt.name} · 第${currentFloor}层 · ${curRoom ? curRoom.name : '石廊'}`);
     if (curRoom) {
       const qgTag = player.isQinggong ? ' · 轻功疾行' : '';
       if (curRoom.type === 'normal' || curRoom.type === 'boss') {
-        if (curRoom.cleared) roomSub.textContent = `已肃清 · 斩敌 ${kills}${qgTag}`;
-        else if (curRoom.state === 'stealth') roomSub.textContent = `潜行中 · 避开扇形视野或主动出手${qgTag}`;
-        else roomSub.textContent = `封门激战 · 剩余 ${getRoomEnemiesCount(curRoom.id) + curRoom.remainingToSpawn} 敌 · 斩敌 ${kills}`;
-      } else roomSub.textContent = `无害区 · 可自由探索 · 斩敌 ${kills}${qgTag}`;
+        if (curRoom.cleared) setHudText(roomSub,`已肃清 · 斩敌 ${kills}${qgTag}`);
+        else if (curRoom.state === 'stealth') setHudText(roomSub,`潜行中 · 避开扇形视野或主动出手${qgTag}`);
+        else setHudText(roomSub,`封门激战 · 剩余 ${getRoomEnemiesCount(curRoom.id) + curRoom.remainingToSpawn} 敌 · 斩敌 ${kills}`);
+      } else setHudText(roomSub,`无害区 · 可自由探索 · 斩敌 ${kills}${qgTag}`);
     }
 
     // Top-of-Screen Boss HP Bar (v0.0.4.8)
     const activeBoss = enemies.find(e => e.hp > 0 && e.roomId === dungeon.currentRoomId && (e.type === 'miniboss' || e.type === 'boss' || e.type === 'demon'));
     hudTop.classList.toggle('lord-active',!!activeBoss&&state==='playing');
     if (activeBoss && state === 'playing') {
-      bossHudBar.classList.remove('hidden', 'tier-miniboss', 'tier-boss', 'tier-demon');
-      bossHudBar.classList.add(`tier-${activeBoss.type}`);
-      bossHudName.textContent=activeBoss.type==='miniboss'?'巡山悍将':lord(activeBoss.type).name;
-      if(activeBoss.telegraph?.kind==='court')bossHudName.textContent+=' · '+activeBoss.telegraph.label;
-      bossHudHpNum.textContent = `${Math.ceil(activeBoss.hp)} / ${activeBoss.maxHp}`;
+      const tier='tier-'+activeBoss.type;
+      if(!bossHudBar.classList.contains(tier)){
+        bossHudBar.classList.remove('tier-miniboss','tier-boss','tier-demon');
+        bossHudBar.classList.add(tier);
+      }
+      bossHudBar.classList.remove('hidden');
+      const name=activeBoss.type==='miniboss'?'巡山悍将':lord(activeBoss.type).name;
+      const telegraph=activeBoss.telegraph;
+      setHudText(bossHudName,name+(telegraph?.kind==='court'?' · '+telegraph.label:''));
+      setHudText(bossHudHpNum,`${Math.ceil(activeBoss.hp)} / ${activeBoss.maxHp}`);
       const pct = `${Math.max(0, Math.min(100, (activeBoss.hp / activeBoss.maxHp) * 100))}%`;
       bossHudFill.style.width = pct; bossHudTrail.style.width = pct;
     } else bossHudBar.classList.add('hidden');
@@ -5962,6 +6067,7 @@
   }
 
   function leaveStageToMap() {
+    if(isCoopLive()){stageCommand('map');return}
     persistActiveSlot();
     const mt = MOUNTAINS[currentMountainIdx];
     playJianghuTransition('归', '凯 旋 离 山', `已破 ${mt.name}，重返五岳山河图`, () => {
@@ -6069,17 +6175,128 @@
       </div>`;
   }
 
+  // Party controls are ordered by the host. A bag is only a local overlay.
+  let teamBag=false, pausedScene='', transitionId=0, floorSerial=0;
+  function cancelControls(){
+    resetAllWeaponHolds();
+    for(const k in keys)keys[k]=false;
+    mouse.leftDown=mouse.rightDown=false;
+    joyMove.active=false;joyMove.id=null;layoutJoysticks();
+    aimDrag=null;el('cancelArt').hidden=true;
+  }
+  function dismissTeamBag(){
+    if(!teamBag)return;
+    teamBag=false;equipOverlay.classList.add('hidden');
+    cancelControls();
+  }
+  function setTeamPause(on){
+    if(!dungeon||!player||state==='gameover'||(state==='pause')===on)return;
+    if(on){
+      dismissTeamBag();
+      if(panelMode)closePane();
+      charStatsOverlay.classList.add('hidden');
+      pausedScene=state==='char_stats'?'playing':state;
+      cancelControls();showPause();
+    }else{
+      settingsOverlay.classList.add('hidden');pauseOverlay.classList.add('hidden');
+      state=pausedScene||'playing';pausedScene='';
+      cancelControls();syncClassControls();lastTime=performance.now();
+    }
+  }
+  function stageCommand(cmd,remote=false){
+    if(!dungeon)return;
+    if(isCoopGuest()&&!remote){
+      coopSend({type:'party_request',cmd,trip:dungeon.trip});return;
+    }
+    if(isCoopHost())coopSend({type:'party_action',cmd,trip:dungeon.trip});
+    if(cmd==='pause'||cmd==='resume'){setTeamPause(cmd==='pause');return}
+    if(cmd!=='map')return;
+    ++transitionId;jianghuTransition.classList.remove('show');
+    dismissTeamBag();pausedScene='';cancelControls();persistActiveSlot();
+    dungeon=null;bossIntroState=null;executionState=null;stealthKillState=null;
+    enemies=[];drops=[];enemyBullets=[];bullets=[];vfx=[];spawnTelegraphs=[];
+    allies.clear();bannerTimer=0;waveBanner.classList.add('hidden');
+    const slot=saveSlots[activeSlotIdx];
+    if(slot)loadSlotIntoWorldMap(slot);
+    else{hideAllOverlays();state='start';startOverlay.classList.remove('hidden');syncClassControls()}
+  }
+  function openPauseModal(){
+    if(state!=='playing'||teamBag)return;
+    if(isCoopLive())stageCommand('pause');else showPause();
+  }
+  // Each discarded item has one host-owned lifetime and exactly one winner.
+  function putSharedItem(m,owner){
+    if(!dungeon||!getItemDef(m.itemId)||!Number.isFinite(m.x)||!Number.isFinite(m.y))return;
+    const id=owner+'/'+m.ticket;
+    const seen=dungeon.sharedIds??=new Set();
+    if(seen.has(id))return;
+    seen.add(id);
+    const d=spawnGroundEquipDrop(m.x,m.y,m.itemId,owner===coop.myId?1.4:.25,m.enhance,m.affixes);
+    d.shared=id;d.owner=owner;
+    if(isCoopHost())coopSend({...m,type:'share_spawn',owner,affixes:d.affixes,trip:dungeon.trip});
+  }
+  function claimShared(d,winner){
+    if(!isCoopHost()||!drops.includes(d))return;
+    if(winner===coop.myId){
+      if(!receiveGroundItem(d))return;
+    }else{
+      const a=allies.get(winner);
+      if(!a||a.downed||Math.hypot(a.tx-d.x,a.ty-d.y)>78){
+        coopSendTo(winner,{type:'share_retry',id:d.shared,trip:dungeon.trip});return;
+      }
+    }
+    drops.splice(drops.indexOf(d),1);
+    coopSend({type:'share_taken',id:d.shared,winner,trip:dungeon.trip});
+  }
+  function receiveGroundItem(d){
+    const res=addItemToStash(d.itemId,d.enhance||0,d.affixes||null);
+    if(!res.ok)return false;
+    const sm=STAR_META[res.def.star];
+    SFX.upgrade();
+    vfx.push({type:'ring',x:d.x,y:d.y,r:8,maxR:54,color:sm.color,life:.38,maxLife:.38,lineW:3});
+    showStatus(`拾取 ${sm.label} ${res.def.name}${d.enhance?' +'+d.enhance:''}${res.def.star>=5?' (已自动锁定)':''}`);
+    if(teamBag)renderEquipmentModal();
+    return true;
+  }
+  function partyMessage(m,sender){
+    if(!m||!(m.type?.startsWith?.('share_')||m.type==='party_action'||m.type==='party_request'))return false;
+    if(!dungeon||m.trip!==dungeon.trip)return true;
+    if(m.type==='party_request'&&isCoopHost()&&sender){
+      if(['pause','resume','map'].includes(m.cmd))stageCommand(m.cmd);
+    }else if(m.type==='party_action'&&isCoopGuest())stageCommand(m.cmd,true);
+    else if(m.type==='share_offer'&&isCoopHost()&&sender)putSharedItem(m,sender);
+    else if(m.type==='share_spawn'&&isCoopGuest())putSharedItem(m,m.owner);
+    else{
+      const d=drops.find(u=>u.shared&&u.shared===m.id);
+      if(!d)return true;
+      if(m.type==='share_claim'&&isCoopHost()&&sender)claimShared(d,sender);
+      if(m.type==='share_retry'&&isCoopGuest()){d.claiming=false;d.pickupDelay=.18}
+      if(m.type==='share_taken'&&isCoopGuest()){
+        drops.splice(drops.indexOf(d),1);
+        if(m.winner===coop.myId&&!receiveGroundItem(d))offerItem(d);
+      }
+    }
+    return true;
+  }
+  function offerItem(d){
+    const m={type:'share_offer',ticket:++floorSerial,trip:dungeon.trip,itemId:d.itemId,
+      x:d.x,y:d.y,enhance:d.enhance,affixes:d.affixes};
+    if(isCoopHost())putSharedItem(m,coop.myId);else coopSend(m);
+  }
+
+
   function openEquipModal(fromState) {
     if (!player) return;
     equipReturnState = fromState || state;
-    state = 'equip';
-    resetAllWeaponHolds();
+    teamBag=isCoopLive()&&equipReturnState==='playing';
+    if(teamBag)cancelControls();else{state='equip';resetAllWeaponHolds()}
     const closeBtn = document.getElementById('btnCloseEquip');
-    if (closeBtn) closeBtn.textContent = equipReturnState === 'map' ? '返 回 五 岳' : '返 回 地 牢';
+    if (closeBtn) closeBtn.textContent = teamBag?'返回战斗 · 联机未暂停':equipReturnState === 'map' ? '返 回 五 岳' : '返 回 地 牢';
     renderEquipmentModal();
     equipOverlay.classList.remove('hidden');
   }
   function closeEquipModal() {
+    if(teamBag){dismissTeamBag();updateHUD();return}
     equipOverlay.classList.add('hidden');
     state = equipReturnState || 'playing';
     if (state === 'map') refreshMapTopBar();
@@ -6248,10 +6465,8 @@
     const dx = player.x + Math.cos(player.aimAngle) * 34;
     const dy = player.y + Math.sin(player.aimAngle) * 34;
     const pos = clampDashToWalkable(player.x, player.y, dx, dy, 12);
-    spawnGroundEquipDrop(pos.x, pos.y, def.id, 1.4, enhLv, affixes);
-    if (isCoopLive()) {
-      coopSend({ type: 'drop_item', itemId: def.id, enhance: enhLv, affixes, x: pos.x, y: pos.y });
-    }
+    if(isCoopLive())offerItem({itemId:def.id,enhance:enhLv,affixes,x:pos.x,y:pos.y});
+    else spawnGroundEquipDrop(pos.x,pos.y,def.id,1.4,enhLv,affixes);
     persistActiveSlot();
     SFX.sheathClick();
     showStatus(`丢弃 ${STAR_META[def.star].label} ${def.name}${enhLv > 0 ? ` +${enhLv}` : ''}`);
@@ -6379,6 +6594,7 @@
   }
 
   function triggerGameOver() {
+    dismissTeamBag();
     state = 'gameover'; resetAllWeaponHolds(); syncClassControls();
     const mt = MOUNTAINS[currentMountainIdx];
     gameOverSub.textContent = `止步 ${mt.name} 第 ${currentFloor} 层`;
@@ -6388,6 +6604,7 @@
   }
 
   function hideAllOverlays() {
+    dismissTeamBag();
     if(panelMode)closePane();
     [startOverlay, saveOverlay, classOverlay, mapOverlay, tutorialOverlay, changelogOverlay, settingsOverlay, equipOverlay, equipUpgradeOverlay, charStatsOverlay, pauseOverlay, gameOverOverlay, coopOverlay].forEach(el => { if (el) el.classList.add('hidden'); });
   }
@@ -6452,14 +6669,16 @@
   btnPotion.addEventListener('click', useBloodPotion);
   btnSpeed.addEventListener('click', () => { speedIndex = (speedIndex + 1) % SPEED_STEPS.length; gameSpeed = SPEED_STEPS[speedIndex]; syncHUDToggles(); });
   btnMute.addEventListener('click', () => { muted = !muted; settings.sound = muted ? 'off' : 'on'; saveStorage(SETTINGS_KEY, settings); syncSettingsUI(); syncHUDToggles(); });
-  function openPauseModal() {
-    if (state !== 'playing') return;
+  function showPause() {
+    document.getElementById('btnExitToMap').textContent=isCoopLive()?'全队返回选关':'返回选关';
+    document.getElementById('btnResume').textContent=isCoopLive()?'全队继续探索':'继续探索';
     state = 'pause'; resetAllWeaponHolds(); syncClassControls();
     const mt = MOUNTAINS[currentMountainIdx];
     pauseStats.innerHTML = `<div class="stat-box"><div class="k">山峰</div><div class="v">${mt.name}</div></div><div class="stat-box"><div class="k">层数</div><div class="v">第 ${currentFloor} 层</div></div><div class="stat-box"><div class="k">斩敌</div><div class="v">${kills}</div></div>`;
     pauseOverlay.classList.remove('hidden');
   }
   function closePauseModal() {
+    if(isCoopLive()){stageCommand('resume');return}
     if (state !== 'pause') return;
     pauseOverlay.classList.add('hidden'); state = 'playing'; syncClassControls(); lastTime = performance.now();
   }
@@ -6467,15 +6686,11 @@
   document.getElementById('btnResume').addEventListener('click', closePauseModal);
   btnStealth.addEventListener('click', () => { initAudio(); toggleStealth(); });
   document.getElementById('btnExitToMap').addEventListener('click', () => {
-    pauseOverlay.classList.add('hidden'); persistActiveSlot(); dungeon = null;
-    if (activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) loadSlotIntoWorldMap(saveSlots[activeSlotIdx]);
-    else { hideAllOverlays(); state = 'start'; startOverlay.classList.remove('hidden'); syncClassControls(); }
+    stageCommand('map');
   });
   document.getElementById('btnRetryStage').addEventListener('click', () => { gameOverOverlay.classList.add('hidden'); enterMountainStage(currentMountainIdx); });
   document.getElementById('btnGameOverMap').addEventListener('click', () => {
-    gameOverOverlay.classList.add('hidden'); persistActiveSlot(); dungeon = null;
-    if (activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) loadSlotIntoWorldMap(saveSlots[activeSlotIdx]);
-    else { hideAllOverlays(); state = 'start'; startOverlay.classList.remove('hidden'); syncClassControls(); }
+    stageCommand('map');
   });
 
   function pointInPoly(px, py, pts) {
@@ -6589,6 +6804,7 @@
   });
 
   window.addEventListener('keydown', (e) => {
+    if(teamBag)return;
     if (e.repeat) return; keys[e.code] = true;
     if (e.code === 'Escape') {
       if (changelogOverlay && !changelogOverlay.classList.contains('hidden')) { changelogOverlay.classList.add('hidden'); return; }
@@ -6745,6 +6961,8 @@
     }
   });
   function handleCoopDataMessage(msg, senderPeerId = null) {
+    if(!dungeon&&['enemy_killed','ally_hit','p_state','p_vfx','paid_return','team_wipe'].includes(msg?.type))return;
+    if(partyMessage(msg,senderPeerId))return;
     if(receiveArt(msg,senderPeerId))return;
     if (!msg || !msg.type) return;
     if(msg.type==='entrance'&&isCoopGuest()&&dungeon?.rooms[msg.roomId]){
@@ -6877,7 +7095,7 @@
       }
     } else if (msg.type === 'room_alert' && isCoopGuest() && dungeon) {
       const rm = dungeon.rooms[msg.roomId];
-      if (rm) {
+      if (rm && dungeon.lockedRoomId!==rm.id) {
         rm.state = 'combat'; dungeon.lockedRoomId = rm.id;
         teleportPlayerIntoRoom(rm, false);
         SFX.alert(); SFX.doorSeal();
@@ -6946,16 +7164,7 @@
     } else if (msg.type === 'team_wipe' && state === 'playing') {
       player.downed = true; player.hp = 0;
       triggerGameOver();
-    } else if (msg.type === 'drop_item' && dungeon && msg.itemId) {
-      const def = getItemDef(msg.itemId);
-      if (def) {
-        const px = typeof msg.x === 'number' ? msg.x : (player ? player.x + 28 : 0);
-        const py = typeof msg.y === 'number' ? msg.y : (player ? player.y : 0);
-        const enhLv = msg.enhance || 0;
-        spawnGroundEquipDrop(px, py, def.id, 0.25, enhLv, msg.affixes || null);
-        showStatus(`队友丢出 ${STAR_META[def.star].label} ${def.name}${enhLv > 0 ? ` +${enhLv}` : ''}！`);
-      }
-      if (coop.role === 'host' && senderPeerId) coopSend(msg, senderPeerId);
+
     }
   }
   btnCoopCreate.addEventListener('click', () => {
@@ -6986,8 +7195,10 @@
       });
       conn.on('data', (data) => handleCoopDataMessage(data, assignedId));
       conn.on('close', () => {
+        if(!coop.conns.has(assignedId))return;
         coop.conns.delete(assignedId);
         allies.delete(assignedId);
+        if(dungeon)stageCommand('map');
         showBanner(`队友 ${assignedId} 已离开联机`, 1.8);
         if (coop.conns.size === 0) {
           coop.connected = false; coop.active = false;
@@ -7016,7 +7227,7 @@
         coopStatusText.textContent = `已加入房间 ${code}，等待房主同步队伍信息…`;
       });
       conn.on('data', (data) => handleCoopDataMessage(data, null));
-      conn.on('close', () => { teardownCoop(); showBanner('与房主连接已断开', 2.0); });
+      conn.on('close', () => { if(coop.hostConn!==conn)return;if(dungeon)stageCommand('map',true);teardownCoop(); showBanner('与房主连接已断开', 2.0); });
     });
   });
   btnCoopStart.addEventListener('click', () => {
@@ -8022,6 +8233,10 @@ function mountControls(){
  miniCanvas.onclick=floorPlan;miniCanvas.title='放大地图 M';
  window.addEventListener('resize',setPads);setPads();showDeck(state==='playing');
  window.addEventListener('keydown',e=>{
+  if(teamBag){
+   if(!e.repeat&&(e.code==='Escape'||e.code==='KeyI'))closeEquipModal();
+   e.stopImmediatePropagation();return;
+  }
   if(panelMode){
    if(e.code==='Escape'||e.code==='KeyB'&&panelMode==='book'||e.code==='KeyM'&&panelMode==='plan')closePane();
    e.stopImmediatePropagation();return
