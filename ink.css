@@ -84,3 +84,28 @@ body button.medal[id] .sub-char{display:none}
  #scrollPane #mock{height:52vh}
  #scrollPane .leaf img{max-width:33%}
 }
+
+/* Keep music and effects side by side in the landscape settings sheet. */
+@media(min-width:640px) and (max-height:820px){
+ #settingsOverlay .modal-card{max-width:710px!important;width:96vw;padding:10px 15px}
+ #settingsOverlay .modal-title{font-size:18px!important;margin:0 0 5px!important;padding:2px 20px!important}
+ #settingsOverlay .settings-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:5px 0 9px}
+ #settingsOverlay .setting-row{padding:3px 8px;gap:4px}
+ #settingsOverlay .setting-label{font-size:14px}
+ #settingsOverlay .setting-hint{font-size:11px}
+ #settingsOverlay .seg-group{padding:1px}
+ #settingsOverlay .seg-btn{padding:5px 10px}
+ #settingsOverlay #arrange{grid-column:1/-1}
+ #settingsOverlay .primary-btn{padding:5px 10px!important;font-size:15px!important;min-height:32px;margin:0}
+ #settingsOverlay .settings-list+div{display:inline-block;margin:0 12px 0 0!important;color:#594431!important;letter-spacing:0!important;font-size:12px!important}
+ #settingsOverlay #btnCloseSettings{width:36%!important}
+}
+body button.medal[id]:is(.charging,.blocking){
+ background:conic-gradient(var(--tone,#ffcf79) var(--gather),#624831 0)!important;
+}
+body button.medal[id]:is(.charging,.blocking):before{inset:4px;background:#482820!important}
+body button.medal#btnAssassinAtk.charging{--tone:#d5b6f7}
+body button.medal#btnWarriorDef.blocking{--tone:#98d3ac}
+body button.medal#btnWarriorDef.blocking:before{background:#263c35!important}
+body button.medal#btnAssassinAtk.charging:before{background:#39263b!important}
+body button.medal[id]:is(.ready-spin,.ready-flash,.parrying) img{filter:brightness(1.55)}

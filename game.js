@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.4.0';
+  const GAME_VERSION = '0.4.1';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY='mfzc_v040_saves';
   const SETTINGS_KEY='mofeng_dungeon_settings_v1';
@@ -762,7 +762,7 @@
   }
 
   // --- Storage ---
-  const defaultSettings = { joySize: 'md', sound: 'on', shake: 'on', floatText: 'on', vfxQuality: 'high' };
+  const defaultSettings = { joySize: 'md', sound: 'on', music: 'on', musicVolume: '36', shake: 'on', floatText: 'on', vfxQuality: 'high' };
   let settings = { ...defaultSettings };
   let saveSlots = [null, null, null, null, null, null];
   let activeSlotIdx = -1;
@@ -802,6 +802,34 @@
 
   // --- Web Audio SFX ---
   let audioCtx = null, muted = false;
+  // One looping track across menus, floors and retries, independent of combat SFX.
+  let musicTrack, musicUnlocked=false;
+  function syncMusic(){
+    const level=Number(settings.musicVolume);
+    if(!musicUnlocked || settings.music==='off' || document.hidden){
+      musicTrack?.pause();
+      return;
+    }
+    if(!musicTrack){
+      musicTrack=new Audio('assets/ink/river.mp3');
+      musicTrack.loop=true;
+    }
+    musicTrack.volume=Number.isFinite(level)?Math.min(1,Math.max(0,level/100)):.36;
+    if(musicTrack.paused)musicTrack.play().catch(err=>{
+      // A deliberate pause while loading is not an autoplay failure.
+      if(err.name!=='AbortError')musicUnlocked=false;
+    });
+  }
+  function unlockMusic(){
+    if(musicUnlocked)return;
+    musicUnlocked=true;
+    syncMusic();
+  }
+  document.addEventListener('click',unlockMusic,true);
+  document.addEventListener('keydown',unlockMusic,true);
+  document.addEventListener('visibilitychange',syncMusic);
+  window.addEventListener('pagehide',()=>musicTrack?.pause());
+  window.addEventListener('pageshow',syncMusic);
   function initAudio() {
     if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
     if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
@@ -1103,7 +1131,7 @@
       equippedArmorId: null,
       equippedArmorEnhance: 0,
       equippedArmorAffixes: [],
-      knockbackMult: 1, thornsPct: 0, isQinggong: false,
+      knockbackMult: 1, thornsPct: 0, isQinggong: false, faceDir: 1,
       equipStash: [],
       arts:[], slots:[null,null,null], secrets:[], kit:newKit()
     };
@@ -1398,7 +1426,7 @@
     if (candidates.length && Math.random() < 0.5) candidates[Math.floor(Math.random() * candidates.length)].hasGeneral = true;
     enemies = []; spawnTelegraphs = []; bullets = []; enemyBullets = [];
     drops = []; particles = []; floatTexts = []; vfx = []; afterimages = [];
-    if(player) { player.activeCut=null; player.weaponSwingAnim=0; }
+    if(player) { player.windNext=0; player.activeCut=null; player.weaponSwingAnim=0; }
     clearMoves(true);
     for(const ally of allies.values())if(ally)ally.activeCut=null;
     statusNote=null;hitPauseUntil=0;
@@ -1461,7 +1489,7 @@
     }));
     spawnTelegraphs = []; bullets = []; enemyBullets = [];
     drops = []; particles = []; floatTexts = []; vfx = []; afterimages = [];
-    if(player) { player.activeCut=null; player.weaponSwingAnim=0; }
+    if(player) { player.windNext=0; player.activeCut=null; player.weaponSwingAnim=0; }
     clearMoves(true);
     for(const ally of allies.values())if(ally)ally.activeCut=null;
     statusNote=null;hitPauseUntil=0;
@@ -3082,10 +3110,12 @@
     if (!player || player.classId !== 'warrior') return;
     const isChg = player.isWarriorCharging, readySpin = isChg && player.warriorChargeTime >= 1.0, shieldAtkReady = false;
     btnWarriorAtk.classList.toggle('charging', isChg && !readySpin); btnWarriorAtk.classList.toggle('ready-spin', readySpin);
+    if(isChg)btnWarriorAtk.style.setProperty('--gather',Math.min(1,player.warriorChargeTime)*360+'deg');
     btnWarriorAtk.querySelector('.big-char').textContent = shieldAtkReady ? '盾刺' : (readySpin ? '旋斩' : (isChg ? '蓄势' : '重劈'));
     btnWarriorAtk.querySelector('.sub-char').textContent = shieldAtkReady ? '盾击普攻' : (isChg ? (readySpin ? '松手释放' : `${player.warriorChargeTime.toFixed(1)}s/1.0s`) : '点按/蓄力');
     const isParry = player.isBlocking && player.blockTime <= getWarriorParryWin();
     btnWarriorDef.classList.toggle('parrying', isParry); btnWarriorDef.classList.toggle('blocking', player.isBlocking && !isParry); btnWarriorDef.classList.toggle('cooldown', !player.isBlocking && player.blockCd > 0);
+    if(player.isBlocking)btnWarriorDef.style.setProperty('--gather',Math.max(0,1-player.blockTime/getWarriorDefMaxDur())*360+'deg');
     btnWarriorDef.querySelector('.big-char').textContent = isParry ? '招架' : '举盾';
     btnWarriorDef.querySelector('.sub-char').textContent = player.isBlocking ? `${Math.max(0, getWarriorDefMaxDur() - player.blockTime).toFixed(1)}s` : (player.blockCd > 0 ? `冷却 ${player.blockCd.toFixed(1)}s` : '拖动防御');
   }
@@ -3093,6 +3123,7 @@
     if (!player || player.classId !== 'assassin') return;
     const isChg=player.isSheathed,ready=isChg&&player.sheathTime>=2;
     btnAssassinAtk.classList.toggle('charging', isChg && !ready); btnAssassinAtk.classList.toggle('ready-flash', ready);
+    if(isChg)btnAssassinAtk.style.setProperty('--gather',Math.min(1,player.sheathTime/2)*360+'deg');
     btnAssassinAtk.querySelector('.big-char').textContent = ready ? '一闪' : (isChg ? '收鞘' : '拔刀');
     btnAssassinAtk.querySelector('.sub-char').textContent = isChg ? (player.sheathTime >= 3.5 ? `定身 ${player.sheathTime.toFixed(1)}s` : `${player.sheathTime.toFixed(1)}s`) : '点按/长蓄';
   }
@@ -3104,7 +3135,7 @@
       type: 'p_state',
       fromId: coop.myId,
       x: Math.round(player.x), y: Math.round(player.y),
-      aimAngle: +(player.aimAngle || 0).toFixed(2),
+      faceDir: player.faceDir||1, aimAngle: +(player.aimAngle || 0).toFixed(2),
       hp: Math.ceil(player.hp), maxHp: player.maxHp, shieldHp: Math.round(player.shieldHp || 0),
       classId: player.classId, level: player.level || 1,
       weaponId: player.equippedWeaponId,
@@ -3267,7 +3298,7 @@
         warriorAtkHoldTime += sdt;
         if (warriorAtkHoldTime >= 0.16) {
           player.isWarriorCharging = true; player.warriorChargeTime += sdt;
-          if (player.warriorChargeTime >= 1.0 && !player.warriorChargeNotified) { player.warriorChargeNotified = true; SFX.sheathFull(); vfx.push({ type: 'ring', x: player.x, y: player.y, r: 10, maxR: 54, color: '#d97706', life: 0.25, maxLife: 0.25, lineW: 3 }); }
+          if (player.warriorChargeTime >= 1.0 && !player.warriorChargeNotified) { player.warriorChargeNotified = true; SFX.sheathFull(); vfx.push({ type: 'ring', x: player.x, y: player.y, r: 10, maxR: 54, color: '#eeb962', life: 0.25, maxLife: 0.25, lineW: 3 }); }
         }
         updateWarriorBtnsUI();
       }
@@ -3289,7 +3320,7 @@
         // Attack speed gently accelerates Assassin sheath charging (+50% of excess atkSpd)
         const chgMul = 1 + Math.max(0, (player.atkSpdMult || 1) - 1) * 0.5;
         player.sheathTime += sdt * chgMul;
-        if (player.sheathTime >= 2.0 && !player.sheathMaxNotified) { player.sheathMaxNotified = true; SFX.sheathFull(); vfx.push({ type: 'ring', x: player.x, y: player.y, r: 12, maxR: 60, color: '#d97706', life: 0.3, maxLife: 0.3, lineW: 3 }); }
+        if (player.sheathTime >= 2.0 && !player.sheathMaxNotified) { player.sheathMaxNotified = true; SFX.sheathFull(); vfx.push({ type: 'ring', x: player.x, y: player.y, r: 12, maxR: 60, color: '#d4adff', life: 0.3, maxLife: 0.3, lineW: 3 }); }
         if (player.sheathTime >= 3.5 && !player.sheathRootNotified) { player.sheathRootNotified = true; showStatus('凝势定身'); }
         updateAssassinBtnUI();
       }
@@ -3307,7 +3338,7 @@
       if (!mouse.active && !warriorDefDrag.active && !warriorAtkDrag.active && !assassinAtkDrag.active) player.aimAngle = moveInputAngle;
     } else { mx = 0; my = 0; moveInputAngle = null; }
 
-    // PC Raw Mouse Aiming: always face cursor when using mouse
+    // Aim controls the attack vector independently of the walking sprite.
     if (mouse.active && !warriorDefDrag.active && !warriorAtkDrag.active && !assassinAtkDrag.active) {
       const {x:worldMx,y:worldMy}=cursorInWorld();
       player.aimAngle = Math.atan2(worldMy - player.y, worldMx - player.x);
@@ -3332,11 +3363,29 @@
         spd = 0;
       }
       player.curActualSpeed = mLen > 0.08 ? spd : 0;
+      const fromX=player.x,fromY=player.y;
       if(!player.kit.travel&&!player.kit.root)moveEntityWalkable(player,mx*spd*sdt,my*spd*sdt);
-      if (player.isQinggong && mLen > 0.15 && Math.random() < sdt * 16) {
-        addParticles(player.x - mx * 12, player.y - my * 12, '#34d399', 1, 52, { kind: 'ink', life: 0.24 });
-        if (Math.random() < 0.28) spawnAfterimage(player.x, player.y, player.r * 0.92, '轻', 'rgba(209,250,229,0.55)', 'rgba(16,185,129,0.5)', 0.18);
+      // Only locomotion chooses a walking sprite. Keep the last side on vertical input.
+      const heading=player.kit.travel?.a??moveInputAngle;
+      if(heading!=null){
+        const horizontal=Math.cos(heading);
+        if(Math.abs(horizontal)>.15)player.faceDir=Math.sign(horizontal);
+        else player.faceDir??=1;
+      }else if(player.activeCut?.life>0||player.artPose||player.isBlocking||player.isWarriorCharging||player.isSheathed){
+        const horizontal=Math.cos(player.artPose?.a??(player.activeCut?.life>0?player.activeCut.angle:player.aimAngle));
+        if(Math.abs(horizontal)>.12)player.faceDir=Math.sign(horizontal);
       }
+      const dx=player.x-fromX,dy=player.y-fromY,dist=Math.hypot(dx,dy);
+      if(player.isQinggong&&dist>.01&&mLen>.08&&dist<65){
+        const spacing=14/effectDensity()**.5;
+        let next=player.windNext??0;
+        for(;next<dist;next+=spacing){
+          const side=player.windSide=-(player.windSide||1);
+          vfx.push({type:'footwind',x:fromX+dx*next/dist,y:fromY+dy*next/dist+player.r*.8,
+            angle:Math.atan2(dy,dx),side,life:.27,maxLife:.27});
+        }
+        player.windNext=next-dist;
+      }else player.windNext=0;
     }
 
     // 5-Second One-Tap Ally Revive Channeling (cancels if moving too far or knocked down)
@@ -3929,28 +3978,24 @@
     return true;
   }
   // Keep combat in world coordinates. Only the stage is projected; UI and inputs stay flat.
-  const slope=.22, bleed=.075;
-  const aspectX=()=>Math.max(1.12,Math.min(1.46,viewW/viewH*.79));
+  // Parallel overhead view. The floor has fixed foreshortening on every display.
+  const aspectX=()=>4/3;
   const worldZoom=()=>Math.max(.78,Math.min(2.4,viewW/965,viewH/663));
   function sizeStage(){
-    const w=viewW*(1+2*bleed),h=viewH*(1+2*bleed);
-    stage.width=Math.round(w*dpr);stage.height=Math.round(h*dpr);
-    Object.assign(stage.style,{width:w+'px',height:h+'px',left:-viewW*bleed+'px',top:-viewH*bleed+'px',
-      transform:'matrix3d(1,0,0,0, 0,1,0,'+(-slope/viewH)+', 0,0,1,0, 0,0,0,1)'});
-    ctx.setTransform(dpr,0,0,dpr,viewW*bleed*dpr,viewH*bleed*dpr);
+    stage.width=Math.round(viewW*dpr);stage.height=Math.round(viewH*dpr);
+    Object.assign(stage.style,{width:viewW+'px',height:viewH+'px',left:'0',top:'0'});
+    ctx.setTransform(dpr,0,0,dpr,0,0);
   }
   function cursorInWorld(){
-    const dx=mouse.x-viewW/2,dy=mouse.y-viewH/2;
-    const depth=(1+slope*dy/viewH)*worldZoom();
-    return {x:camera.x+dx/(depth*aspectX()),y:camera.y+dy/depth};
+    const z=worldZoom();
+    return {x:camera.x+(mouse.x-viewW/2)/(z*aspectX()),y:camera.y+(mouse.y-viewH/2)/z};
   }
   function dragAngle(dx,dy){
-    const y=(player.y-camera.y)*worldZoom(),x=(player.x-camera.x)*worldZoom()*aspectX();
-    return Math.atan2(dy*(1-slope*y/viewH),(dx-dy*slope*x/viewH)/aspectX());
+    return Math.atan2(dy,dx/aspectX());
   }
   function landscape() {
     const img=loadAssetImage('ridge'+currentMountainIdx,'assets/ink/ridge'+currentMountainIdx+'.webp');
-    const w=Math.max(viewW,viewH*2)*(1+2*bleed);
+    const w=Math.max(viewW,viewH*2);
     const x=(viewW-w)/2,y=(viewH-w/2)/2;
     ctx.imageSmoothingEnabled=false;
     if(isAssetReady(img))ctx.drawImage(img,x,y,w,w/2);
@@ -3965,6 +4010,19 @@
   }
   // The two orientations share the same beams and posts. Only the deck changes direction.
   const walkways=[];
+  const upright=[];
+  function atDepth(y,paint){upright.push({y,paint})}
+  function roomProp(id,x,y,w,h,opacity=1){
+    const height=id===13?45:Math.max(w,h);
+    atDepth(y,()=>{
+      const behind=a=>a&&a.y+(a.r||15)*.89<y&&y-a.y<height+12&&Math.abs(a.x-x)<w*.5+15;
+      ctx.save();ctx.globalAlpha=opacity;
+      if(behind(player))ctx.globalAlpha*=.4;
+      else for(const ally of allies.values())if(behind(ally)){ctx.globalAlpha*=.4;break}
+      prop(id,x,y,w,h);
+      ctx.restore();
+    });
+  }
   function drawWalkway(c){
     const {x,y,w,h}=c,img=ASSET_IMGS.bridge;
     const horizontal=c.dir==='h';
@@ -3982,9 +4040,9 @@
           ctx.fillStyle='#34271d';ctx.fillRect(side-5,y,10,h);
           ctx.fillStyle='#927554';ctx.fillRect(side-4,y,4,h);
           const count=Math.max(2,Math.round(h/67));
-          for(let i=0;i<=count;i++){
+          for(let i=1;i<=count;i++){
             const py=y+5+(h-10)*i/count;
-            scenery('pillar',side-13,py-83,24,87);
+            scenery('pillar',side-16,py-83,24,87);
           }
         }
       }
@@ -4008,19 +4066,16 @@
         for(let i=0;i<=n;i++){
           const px=x+9+(w-18)*i/n,base=y+h;
           if(i<n)scenery('balcony',px,base-30,(w-18)/n,37,nearWalkway(px,base-30,w/n,32) ? .24:1);
-          scenery('pillar',px-17,base-h-70,33,h+75,nearWalkway(px-21,y,42,h) ? .14:1);
+          scenery('pillar',px-22,base-h-70,33,h+75,nearWalkway(px-21,y,42,h) ? .14:1);
         }
       }else{
         const roof=ASSET_IMGS.bridge;
         if(!isAssetReady(roof))continue;
         const span=w+38;
-        const n=Math.max(1,Math.round(h/98));
-        for(let i=0;i<n;i++){
-          const py=y+(i+.4)*h/n;
-          ctx.save();ctx.globalAlpha=nearWalkway(x,py-52,w,60) ? .16:1;
-          ctx.drawImage(roof,0,0,2304,168,x-19,py-55,span,48);
-          ctx.restore();
-        }
+        const py=y+16;
+        ctx.save();ctx.globalAlpha=nearWalkway(x,py-46,w,72) ? .16:1;
+        ctx.drawImage(roof,0,0,2304,168,x-19,py-46,span,46);
+        ctx.restore();
       }
     }
   }
@@ -4048,7 +4103,7 @@
       return;
     }
     const width=rail?w:Math.max(w,h*1.05)/ax;
-    const height=width*ax*304/320;
+    const height=rail?h*2.5:width*ax*304/320;
     const footprint=width*([4,14].includes(id) ? .21:id===7 ? .29:.44);
     ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
     if(!rail){
@@ -4087,54 +4142,64 @@
     for (const sign of [-1,1]) {
       const side=sign===1?x+w:x;
       const sideExit=links.some(c=>c.dir==='h' && Math.sign(c.x-cx)===sign);
+      // The return walls run along the depth axis. Stack the beams from back to front.
       const post=(yy,hh)=>{
-        const count=Math.max(1,Math.round(hh/200));
+        if(hh<=0)return;
         ctx.save();ctx.translate(side,yy);ctx.scale(-sign,1);
-        ctx.fillStyle='#30281e';ctx.fillRect(-6,0,12,hh);
-        ctx.fillStyle='#796246';ctx.fillRect(-4,0,6,hh);
-        for(let j=0;j<count;j++)scenery('fence',-31,j*hh/count-8,62,hh/count+12);
+        const count=Math.ceil(hh/92);
+        for(const [dx,width,color] of [[-7,14,'#241e1b'],[-5,10,'#67534a'],[-2,5,'#493335'],[3,2,'#a17e58']]){
+          ctx.fillStyle=color;ctx.fillRect(dx,-15,width,hh+16);
+        }
+        for(let j=0;j<=count;j++){
+          const base=j*hh/count;
+          ctx.fillStyle='#211b19';ctx.fillRect(-8,base-39,16,40);
+          ctx.fillStyle='#594042';ctx.fillRect(-5,base-36,10,31);
+          ctx.fillStyle='#97705b';ctx.fillRect(2,base-35,2,28);
+          ctx.fillStyle='#2b2423';ctx.fillRect(-10,base-43,20,10);
+          ctx.fillStyle='#927663';ctx.fillRect(-8,base-42,16,6);
+          ctx.fillStyle='#d6bc89';ctx.fillRect(-6,base-41,10,2);
+          ctx.fillStyle='#7e6d55';ctx.fillRect(-8,base-5,16,4);
+        }
         ctx.restore();
       };
       if(sideExit){post(y,h/2-68);post(cy+68,h/2-68);} else post(y,h);
       const edge=sign===1?cx+68:x;
       const len=w/2-68;
-      for(let i=0;i<2;i++) prop(13,edge+(i+.5)*len/2,y+h+7,len/2+3,45);
+      roomProp(13,edge+len/2,y+h+7,len+3,45);
       const railSpan=(w-gateWidth)/2+15,sections=Math.ceil(railSpan/138);
-      for(let i=0;i<sections;i++)prop(13,cx+sign*(w/2-(i+.5)*railSpan/sections),y+5,railSpan/sections+4,48);
-      prop(royal?14:m,x+(sign===1?w-23:23),y+27,royal?78:62,royal?110:68);
-      if (royal) prop(4,cx+sign*(w/2-44),y+h-6,87,124);
-      if (r.type==='normal') prop(5,cx+sign*(w/2-75),y+39,46,38);
+      for(let i=0;i<sections;i++)prop(13,cx+sign*(w/2-(i+.5)*railSpan/sections),y+5,railSpan/sections+4,45);
+      roomProp(royal?14:m,x+(sign===1?w-23:23),y+27,royal?78:62,royal?110:68);
+      if (royal) roomProp(4,cx+sign*(w/2-44),y+h-6,87,124);
+      if (r.type==='normal') roomProp(5,cx+sign*(w/2-75),y+39,46,38);
     }
-    if(!south) prop(13,cx,y+h+7,143,45);
+    if(!south) roomProp(13,cx,y+h+7,143,45);
     ctx.save();if(north&&nearWalkway(cx-68,y-gateHeight,136,gateHeight-32))ctx.globalAlpha=.26;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
     inkTile('gates',royal&&!north?5:m,cx-gateWidth/2,y+12-gateHeight,gateWidth,gateHeight);
     ctx.restore();
     if(!north&&!royal) {
-      ctx.fillStyle='#30291f';ctx.fillRect(cx-52,y+12-gateHeight*.64,104,31);
-      ctx.font='18px '+FONT_JH;ctx.fillStyle='#ffe1a3';ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.fillText(r.name,cx,y+28-gateHeight*.64,96);
+      ctx.save();ctx.fillStyle='#30291f';ctx.fillRect(cx-52,y+12-gateHeight*.64,104,31);
+      ctx.translate(cx,y+28-gateHeight*.64);ctx.scale(1/aspectX(),1);ctx.font='18px '+FONT_JH;ctx.fillStyle='#ffe1a3';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(r.name,0,0,124);ctx.restore();
     }
-    if(r.type==='furnace')drawStove(cx,cy);
-    if (Object.hasOwn(roomAltars, r.type)) {
-      ctx.save();ctx.globalAlpha=r.used ? 0.48 : 1;
-      prop(roomAltars[r.type],cx,cy+17,108,96);ctx.restore();
-    }
-    for(const ch of r.chests||[]) if(!ch.vanished) prop(ch.opened?15:5,ch.x,ch.y+14,58,52);
+    if(r.type==='furnace')atDepth(cy+15,()=>{
+      ctx.save();
+      if(player.y<cy&&nearWalkway(cx-134,cy-155,268,110))ctx.globalAlpha=.48;
+      drawStove(cx,cy);ctx.restore();
+    });
+    if(Object.hasOwn(roomAltars,r.type))roomProp(roomAltars[r.type],cx,cy+17,108,96,r.used ? .48:1);
+    for(const ch of r.chests||[]) if(!ch.vanished) roomProp(ch.opened?15:5,ch.x,ch.y+14,58,52);
     for(const o of r.obstacles||[]) {
       if(o.kind==='stove')continue;
       const id=obstacleArt[o.kind]??5;
-      ctx.save();
       if (o.shape==='rect') {
         const vertical=o.h>o.w;
         if (vertical) {
-          for(let j=0;j<3;j++) prop(id,o.x+o.w/2,o.y+(j+1)*o.h/3,48,58);
-        } else prop(id,o.x+o.w/2,o.y+o.h,o.w,56);
+          for(let j=0;j<3;j++) roomProp(id,o.x+o.w/2,o.y+(j+1)*o.h/3,48,58);
+        } else roomProp(id,o.x+o.w/2,o.y+o.h,o.w,56);
       } else {
-        if(o.passable) ctx.globalAlpha=0.68;
         const sz=o.r*(id===4?4.7:id===7?3.6:3.45);
-        prop(id,o.x,o.y+o.r*.75,sz,sz);
+        roomProp(id,o.x,o.y+o.r*.75,sz,sz,o.passable ? .68:1);
       }
-      ctx.restore();
     }
   }
   function drawDungeonWorld() {
@@ -4142,7 +4207,7 @@
     const vis=getDungeonVisibilitySets(), wallT=12;
     const halfW=viewW*.58/(worldZoom()*aspectX()),halfH=viewH*.58/worldZoom();
     const visible=r=>r.x<camera.x+halfW+90 && r.x+r.w>camera.x-halfW-90 && r.y<camera.y+halfH+218 && r.y+r.h>camera.y-halfH-65;
-    walkways.length=0;
+    walkways.length=0;upright.length=0;
     ctx.save();ctx.imageSmoothingEnabled=false;
     for (const c of dungeon.corridors) {
       if(!vis.visCorrIds.has(c.id)||!visible(c))continue;
@@ -4156,11 +4221,8 @@
 
       if (r.type === 'boss' && r.stairsOpen) {
         ctx.save();
-        ctx.strokeStyle = '#b45309'; ctx.lineWidth = 3.5;
-        ctx.beginPath(); ctx.arc(r.cx, r.cy, 48 + Math.sin(elapsedTime * 4) * 4, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = 'rgba(217, 119, 6, 0.18)'; ctx.beginPath(); ctx.arc(r.cx, r.cy, 44, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff4b2'; ctx.font = `700 26px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('登阶', r.cx, r.cy);
+        inkPulse(r.cx,r.cy,46+Math.round(Math.sin(elapsedTime*4)*3),brass);
+        ctx.translate(r.cx,r.cy);ctx.scale(1/aspectX(),1);seal(ctx,0,0,'登阶',brass,20);
         ctx.restore();
       }
 
@@ -4183,18 +4245,22 @@
             if (c.dir === 'h') { const gx = (c.x < r.cx) ? r.x : r.x + r.w; ctx.moveTo(gx, c.y + 4); ctx.lineTo(gx, c.y + c.h - 4); mx = gx; my = c.y + c.h * 0.5; }
             else { const gy = (c.y < r.cy) ? r.y : r.y + r.h; ctx.moveTo(c.x + 4, gy); ctx.lineTo(c.x + c.w - 4, gy); mx = c.x + c.w * 0.5; my = gy; }
             ctx.stroke();
-            ctx.fillStyle = '#292524'; ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 1.6;
-            ctx.beginPath(); ctx.arc(mx, my, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#d6d3d1'; ctx.font = `700 13px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('闭', mx, my + 1);
+          ctx.translate(mx,my);ctx.scale(1/aspectX(),1);seal(ctx,0,0,'闭','#b09b83');
             ctx.restore();
           }
           continue;
         }
         if (!vis.visCorrIds.has(c.id)) continue;
         if (!isLocked) {
-          ctx.fillStyle = '#79654f';
-          if (c.dir === 'h') ctx.fillRect((c.x < r.cx) ? r.x - wallT - 2 : r.x + r.w - 2, c.y + 2, wallT + 4, c.h - 4);
-          else ctx.fillRect(c.x + 2, (c.y < r.cy) ? r.y - wallT - 2 : r.y + r.h - 2, c.w - 4, wallT + 4);
+          ctx.save();
+          if(c.dir==='h'){ctx.translate(c.x<r.cx?r.x-4:r.x+r.w+4,c.y+c.h/2);ctx.rotate(Math.PI/2)}
+          else ctx.translate(c.x+c.w/2,c.y<r.cy?r.y-4:r.y+r.h+4);
+          const span=(c.dir==='h'?c.h:c.w)-3;
+          ctx.fillStyle='#3a2a21';ctx.fillRect(-span/2,-10,span,20);
+          ctx.fillStyle='#87664a';ctx.fillRect(-span/2,-8,span,15);
+          ctx.fillStyle='#c2a071';ctx.fillRect(-span/2,-8,span,2);
+          for(let i=-2;i<=2;i++){ctx.fillStyle='#48352d';ctx.fillRect(i*24-1,-2,3,3)}
+          ctx.restore();
         } else {
           // Glowing Cinnabar Talisman Seal Gate (封)
           ctx.save();
@@ -4204,9 +4270,7 @@
           if (c.dir === 'h') { const gx = (c.x < r.cx) ? r.x : r.x + r.w; ctx.moveTo(gx, c.y); ctx.lineTo(gx, c.y + c.h); mx = gx; my = c.y + c.h * 0.5; }
           else { const gy = (c.y < r.cy) ? r.y : r.y + r.h; ctx.moveTo(c.x, gy); ctx.lineTo(c.x + c.w, gy); mx = c.x + c.w * 0.5; my = gy; }
           ctx.stroke();
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = '#991b1b'; ctx.beginPath(); ctx.arc(mx, my, 13, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#fef3c7'; ctx.font = `700 15px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('封', mx, my + 1);
+          ctx.shadowBlur=0;ctx.translate(mx,my);ctx.scale(1/aspectX(),1);seal(ctx,0,0,'封','#c1462e');
           ctx.restore();
         }
       }
@@ -4263,6 +4327,7 @@
       const h=row===0?24:17;
       ctx.drawImage(img,(index%4)*256+65,Math.floor(index/4)*96,190,96,-2,-h/2,len+4,h);
     }
+    if(unit===player&&(unit.isSheathed||unit.isWarriorCharging))chargeBlade(unit,len);
     ctx.restore();
   }
   const fallenCells={shield:18,miniboss:19,demon:20,soldier:21,archer:22,boss:23};
@@ -4290,7 +4355,8 @@
     const swing=unit.activeCut;
     const facing=hero&&unit.artPose?.left>0?unit.artPose.a:hero?(swing?.life>0?swing.angle:unit.aimAngle):unit.telegraph?.angle??unit.facingAngle;
     const side=Math.cos(facing??0);
-    if(Math.abs(side)>.12)pose.dir=Math.sign(side);
+    if(hero&&unit.faceDir&&state!=='execute'&&state!=='stealth_kill')pose.dir=unit.faceDir;
+    else if(Math.abs(side)>.12)pose.dir=Math.sign(side);
     lastPose.set(unit,pose);
     const hurt=unit.hitFlash>0||unit.hurtEnd>elapsedTime,fallen=forced===4||unit.downed||unit.hp<=0;
     const [key,frame]=hero?[row?'unit1':'unit2',heroCell(unit,row,pose,forced)]:enemyCell(unit,kind,pose,fallen,hurt);
@@ -4301,9 +4367,7 @@
     ctx.save();ctx.imageSmoothingEnabled=false;
     ctx.translate(Math.round(x),Math.round(y+r*.89));
     ctx.fillStyle='rgba(23,19,17,.42)';ctx.beginPath();ctx.ellipse(0,-1,r*1.32,r*.34,0,0,Math.PI*2);ctx.fill();
-    // Cancel horizontal lean on upright sprites while keeping feet on the plane.
-    const perspective=slope*worldZoom()/viewH;
-    ctx.transform(1,0,-(x-camera.x)*perspective,Math.max(.72,1-(y-camera.y)*perspective),0,0);
+    // Upright figures keep the original atlas proportions.
     ctx.scale(pose.dir*(useSheet&&!hero?-1:1)/aspectX(),1);
     if(hero&&unit.artPose?.left>0)poseShift(unit.artPose);
     if(unit.freezeTimer>0)ctx.filter='hue-rotate(155deg) brightness(1.27)';
@@ -4375,27 +4439,28 @@
       // Archer crimson-gold dotted aim sightline clipped to forward wall / obstacle
       const effLen = castTelegraphRayDist(e.x, e.y, tg.angle, tg.range, 4, rm);
       const ex = e.x + Math.cos(tg.angle) * effLen, ey = e.y + Math.sin(tg.angle) * effLen;
-      ctx.strokeStyle = `rgba(220, 38, 38, ${(0.35 + 0.55 * prog).toFixed(2)})`;
-      ctx.lineWidth = 1.6 + prog * 2.2;
-      ctx.setLineDash([8, 6]);
-      ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(ex, ey); ctx.stroke();
-      ctx.setLineDash([]);
-      if (effLen < tg.range - 2) {
-        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(ex, ey, 4, 0, Math.PI * 2); ctx.fill();
+      const {line,dot}=inkBrush(ctx,2);
+      ctx.globalAlpha=.55+.45*prog;
+      for(let i=0;i<effLen;i+=14){
+        const j=Math.min(effLen,i+8),u=Math.cos(tg.angle),w=Math.sin(tg.angle);
+        line(e.x+u*i,e.y+w*i,e.x+u*j,e.y+w*j,'#b63526',2);
       }
-      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 12 * (1 - prog) + 4, 0, Math.PI * 2); ctx.stroke();
+      dot(ex-2,ey-2,ivory,3);
+      inkPulse(e.x,e.y,e.r+12*(1-prog)+4,brass);
     } else if (tg.kind === 'meleeArc' || tg.kind === 'shieldBash') {
       // Soldier / Shield filling melee sector telegraph clipped inside room walls
       if (rm) { ctx.beginPath(); ctx.rect(rm.x, rm.y, rm.w, rm.h); ctx.clip(); }
-      const col = tg.kind === 'shieldBash' ? '2, 132, 199' : '185, 28, 28';
+      const col = tg.kind === 'shieldBash' ? '34, 112, 108' : '185, 28, 28';
       ctx.fillStyle = `rgba(${col}, 0.14)`;
       ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.arc(e.x, e.y, tg.range, tg.angle - tg.arc, tg.angle + tg.arc); ctx.closePath(); ctx.fill();
       ctx.fillStyle = `rgba(${col}, ${(0.28 + 0.30 * prog).toFixed(2)})`;
       ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.arc(e.x, e.y, tg.range * prog, tg.angle - tg.arc, tg.angle + tg.arc); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = tg.kind === 'shieldBash' ? '#0284c7' : '#dc2626';
-      ctx.lineWidth = 2.2; ctx.setLineDash([6, 4]);
-      ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.arc(e.x, e.y, tg.range, tg.angle - tg.arc, tg.angle + tg.arc); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+      const {line,ring}=inkBrush(ctx,2);
+      const c=tg.kind==='shieldBash'?'#205f5c':'#ac3022';
+      ring(e.x,e.y,tg.range,c,1,1,tg.angle-tg.arc,tg.arc*2);
+      ring(e.x,e.y,tg.range*prog,brass,1,1,tg.angle-tg.arc,tg.arc*2);
+      for(const a of [tg.angle-tg.arc,tg.angle+tg.arc])
+        line(e.x,e.y,e.x+tg.range*Math.cos(a),e.y+tg.range*Math.sin(a),c);
     } else if (tg.kind === 'bossDash') {
       // Boss dash danger corridor truncated cleanly at forward wall / pillar!
       const hw = (tg.width || e.r * 2) * 0.5;
@@ -4406,15 +4471,14 @@
       ctx.fillRect(0, -hw, len, hw * 2);
       ctx.fillStyle = `rgba(220, 38, 38, ${(0.24 + 0.28 * prog).toFixed(2)})`;
       ctx.fillRect(0, -hw, len * prog, hw * 2);
-      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5; ctx.setLineDash([10, 6]);
-      ctx.strokeRect(0, -hw, len, hw * 2); ctx.setLineDash([]);
-      // Animated chevrons along lane
-      ctx.strokeStyle = `rgba(253, 224, 71, ${(0.55 + 0.4 * pulse).toFixed(2)})`; ctx.lineWidth = 2.6;
+      const {line}=inkBrush(ctx,2);
+      for(const sign of [-1,1])line(0,sign*hw,len,sign*hw,'#ac3022',2);
+      line(len,-hw,len,hw,'#ac3022',2);
       const span = Math.max(24, len - 24);
       for (let k = 0; k < 4; k++) {
         const cx = ((k * 52 + elapsedTime * 190) % span) + 14;
         if (cx + 8 > len) continue;
-        ctx.beginPath(); ctx.moveTo(cx - 10, -hw * 0.52); ctx.lineTo(cx + 8, 0); ctx.lineTo(cx - 10, hw * 0.52); ctx.stroke();
+        for(const side of [-1,1])line(cx-10,side*hw*.52,cx+8,0,ivory,2);
       }
     } else if (tg.kind === 'bossFan') {
       // Boss fan projectile trajectory warning lines individually clipped to forward walls / pillars!
@@ -4423,15 +4487,11 @@
         const a = tg.angle + (k - (count - 1) / 2) * 0.22;
         const effLen = castTelegraphRayDist(e.x, e.y, a, tg.range, 5, rm);
         const ex = e.x + Math.cos(a) * effLen, ey = e.y + Math.sin(a) * effLen;
-        ctx.strokeStyle = `rgba(185, 28, 28, ${(0.28 + 0.58 * prog).toFixed(2)})`;
-        ctx.lineWidth = 2.2 + prog * 2.8;
-        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(ex, ey); ctx.stroke();
-        ctx.strokeStyle = `rgba(253, 224, 71, ${(0.45 + 0.45 * prog).toFixed(2)})`;
-        ctx.lineWidth = 1.2; ctx.setLineDash([8, 6]);
-        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(a) * effLen * prog, e.y + Math.sin(a) * effLen * prog); ctx.stroke(); ctx.setLineDash([]);
-        if (effLen < tg.range - 2) {
-          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(ex, ey, 3.6, 0, Math.PI * 2); ctx.fill();
-        }
+        const {line,dot}=inkBrush(ctx,2);
+        ctx.globalAlpha=.5+.5*prog;
+        line(e.x,e.y,ex,ey,'#a42e22',2);
+        line(e.x,e.y,e.x+(ex-e.x)*prog,e.y+(ey-e.y)*prog,brass);
+        dot(ex-2,ey-2,ivory,2);
       }
     } else if (tg.kind === 'bossSlam') {
       // Boss radial AoE slam expanding warning circle clipped inside room walls
@@ -4440,10 +4500,8 @@
       ctx.beginPath(); ctx.arc(e.x, e.y, tg.range, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = `rgba(220, 38, 38, ${(0.26 + 0.28 * prog).toFixed(2)})`;
       ctx.beginPath(); ctx.arc(e.x, e.y, tg.range * prog, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.8; ctx.setLineDash([10, 6]);
-      ctx.beginPath(); ctx.arc(e.x, e.y, tg.range, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.arc(e.x, e.y, tg.range * prog, 0, Math.PI * 2); ctx.stroke();
+      inkPulse(e.x,e.y,tg.range,'#bc3928');
+      inkBrush(ctx).ring(e.x,e.y,tg.range*prog,ivory);
     }
     ctx.restore();
 
@@ -4452,12 +4510,8 @@
     const isBossTier = e.type === 'miniboss' || e.type === 'boss' || e.type === 'demon';
     const fs = isBossTier ? 19 : 15;
     const wy = e.y - e.r*3.6 - (isBossTier ? 34 : 26) - Math.sin(prog * Math.PI) * 5;
-    ctx.font = `900 ${fs}px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    ctx.strokeStyle = 'rgba(14, 10, 8, 0.92)'; ctx.lineWidth = 3.5;
-    const txt = tg.label || '！';
-    ctx.strokeText(txt, e.x, wy);
-    ctx.fillStyle = pulse > 0.7 ? '#fde047' : '#ef4444';
-    ctx.fillText(txt, e.x, wy);
+    ctx.translate(e.x,wy);ctx.scale(1/aspectX(),1);
+    seal(ctx,0,0,tg.label||'！',pulse>.7?brass:'#d45335',fs);
     ctx.restore();
   }
 
@@ -4494,31 +4548,25 @@
         ctx.strokeStyle = 'rgba(153, 27, 27, 0.48)'; ctx.lineWidth = 1.5; ctx.stroke();
         ctx.restore();
       }
-
+        ctx.restore();
+        atDepth(e.y+e.r*.89,()=>{
+        ctx.save();ctx.globalAlpha=visAlpha;
       // 2. Shield Soldier Frontal Shield Arc
       if (e.type === 'shield' && e.shieldHp > 0) {
-        ctx.save();
-        ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 7, e.facingAngle - 1.12, e.facingAngle + 1.12);
-        ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 5.5; ctx.shadowColor = 'rgba(2, 132, 199, 0.5)'; ctx.shadowBlur = 8; ctx.stroke();
-        ctx.restore();
+        const {ring}=inkBrush(ctx);
+        ring(e.x,e.y,e.r+7,lacquer,1,3,e.facingAngle-1.12,2.24);
+        ring(e.x,e.y,e.r+7,jade,1,2,e.facingAngle-1.12,2.24);
       }
 
       // 3. Ink Seal Glyph Entity
       const col = e.hitFlash > 0 ? '#ffffff' : (e.freezeTimer > 0 ? '#38bdf8' : e.color);
       if (!fighter(e,e.type,e.r)) drawCharEntity(e.x, e.y, e.r, null, col, e.hitFlash > 0 ? '#fff' : e.color, (e.type === 'boss' || e.type === 'demon' || e.type === 'miniboss') ? 14 : 6);
 
-      // Stealth Assassination Target Seal Ring!
+        // Stealth execution marker
       if (stealthTarget === e) {
-        ctx.save();
-        ctx.translate(e.x, e.y);
-        ctx.rotate(elapsedTime * 4);
-        ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 2.8; ctx.setLineDash([8, 6]);
-        ctx.beginPath(); ctx.arc(0, 0, e.r + 12, 0, Math.PI * 2); ctx.stroke();
-        ctx.restore();
-        ctx.save();
-        ctx.fillStyle = '#991b1b'; ctx.font = `700 17px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-        ctx.fillText('【处决】', e.x, e.y - e.r*3.55 - 20);
-        ctx.restore();
+        inkPulse(e.x,e.y,e.r+12,'#cc4d34');
+        ctx.save();ctx.translate(e.x,e.y-e.r*3.55-26);ctx.scale(1/aspectX(),1);
+        seal(ctx,0,0,'处决','#d94b33',16);ctx.restore();
       }
 
       // 4. HP Bar & Independent Shield Bar
@@ -4531,44 +4579,133 @@
       if (e.type === 'shield' && e.maxShieldHp > 0) {
         by -= 6.5;
         ctx.fillStyle = 'rgba(22, 19, 16, 0.82)'; ctx.fillRect(bx, by, bw, 4.5);
-        ctx.fillStyle = '#0ea5e9'; ctx.fillRect(bx, by, bw * Math.max(0, e.shieldHp / e.maxShieldHp), 4.5);
+        ctx.fillStyle = jade; ctx.fillRect(bx, by, bw * Math.max(0, e.shieldHp / e.maxShieldHp), 4.5);
       }
 
       // 5. Alert "！发现" or Hearing "？异响" Animation
-      if (e.alertAnimTimer > 0) {
-        const s = 1 + Math.sin((1 - e.alertAnimTimer / 1.05) * Math.PI) * 0.35;
-        ctx.save(); ctx.translate(e.x, e.y - e.r*3.55 - 23); ctx.scale(s, s);
-        ctx.fillStyle = '#b91c1c'; ctx.font = `700 20px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('！发现', 0, 0); ctx.restore();
-      } else if (e.heardTimer > 0 && !e.alerted) {
-        ctx.save(); ctx.translate(e.x, e.y - e.r*3.55 - 21);
-        ctx.fillStyle = '#b45309'; ctx.font = `700 18px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('？异响', 0, 0); ctx.restore();
-      }
+      if (!e.telegraph && e.alertAnimTimer > 0) {
+          ctx.save();ctx.translate(e.x,e.y-e.r*3.55-28);ctx.scale(1/aspectX(),1);
+          seal(ctx,0,0,'发现','#d34c34',15);ctx.restore();
+        }else if(!e.telegraph&&e.heardTimer>0&&!e.alerted){
+          ctx.save();ctx.translate(e.x,e.y-e.r*3.55-28);ctx.scale(1/aspectX(),1);
+          seal(ctx,0,0,'异响',brass);ctx.restore();
+        }
 
       // 6. Idle Chat Bubble
-      if (e.chatTimer > 0 && e.chatText && visAlpha > 0.65) {
-        ctx.save();
-        ctx.font = `700 13px ${FONT_JH}`;
-        const tw = ctx.measureText(e.chatText).width + 16, rx = e.x - tw / 2, ry = e.y - e.r*3.55 - 38;
-        ctx.fillStyle = 'rgba(250, 245, 234, 0.94)'; ctx.strokeStyle = 'rgba(28, 25, 23, 0.52)'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(rx, ry, tw, 22, 6) : ctx.rect(rx, ry, tw, 22); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#1c1917'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(e.chatText, e.x, ry + 11); ctx.restore();
+      if (!e.telegraph && !e.heardTimer && e.chatTimer > 0 && e.chatText && visAlpha > 0.65) {
+        ctx.save();ctx.translate(e.x,e.y-e.r*3.55-27);ctx.scale(1/aspectX(),1);
+        seal(ctx,0,0,e.chatText,'#ab9471',13);ctx.restore();
       }
       ctx.restore();
+        });
     }
   }
 
-  function drawHeldEffect() {
-    const guard=player.isBlocking, sheath=player.isSheathed;
-    if(!guard&&!sheath&&!player.isWarriorCharging)return;
-    const pct=guard?1:Math.min(1,sheath?player.sheathTime/2:player.warriorChargeTime);
-    const sz=guard?(player.blockTime<=getWarriorParryWin()?80:72):76+20*pct;
-    ctx.save();ctx.translate(player.x,player.y);
-    if(guard)ctx.rotate(player.aimAngle);
-    drawBlade(player.equippedWeaponId||DEFAULT_WEAPON_ID[player.classId],guard?'block':'charge',
-      Math.floor(elapsedTime*24)%24,-sz/2,-sz/2,sz,sz,.72+.27*pct);
+  const brass='#edbd72', ivory='#fff3bf', lacquer='#281b18', jade='#91ceb4';
+  function chargeBlade(unit,length){
+    const sheath=unit.isSheathed;
+    const pct=Math.min(1,sheath?(unit.sheathTime||0)/2:unit.warriorChargeTime);
+    const color=sheath?'#d4adff':'#ffbd54', shade=sheath?'#673967':'#b74824';
+    const {line,dot}=inkBrush(ctx,2),tick=Math.floor(elapsedTime*24);
+    const end=length*pct;
+    line(0,-4,end,-4,shade,2);line(0,-5,end,-5,color);
+    for(let i=0;i<Math.ceil(9*effectDensity());i++){
+      const q=(tick+i*7)%19/19,a=i*2.4;
+      const x=end*.68+Math.cos(a)*q*38,y=Math.sin(a)*q*29;
+      line(x,y,x*(1-q*.13)+end*.088*q,y*.75,color);
+      dot(x,y,ivory);
+    }
+    const glare=pct>=1?9+Math.round(4*Math.sin(tick*.52)):3;
+    line(end-glare,-4,end+glare,-4,ivory);
+    line(end,-4-glare,end,glare-4,ivory);
+    if(pct>=1)dot(end-2,-6,'#fffcdf',3);
+  }
+  // Sample the breeze in world space, so already emitted leaves never turn with the hero.
+  function footwind(v,t){
+    const {line,dot}=inkBrush(ctx,1.5),s=v.side;
+    const u=Math.cos(v.angle),w=Math.sin(v.angle);
+    const point=(x,y)=>[v.x+u*x-w*s*y,v.y+w*x+u*s*y];
+    ctx.globalAlpha=.94*(1-t*t);
+    const d=9+12*t,head=3-9*t;
+    const tip=point(head,d),mid=point(head-8,d+2),end=point(head-22+t*11,d-1);
+    line(...end,...mid,'#406559');line(...mid,...tip,'#eff8d6',2);
+    line(...end,...tip,'#96c4a9');
+    if(settings.vfxQuality!=='low'){
+      const [x,y]=point(-10*t,6+12*t);
+      line(x-4,y+1,x+2,y-3,'#3d6855',2);
+      line(x-3,y+1,x+4,y-4,'#adc790');
+      dot(x+4,y-4,'#f4e6a7');
+      if(settings.vfxQuality==='high')line(...point(-2,4+t*6),...point(-10,5+t*5),ivory);
+    }
+  }
+  function seal(g,x,y,text,accent=brass,size=14){
+    g.save();g.translate(Math.round(x),Math.round(y));
+    g.font=size+'px '+FONT_JH;
+    const w=Math.ceil(g.measureText(text).width/2)+5,h=Math.ceil(size/2)+3;
+    g.fillStyle=accent;g.fillRect(-w-1,1-h,2*w+2,2*h-2);g.fillRect(-w,-h,2*w,2*h);
+    g.fillStyle=lacquer;g.fillRect(-w,2-h,2*w,2*h-4);g.fillRect(1-w,1-h,2*w-2,2*h-2);
+    g.fillStyle=ivory;g.textAlign='center';g.textBaseline='middle';g.fillText(text,0,1);g.restore();
+  }
+  function inkPulse(x,y,r,c,alpha=1){
+    const {ring,dot}=inkBrush(ctx,r>70?2.5:1.8);
+    ctx.save();ctx.globalAlpha*=alpha;
+    for(let i=0;i<4;i++){
+      const a=i*Math.PI/2;
+      ring(x,y,r,lacquer,1,2,a+.09,1.39);
+      ring(x,y,r,c,1,1,a+.09,1.39);
+      dot(x+r*Math.cos(a)-1,y+r*Math.sin(a)-1,ivory,2);
+      if(settings.vfxQuality==='high')ring(x,y,r*.9,brass,1,1,a+.16,.44);
+    }
+    ctx.restore();
+  }
+  function drawHeldEffect(){
+    const {x,y,r,isBlocking:guard,isSheathed:sheath,isWarriorCharging:charge}=player;
+    const parry=guard&&player.blockTime<=getWarriorParryWin();
+    const aiming=guard||charge||sheath||assassinAtkDrag.active||warriorAtkDrag.active||warriorDefDrag.active;
+    const a=aiming?player.aimAngle:(player.kit.travel?.a??moveInputAngle??player.aimAngle);
+    const {line,ring}=inkBrush(ctx,1.6);
+    if(guard){
+      const c=parry?ivory:jade;
+      ring(x,y,r+17,lacquer,1,3,a-1.12,2.24);
+      ring(x,y,r+17,c,1,2,a-1.12,2.24);
+      for(let k=-2;k<=2;k++){
+        const b=a+k*.47;
+        line(x+(r+14)*Math.cos(b),y+(r+14)*Math.sin(b),x+(r+21)*Math.cos(b),y+(r+21)*Math.sin(b),brass,2);
+      }
+    }
+    if(aiming||moveInputAngle!=null||!mouse.active){
+      const u=Math.cos(a),v=Math.sin(a),d=r+(guard?31:20);
+      for(const s of [-1,1]){
+        const tx=x+u*d,ty=y+v*d,bx=tx-6*u+s*5*v,by=ty-6*v-s*5*u;
+        line(bx-1,by-1,tx-1,ty-1,lacquer,3);line(bx,by,tx,ty,aiming?ivory:brass,2);
+      }
+    }
+  }
+  function stanceMeter(hidden){
+    const p=player,guard=p.isBlocking,sheath=p.isSheathed;
+    ctx.save();ctx.translate(Math.round(p.x),Math.round(p.y));ctx.scale(1/aspectX(),1);
+    if(hidden)seal(ctx,32,-29,'隐',jade,13);
+    if(guard||sheath||p.isWarriorCharging){
+      const max=guard?getWarriorDefMaxDur():sheath?2:1;
+      const time=guard?Math.max(0,max-p.blockTime):sheath?p.sheathTime:p.warriorChargeTime;
+      const pct=Math.min(1,time/max);
+      const ready=guard?p.blockTime<=getWarriorParryWin():pct>=1;
+      const color=ready?ivory:guard?jade:sheath?'#d4adff':'#ffb351';
+      const label=guard?(ready?'招架':'举盾'):sheath&&time>=3.5?'定身':ready?(sheath?'一闪':'旋斩'):'蓄势';
+      const top=-Math.round(p.r*4.2)-(sheath?9:39);
+      const by=(p.y-camera.y+top)*worldZoom()+viewH/2<90?54:top;
+      seal(ctx,0,by-13,label+' '+time.toFixed(1)+'s',color,14);
+      ctx.fillStyle=lacquer;ctx.fillRect(-41,by-1,82,9);
+      for(let i=0;i<10;i++){
+        const x=i*8-39,w=Math.min(7,Math.max(0,Math.ceil((pct*10-i)*7)));
+        ctx.fillStyle='#624330';ctx.fillRect(x,by+1,7,5);
+        ctx.fillStyle=color;ctx.fillRect(x,by+1,w,4);
+      }
+      const {line}=inkBrush(ctx,1.5);
+      for(const s of [-1,1]){
+        line(s*40,by-1,s*45,by+3,color);line(s*45,by+3,s*40,by+7,color);
+      }
+    }
     ctx.restore();
   }
 
@@ -4580,19 +4717,10 @@
     const blink = !player.artPose && !player.downed && !(player.hurtEnd>elapsedTime) && player.invuln > 0 && Math.floor(player.invuln * 18) % 2 === 0;
 
     if (!blink || player.hp<=0) {
-      // 1. Manual-aim directional chevron
-      ctx.save();
-      ctx.translate(player.x, player.y); ctx.rotate(player.aimAngle);
-      ctx.fillStyle = player.classId === 'assassin'
-        ? (player.isSheathed ? '#d97706' : 'rgba(190, 24, 93, 0.85)')
-        : (player.isBlocking ? '#0284c7' : (player.isWarriorCharging ? '#d97706' : 'rgba(180, 83, 9, 0.88)'));
-      ctx.beginPath();
-      ctx.moveTo(player.r + 18, 0); ctx.lineTo(player.r + 8.5, -5.5); ctx.lineTo(player.r + 11, 0); ctx.lineTo(player.r + 8.5, 5.5); ctx.closePath();
-      ctx.fill(); ctx.restore();
 
       if(!player.downed)drawHeldEffect();
 
-      // 6. Dash / Skill Ghost Afterimages + Player Seal Body ('我') + Stealth Bamboo Concealment Indicator
+      // World-anchored afterimages and concealment
       for (const ai of afterimages) {
         const a = Math.max(0, ai.life / ai.maxLife);
         ctx.save();
@@ -4603,11 +4731,10 @@
 
       const curRm = dungeon ? dungeon.rooms[dungeon.currentRoomId] : null;
       const hiddenInBamboo = curRm && isPointInBambooCover(player.x, player.y, curRm);
-      if (player.isStealth || hiddenInBamboo) {
-        ctx.save();
-        ctx.strokeStyle = hiddenInBamboo ? 'rgba(22, 163, 74, 0.85)' : 'rgba(56, 189, 248, 0.65)';
-        ctx.lineWidth = 2.0; ctx.setLineDash([4, 4]);
-        ctx.beginPath(); ctx.arc(player.x, player.y, pDrawR + 6, 0, Math.PI * 2); ctx.stroke();
+      if(player.isStealth||hiddenInBamboo){
+        ctx.save();ctx.globalAlpha=.8;
+        const {ring}=inkBrush(ctx,1.8);
+        for(let i=0;i<4;i++)ring(player.x,player.y+pDrawR*.7,pDrawR+7,jade,.54,1,i*1.57+.2,1.14);
         ctx.restore();
       }
       ctx.save();
@@ -4618,130 +4745,64 @@
 
       );
       ctx.restore();
-      if (hiddenInBamboo) {
-        ctx.save();
-        ctx.fillStyle = '#15803d'; ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.arc(player.x + pDrawR + 8, player.y - pDrawR + 2, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fef3c7'; ctx.font = `700 12px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('隐', player.x + pDrawR + 8, player.y - pDrawR + 3);
-        ctx.restore();
-      }
+      if(!player.downed)stanceMeter(hiddenInBamboo||player.isStealth);
 
-      // 7. Overhead Charge / Shield / Sheath Progress Bars — Seconds Label Clearly ABOVE Progress Bar!
-      if (player.classId === 'warrior' && (player.isWarriorCharging || player.isBlocking)) {
-        const bw = 62, bh = 7, bx = player.x - bw / 2, by = player.y - pDrawR*4.25 - 13;
-        ctx.save();
-        ctx.fillStyle = 'rgba(12, 10, 8, 0.86)';
-        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx - 1.5, by - 1.5, bw + 3, bh + 3, 3.5) : ctx.rect(bx - 1.5, by - 1.5, bw + 3, bh + 3); ctx.fill();
-        ctx.font = `900 13.5px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-        ctx.strokeStyle = 'rgba(10, 9, 8, 0.92)'; ctx.lineWidth = 3.2; ctx.lineJoin = 'round';
-        if (player.isBlocking) {
-          const maxDur = getWarriorDefMaxDur(), rem = Math.max(0, 1 - player.blockTime / maxDur), isP = player.blockTime <= getWarriorParryWin();
-          ctx.fillStyle = isP ? '#fde047' : '#38bdf8';
-          if (rem > 0) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw * rem, bh, 2.5) : ctx.rect(bx, by, bw * rem, bh); ctx.fill(); }
-          const label = isP ? '完美招架!' : `举盾 ${Math.max(0, maxDur - player.blockTime).toFixed(1)}s`;
-          ctx.strokeText(label, player.x, by - 5);
-          ctx.fillStyle = isP ? '#fde047' : '#7dd3fc';
-          ctx.fillText(label, player.x, by - 5);
-        } else {
-          const pct = Math.min(1, player.warriorChargeTime / 1.0);
-          ctx.fillStyle = pct >= 1 ? '#fde047' : '#fb923c';
-          if (pct > 0) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw * pct, bh, 2.5) : ctx.rect(bx, by, bw * pct, bh); ctx.fill(); }
-          const label = pct >= 1 ? '蓄力旋斩就绪' : `蓄力 ${player.warriorChargeTime.toFixed(1)}s`;
-          ctx.strokeText(label, player.x, by - 5);
-          ctx.fillStyle = pct >= 1 ? '#fde047' : '#fdba74';
-          ctx.fillText(label, player.x, by - 5);
+    }
+  }
+
+  function strikeInk(v,alpha,t){
+    const {line,dot,ring}=inkBrush(ctx,settings.vfxQuality==='low'?3:1.8);
+    const c=v.color||'#bf452e';
+    ctx.globalAlpha=Math.min(1,alpha*1.6);
+    ctx.translate(v.x,v.y);
+    if(v.type==='dimLine'){
+      const d=v.len*.55;
+      ctx.rotate(v.angle);
+      for(let j=-2;j<=2;j++){
+        const reach=d*(1-.25*Math.abs(j));
+        line(-reach,j*2,reach,j*2,j?c:ivory);
+      }
+      line(0,-17*alpha,0,17*alpha,ivory);
+      for(let i=0;i<12*effectDensity();i++){
+        const x=Math.sin(i*7)*d,y=(i%2?-1:1)*(4+19*t);
+        line(x,y,x+7,y-2,brass);
+      }
+    }else if(v.type==='skyBolt'){
+      let x=0;
+      for(let i=1;i<=12;i++){
+        const next=22*Math.sin(i*4+Math.floor(9*t));
+        line(x-2,30-i*30,next-2,-i*30,'#519f99',3);
+        line(x,30-i*30,next,-i*30,ivory);
+        if(i%3===1)line(x,30-i*30,x+next*2,72-i*30,jade);
+        x=next;
+      }
+      inkPulse(0,0,12+56*t,jade);
+    }else{
+      const spin=v.type==='whirlwind',slam=v.type==='innerPulse';
+      const r=v.radius*(slam ? .38+.62*t:.91+.09*t);
+      const width=spin?2.45:slam?(v.halfArc||Math.PI)*2:v.arc;
+      const start=(v.angle||0)-width/2+(spin?t*5:0);
+      for(let j=0;j<(spin?2:1);j++){
+        const a=start+j*Math.PI;
+        ring(0,0,r-3,lacquer,1,3,a,width);
+        ring(0,0,r-2,c,1,2,a,width);
+        ring(0,0,r,ivory,1,1,a+.08*width,width*.83);
+        for(let k=0;k<Math.ceil(9*effectDensity());k++){
+          const b=a+width*(k*.618%1),u=Math.cos(b),w=Math.sin(b),d=r*(1-.23*alpha);
+          line(u*d,w*d,u*r,w*r,c,2);dot(u*r,w*r,brass,2);
         }
-        ctx.restore();
-      }
-      if (player.classId === 'assassin' && player.isSheathed) {
-        const pct = Math.min(1, player.sheathTime / 2.0), bw = 64, bh = 7, bx = player.x - bw / 2, by = player.y - pDrawR*4.25 - 13;
-        ctx.save();
-        ctx.fillStyle = 'rgba(12, 10, 8, 0.86)';
-        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx - 1.5, by - 1.5, bw + 3, bh + 3, 3.5) : ctx.rect(bx - 1.5, by - 1.5, bw + 3, bh + 3); ctx.fill();
-        ctx.fillStyle = player.sheathTime >= 3.5 ? '#fde047' : (pct >= 1 ? '#c084fc' : '#ff7eb6');
-        if (pct > 0) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw * pct, bh, 2.5) : ctx.rect(bx, by, bw * pct, bh); ctx.fill(); }
-        ctx.font = `900 13.5px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-        ctx.strokeStyle = 'rgba(10, 9, 8, 0.92)'; ctx.lineWidth = 3.2; ctx.lineJoin = 'round';
-        const label = player.sheathTime >= 3.5 ? `定身·极意 ${player.sheathTime.toFixed(1)}s` : (pct >= 1 ? `一闪就绪 ${player.sheathTime.toFixed(1)}s` : `蓄力 ${player.sheathTime.toFixed(1)}s`);
-        ctx.strokeText(label, player.x, by - 5);
-        ctx.fillStyle = player.sheathTime >= 3.5 ? '#fde047' : (pct >= 1 ? '#e9d5ff' : '#fbcfe8');
-        ctx.fillText(label, player.x, by - 5);
-        ctx.restore();
       }
     }
   }
 
-  // --- Sculpted Painterly VFX Helpers (Flame-Lotus Petals & Branching Fractal Plasma Lightning) ---
-  function drawFlamePetal(x, y, ang, len, wid, fillCol, innerCol = null) {
-    ctx.save();
-    ctx.translate(x, y); ctx.rotate(ang);
-    ctx.fillStyle = fillCol;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(len * 0.45, -wid, len, 0);
-    ctx.quadraticCurveTo(len * 0.45, wid, 0, 0);
-    ctx.closePath(); ctx.fill();
-    if (innerCol) {
-      ctx.fillStyle = innerCol;
-      ctx.beginPath();
-      ctx.moveTo(len * 0.14, 0);
-      ctx.quadraticCurveTo(len * 0.46, -wid * 0.42, len * 0.78, 0);
-      ctx.quadraticCurveTo(len * 0.46, wid * 0.42, len * 0.14, 0);
-      ctx.closePath(); ctx.fill();
-    }
-    ctx.restore();
-  }
 
-  function drawBranchingPlasmaBolt(x1, y1, x2, y2, mainCol, coreCol, jitter = 10, width = 2.4, branches = 2, seed = 1) {
-    const segs = 6;
-    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len, ny = dx / len;
-    const pts = [[x1, y1]];
-    for (let i = 1; i < segs; i++) {
-      const t = i / segs;
-      const hash = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453;
-      const r = (hash - Math.floor(hash)) * 2 - 1;
-      const env = Math.sin(t * Math.PI);
-      pts.push([x1 + dx * t + nx * r * jitter * env, y1 + dy * t + ny * r * jitter * env]);
-    }
-    pts.push([x2, y2]);
 
-    ctx.save();
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    // Soft outer plasma glow sheath
-    ctx.strokeStyle = mainCol; ctx.globalAlpha *= 0.42; ctx.lineWidth = width * 2.8;
-    ctx.shadowColor = mainCol; ctx.shadowBlur = 16;
-    ctx.beginPath(); pts.forEach(([px, py], i) => i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)); ctx.stroke();
 
-    // Vivid plasma body
-    ctx.globalAlpha = Math.min(1, ctx.globalAlpha * 2.4);
-    ctx.strokeStyle = mainCol; ctx.lineWidth = width;
-    ctx.stroke();
 
-    // Incandescent white ionized core
-    ctx.shadowBlur = 0; ctx.strokeStyle = coreCol || '#ffffff'; ctx.lineWidth = Math.max(0.8, width * 0.45);
-    ctx.stroke();
-
-    // Organic forked secondary lightning tendrils
-    if (branches > 0) {
-      for (let b = 0; b < branches; b++) {
-        const idx = 2 + (b * 2) % (segs - 2);
-        const [bx, by] = pts[idx];
-        const baseA = Math.atan2(dy, dx) + (b % 2 === 0 ? 0.55 : -0.55);
-        const bLen = len * (0.34 + (b % 2) * 0.14);
-        const mx = bx + Math.cos(baseA + 0.18) * bLen * 0.52, my = by + Math.sin(baseA + 0.18) * bLen * 0.52;
-        const ex = bx + Math.cos(baseA) * bLen, ey = by + Math.sin(baseA) * bLen;
-        ctx.strokeStyle = mainCol; ctx.lineWidth = Math.max(1.0, width * 0.65); ctx.shadowColor = mainCol; ctx.shadowBlur = 10;
-        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(mx, my); ctx.lineTo(ex, ey); ctx.stroke();
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.7; ctx.shadowBlur = 0; ctx.stroke();
-      }
-    }
-    ctx.restore();
-  }
 
   function drawVFX() {
     for (const v of vfx) {
+      if(v.type==='footwind')continue;
       const alpha = Math.max(0, Math.min(1, v.life / v.maxLife));
       const prog = 1 - alpha;
       ctx.save();
@@ -4760,176 +4821,25 @@
         const rise=sweep&&!combo?Math.max(0,Math.min(1,(frame-5)/5)):1;
         drawBlade(v.weaponId,v.action,frame,-w/2,-h/2,w,h,rise*Math.min(1,alpha*3.4));
       } else if (v.type === 'ring') {
-        // Sculpted Ink-Splash & Golden Lotus Shockwave Band (NO thin plain line!)
-        const curR = Math.max(4, v.r + (v.maxR - v.r) * (1 - Math.pow(alpha, 1.45)));
-        const bandW = Math.max(4, (v.lineW || 3) * 2.6 * alpha + 2);
-        const innerR = Math.max(1, curR - bandW);
-
-        // Outer feathered charcoal-ink splash band
-        ctx.globalAlpha = alpha * 0.55; ctx.fillStyle = '#161310';
-        ctx.beginPath(); ctx.arc(v.x, v.y, curR + 4, 0, Math.PI * 2); ctx.arc(v.x, v.y, Math.max(1, innerR - 2), 0, Math.PI * 2, true); ctx.fill();
-
-        // Vivid gradient shockwave crest band
-        ctx.globalAlpha = alpha * 0.92;
-        const rg = ctx.createRadialGradient(v.x, v.y, innerR, v.x, v.y, curR + 2);
-        rg.addColorStop(0, 'rgba(255,255,255,0)'); rg.addColorStop(0.55, v.color); rg.addColorStop(1, '#fffbeb');
-        ctx.fillStyle = rg; ctx.shadowColor = v.color; ctx.shadowBlur = 14;
-        ctx.beginPath(); ctx.arc(v.x, v.y, curR, 0, Math.PI * 2); ctx.arc(v.x, v.y, innerR, 0, Math.PI * 2, true); ctx.fill();
-
-        // 10 Sculpted Splash-Petal Droplets bursting around the shockwave perimeter
-        ctx.shadowBlur = 0;
-        for (let k = 0; k < 10; k++) {
-          const ka = (Math.PI * 2 * k) / 10 + prog * 0.5;
-          drawFlamePetal(v.x + Math.cos(ka) * (curR - 1), v.y + Math.sin(ka) * (curR - 1), ka, 10 * alpha + 3, 3.6 * alpha + 1, k % 2 === 0 ? v.color : '#161310', '#fffbeb');
-        }
-
-      } else if (v.type === 'slash') {
-        // Multi-Layered Painterly Ink-Dragon Crescent Blade Plume + Flame-Crest Petals!
-        ctx.translate(v.x, v.y); ctx.rotate(v.angle);
-        const baseCol = v.color || '#b91c1c';
-        const halfA = v.arc * 0.5;
-        const R = v.radius * (0.92 + 0.10 * prog);
-        const innerR = R * (0.46 + 0.28 * prog);
-
-        // Layer 1: Wide Dark Charcoal Ink-Wash Dragon-Wing Tail Plume
-        ctx.globalAlpha = alpha * 0.62;
-        ctx.fillStyle = '#161310';
-        ctx.beginPath();
-        ctx.arc(0, 0, R + 9, -halfA * 1.06, halfA * 1.06);
-        ctx.arc(-R * 0.22, 0, innerR * 0.86, halfA * 0.96, -halfA * 0.96, true);
-        ctx.closePath(); ctx.fill();
-
-        // Layer 2: Rich Multi-Stop Saturated Crescent Blade Body
-        ctx.globalAlpha = Math.min(1, alpha * 1.25);
-        const grad = ctx.createRadialGradient(0, 0, innerR * 0.65, 0, 0, R + 2);
-        grad.addColorStop(0, 'rgba(255,255,255,0)');
-        grad.addColorStop(0.38, baseCol + '99');
-        grad.addColorStop(0.78, baseCol);
-        grad.addColorStop(0.95, '#fde047');
-        grad.addColorStop(1, '#ffffff');
-        ctx.fillStyle = grad;
-        ctx.shadowColor = baseCol; ctx.shadowBlur = 20;
-        ctx.beginPath();
-        ctx.arc(0, 0, R, -halfA, halfA);
-        ctx.arc(-R * 0.16, 0, innerR, halfA * 0.90, -halfA * 0.90, true);
-        ctx.closePath(); ctx.fill();
-
-        // Layer 3: Sculpted Incandescent Leading Edge Blade Crescent (tapered filled crescent, not raw stroke!)
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(0, 0, R + 1, -halfA * 0.92, halfA * 0.92);
-        ctx.arc(-R * 0.04, 0, R - (6.5 * alpha + 1.5), halfA * 0.88, -halfA * 0.88, true);
-        ctx.closePath(); ctx.fill();
-
-        // Layer 4: Sculpted Serrated Flame/Petal Plumes & Ink Splashes trailing along outer blade crest (pure VFX, no text!)
-        ctx.shadowBlur = 0;
-        for (let k = -3; k <= 3; k++) {
-          const ba = k * (halfA * 0.27) + prog * 0.22;
-          const bx = Math.cos(ba) * (R - 2), by = Math.sin(ba) * (R - 2);
-          drawFlamePetal(bx, by, ba + 0.55, (15 + (3 - Math.abs(k)) * 3.5) * alpha, 4.8 * alpha + 1, k % 2 === 0 ? baseCol : '#161310', '#fef08a');
-        }
-      } else if (v.type === 'whirlwind') {
-        // Dramatic Double-Tiered Flaming Ink-Dragon Tempest (Zero Plain Lines!)
-        ctx.translate(v.x, v.y); ctx.rotate(v.angle || 0);
-        const vis = Math.min(1, alpha * 2.1);
-        const R = v.radius;
-
-        // Layer 1: Deep Molten-Crimson Ink Tempest Base
-        const grad = ctx.createRadialGradient(0, 0, R * 0.10, 0, 0, R);
-        grad.addColorStop(0, `rgba(254, 240, 138, ${(0.42 * vis).toFixed(3)})`);
-        grad.addColorStop(0.55, `rgba(234, 88, 12, ${(0.30 * vis).toFixed(3)})`);
-        grad.addColorStop(0.85, `rgba(153, 27, 27, ${(0.24 * vis).toFixed(3)})`);
-        grad.addColorStop(1, `rgba(22, 19, 16, ${(0.14 * vis).toFixed(3)})`);
-        ctx.fillStyle = grad;
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, -Math.PI * 0.5, Math.PI * 0.5); ctx.closePath(); ctx.fill();
-
-        // Layer 2: Twin Overlapping Sculpted Dragon-Flame Crescent Plumes sweeping across the 180° arc
-        ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 18;
-        ctx.fillStyle = `rgba(253, 224, 71, ${(0.88 * vis).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(0, 0, R + 2, -Math.PI * 0.5, Math.PI * 0.5);
-        ctx.arc(-R * 0.14, 0, R * 0.78, Math.PI * 0.46, -Math.PI * 0.46, true);
-        ctx.closePath(); ctx.fill();
-
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = `rgba(22, 19, 16, ${(0.48 * vis).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(0, 0, R * 0.74, -Math.PI * 0.46, Math.PI * 0.46);
-        ctx.arc(-R * 0.12, 0, R * 0.56, Math.PI * 0.42, -Math.PI * 0.42, true);
-        ctx.closePath(); ctx.fill();
-
-        // Layer 3: 10 Orbiting Sculpted Flame-Lotus Tongues & Ink Plumes inside the vortex
-        for (let k = 0; k < 10; k++) {
-          const sa = -Math.PI * 0.46 + ((k / 9 + prog * 1.5) % 1) * Math.PI * 0.92;
-          const sr = R * (0.52 + (k % 3) * 0.22);
-          drawFlamePetal(Math.cos(sa) * sr, Math.sin(sa) * sr, sa + 1.1, 20 * vis, 6.5 * vis, k % 3 === 0 ? 'rgba(22, 19, 16, 0.72)' : 'rgba(249, 115, 22, 0.90)', '#fef08a');
-        }
-      } else if (v.type === 'innerPulse') {
-        const halfA = v.halfArc || Math.PI, baseA = v.angle || 0;
-        const curR = v.radius * (0.38 + 0.62 * prog);
-        const bandW = Math.max(8, 22 * alpha);
-        const pg = ctx.createRadialGradient(v.x, v.y, Math.max(1, curR - bandW), v.x, v.y, curR + 4);
-        pg.addColorStop(0, 'rgba(255,255,255,0)'); pg.addColorStop(0.65, v.color); pg.addColorStop(1, '#fffbeb');
-        ctx.globalAlpha = alpha * 0.88; ctx.fillStyle = pg; ctx.shadowColor = v.color; ctx.shadowBlur = 16;
-        ctx.beginPath();
-        ctx.arc(v.x, v.y, curR, baseA - halfA, baseA + halfA);
-        ctx.arc(v.x, v.y, Math.max(1, curR - bandW), baseA + halfA, baseA - halfA, true);
-        ctx.closePath(); ctx.fill();
-        ctx.shadowBlur = 0;
-        for (let k = -2; k <= 2; k++) {
-          const ra = baseA + (k / 2.6) * halfA;
-          drawFlamePetal(v.x + Math.cos(ra) * curR, v.y + Math.sin(ra) * curR, ra, 15 * alpha, 5 * alpha, v.color, '#fffbeb');
-        }
-
-      } else if (v.type === 'dimLine') {
-        // Lush Dimensional Ink-Nebula Tear + Fractal Branching Plasma Lightning + Twin Lotus Star-Flares!
-        ctx.translate(v.x, v.y); ctx.rotate(v.angle);
-        const halfL = v.len * 0.58;
-        const thick = 11.5 * alpha + 2.8;
-
-        // Layer 1: Wide Charcoal-Ink Dimensional Tear Silhouette
-        ctx.globalAlpha = alpha * 0.78; ctx.fillStyle = '#161310';
-        ctx.beginPath();
-        ctx.moveTo(-halfL * 1.08, 0); ctx.quadraticCurveTo(0, -thick * 1.65, halfL * 1.08, 0);
-        ctx.quadraticCurveTo(0, thick * 1.65, -halfL * 1.08, 0); ctx.closePath(); ctx.fill();
-
-        // Layer 2: Luminous Molten-Nebula Diamond Core
-        ctx.globalAlpha = alpha;
-        const dg = ctx.createLinearGradient(-halfL, 0, halfL, 0);
-        dg.addColorStop(0, 'rgba(255,255,255,0)'); dg.addColorStop(0.22, v.color); dg.addColorStop(0.5, '#fde047'); dg.addColorStop(0.78, v.color); dg.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = dg; ctx.shadowColor = v.color; ctx.shadowBlur = 24;
-        ctx.beginPath();
-        ctx.moveTo(-halfL, 0); ctx.quadraticCurveTo(0, -thick, halfL, 0);
-        ctx.quadraticCurveTo(0, thick, -halfL, 0); ctx.closePath(); ctx.fill();
-
-        // Layer 3: Pure Incandescent White Core Filament
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.moveTo(-halfL * 0.90, 0); ctx.quadraticCurveTo(0, -thick * 0.42, halfL * 0.90, 0);
-        ctx.quadraticCurveTo(0, thick * 0.42, -halfL * 0.90, 0); ctx.closePath(); ctx.fill();
-
-        // Layer 4: Twin Branching Fractal Plasma Bolts crackling along the dimensional cut!
-        drawBranchingPlasmaBolt(-halfL * 0.78, 0, halfL * 0.78, 0, '#fde047', '#ffffff', 14 * alpha, 2.0, 2, Math.floor(elapsedTime * 24));
-
-        // Layer 5: 8-Point Lotus Star Flare at Center
-        const starR = 19 * alpha;
-        ctx.fillStyle = '#fffbeb'; ctx.shadowColor = v.color; ctx.shadowBlur = 18;
-        ctx.beginPath();
-        ctx.moveTo(0, -starR); ctx.lineTo(3.5 * alpha, -3.5 * alpha); ctx.lineTo(starR * 1.9, 0); ctx.lineTo(3.5 * alpha, 3.5 * alpha);
-        ctx.lineTo(0, starR); ctx.lineTo(-3.5 * alpha, 3.5 * alpha); ctx.lineTo(-starR * 1.9, 0); ctx.lineTo(-3.5 * alpha, -3.5 * alpha);
-        ctx.closePath(); ctx.fill();
-      } else if (v.type === 'skyBolt') {
-        // Full Branching Fractal Celestial Thunderbolt + Sculpted Ground Impact Bloom!
-        ctx.globalAlpha = alpha;
-        drawBranchingPlasmaBolt(v.x, v.y - 380, v.x, v.y, '#38bdf8', '#ffffff', 24, 4.5 * alpha + 1.5, 3, Math.floor(elapsedTime * 28));
-        const ig = ctx.createRadialGradient(v.x, v.y, 4, v.x, v.y, 42 * (1 - alpha * 0.4));
-        ig.addColorStop(0, '#ffffff'); ig.addColorStop(0.45, 'rgba(56, 189, 248, 0.65)'); ig.addColorStop(1, 'rgba(56, 189, 248, 0)');
-        ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(v.x, v.y, 42 * (1 - alpha * 0.4), 0, Math.PI * 2); ctx.fill();
-        for (let k = 0; k < 6; k++) {
-          const ka = (Math.PI * 2 * k) / 6 + prog;
-          drawFlamePetal(v.x, v.y, ka, 26 * alpha + 8, 6 * alpha, '#38bdf8', '#ffffff');
-        }
+        const r=Math.max(4,v.r+(v.maxR-v.r)*(1-alpha**1.45));
+        inkPulse(v.x,v.y,r,v.color,alpha);
+      } else if(['slash','whirlwind','innerPulse','dimLine','skyBolt'].includes(v.type)){
+        strikeInk(v,alpha,prog);
       }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
       ctx.restore();
     }
   }
@@ -4985,16 +4895,15 @@
       const accent = ALLY_COLORS[cIdx % ALLY_COLORS.length];
       cIdx++;
       const cls = CLASSES[a.classId] || CLASSES.warrior;
+    atDepth(a.y+14,()=>{
       ctx.save();
       if (a.downed) {
         const pulse = 24 + Math.sin(elapsedTime * 6) * 5;
-        ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(a.x, a.y, pulse, 0, Math.PI * 2); ctx.stroke();
+      inkPulse(a.x,a.y,pulse,'#dc503e');
         if (!fighter(a,a.classId,15,4)) drawCharEntity(a.x, a.y, 15, null, '#fecaca', '#dc2626', 12, 1.15);
         if (player && player.revivingAlly && player.revivingAllyId === pid && player.reviveTimer > 0) {
           const prog = Math.min(1, player.reviveTimer / 5.0);
-          ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.arc(a.x, a.y, 32, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * prog); ctx.stroke();
+        inkBrush(ctx).ring(a.x,a.y,32,jade,1,2,-Math.PI/2,Math.PI*2*prog);
         }
         ctx.fillStyle = '#ef4444'; ctx.font = `700 13px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
         ctx.strokeStyle = 'rgba(18,14,12,0.88)'; ctx.lineWidth = 3;
@@ -5013,13 +4922,14 @@
         ctx.strokeText(nameLbl, a.x, by - 2); ctx.fillStyle = accent; ctx.fillText(nameLbl, a.x, by - 2);
       }
       ctx.restore();
+    });
     }
   }
 
   function render() {
     hudCtx.clearRect(0,0,viewW,viewH);
     ctx.fillStyle='#1e2424';
-    ctx.fillRect(-viewW*bleed,-viewH*bleed,viewW*(1+2*bleed),viewH*(1+2*bleed));
+    ctx.fillRect(0,0,viewW,viewH);
     if (!dungeon || !player) return;
     landscape();
 
@@ -5035,33 +4945,28 @@
     ctx.translate(-camera.x, -camera.y);
 
     drawDungeonWorld();
-
+    for(const v of vfx)if(v.type==='footwind'){ctx.save();footwind(v,1-v.life/v.maxLife);ctx.restore()}
     const vis = getDungeonVisibilitySets();
     for (const st of spawnTelegraphs) {
       if (!vis.litRoomIds.has(st.roomId) && !vis.adjRoomIds.has(st.roomId)) continue;
       const p = 1 - st.life / st.maxLife;
-      ctx.save(); ctx.strokeStyle = st.type === 'shield' ? '#0284c7' : '#b91c1c'; ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.arc(st.x, st.y, 26 * (1 - p * 0.5), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      inkPulse(st.x,st.y,26*(1-p*.5),st.type==='shield'?jade:'#bd4836');
     }
 
     for (const d of drops) {
       if (d.type === 'potion') {
         const pulse = Math.sin(elapsedTime * 5 + d.x) * 2.5;
         ctx.save();
-        const pg = ctx.createRadialGradient(d.x, d.y, 2, d.x, d.y, 20 + pulse);
-        pg.addColorStop(0, 'rgba(220, 38, 38, 0.36)'); pg.addColorStop(1, 'rgba(220, 38, 38, 0)');
-        ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(d.x, d.y, 20 + pulse, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-        drawCharEntity(d.x, d.y, 13, '瓶', '#fef3c7', '#dc2626', 10, 1.15);
+        inkPulse(d.x,d.y,18+pulse,'#ce523c',.8);
+        ctx.translate(d.x,d.y);ctx.scale(1/aspectX(),1);seal(ctx,0,0,'药','#b3412b');ctx.restore();
       } else if (d.type === 'equip') {
         const def = getItemDef(d.itemId);
         const sm = STAR_META[def ? def.star : 1];
         const bob = Math.sin(elapsedTime * 4.2 + d.x * 0.1) * 3;
         const iconC = getItemIconCanvas(d.itemId);
         ctx.save();
-        const eg = ctx.createRadialGradient(d.x, d.y + bob, 4, d.x, d.y + bob, 26);
-        eg.addColorStop(0, sm.glow); eg.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(d.x, d.y + bob, 26, 0, Math.PI * 2); ctx.fill();
+        inkPulse(d.x,d.y+bob,21,sm.color,.82);
+        ctx.translate(d.x,d.y);ctx.scale(1/aspectX(),1);ctx.translate(-d.x,-d.y);
         if (iconC) {
           ctx.drawImage(iconC, d.x - 16, d.y - 16 + bob, 32, 32);
         }
@@ -5137,20 +5042,21 @@
     for(const b of enemyBullets)drawHostileShot(b);
 
     drawAllies();
-    drawPlayerVFXAndBody();
+    atDepth(player.y+player.r*.89,drawPlayerVFXAndBody);
+    upright.sort((a,b)=>a.y-b.y);
+    for(const item of upright)item.paint();
+    upright.length=0;
     paintMoves();
     if (player && player.downed) {
       ctx.save();
       const pulse = 24 + Math.sin(elapsedTime * 6) * 5;
-      ctx.strokeStyle = 'rgba(239, 68, 68, 0.9)'; ctx.lineWidth = 3.2;
-      ctx.beginPath(); ctx.arc(player.x, player.y, pulse, 0, Math.PI * 2); ctx.stroke();
+      inkPulse(player.x,player.y,pulse,'#dc503e');
       let reviver = null;
       for (const a of allies.values()) {
         if (a && a.revivingAlly && a.reviveProg > 0 && (!a.reviveTargetId || a.reviveTargetId === coop.myId)) { reviver = a; break; }
       }
       if (reviver) {
-        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.arc(player.x, player.y, 32, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * reviver.reviveProg); ctx.stroke();
+        inkBrush(ctx).ring(player.x,player.y,32,jade,1,2,-Math.PI/2,Math.PI*2*reviver.reviveProg);
       }
       ctx.font = `700 14px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       ctx.strokeStyle = 'rgba(18,14,12,0.9)'; ctx.lineWidth = 3.2;
@@ -5200,19 +5106,20 @@
     if(statusNote && performance.now()<statusNote.until && state==='playing'){
       ctx.save();ctx.font='16px '+FONT_JH;ctx.textAlign='center';ctx.textBaseline='middle';
       const width=Math.min(viewW*.67,ctx.measureText(statusNote.text).width+28);
-      ctx.fillStyle='#1d1815dc';ctx.fillRect((viewW-width)/2,viewH-69,width,29);
+      ctx.fillStyle='#be9356';ctx.fillRect((viewW-width)/2-1,viewH-70,width+2,31);
+      ctx.fillStyle='#1d1815';ctx.fillRect((viewW-width)/2,viewH-69,width,29);
       ctx.fillStyle='#ffe5b5';ctx.fillText(statusNote.text,viewW/2,viewH-54,width-16);
       ctx.restore();
     }
     // Subtle PC Ink Aim Reticle at Mouse Cursor (visible on both Xuan paper & dark void)
     if (state === 'playing' && mouse.active) {
       ctx.save();
-      ctx.strokeStyle = 'rgba(244, 234, 213, 0.65)'; ctx.lineWidth = 3.2;
-      ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 9, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = stealthTarget ? '#b91c1c' : '#161310'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 9, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = stealthTarget ? '#ef4444' : '#b91c1c';
-      ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.translate(Math.round(mouse.x),Math.round(mouse.y));
+      const {line,dot}=inkBrush(ctx,2);
+      for(const s of [-1,1])for(const k of [-1,1]){
+        line(s*10,k*2,s*2,k*10,lacquer,2);line(s*10,k*2,s*2,k*10,stealthTarget?'#e55535':ivory);
+      }
+      dot(0,0,'#b13220',2);
       ctx.restore();
     }
 
@@ -6039,7 +5946,16 @@
   document.getElementById('btnPauseSettings').addEventListener('click', () => { settingsReturnState = 'pause'; settingsOverlay.classList.remove('hidden'); });
   document.getElementById('btnCloseSettings').addEventListener('click', () => { settingsOverlay.classList.add('hidden'); state = settingsReturnState; });
 
-  document.querySelectorAll('.seg-group[data-setting]').forEach(grp => grp.querySelectorAll('.seg-btn').forEach(btn => btn.addEventListener('click', () => { settings[grp.dataset.setting] = btn.dataset.val; muted = settings.sound === 'off'; saveStorage(SETTINGS_KEY, settings); syncSettingsUI(); syncHUDToggles(); layoutJoysticks(); })));
+  document.querySelectorAll('.seg-group[data-setting]').forEach(group=>{
+    group.querySelectorAll('.seg-btn').forEach(btn=>btn.addEventListener('click',()=>{
+      const key=group.dataset.setting;
+      settings[key]=btn.dataset.val;
+      muted=settings.sound==='off';
+      if(key==='music'||key==='musicVolume')syncMusic();
+      saveStorage(SETTINGS_KEY,settings);
+      syncSettingsUI();syncHUDToggles();layoutJoysticks();
+    }));
+  });
 
   btnInteract.addEventListener('click', triggerInteract);
   btnLeaveStage.addEventListener('click', leaveStageToMap);
@@ -6403,6 +6319,7 @@
       a.tx = msg.x; a.ty = msg.y;
       if (Math.hypot(a.x - msg.x, a.y - msg.y) > 260) { a.x = msg.x; a.y = msg.y; }
       a.aimAngle = msg.aimAngle || 0;
+      a.faceDir = msg.faceDir===-1||msg.faceDir===1 ? msg.faceDir : null;
       a.hp = msg.hp; a.maxHp = msg.maxHp; a.shieldHp = msg.shieldHp || 0;
       a.classId = msg.classId || a.classId || 'warrior';
       a.level = msg.level || 1; a.weaponId = msg.weaponId || a.weaponId;
@@ -7545,8 +7462,9 @@ function drawStick(g){
  g.save();g.translate(joyMove.baseX,joyMove.baseY);g.globalAlpha=.78*control.opacity;
  const r=joyMove.radius;
  for(const [x,y,v,c] of [[0,0,r,'#221d1b'],[joyMove.knobX-joyMove.baseX,joyMove.knobY-joyMove.baseY,r*.43,joyMove.active?'#ad3e25':'#79492d']]){
-  g.fillStyle=c;g.beginPath();g.arc(x,y,v,0,7);g.fill();g.lineWidth=2;g.strokeStyle='#c8a467';g.stroke();
-  g.beginPath();g.arc(x,y,v-5,0,7);g.strokeStyle='#996b3c';g.stroke();
+  const {ring}=inkBrush(g,2);
+  g.fillStyle=c;g.beginPath();g.arc(x,y,v,0,7);g.fill();
+  ring(x,y,v,'#c8a467');ring(x,y,v-5,'#996b3c');
  }
  g.restore();
 }

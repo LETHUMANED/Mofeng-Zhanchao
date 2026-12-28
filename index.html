@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.4.0</title>
+<title>墨锋斩潮 v0.4.1</title>
 <link rel="preload" href="assets/ink/pixel.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <style>
@@ -1836,7 +1836,7 @@
   #waveBanner{font-size:clamp(15px,2.2vh,21px);letter-spacing:2px;padding:6px 16px;max-width:85vw;white-space:normal;text-align:center;background:#211c16e8!important;color:#ffe5a9!important;border-color:#ae915f!important;box-shadow:2px 2px 0 #151310!important}
   #hudTop #classBadge,#hudTop #weaponName{white-space:nowrap}
 </style>
-<link rel="stylesheet" href="ink.css?v=040live">
+<link rel="stylesheet" href="ink.css?v=041live">
 </head>
 <body>
 
@@ -1996,7 +1996,7 @@
 
   <div class="menu-footer">
     <div class="menu-credits">特别鸣谢：蓝灯 · Gemini</div>
-    <div class="version-pill" id="versionPill">v0.4.0</div>
+    <div class="version-pill" id="versionPill">v0.4.1</div>
   </div>
 </div>
 
@@ -2052,6 +2052,10 @@
     <h2 class="modal-title">江 湖 更 新 日 志</h2>
     <div class="changelog-list">
       <div class="changelog-item">
+<div class="changelog-ver"><span>v0.4.1 · 竹影渡江</span><span>正式版</span></div>
+<div class="changelog-body">庭院与长廊改用固定斜俯视，移动时优先朝向行进方向。<br>重绘蓄势、格挡、潜行与轻功特效。新增原创配乐《竹影渡江》，可在设置里单独开关和调节音量。</div>
+</div>
+<div class="changelog-item">
 <div class="changelog-ver"><span>v0.4.0 · 武学重构</span><span>正式版</span></div>
 <div class="changelog-body">在藏经阁用铜币永久参悟武学。每人八门，可装三门，双招联动与隐藏合招等你探索。<br>加入闪避、铸魂炉、铜币复活、楼层地图与自定义按键布局。<br>新版从空档开始，角色升级自动提升属性。<br>刀光与武学特效留在出招处，龙卷在原地吸附敌人。</div>
 
@@ -2108,6 +2112,21 @@
         </div>
       </div>
       <div class="setting-row">
+        <div><div class="setting-label">背景音乐</div><div class="setting-hint">《竹影渡江》</div></div>
+        <div class="seg-group" data-setting="music">
+          <button class="seg-btn" data-val="on">开</button>
+          <button class="seg-btn" data-val="off">关</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">音乐音量</div>
+        <div class="seg-group" data-setting="musicVolume">
+          <button class="seg-btn" data-val="18">低</button>
+          <button class="seg-btn" data-val="36">中</button>
+          <button class="seg-btn" data-val="60">高</button>
+        </div>
+      </div>
+      <div class="setting-row">
         <div class="setting-label">音效</div>
         <div class="seg-group" data-setting="sound">
           <button class="seg-btn" data-val="on">开</button>
@@ -2131,7 +2150,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.4.0</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.4.1</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -2263,6 +2282,6 @@
   </div>
 </div>
 
-<script src="game.js?v=040live"></script>
+<script src="game.js?v=041live"></script>
 </body>
 </html>
