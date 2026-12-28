@@ -4353,7 +4353,7 @@ function revealLord(g,bi){
               SFX.alert();
             } else if (e.phaseStep === 1) {
               const cnt = isDemon ? 7 : (e.type === 'boss' ? 5 : 3);
-              e.telegraph = { kind: 'bossFan', timer: isDemon ? 0.56 : 0.66, maxTimer: isDemon ? 0.56 : 0.66, angle: targetAng, range: 260, count: cnt, label: isDemon ? '【魔煞】' : '【剑气】' };
+              e.telegraph = { kind: 'bossFan', timer: isDemon ? 0.56 : 0.66, maxTimer: isDemon ? 0.56 : 0.66, angle: targetAng, range: 260, count: cnt, label: isDemon ? '【重斩】' : '【剑气】' };
               SFX.sheathClick();
             } else {
               const rad = isDemon ? 165 : (e.type === 'boss' ? 140 : 112);
@@ -8652,7 +8652,7 @@ function lab(){
  <button id="giveCoin">铜币 +5000</button><button id="giveArts">习得全部武学</button>
  <button id="god">无敌　${cheats.god?'开':'关'}</button><button id="fast">无冷却　${cheats.fast?'开':'关'}</button>
  <select id="weaponChoice">${Object.values(ITEMS_DB).filter(d=>d.classId===player.classId&&d.slot==='weapon').map(d=>`<option value="${d.id}">${d.star}★ ${d.name}</option>`).join('')}</select><button id="giveItem">放入行囊</button>
- <select id="mobChoice">${['soldier','archer','shield','miniboss','boss','demon'].map((type,i)=>`<option value="${type}">${['刀兵','弓手','盾兵','悍将','妖王','天魔'][i]}</option>`).join('')}</select><button id="spawnTest" ${state==='playing'?'':'disabled'}>在房间召出</button>
+ <select id="mobChoice">${['soldier','archer','shield','miniboss','boss','demon'].map((type,i)=>`<option value="${type}">${['刀兵','弓手','盾兵','悍将',lord('boss').name,lord('demon').name][i]}</option>`).join('')}</select><button id="spawnTest" ${state==='playing'?'':'disabled'}>在房间召出</button>
  <button id="fallTest" ${state==='playing'?'':'disabled'}>测试阵亡</button><button id="resetTest" class="verm">清空当前测试档</button></div>`);
  say('大地图或关卡内按 F8，或在 3 秒内连点铜币栏 5 次。');
  el('giveCoin').onclick=()=>{player.copper+=5000;persistActiveSlot();say('铜币 '+player.copper)};
