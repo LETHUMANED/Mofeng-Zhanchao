@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.3.5</title>
+<title>墨锋斩潮 v0.3.6</title>
 <link rel="preload" href="assets/ink/pixel.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <style>
@@ -1818,10 +1818,41 @@
   @media(max-width:600px){#equipOverlay .equip-detail-box,.forge-panel{flex-direction:column;align-items:stretch}}
 
 
+  #worldStage{position:fixed;display:block;pointer-events:none;transform-origin:center center}
+  #gameCanvas{position:fixed;inset:0;background:transparent}
+  #hudTop{background:linear-gradient(#0a120fcc,transparent);padding-bottom:8px}
+  #hudTop .hud-left{position:relative;min-width:285px;padding-left:70px;padding-top:4px;gap:5px;max-width:340px}
+  #hudTop .hud-left::before{
+    content:"";position:absolute;left:0;top:0;width:62px;height:62px;border-radius:50%;
+    background:#231e18 url('assets/ink/portrait.webp') center/108% no-repeat;
+    box-shadow:0 0 0 2px #151613,inset 0 0 0 2px #c2a06a,0 4px 0 #14141180}
+  #hudTop[data-hero="warrior"] .hud-left::before{background-image:url('assets/ink/heavy.webp')}
+  #hudTop .bar-char{display:none}
+  #hudTop .bar-shell{background:#231f1b!important;height:14px!important;box-shadow:0 0 0 2px #151612;border:1px solid #b99b6a!important;border-radius:0!important}
+  #hudTop .bar-fill{border-radius:0!important;box-shadow:inset 0 2px #fff3,inset 0 -2px #14110e42}
+  #hudTop .hp-fill{background:#b7392c!important}
+  #hudTop .xp-fill{background:#348e80!important}
+  #hudTop .bar-num{color:#fff6da;text-shadow:1px 1px #130e09}
+  #hudTop .weapon-line{padding:2px 4px;background:#171612bb;width:fit-content}
+  #hudTop .hud-center{background:#151915c9!important}
+  #hudTop .hud-right button,#btnEquip,#btnAssassinAtk,#btnWarriorAtk,#btnWarriorDef{
+    color:#fae7ba!important;background:#1d1b16e6!important;border:2px solid #171510!important;
+    box-shadow:inset 0 0 0 1px #ae915f!important}
+  @media(max-width:960px),(max-height:520px){
+    #hudTop .hud-left{margin-right:-78px}
+    #hudTop .hud-center{margin-inline:-40px}
+  }
+  #btnEquip span,#btnWarriorDef .big-char{color:#fff1c9!important}
+  #btnWarriorDef .sub-char{color:#e4d4b1!important}
+  #btnWarriorDef.parrying,#btnWarriorAtk.ready-spin,#btnAssassinAtk.ready-flash{background:#932d1b!important;border-color:#ffda86!important}
+  #btnWarriorDef.blocking,#btnWarriorAtk.charging,#btnAssassinAtk.charging{background:#284740!important;border-color:#d8bb84!important}
+  #waveBanner{font-size:clamp(15px,2.2vh,21px);letter-spacing:2px;padding:6px 16px;max-width:85vw;white-space:normal;text-align:center;background:#211c16e8!important;color:#ffe5a9!important;border-color:#ae915f!important;box-shadow:2px 2px 0 #151310!important}
+  #hudTop #classBadge,#hudTop #weaponName{white-space:nowrap}
 </style>
 </head>
 <body>
 
+<canvas id="worldStage" aria-hidden="true"></canvas>
 <canvas id="gameCanvas"></canvas>
 <div id="stealthVignette"></div>
 
@@ -1981,7 +2012,7 @@
 
   <div class="menu-footer">
     <div class="menu-credits">特别鸣谢：蓝灯 · Gemini</div>
-    <div class="version-pill" id="versionPill">v0.3.5</div>
+    <div class="version-pill" id="versionPill">v0.3.6</div>
   </div>
 </div>
 
@@ -2036,7 +2067,13 @@
     <h2 class="modal-title">江 湖 更 新 日 志</h2>
     <div class="changelog-list">
       <div class="changelog-item">
-        <div class="changelog-ver"><span>v0.3.5 · 刀光重铸</span><span>最新</span></div>
+        <div class="changelog-ver"><span>v0.3.6 · 竹涧试锋</span><span>最新</span></div>
+        <div class="changelog-body">· 无影与重锋加入踏步、举刀、挥斩与收势动作。上下移动时沿用侧身跑步，换装后刀剑随手而动。<br>
+        · 更新敌人动作、像素刀光与战斗界面。五岳采用斜俯视镜头，房间之间增设青瓦连廊。<br>
+        · 沿用原有存档、关卡、装备、技能和联机规则。</div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-ver"><span>v0.3.5 · 刀光重铸</span></div>
         <div class="changelog-body">· 重绘十二种地面，升级山门、摆设与兵器贴图，修正挥刀时刀柄脱手的问题。<br>
         · 二十八把兵器采用逐帧绘制的刀光，每段动作二十四帧。五星神兵各有专属异象。<br>
         · 火星与墨迹取代战斗文字弹幕。特效画质新增三档，所有设备默认极致。</div>
@@ -2225,7 +2262,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.3.5</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.3.6</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -2476,7 +2513,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.3.5';
+  const GAME_VERSION = '0.3.6';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -2485,7 +2522,8 @@
   const FONT_JH = 'JianghuPixel, KaiTi, serif';
 
   const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d');
+  const stage=document.getElementById('worldStage');
+  const ctx=stage.getContext('2d',{alpha:false}),hudCtx=canvas.getContext('2d');
   const miniCanvas = document.getElementById('minimapCanvas');
   const miniCtx = miniCanvas.getContext('2d');
   const worldMapCanvas = document.getElementById('worldMapCanvas');
@@ -3221,7 +3259,7 @@
   function initExternalAssets() {
     loadAssetImage('blades','assets/ink/blades.webp');
     loadAssetImage('equipment', 'assets/ink/equipment.webp', invalidateItemCachesAndRefreshUI);
-    for (const key of ['actors','floors','gates','props','mountains'])
+    for (const key of ['actors','floors','gates','props','mountains','unit1','unit2','unit3','unit4','bridge','pillar','balcony','fence','courtyard'])
       loadAssetImage(key, 'assets/ink/' + key + '.webp');
   }
 
@@ -3620,7 +3658,8 @@
     dpr = Math.min(window.devicePixelRatio || 1, 3);
     canvas.width = Math.floor(viewW * dpr); canvas.height = Math.floor(viewH * dpr);
     canvas.style.width = viewW + 'px'; canvas.style.height = viewH + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    hudCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sizeStage();
     worldMapCanvas.width = Math.floor(viewW * dpr); worldMapCanvas.height = Math.floor(viewH * dpr);
     wmCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     layoutJoysticks();
@@ -5212,14 +5251,11 @@
   }));
   const effectDensity=()=>settings.vfxQuality==='low' ? .32:settings.vfxQuality==='medium' ? .65:1;
   const bladeFrame=t=>Math.max(0,Math.min(23,Math.floor(24*t)));
-  function swingPath(action,f) {
-    const p=f/23, ease=t=>t*t*(3-2*t);
-    if(action==='spin') return -2.35+p*Math.PI*2.2;
-    if(action==='combo3') return f<=8 ? -1.54+3.08*ease(f/8)
-      : f<=17 ? 1.54-3.08*ease((f-8)/9) : -1.54*(1-ease((f-17)/6));
-    const reach=action==='iaido'?1.28:action==='combo2'?1.73:action==='basic'?1.62:1.49;
-    const cut=action==='iaido'?10:15;
-    return reach*(f<=cut ? 2*Math.sin(f/cut*Math.PI/2)-1 : 1-ease((f-cut)/(23-cut)));
+  function swingPath(action,f){
+    if(action==='spin')return -2.35+f/23*Math.PI*2.2;
+    if(action==='combo3')return f<9?-1.5+3*f/8:1.5-3*Math.min(1,(f-9)/8);
+    const cut=Math.min(1,Math.max(0,(f-6)/9));
+    return -1.43+2.98*(1-Math.pow(1-cut,1.8));
   }
   // Rasterize only the requested pose. Reuse two scratch surfaces instead of keeping thousands of textures.
   const bladeSurfaces=new Map();
@@ -5239,10 +5275,10 @@
     const phase=t*tau, pulse=Math.sin(phase);
     const end=spin?23:cross?17:15;
     const head=charge?phase*(heavy?1:-1):guard?1.25+.07*Math.cos(phase):thrust?0:swingPath(action,Math.min(end,frame));
-    const arc=charge?2.62:guard?2.5:spin?Math.min(5.4,.45+t*8):cross?Math.min(2.8,.38+(frame<=8?frame:frame-8)*.52):Math.min(2.9,.29+t*5.8);
+    const arc=charge?2.62:guard?2.5:spin?Math.min(5.4,.45+t*8):cross?Math.min(2.8,.38+(frame<=8?frame:frame-8)*.52):Math.max(.11,head+1.49-2.5*Math.pow(Math.max(0,(frame-11)/13),3));
     const dir=(cross && frame>8)||(charge&&!heavy)?-1:1;
     const radius=guard?94+3*pulse:charge?91+6*pulse:98+7*Math.sin(t*Math.PI);
-    const breadth=width*(loop?9:14)*(loop?1+.16*pulse:.48+.7*Math.sin(t*Math.PI));
+    const breadth=width*(loop?9:heavy?19:27)*(loop?1+.16*pulse:.48+.7*Math.sin(t*Math.PI));
     const rand=i=>{const x=Math.sin(78.23*i+3.17)*4367.19;return x-Math.floor(x)};
     const polar=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r];
     function poly(points,c,a=1){
@@ -5298,12 +5334,6 @@
     if(spin)ribbon(-19,breadth*.48,ink,.64,Math.PI,.75);
     if(rich && density>.5) {
       const light=theme==='inferno'?'#ff3812':theme==='dragon'?'#ffc440':ink;
-      for(let i=0;i<6;i++){
-        const [x,y]=point(.1+i*.142,-5);
-        const halo=g.createRadialGradient(x,y,1,x,y,27);
-        halo.addColorStop(0,light+'ac');halo.addColorStop(1,light+'00');
-        dot(x,y,27,halo,.66);
-      }
       for(let i=0;i<34*density;i++){
         const q=(t*.58+rand(i+12))%1,d=rand(i)*44-28;
         const r=rand(i+7)*.9+.5;
@@ -5313,9 +5343,32 @@
       ribbon(3,breadth*1.5,edge,.18);
       ribbon(-21,breadth*.4,ink,.72,-dir*.13,.83);
     }
-    ribbon(0,breadth+3,rich&&theme==='inferno'?'#120e1a':'#241e29',.82);
-    ribbon(0,breadth,ink,.96);
-    ribbon(1,breadth*.29,edge,1);
+    // Dry brush strokes in the same pixel grid as the pose sheets. The stroke leads
+    // on the outer edge, breaks into streaks inside, then narrows during recovery.
+    if(!loop&&!spin&&!thrust){
+      const grain=star===5?1.5:1.85;
+      const body=star===1?'#fff2ce':ink,glint=star===1?'#fffae7':edge;
+      const snap=v=>Math.round(v/grain)*grain;
+      for(let j=0;j<=165;j++){
+        const q=j/165, taper=Math.sin(q*Math.PI)**.84*(1.26-.53*q);
+        const bristle=rand(Math.floor(j/4)+frame*.14);
+        const thickness=breadth*taper*(.92+.16*bristle);
+        const mark=(d,col,alpha)=>{
+          const [x,y]=point(q,d);
+          g.fillStyle=col;g.globalAlpha=alpha;
+          g.fillRect(snap(x),snap(y),grain+.32,grain+.32);
+        };
+        for(let d=0;d<thickness;d+=1.25){
+          mark(2-d,d<thickness*.22?glint:body,1);
+        }
+        if(bristle>.22&&taper>.18)mark(-thickness-1,glint,.75);
+        if(bristle>.44&&taper>.3)mark(4,glint,.65);
+      }
+    }else{
+      ribbon(0,breadth+2,'#342330',.64);
+      ribbon(0,breadth,star===1?'#fff2ce':ink,.96);
+      ribbon(1,breadth*.29,edge,1);
+    }
     if(star>=3) {
       const count=Math.ceil((rich?32:star===4?10:4)*density);
       for(let i=0;i<count;i++){
@@ -5396,11 +5449,17 @@
     g.globalAlpha=1;
     return g.canvas;
   }
-  function drawBlade(id,action,f,x,y,w,h,opacity=1) {
+  const pixelInk=document.createElement('canvas');
+  pixelInk.width=pixelInk.height=160;
+  const pixelBrush=pixelInk.getContext('2d');
+  function drawBlade(id,action,f,x,y,w,h,opacity=1,target=ctx) {
     const material=bladeMaterials.get(id)||bladeMaterials.get(GS_ALL_IDS[0]);
     const tex=paintBladeFrame(material,action,f);
-    ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-    ctx.globalAlpha*=opacity;ctx.drawImage(tex,x,y,w,h);ctx.restore();
+    pixelBrush.clearRect(0,0,160,160);
+    pixelBrush.imageSmoothingEnabled=false;
+    pixelBrush.drawImage(tex,0,0,160,160);
+    target.save();target.imageSmoothingEnabled=false;
+    target.globalAlpha*=opacity;target.drawImage(pixelInk,x,y,w,h);target.restore();
   }
   function spawnWeaponActionVfx(action, x, y, angle, hitRadius = 90, dur = 0.24, flipY = false, extra = null) {
     const wId = player ? (player.equippedWeaponId || DEFAULT_WEAPON_ID[player.classId]) : 'gs_1_xuantie';
@@ -6085,6 +6144,7 @@
           ex.shieldHp = se.shieldHp; ex.maxShieldHp = se.maxShieldHp;
           ex.facingAngle = se.facingAngle; ex.alerted = se.alerted; ex.dmg = se.dmg;
           ex.spawnGrace = se.spawnGrace !== undefined ? se.spawnGrace : (ex.spawnGrace || 0);
+          if(ex.telegraph&&!se.tg)ex.strikeEnd=elapsedTime+.18;
           ex.telegraph = se.tg ? { ...se.tg } : null;
           nextEnemies.push(ex);
         } else {
@@ -6242,8 +6302,7 @@
 
     // PC Raw Mouse Aiming: always face cursor when using mouse
     if (mouse.active && !warriorDefDrag.active && !warriorAtkDrag.active && !assassinAtkDrag.active) {
-      const worldMx = camera.x + (mouse.x - viewW / 2) / (worldZoom()*aspectX());
-      const worldMy = camera.y + (mouse.y - viewH / 2) / worldZoom();
+      const {x:worldMx,y:worldMy}=cursorInWorld();
       player.aimAngle = Math.atan2(worldMy - player.y, worldMx - player.x);
     }
 
@@ -6323,8 +6382,8 @@
 
     // Keep the arena centered while sealed, track the hero on small screens.
     const arena = dungeon.rooms[dungeon.lockedRoomId];
-    const fullView = arena && viewW >= (arena.w+60)*worldZoom()*aspectX() && viewH >= (arena.h+40)*worldZoom();
-    const focus = fullView ? { x:arena.cx, y:arena.cy-18 } : player;
+    const fullView = arena && viewW >= (arena.w+96)*worldZoom()*aspectX() && viewH >= (arena.h+135)*worldZoom();
+    const focus = fullView ? { x:arena.cx, y:arena.cy-46 } : player;
     camera.x += (focus.x - camera.x) * Math.min(1, dt * 8.5);
     camera.y += (focus.y - camera.y) * Math.min(1, dt * 8.5);
     if (camera.shake > 0) camera.shake = Math.max(0, camera.shake - dt * 22);
@@ -6611,6 +6670,7 @@
         }
         if (tg.timer <= 0) {
           e.telegraph = null;
+          e.strikeEnd=elapsedTime+.18;
           if (tg.kind === 'aimLine') {
             enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(tg.angle) * 340, vy: Math.sin(tg.angle) * 340, r: 7, char: '矢', color: '#0284c7', dmg: e.dmg, life: 2.3, srcUid: e.uid });
             SFX.shoot(); e.specialCd = 1.65 + Math.random() * 0.55;
@@ -6623,7 +6683,7 @@
             if (Math.hypot(pdx, pdy) <= tg.range + player.r && Math.abs(normalizeAngle(Math.atan2(pdy, pdx) - tg.angle)) <= tg.arc + 0.14) {
               hurtPlayer(e.dmg, e.x, e.y, e, `${e.uid}_atk`);
             }
-            e.strikeEnd=elapsedTime+.18; e.attackCd = isShield ? 1.45 : 1.05;
+            e.attackCd = isShield ? 1.45 : 1.05;
           } else if (tg.kind === 'bossDash') {
             e.dashTimer = 0.42; const spd = e.type === 'demon' ? 300 : 260;
             e.dashVx = Math.cos(tg.angle) * spd; e.dashVy = Math.sin(tg.angle) * spd;
@@ -6946,14 +7006,102 @@
     ctx.drawImage(img,id%cols*sw,Math.floor(id/cols)*sh,sw,sh,Math.round(x),Math.round(y),w,h);
     return true;
   }
-  function landscape() {
-    const w=Math.max(viewW,viewH*2);
-    ctx.imageSmoothingEnabled=false;
-    inkTile('mountains',currentMountainIdx,(viewW-w)/2,(viewH-w/2)/2,w,w/2);
-    ctx.fillStyle='rgba(14,20,24,0.56)';ctx.fillRect(0,0,viewW,viewH);
+  // Keep combat in world coordinates. Only the stage is projected; UI and inputs stay flat.
+  const slope=.22, bleed=.075;
+  const aspectX=()=>Math.max(1.12,Math.min(1.46,viewW/viewH*.79));
+  const worldZoom=()=>Math.max(.78,Math.min(2.4,viewW/965,viewH/663));
+  function sizeStage(){
+    const w=viewW*(1+2*bleed),h=viewH*(1+2*bleed);
+    stage.width=Math.round(w*dpr);stage.height=Math.round(h*dpr);
+    Object.assign(stage.style,{width:w+'px',height:h+'px',left:-viewW*bleed+'px',top:-viewH*bleed+'px',
+      transform:'matrix3d(1,0,0,0, 0,1,0,'+(-slope/viewH)+', 0,0,1,0, 0,0,0,1)'});
+    ctx.setTransform(dpr,0,0,dpr,viewW*bleed*dpr,viewH*bleed*dpr);
   }
-  const aspectX=()=>Math.max(1,Math.min(1.25,viewW/viewH*0.71));
-  const worldZoom=()=>Math.max(1,Math.min(1.85,viewW/1020,viewH/655));
+  function cursorInWorld(){
+    const dx=mouse.x-viewW/2,dy=mouse.y-viewH/2;
+    const depth=(1+slope*dy/viewH)*worldZoom();
+    return {x:camera.x+dx/(depth*aspectX()),y:camera.y+dy/depth};
+  }
+  function dragAngle(dx,dy){
+    const y=(player.y-camera.y)*worldZoom(),x=(player.x-camera.x)*worldZoom()*aspectX();
+    return Math.atan2(dy*(1-slope*y/viewH),(dx-dy*slope*x/viewH)/aspectX());
+  }
+  function landscape() {
+    const img=loadAssetImage('ridge'+currentMountainIdx,'assets/ink/ridge'+currentMountainIdx+'.webp');
+    const w=Math.max(viewW,viewH*2)*(1+2*bleed);
+    const x=(viewW-w)/2,y=(viewH-w/2)/2;
+    ctx.imageSmoothingEnabled=false;
+    if(isAssetReady(img))ctx.drawImage(img,x,y,w,w/2);
+    else inkTile('mountains',currentMountainIdx,x,y,w,w/2);
+    ctx.fillStyle='rgba(14,24,24,.29)';ctx.fillRect(x,y,w,w/2);
+  }
+  function scenery(name,x,y,w,h,alpha=1){
+    const img=ASSET_IMGS[name];
+    if(!isAssetReady(img))return false;
+    ctx.save();ctx.globalAlpha*=alpha;ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(img,x,y,w,h);ctx.restore();return true;
+  }
+  // The two orientations share the same beams and posts. Only the deck changes direction.
+  const walkways=[];
+  function drawWalkway(c){
+    const {x,y,w,h}=c,img=ASSET_IMGS.bridge;
+    const horizontal=c.dir==='h';
+    ctx.save();
+    ctx.fillStyle='#322921';ctx.fillRect(x-7,y-6,w+14,h+13);
+    if(horizontal&&isAssetReady(img)){
+      const wall=103;
+      ctx.drawImage(img,0,0,2304,440,x,y-wall,w,wall+2);
+      ctx.drawImage(img,0,440,2304,258,x,y,w,h);
+      ctx.drawImage(img,0,698,2304,166,x,y+h,w,34);
+    }else{
+      floorTile(10,x,y,w,h);
+      if(!horizontal){
+        for(const side of [x,x+w]){
+          ctx.fillStyle='#34271d';ctx.fillRect(side-5,y,10,h);
+          ctx.fillStyle='#927554';ctx.fillRect(side-4,y,4,h);
+          const count=Math.max(2,Math.round(h/67));
+          for(let i=0;i<=count;i++){
+            const py=y+5+(h-10)*i/count;
+            scenery('pillar',side-13,py-83,24,87);
+          }
+        }
+      }
+    }
+    ctx.fillStyle=['#10281d12','#ccedff46','#47106326','#e9883229','#8d15142b'][currentMountainIdx];
+    ctx.fillRect(x,y,w,h);
+    ctx.restore();
+    walkways.push(c);
+  }
+  function nearWalkway(x,y,w,h){
+    const near=a=>a&&a.x>x-31&&a.x<x+w+31&&a.y>y-18&&a.y<y+h+64;
+    if(near(player))return true;
+    for(const ally of allies.values())if(near(ally))return true;
+    return false;
+  }
+  function walkwayFront(){
+    for(const c of walkways){
+      const {x,y,w,h}=c;
+      if(c.dir==='h'){
+        const n=Math.max(2,Math.ceil(w/115));
+        for(let i=0;i<=n;i++){
+          const px=x+9+(w-18)*i/n,base=y+h;
+          if(i<n)scenery('balcony',px,base-30,(w-18)/n,37,nearWalkway(px,base-30,w/n,32) ? .24:1);
+          scenery('pillar',px-17,base-h-70,33,h+75,nearWalkway(px-21,y,42,h) ? .14:1);
+        }
+      }else{
+        const roof=ASSET_IMGS.bridge;
+        if(!isAssetReady(roof))continue;
+        const span=w+38;
+        const n=Math.max(1,Math.round(h/98));
+        for(let i=0;i<n;i++){
+          const py=y+(i+.4)*h/n;
+          ctx.save();ctx.globalAlpha=nearWalkway(x,py-52,w,60) ? .16:1;
+          ctx.drawImage(roof,0,0,2304,168,x-19,py-55,span,48);
+          ctx.restore();
+        }
+      }
+    }
+  }
   function floorTile(id,x,y,w,h){
     const img=loadAssetImage('floor'+id,'assets/ink/floor-'+id+'.webp');
     ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
@@ -6999,7 +7147,7 @@
     const {x,y,w,h,cx,cy}=r, royal=r.type==='boss';
     const floor=floorKinds[r.type] ?? (r.id+m+currentFloor)%4;
     ctx.fillStyle=royal?'#4d443b':'#aea58c';ctx.fillRect(x,y,w,h);
-    floorTile(floor,x,y,w,h);
+    if(m!==0||r.type!=='normal'||!scenery('courtyard',x,y,w,h))floorTile(floor,x,y,w,h);
     if(royal){ctx.fillStyle='rgba(28,26,23,.14)';ctx.fillRect(x,y,w,h);}
     ctx.fillStyle=['#b8c7a122','#d7eeff50','#8969ab2b','#d4853a26','#b1381924'][m];
     ctx.fillRect(x,y,w,h);
@@ -7011,31 +7159,32 @@
     const links=dungeon.corridors.filter(c=>c.aId===r.id || c.bId===r.id);
     const north=links.some(c=>c.dir==='v' && c.y<cy);
     const south=links.some(c=>c.dir==='v' && c.y>cy);
+    // Preserve the roof pitch even on wide screens. Keep the north corridor visible.
+    const gateHeight=Math.min((w-66)*aspectX()*336/768,north?127:royal?195:169);
+    const gateWidth=gateHeight*768/336/aspectX();
     for (const sign of [-1,1]) {
       const side=sign===1?x+w:x;
       const sideExit=links.some(c=>c.dir==='h' && Math.sign(c.x-cx)===sign);
       const post=(yy,hh)=>{
-        ctx.fillStyle='#312d25';ctx.fillRect(side-9,yy,18,hh);
-        ctx.fillStyle='#776854';ctx.fillRect(side-6,yy,9,hh);
-        for(let j=0;j<=hh;j+=48) {
-          ctx.fillStyle='#1c1c18';ctx.fillRect(side-10,yy+j-10,20,20);
-          ctx.fillStyle='#a09074';ctx.fillRect(side-8,yy+j-9,16,8);
-        }
+        const count=Math.max(1,Math.round(hh/200));
+        ctx.save();ctx.translate(side,yy);ctx.scale(-sign,1);
+        ctx.fillStyle='#30281e';ctx.fillRect(-6,0,12,hh);
+        ctx.fillStyle='#796246';ctx.fillRect(-4,0,6,hh);
+        for(let j=0;j<count;j++)scenery('fence',-31,j*hh/count-8,62,hh/count+12);
+        ctx.restore();
       };
       if(sideExit){post(y,h/2-68);post(cy+68,h/2-68);} else post(y,h);
       const edge=sign===1?cx+68:x;
       const len=w/2-68;
       for(let i=0;i<2;i++) prop(13,edge+(i+.5)*len/2,y+h+7,len/2+3,45);
-      prop(13,cx+sign*(w/2-47),y+5,96,51);
+      const railSpan=(w-gateWidth)/2+15,sections=Math.ceil(railSpan/138);
+      for(let i=0;i<sections;i++)prop(13,cx+sign*(w/2-(i+.5)*railSpan/sections),y+5,railSpan/sections+4,48);
       prop(royal?14:m,x+(sign===1?w-23:23),y+27,royal?78:62,royal?110:68);
       if (royal) prop(4,cx+sign*(w/2-44),y+h-6,87,124);
       if (r.type==='normal') prop(5,cx+sign*(w/2-75),y+39,46,38);
     }
     if(!south) prop(13,cx,y+h+7,143,45);
-    // Preserve the roof pitch even on wide screens. Keep the north corridor visible.
-    const gateHeight=Math.min((w-66)*aspectX()*336/768,north?143:royal?212:182);
-    const gateWidth=gateHeight*768/336/aspectX();
-    ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    ctx.save();if(north&&nearWalkway(cx-68,y-gateHeight,136,gateHeight-32))ctx.globalAlpha=.26;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
     inkTile('gates',royal&&!north?5:m,cx-gateWidth/2,y+12-gateHeight,gateWidth,gateHeight);
     ctx.restore();
     if(!north&&!royal) {
@@ -7067,17 +7216,13 @@
   function drawDungeonWorld() {
     if(!dungeon)return;
     const vis=getDungeonVisibilitySets(), wallT=12;
-    const visible=r=>r.x<camera.x+viewW/2+90 && r.x+r.w>camera.x-viewW/2-90 && r.y<camera.y+viewH/2+218 && r.y+r.h>camera.y-viewH/2-50;
+    const halfW=viewW*.58/(worldZoom()*aspectX()),halfH=viewH*.58/worldZoom();
+    const visible=r=>r.x<camera.x+halfW+90 && r.x+r.w>camera.x-halfW-90 && r.y<camera.y+halfH+218 && r.y+r.h>camera.y-halfH-65;
+    walkways.length=0;
     ctx.save();ctx.imageSmoothingEnabled=false;
     for (const c of dungeon.corridors) {
       if(!vis.visCorrIds.has(c.id)||!visible(c))continue;
-      ctx.fillStyle='#332922';ctx.fillRect(c.x-8,c.y-8,c.w+16,c.h+16);
-      ctx.save();ctx.translate(c.x+c.w/2,c.y+c.h/2);
-      if(c.dir==='h')ctx.rotate(Math.PI/2);
-      const len=c.dir==='h'?c.w:c.h, width=c.dir==='h'?c.h:c.w;
-      floorTile(10,-width/2,-len/2,width,len);
-      ctx.restore();
-      if(c.dir==='h')for(const edge of [c.y,c.y+c.h])prop(13,c.x+c.w/2,edge+3,c.w,35);
+      drawWalkway(c);
     }
     for (const r of dungeon.rooms) {
       if(!visible(r)||(!vis.litRoomIds.has(r.id) && !vis.adjRoomIds.has(r.id)))continue;
@@ -7141,48 +7286,113 @@
           ctx.fillStyle = '#fef3c7'; ctx.font = `700 15px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('封', mx, my + 1);
           ctx.restore();
         }
-        // Decorative Archway Stone Pillars flanking doorway
-        ctx.save();
-        ctx.fillStyle = isBoss ? '#7f1d1d' : '#3a332c'; ctx.strokeStyle = '#161310'; ctx.lineWidth = 2;
-        const pillars = c.dir === 'h'
-          ? [[(c.x < r.cx) ? r.x : r.x + r.w, c.y], [(c.x < r.cx) ? r.x : r.x + r.w, c.y + c.h]]
-          : [[c.x, (c.y < r.cy) ? r.y : r.y + r.h], [c.x + c.w, (c.y < r.cy) ? r.y : r.y + r.h]];
-        for (const [px, py] of pillars) { ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-        ctx.restore();
       }
     }
     ctx.restore();
   }
   const spriteRows={warrior:0,assassin:1,soldier:2,archer:3,shield:4,miniboss:5,boss:6,demon:7};
   const lastPose=new WeakMap();
+  // The blade is registered to the guard and point in each painted pose.
+  // Both coordinates are in the local 224 x 144 cell, before mirroring.
+  const bladeSockets=[
+    [[96,106,34,125],[96,105,37,119],[96,109,37,126],[99,104,41,119],[99,105,42,119],[99,105,40,126],
+     [94,118,37,134],[96,104,37,117],[94,75,33,63],[108,46,48,35],[107,86,51,97],[139,51,181,21],
+     [160,96,221,96],[108,103,161,143],[127,119,180,140],[125,108,176,90],[137,102,189,88],[133,86,152,43],
+     [102,113,48,130],[124,83,124,37],[102,101,57,105],[97,93,55,123]],
+    [[89,100,46,118],[93,90,50,96],[94,88,52,93],[101,94,61,97],[101,89,58,93],[97,100,56,114],
+     [92,104,58,130],[71,87,33,91],[92,103,49,118],[132,48,108,32],null,[134,49,166,23],
+     [159,85,209,86],[147,124,181,143],[145,124,181,143],[149,89,183,92],null,[92,108,61,131],
+     [90,110,57,136],[130,83,146,49],[94,88,52,97],[97,110,60,119]]
+  ];
+  const footCycles=[[0,2,3,5,4,1],[0,1,2,3,4,5]];
+  const bodyActions={
+    basic: [6,6,7,7,8,8,8,9,9,9,11,12,12,13,14,14,14,14,15,16,16,17,17,18],
+    spin:  [7,8,8,9,9,11,12,13,14,15,16,17,9,11,12,13,14,14,15,16,17,17,18,18],
+    combo1:[18,6,6,7,7,8,8,9,9,11,11,12,12,12,13,14,14,13,15,15,16,16,17,18],
+    combo2:[6,6,8,8,7,7,7,14,14,13,13,12,12,15,15,11,11,9,9,8,8,6,17,18],
+    combo3:[6,7,8,9,11,12,13,14,14,13,12,15,11,9,9,11,12,13,14,15,16,17,18,18],
+    iaido: [6,6,20,20,20,20,7,7,12,12,12,13,14,14,15,15,15,16,16,17,17,17,18,18]
+  };
+  function heroCell(unit,row,pose,forced){
+    if(forced===1||unit.dashTimer>0)return 20;
+    if(unit.hurtEnd>elapsedTime||unit.hitFlash>0)return 21;
+    if(unit.isSheathed)return 6;
+    if(unit.isWarriorCharging)return unit.warriorChargeTime>.35?9:8;
+    const swing=unit.activeCut;
+    if(swing?.life>0){
+      const timeline=bodyActions[swing.action]||bodyActions.basic;
+      return timeline[bladeFrame(1-swing.life/swing.maxLife)];
+    }
+    if(unit.isBlocking)return 19;
+    return pose.walk>elapsedTime?footCycles[row][Math.floor(pose.step)%6]:18;
+  }
+  function paintedBlade(unit,row,frame){
+    const id=unit.weaponId||unit.equippedWeaponId||DEFAULT_WEAPON_ID[unit.classId];
+    const socket=bladeSockets[row][frame],index=itemCell(id,'blade'),img=ASSET_IMGS.blades;
+    if(!socket||!isAssetReady(img)||index<0||index>=28)return;
+    const [x,y,tx,ty]=socket,len=Math.hypot(ty-y,tx-x);
+    ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(ty-y,tx-x));
+    if(unit.isSheathed){
+      ctx.fillStyle='#251c22';ctx.fillRect(-1,-3,len+2,6);
+      ctx.fillStyle='#ba8950';ctx.fillRect(0,-4,3,8);ctx.fillRect(len-2,-3,3,6);
+    }else{
+      const h=row===0?24:17;
+      ctx.drawImage(img,(index%4)*256+65,Math.floor(index/4)*96,190,96,-2,-h/2,len+4,h);
+    }
+    ctx.restore();
+  }
+  const fallenCells={shield:18,miniboss:19,demon:20,soldier:21,archer:22,boss:23};
+  function enemyCell(unit,kind,pose,fallen,hurt){
+    if(fallen)return ['unit4',fallenCells[kind]];
+    const tg=unit.telegraph,charge=tg?1-tg.timer/Math.max(.01,tg.maxTimer):0;
+    const strike=unit.strikeEnd>elapsedTime||unit.dashTimer>0;
+    const gait=Math.floor(pose.step),moving=pose.walk>elapsedTime;
+    if(kind==='soldier')return ['unit3',hurt?10:strike?8:tg?7:moving?gait%6:6];
+    if(kind==='archer')return ['unit3',hurt?17:strike?16:tg?15:moving?12+gait%2:14];
+    if(kind==='boss')return ['unit3',hurt?23:strike?22:tg?21:moving?18+gait%2:20];
+    const offset=kind==='shield'?0:kind==='miniboss'?6:12;
+    return ['unit4',offset+(hurt?5:strike?4:tg?charge>.16?3:0:moving?1+gait%2:0)];
+  }
   function fighter(unit,kind,r,forced) {
-    if(!isAssetReady(ASSET_IMGS.actors) || !(kind in spriteRows))return false;
-    const row=spriteRows[kind], hero=row<2;
-    const {x,y}=unit, last=lastPose.get(unit);
-    if(last && Math.hypot(last.x-x,last.y-y)>.08)last.walk=elapsedTime+.10;
-    const walk=last?.walk||0;
-    lastPose.set(unit,{x,y,walk});
-    const moving=walk>elapsedTime || unit.curActualSpeed>1;
-    const attack=unit.activeCut?.life>0 || unit.weaponSwingAnim>0 || unit.warriorSpinTimer>0 || unit.dashTimer>0 ||
-      unit.telegraph || unit.strikeEnd>elapsedTime;
-    const hurt=unit.hitFlash>0 || unit.hurtEnd>elapsedTime;
-    const fallen=unit.downed || unit.hp<=0;
-    const frame=forced ?? (fallen ? 4 : hurt ? 3 : attack ? 2 : moving && Math.sin(elapsedTime*19)>-.35 ? 1 : 0);
-    const facing=hero && unit.activeCut?.life>0 && !unit.isSheathed && !unit.isBlocking && !unit.isWarriorCharging
-      ? unit.activeCut.angle : hero ? unit.aimAngle : unit.facingAngle;
-    const dir=Math.cos(facing||0)<0 ? -1:1;
-    const breathe=frame===0?Math.round(Math.sin(elapsedTime*3.3)*1.1):0;
-    const height=Math.round(r*(hero?3.85:3.7));
-    ctx.save();
-    ctx.imageSmoothingEnabled=false;
-    ctx.translate(Math.round(x),Math.round(y+r*.83));
-    ctx.fillStyle='rgba(25,17,14,.40)';ctx.beginPath();ctx.ellipse(0,-2,r*1.1,r*.35,0,0,Math.PI*2);ctx.fill();
-    ctx.scale(dir/aspectX(),1);
-    if(unit.freezeTimer>0)ctx.filter='hue-rotate(160deg) brightness(1.3)';
-    else if(hurt)ctx.filter='brightness(1.65)';
-    const hop=frame===1?Math.round(Math.abs(Math.sin(elapsedTime*9))*3):0;
-    inkTile('actors',row*5+frame,-height*.8,-height-breathe-hop,Math.round(height*1.6),height+breathe);
-    if(hero&&!fallen&&forced===undefined)wield(unit,row,frame,dir,height,breathe,hop);
+    if(!(kind in spriteRows))return false;
+    const row=spriteRows[kind],hero=row<2,{x,y}=unit;
+    const pose=lastPose.get(unit)||{x,y,walk:-1,step:0,dir:1};
+    const distance=Math.hypot(pose.x-x,pose.y-y);
+    if(distance>.04){
+      pose.step+=Math.min(distance,36)/(hero?10:14);
+      pose.walk=elapsedTime+.085;
+    }
+    pose.x=x;pose.y=y;
+    const swing=unit.activeCut;
+    const facing=hero?(swing?.life>0?swing.angle:unit.aimAngle):unit.telegraph?.angle??unit.facingAngle;
+    const side=Math.cos(facing??0);
+    if(Math.abs(side)>.12)pose.dir=Math.sign(side);
+    lastPose.set(unit,pose);
+    const hurt=unit.hitFlash>0||unit.hurtEnd>elapsedTime,fallen=forced===4||unit.downed||unit.hp<=0;
+    const [key,frame]=hero?[row?'unit1':'unit2',heroCell(unit,row,pose,forced)]:enemyCell(unit,kind,pose,fallen,hurt);
+    const img=ASSET_IMGS[key],useSheet=isAssetReady(img)&&!(hero&&fallen);
+    if(!useSheet&&!isAssetReady(ASSET_IMGS.actors))return false;
+    const idle=hero?frame===18:!unit.telegraph&&pose.walk<=elapsedTime;
+    const bob=idle?Math.round(Math.sin(elapsedTime*3.2+row)*1.25):0;
+    ctx.save();ctx.imageSmoothingEnabled=false;
+    ctx.translate(Math.round(x),Math.round(y+r*.89));
+    ctx.fillStyle='rgba(23,19,17,.42)';ctx.beginPath();ctx.ellipse(0,-1,r*1.32,r*.34,0,0,Math.PI*2);ctx.fill();
+    // Cancel horizontal lean on upright sprites while keeping feet on the plane.
+    const perspective=slope*worldZoom()/viewH;
+    ctx.transform(1,0,-(x-camera.x)*perspective,Math.max(.72,1-(y-camera.y)*perspective),0,0);
+    ctx.scale(pose.dir*(useSheet&&!hero?-1:1)/aspectX(),1);
+    if(unit.freezeTimer>0)ctx.filter='hue-rotate(155deg) brightness(1.27)';
+    else if(hurt)ctx.filter='brightness(1.48)';
+    if(useSheet){
+      const scale=hero?r*(row ? .0505:.055):r*(kind==='boss' ? .035:kind==='demon' ? .039:kind==='miniboss' ? .041:.046);
+      const lift=hero&&frame<6?[0,3,1,0,3,1][Math.floor(pose.step)%6]:0;
+      ctx.translate(0,-lift);ctx.scale(scale,scale+bob/144);ctx.translate(-112,-144);
+      ctx.drawImage(img,frame%6*224,Math.floor(frame/6)*144,224,144,0,0,224,144);
+      if(hero)paintedBlade(unit,row,frame);
+    }else{
+      const h=Math.round(r*4.25);
+      inkTile('actors',row*5+(fallen?4:hurt?3:idle?0:1),-h*.8,-h,h*1.6,h);
+    }
     ctx.restore();return true;
   }
   function fallSprite(e) {
@@ -7316,7 +7526,7 @@
     ctx.save();
     const isBossTier = e.type === 'miniboss' || e.type === 'boss' || e.type === 'demon';
     const fs = isBossTier ? 19 : 15;
-    const wy = e.y - e.r*2.9 - (isBossTier ? 34 : 26) - Math.sin(prog * Math.PI) * 5;
+    const wy = e.y - e.r*3.6 - (isBossTier ? 34 : 26) - Math.sin(prog * Math.PI) * 5;
     ctx.font = `900 ${fs}px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
     ctx.strokeStyle = 'rgba(14, 10, 8, 0.92)'; ctx.lineWidth = 3.5;
     const txt = tg.label || '！';
@@ -7382,13 +7592,13 @@
         ctx.restore();
         ctx.save();
         ctx.fillStyle = '#991b1b'; ctx.font = `700 17px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-        ctx.fillText('【处决】', e.x, e.y - e.r - 16);
+        ctx.fillText('【处决】', e.x, e.y - e.r*3.55 - 20);
         ctx.restore();
       }
 
       // 4. HP Bar & Independent Shield Bar
       const bw = Math.max(32, e.r * 2.1), bx = e.x - bw / 2;
-      let by = e.y - e.r * 2.95 - 8;
+      let by = e.y - e.r * 3.55 - 8;
       if (e.hp > 0) {
         ctx.fillStyle = 'rgba(22, 19, 16, 0.78)'; ctx.fillRect(bx, by, bw, 4.5);
         ctx.fillStyle = '#dc2626'; ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), 4.5);
@@ -7402,11 +7612,11 @@
       // 5. Alert "！发现" or Hearing "？异响" Animation
       if (e.alertAnimTimer > 0) {
         const s = 1 + Math.sin((1 - e.alertAnimTimer / 1.05) * Math.PI) * 0.35;
-        ctx.save(); ctx.translate(e.x, e.y - e.r - 30); ctx.scale(s, s);
+        ctx.save(); ctx.translate(e.x, e.y - e.r*3.55 - 23); ctx.scale(s, s);
         ctx.fillStyle = '#b91c1c'; ctx.font = `700 20px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('！发现', 0, 0); ctx.restore();
       } else if (e.heardTimer > 0 && !e.alerted) {
-        ctx.save(); ctx.translate(e.x, e.y - e.r - 28);
+        ctx.save(); ctx.translate(e.x, e.y - e.r*3.55 - 21);
         ctx.fillStyle = '#b45309'; ctx.font = `700 18px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('？异响', 0, 0); ctx.restore();
       }
@@ -7415,7 +7625,7 @@
       if (e.chatTimer > 0 && e.chatText && visAlpha > 0.65) {
         ctx.save();
         ctx.font = `700 13px ${FONT_JH}`;
-        const tw = ctx.measureText(e.chatText).width + 16, rx = e.x - tw / 2, ry = e.y - e.r - 38;
+        const tw = ctx.measureText(e.chatText).width + 16, rx = e.x - tw / 2, ry = e.y - e.r*3.55 - 38;
         ctx.fillStyle = 'rgba(250, 245, 234, 0.94)'; ctx.strokeStyle = 'rgba(28, 25, 23, 0.52)'; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.roundRect ? ctx.roundRect(rx, ry, tw, 22, 6) : ctx.rect(rx, ry, tw, 22); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#1c1917'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -7425,54 +7635,6 @@
     }
   }
 
-  // Hand sockets in the unscaled 128 x 80 pose cells, indexed by class and frame.
-  const gripPoints=[
-    [[87,49],[96,43],[101,44],[72,44]],
-    [[81,49],[91,40],[96,40],[74,45]]
-  ];
-  function wield(unit,row,frame,dir,height,breathe,hop){
-    const id=unit.weaponId||unit.equippedWeaponId||DEFAULT_WEAPON_ID[unit.classId];
-    const index=itemCell(id,'blade'), sheathed=row===1&&unit.isSheathed;
-    if(index<0||index>=28)return;
-    const [gx,gy]=gripPoints[row][frame];
-    const hx=Math.round(-height*.8)+gx*Math.round(height*1.6)/128;
-    const hy=-height-breathe-hop+gy*(height+breathe)/80;
-    let a=unit.aimAngle||0;
-    const swing=unit.activeCut;
-    if(sheathed)a+=dir*.32;
-    else if(unit.isBlocking)a-=dir*1.26;
-    else if(unit.isWarriorCharging)a-=dir*(.48+1.20*Math.min(1,unit.warriorChargeTime||0));
-    else if(swing?.life>0){
-      const f=bladeFrame(1-swing.life/swing.maxLife);
-      a=swing.angle+(swing.flipY?-1:1)*swingPath(swing.action,f);
-    }
-    ctx.save();
-    ctx.translate(hx,hy);
-    ctx.rotate(Math.atan2(Math.sin(a),dir*aspectX()*Math.cos(a)));
-    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-    const len=(row?76:88)*height/58, sheet=ASSET_IMGS.blades;
-    const edge=bladeMaterials.get(id)?.edge||'#fcf1c7';
-    ctx.scale(len/256,len/256);
-    // The normalized atlas places all grips at (44,48), including curved blades.
-    if(isAssetReady(sheet))ctx.drawImage(sheet,index%4*256,Math.floor(index/4)*96,256,96,-44,-48,256,96);
-    else{
-      ctx.fillStyle='#46271d';ctx.fillRect(-40,-6,76,12);
-      ctx.fillStyle='#b7824b';ctx.fillRect(25,-19,10,38);
-      ctx.fillStyle=edge;ctx.fillRect(35,-6,169,12);
-    }
-    if(sheathed){
-      ctx.beginPath();ctx.moveTo(30,1);ctx.quadraticCurveTo(132,21,205,10);
-      ctx.lineWidth=24;ctx.strokeStyle='#251c25';ctx.stroke();
-      ctx.lineWidth=3;ctx.strokeStyle=edge;ctx.stroke();
-      ctx.fillStyle='#c69c5e';ctx.fillRect(33,-12,7,26);ctx.fillRect(195,-2,7,25);
-    }
-    // Wrap the knuckles over the handle; keep the grip stationary throughout a cut.
-    ctx.fillStyle='#362027';ctx.fillRect(-9,-7,18,15);ctx.fillRect(-6,-10,12,20);
-    ctx.fillStyle='#c58559';ctx.fillRect(-7,-6,14,12);ctx.fillRect(-5,-8,10,16);
-    ctx.fillStyle='#f7c99b';ctx.fillRect(-5,-7,9,4);ctx.fillRect(3,-4,4,8);
-    ctx.fillStyle='#7f4330';ctx.fillRect(-4,-1,5,2);ctx.fillRect(-4,3,5,2);
-    ctx.restore();
-  }
   function drawHeldEffect() {
     const guard=player.isBlocking, sheath=player.isSheathed;
     if(!guard&&!sheath&&!player.isWarriorCharging)return;
@@ -7584,7 +7746,7 @@
 
       // 7. Overhead Charge / Shield / Sheath Progress Bars — Seconds Label Clearly ABOVE Progress Bar!
       if (player.classId === 'warrior' && (player.isWarriorCharging || player.isBlocking)) {
-        const bw = 62, bh = 7, bx = player.x - bw / 2, by = player.y - pDrawR*2.95 - 38;
+        const bw = 62, bh = 7, bx = player.x - bw / 2, by = player.y - pDrawR*4.25 - 13;
         ctx.save();
         ctx.fillStyle = 'rgba(12, 10, 8, 0.86)';
         ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx - 1.5, by - 1.5, bw + 3, bh + 3, 3.5) : ctx.rect(bx - 1.5, by - 1.5, bw + 3, bh + 3); ctx.fill();
@@ -7610,7 +7772,7 @@
         ctx.restore();
       }
       if (player.classId === 'assassin' && player.isSheathed) {
-        const pct = Math.min(1, player.sheathTime / 2.0), bw = 64, bh = 7, bx = player.x - bw / 2, by = player.y - pDrawR*2.95 - 38;
+        const pct = Math.min(1, player.sheathTime / 2.0), bw = 64, bh = 7, bx = player.x - bw / 2, by = player.y - pDrawR*4.25 - 13;
         ctx.save();
         ctx.fillStyle = 'rgba(12, 10, 8, 0.86)';
         ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx - 1.5, by - 1.5, bw + 3, bh + 3, 3.5) : ctx.rect(bx - 1.5, by - 1.5, bw + 3, bh + 3); ctx.fill();
@@ -7625,21 +7787,6 @@
         ctx.restore();
       }
     }
-
-    // 8. v0.0.4.8 Rounded Overhead HP Bar
-    const hpW = 54, hpH = 6, hpX = player.x - hpW / 2, hpY = player.y - pDrawR*2.95 - 12;
-    const hpPct = Math.max(0, Math.min(1, player.hp / Math.max(1, player.maxHp)));
-    ctx.save();
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.80)';
-    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(hpX - 1.5, hpY - 1.5, hpW + 3, hpH + 3, 3.5) : ctx.rect(hpX - 1.5, hpY - 1.5, hpW + 3, hpH + 3); ctx.fill();
-    ctx.fillStyle = hpPct > 0.5 ? '#4ade80' : (hpPct > 0.25 ? '#fbbf24' : '#ff4d5a');
-    if (hpPct > 0) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(hpX, hpY, hpW * hpPct, hpH, 2.5) : ctx.rect(hpX, hpY, hpW * hpPct, hpH); ctx.fill(); }
-    if (player.shieldHp > 0) { ctx.fillStyle = 'rgba(52, 211, 153, 0.92)'; ctx.fillRect(hpX, hpY - 2, hpW * Math.min(1, player.shieldHp / Math.max(1, player.maxHp)), 2); }
-    ctx.font = `800 11px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)'; ctx.lineWidth = 2.6;
-    const hpStr = player.shieldHp > 0 ? `${Math.ceil(player.hp)}/${player.maxHp} +${Math.ceil(player.shieldHp)}` : `${Math.ceil(player.hp)}/${player.maxHp}`;
-    ctx.strokeText(hpStr, player.x, hpY - 2); ctx.fillStyle = hpPct <= 0.25 ? '#fda4af' : '#f8fafc'; ctx.fillText(hpStr, player.x, hpY - 2);
-    ctx.restore();
   }
 
   // --- Sculpted Painterly VFX Helpers (Flame-Lotus Petals & Branching Fractal Plasma Lightning) ---
@@ -7718,13 +7865,17 @@
       if (v.type === 'fallen') {ctx.globalAlpha=Math.min(1,alpha*1.7);fighter(v,v.kind,v.r,4);} else if (v.type === 'weaponArtVfx') {
         const owner=v.fromId?allies.get(v.fromId):player;
         const dash=v.action==='iaido', attach=!dash&&owner?.activeCut===v;
-        ctx.translate(attach?owner.x:v.x,attach?owner.y:v.y);
+        const sweep=!dash&&v.action!=='spin';
+        const frame=bladeFrame(prog), combo=v.action==='combo3';
+        const radius=v.size||90;
+        ctx.translate(attach?owner.x:v.x,(attach?owner.y:v.y)-(sweep?21:0));
         ctx.rotate(v.angle||0);
-        if(v.flipY)ctx.scale(1,-1);
-        const size=(v.size||90)*2.38;
-        const w=dash?Math.max(56,v.len||size)*1.08:size;
-        const h=dash?(v.hitW||v.size||56)*2:size;
-        drawBlade(v.weaponId,v.action,bladeFrame(prog),-w/2,-h/2,w,h,Math.min(1,alpha*3.4));
+        if(sweep&&((Math.cos(v.angle||0)<0)!==(v.action==='combo2')))ctx.scale(1,-1);
+        const trail=sweep&&KT_ALL_IDS.includes(v.weaponId)?Math.min(radius,91+Math.max(0,radius-151)*.48):radius;
+        const w=dash?Math.max(56,v.len||radius*2)*1.08:trail*2.38;
+        const h=dash?(v.hitW||radius)*2:sweep?w*.78:w;
+        const rise=sweep&&!combo?Math.max(0,Math.min(1,(frame-5)/5)):1;
+        drawBlade(v.weaponId,v.action,frame,-w/2,-h/2,w,h,rise*Math.min(1,alpha*3.4));
       } else if (v.type === 'ring') {
         // Sculpted Ink-Splash & Golden Lotus Shockwave Band (NO thin plain line!)
         const curR = Math.max(4, v.r + (v.maxR - v.r) * (1 - Math.pow(alpha, 1.45)));
@@ -8120,7 +8271,7 @@
         ctx.globalAlpha = a.isStealth ? 0.58 : 1;
         if (!fighter(a,a.classId,15)) drawCharEntity(a.x, a.y, 15, null, '#f8fafc', accent, 10, 1.18);
         ctx.globalAlpha = 1;
-        const bw = 40, bh = 4.5, bx = a.x - bw * 0.5, by = a.y - 25;
+        const bw = 40, bh = 4.5, bx = a.x - bw * 0.5, by = a.y - 67;
         ctx.fillStyle = 'rgba(22,19,16,0.75)'; ctx.fillRect(bx, by, bw, bh);
         ctx.fillStyle = accent; ctx.fillRect(bx, by, bw * Math.max(0, Math.min(1, (a.hp || 1) / Math.max(1, a.maxHp || 1))), bh);
         ctx.font = `700 11.5px ${FONT_JH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
@@ -8133,8 +8284,9 @@
   }
 
   function render() {
-    ctx.clearRect(0, 0, viewW, viewH);
-    ctx.fillStyle='#1e2424';ctx.fillRect(0,0,viewW,viewH);
+    hudCtx.clearRect(0,0,viewW,viewH);
+    ctx.fillStyle='#1e2424';
+    ctx.fillRect(-viewW*bleed,-viewH*bleed,viewW*(1+2*bleed),viewH*(1+2*bleed));
     if (!dungeon || !player) return;
     landscape();
 
@@ -8304,6 +8456,7 @@
       ctx.restore();
     }
     drawVFX();
+    walkwayFront();
     drawRoomFogOverlay();
 
     for (const pt of particles) {
@@ -8337,6 +8490,9 @@
       ctx.fillStyle=ft.color;ctx.fillText(ft.text,0,0);ctx.restore();
     }
     ctx.restore();
+    drawScreenHUD(hudCtx);
+  }
+  function drawScreenHUD(ctx){
 
     if(statusNote && performance.now()<statusNote.until && state==='playing'){
       ctx.save();ctx.font='16px '+FONT_JH;ctx.textAlign='center';ctx.textBaseline='middle';
@@ -8367,7 +8523,7 @@
       if (zhanjueState.flashAlpha > 0) { ctx.fillStyle = `rgba(244,238,224,${zhanjueState.flashAlpha * 0.8})`; ctx.fillRect(0, 0, viewW, viewH); }
       if(zhanjueState.unleashed&&zhanjueState.timer<2.65){
         ctx.translate(viewW/2,viewH*.32);ctx.rotate(-.13);
-        drawBlade(player.equippedWeaponId,'iaido',bladeFrame((zhanjueState.timer-2.15)*2),-viewW/2,-65,viewW,130,Math.min(1,(2.65-zhanjueState.timer)*5));
+        drawBlade(player.equippedWeaponId,'iaido',bladeFrame((zhanjueState.timer-2.15)*2),-viewW/2,-65,viewW,130,Math.min(1,(2.65-zhanjueState.timer)*5),ctx);
       }
       ctx.restore();
     }
@@ -8507,6 +8663,7 @@
   // =========================================================================
   function updateHUD() {
     if (!player || !dungeon) return;
+    if(hudTop.dataset.hero!==player.classId)hudTop.dataset.hero=player.classId;
     hpFill.style.width = `${Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100))}%`;
     hpText.textContent = `${Math.ceil(player.hp)}/${player.maxHp}`;
     const isMaxLv = (player.level || 1) >= MAX_PLAYER_LEVEL;
@@ -9638,17 +9795,17 @@
   canvas.addEventListener('touchcancel', endMoveTouch, { passive: true });
 
   btnAssassinAtk.addEventListener('pointerdown', (e) => { e.preventDefault(); btnAssassinAtk.setPointerCapture(e.pointerId); assassinAtkDrag.pointerId = e.pointerId; assassinAtkDrag.originX = e.clientX; assassinAtkDrag.originY = e.clientY; assassinAtkDrag.active = true; startAssassinPress(); });
-  btnAssassinAtk.addEventListener('pointermove', (e) => { if (e.pointerId !== assassinAtkDrag.pointerId || !assassinAtkDrag.active || !player) return; const dx = e.clientX - assassinAtkDrag.originX, dy = e.clientY - assassinAtkDrag.originY; if (Math.hypot(dx, dy) > 12) { player.aimAngle = Math.atan2(dy, dx); const c = Math.min(26, Math.hypot(dx, dy)); btnAssassinAtk.style.transform = `translate(${Math.cos(player.aimAngle) * c}px, ${Math.sin(player.aimAngle) * c}px)`; } });
+  btnAssassinAtk.addEventListener('pointermove', (e) => { if (e.pointerId !== assassinAtkDrag.pointerId || !assassinAtkDrag.active || !player) return; const dx = e.clientX - assassinAtkDrag.originX, dy = e.clientY - assassinAtkDrag.originY; if (Math.hypot(dx, dy) > 12) { player.aimAngle = dragAngle(dx,dy); const c = Math.min(26, Math.hypot(dx, dy)); btnAssassinAtk.style.transform = `translate(${Math.cos(player.aimAngle) * c}px, ${Math.sin(player.aimAngle) * c}px)`; } });
   function endAssassinPtr(e) { if (e.pointerId !== assassinAtkDrag.pointerId) return; assassinAtkDrag.pointerId = null; assassinAtkDrag.active = false; btnAssassinAtk.style.transform = ''; releaseAssassinPress(); }
   btnAssassinAtk.addEventListener('pointerup', endAssassinPtr); btnAssassinAtk.addEventListener('pointercancel', endAssassinPtr);
 
   btnWarriorAtk.addEventListener('pointerdown', (e) => { e.preventDefault(); btnWarriorAtk.setPointerCapture(e.pointerId); warriorAtkDrag.pointerId = e.pointerId; warriorAtkDrag.originX = e.clientX; warriorAtkDrag.originY = e.clientY; warriorAtkDrag.active = true; startWarriorAtkPress(); });
-  btnWarriorAtk.addEventListener('pointermove', (e) => { if (e.pointerId !== warriorAtkDrag.pointerId || !warriorAtkDrag.active || !player) return; const dx = e.clientX - warriorAtkDrag.originX, dy = e.clientY - warriorAtkDrag.originY; if (Math.hypot(dx, dy) > 12) { player.aimAngle = Math.atan2(dy, dx); const c = Math.min(26, Math.hypot(dx, dy)); btnWarriorAtk.style.transform = `translate(${Math.cos(player.aimAngle) * c}px, ${Math.sin(player.aimAngle) * c}px)`; } });
+  btnWarriorAtk.addEventListener('pointermove', (e) => { if (e.pointerId !== warriorAtkDrag.pointerId || !warriorAtkDrag.active || !player) return; const dx = e.clientX - warriorAtkDrag.originX, dy = e.clientY - warriorAtkDrag.originY; if (Math.hypot(dx, dy) > 12) { player.aimAngle = dragAngle(dx,dy); const c = Math.min(26, Math.hypot(dx, dy)); btnWarriorAtk.style.transform = `translate(${Math.cos(player.aimAngle) * c}px, ${Math.sin(player.aimAngle) * c}px)`; } });
   function endWarriorAtkPtr(e) { if (e.pointerId !== warriorAtkDrag.pointerId) return; warriorAtkDrag.pointerId = null; warriorAtkDrag.active = false; btnWarriorAtk.style.transform = ''; releaseWarriorAtkPress(); }
   btnWarriorAtk.addEventListener('pointerup', endWarriorAtkPtr); btnWarriorAtk.addEventListener('pointercancel', endWarriorAtkPtr);
 
   btnWarriorDef.addEventListener('pointerdown', (e) => { e.preventDefault(); btnWarriorDef.setPointerCapture(e.pointerId); warriorDefDrag.pointerId = e.pointerId; warriorDefDrag.originX = e.clientX; warriorDefDrag.originY = e.clientY; warriorDefDrag.active = true; btnWarriorDef.classList.add('dragging'); startWarriorDefPress(); });
-  btnWarriorDef.addEventListener('pointermove', (e) => { if (e.pointerId !== warriorDefDrag.pointerId || !warriorDefDrag.active || !player) return; const dx = e.clientX - warriorDefDrag.originX, dy = e.clientY - warriorDefDrag.originY; if (Math.hypot(dx, dy) > 10) { player.aimAngle = Math.atan2(dy, dx); const c = Math.min(28, Math.hypot(dx, dy)); btnWarriorDef.style.transform = `translate(${Math.cos(player.aimAngle) * c}px, ${Math.sin(player.aimAngle) * c}px)`; } });
+  btnWarriorDef.addEventListener('pointermove', (e) => { if (e.pointerId !== warriorDefDrag.pointerId || !warriorDefDrag.active || !player) return; const dx = e.clientX - warriorDefDrag.originX, dy = e.clientY - warriorDefDrag.originY; if (Math.hypot(dx, dy) > 10) { player.aimAngle = dragAngle(dx,dy); const c = Math.min(28, Math.hypot(dx, dy)); btnWarriorDef.style.transform = `translate(${Math.cos(player.aimAngle) * c}px, ${Math.sin(player.aimAngle) * c}px)`; } });
   function endWarriorDefPtr(e) { if (e.pointerId !== warriorDefDrag.pointerId) return; releaseWarriorDefPress(); }
   btnWarriorDef.addEventListener('pointerup', endWarriorDefPtr); btnWarriorDef.addEventListener('pointercancel', endWarriorDefPtr);
 
@@ -9665,7 +9822,7 @@
     initAudio();
     const rect = canvas.getBoundingClientRect();
     mouse.x = e.clientX - rect.left; mouse.y = e.clientY - rect.top; mouse.active = true;
-    const worldMx = camera.x + (mouse.x - viewW / 2) / (worldZoom()*aspectX()), worldMy = camera.y + (mouse.y - viewH / 2) / worldZoom();
+    const {x:worldMx,y:worldMy}=cursorInWorld();
     player.aimAngle = Math.atan2(worldMy - player.y, worldMx - player.x);
 
     if (e.button === 0) {
