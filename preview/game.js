@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.5.0-preview.1';
+  const GAME_VERSION = '0.5.0-preview.2';
   const ASSASSIN_SLASH_RADIUS = 101.78;
   const PX_PER_UNIT = 37.7952755906 / 10;
   const cheats={god:false,fast:false};
@@ -920,7 +920,7 @@
   const keys = {};
   const joyMove = { id: null, baseX: 96, baseY: 300, knobX: 96, knobY: 300, vx: 0, vy: 0, radius: 52, active: false };
 
-  const COOP_PREFIX = 'mfzc-v050-preview-';
+  const COOP_PREFIX = 'mfzc-v050p2-preview-';
   const COOP_MAX_PLAYERS = 4;
   const ALLY_COLORS = ['#38bdf8', '#4ade80', '#c084fc', '#fb923c'];
   const coop = { active: false, role: null, peer: null, conns: new Map(), hostConn: null, myId: 'P1', roomCode: '', myClassId: 'warrior', diff: 'normal', connected: false, stateTimer: 0, worldTimer: 0, roster: [] };
@@ -2326,6 +2326,134 @@
     ['错金剪','贯日流火','流焰飞刃','双星坠地']
   ];
   let castSerial=0;
+  // Each entry is one ordinary exchange. Multiple strokes share a locked bearing.
+  // Reach, arc half-angle, preparation time, fraction of attack power, recovery.
+  const lordStrokes={
+    thrust:  [133,.36,.42,.29,.32],
+    sweep:   [115,1.17,.45,.29,.34],
+    return:  [108,1.38,.47,.31,.38],
+    back:    [118,1.68,.49,.32,.38],
+    quick:   [104,.98,.39,.19,.28],
+    reverse: [109,1.08,.43,.21,.29],
+    thrust2: [129,.42,.48,.23,.32],
+    side:    [135,.38,.46,.30,.35],
+    staff:   [137,1.24,.54,.34,.43],
+    slam:    [124,.61,.63,.39,.49],
+    cross:   [119,.91,.53,.34,.39],
+    bow:     [315,0,.55,.26,.38],
+    bash:    [96,1.02,.41,.26,.34]
+  };
+  const exchanges=[
+    [['thrust'],['sweep']], [['quick','reverse'],['return']],
+    [['thrust'],['sweep'],['back']],                 // 沈听竹
+    [['bash']], [['sweep'],['slam']],
+    [['quick','reverse'],['thrust'],['back']],     // 萧寒舟
+    [['staff'],['thrust']], [['slam'],['return']],
+    [['staff'],['thrust'],['slam']],                // 释无戒
+    [['side'],['quick']], [['slam'],['sweep']],
+    [['quick','reverse','thrust2'],['side']],       // 独孤长风
+    [['thrust'],['return']], [['staff'],['slam']],
+    [['quick','reverse'],['cross'],['reverse','quick']] // 上官烬
+  ];
+  function startExchange(e,tgt,d,room){
+    if(e.attackCd>0||e.spawnGrace>0||e.recover>0||!tgt||tgt.downed)return false;
+    const row=lord(e.type).row,book=exchanges[row],index=e.exchangeIndex||0;
+    const combo=row===3&&d>96?['bow']:book[index%book.length];
+    const move=combo[0],range=lordStrokes[move][0];
+    if(d>range||!hasLineOfSight(e.x,e.y,tgt.x,tgt.y,room))return false;
+    let a=direction(e,tgt);
+    if(move==='side'){
+      const step=at(e,a+Math.PI/2*e.orbitDir,29);
+      const dest=clampDashToWalkable(e.x,e.y,step.x,step.y,e.r,room.id);
+      if(distance(dest,tgt)<=range&&hasLineOfSight(dest.x,dest.y,tgt.x,tgt.y,room)){
+        Object.assign(e,dest);a=direction(e,tgt);e.orbitDir*=-1;
+      }
+    }
+    e.exchangeIndex=index+1;
+    e.facingAngle=a;
+    e.telegraph=prepareStroke(move,a,combo.slice(1));
+    return true;
+  }
+  function prepareStroke(move,angle,rest){
+    const time=lordStrokes[move][2];
+    return {kind:'ordinary',move,angle,rest,timer:time,maxTimer:time};
+  }
+  function strikeZone(hit){
+    const [reach,half]=lordStrokes[hit.move];
+    return sector(hit,hit.angle,reach,half);
+  }
+  function applyStroke(e,hit,room){
+    if(!room||e.hp<=0||hit.serial<=(e.lastStroke||0))return;
+    e.lastStroke=hit.serial;
+    e.strikeEnd=elapsedTime+.18;e.strikeMove=hit.move;
+    if(hit.move==='bow'){
+      SFX.shoot();
+      if(!isCoopGuest()){
+        const speed=365;
+        enemyBullets.push({x:hit.x,y:hit.y,vx:Math.cos(hit.angle)*speed,vy:Math.sin(hit.angle)*speed,
+          r:7,char:'矢',color:'#a5dbff',dmg:hit.damage,life:lordStrokes.bow[0]/speed,srcUid:e.uid});
+      }
+      return;
+    }
+    const zone=strikeZone(hit);
+    const heavy=hit.move==='slam'||hit.move==='staff';
+    if(heavy)SFX.heavySwing();else SFX.slash();
+    const life=heavy?.26:.19;
+    vfx.push({type:'ordinary',zone,move:hit.move,color:courts[currentMountainIdx][0],room:room.id,life,maxLife:life});
+    if(!player.downed&&dungeon.currentRoomId===room.id&&inZone(zone,player)&&hasLineOfSight(hit.x,hit.y,player.x,player.y,room)){
+      hurtPlayer(hit.damage,hit.x,hit.y,e,e.uid+'_stroke_'+hit.serial);
+    }
+  }
+  function resolveStroke(e,tg,room){
+    const [,,,power,recovery]=lordStrokes[tg.move];
+    const hit={serial:++castSerial,x:e.x,y:e.y,angle:tg.angle,move:tg.move,damage:Math.max(1,Math.round(e.dmg*power))};
+    // Commit the release before a local counter can kill or stagger the attacker.
+    if(isCoopHost())coopSend({type:'lord_strike',uid:e.uid,trip:dungeon.trip,hit});
+    applyStroke(e,hit,room);
+    if(e.hp<=0||e.freezeTimer>0||state!=='playing')return;
+    if(tg.rest.length){
+      e.telegraph=prepareStroke(tg.rest[0],tg.angle,tg.rest.slice(1));
+      // Leave a visible beat between strokes, even at low frame rates.
+      e.telegraph.timer+=.09;
+    }else{
+      e.recover=recovery;
+      e.attackCd=recovery+(e.type==='demon'?.86:1.06);
+    }
+  }
+  function drawOrdinary(v,progress){
+    const z=v.zone,room=dungeon.rooms[v.room];
+    if(!room)return;
+    const t=Math.floor(progress*23)/23;
+    ctx.save();ctx.beginPath();ctx.rect(room.x,room.y,room.w,room.h);ctx.clip();
+    traceZone(z);ctx.clip();ctx.translate(z.x,z.y);ctx.rotate(z.a);
+    const {dot,line}=inkBrush(ctx,1.65);
+    const bright='#fff6d9',dark='#49312b';
+    ctx.globalAlpha=Math.min(1,2*(1-progress));
+    if(['thrust','side','thrust2','slam'].includes(v.move)){
+      const wide=v.move==='slam',x0=26+t*56;
+      for(let i=-2;i<=2;i++){
+        const y=i*(wide?6:2);
+        line(x0+Math.abs(i)*6,y,z.r-2-Math.abs(i)*(wide?9:5),0,i?i%2?v.color:dark:bright,i?1:2);
+      }
+      if(wide)for(let i=0;i<9;i++)dot(89+Math.cos(i*7)*29*t,Math.sin(i*13)*39*t,i%2?dark:v.color,2);
+    }else{
+      const reversed=['reverse','back','return'].includes(v.move);
+      for(let j=0;j<(v.move==='cross'?2:1);j++){
+        const sign=(reversed?-1:1)*(j?-1:1);
+        const samples=Math.ceil(1.25*z.r*z.half);
+        for(let i=0;i<=samples;i++){
+          const f=i/samples,b=sign*(2*f-1)*z.half;
+          const d=z.r*(.69+.29*f)-t*5,thick=1+Math.sin(f*Math.PI)*(1-t)*8;
+          const x=Math.cos(b),y=Math.sin(b);
+          line(x*d,y*d,x*(d-thick),y*(d-thick),v.color);
+          dot(x*d,y*d,bright);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+
   function planLord(e,tgt,room){
     const {tier,m}=lord(e.type),big=tier===2;
     const a=direction(e,tgt),c={x:room.cx,y:room.cy},turn=e.phaseStep++;
@@ -2476,7 +2604,11 @@
   function lordCell(e,fall,hurt,walk,gait){
     const row=lord(e.type).row;
     const late=e.type==='demon'&&e.hp<=e.maxHp*.5;
-    const cell=fall?6:hurt?5:e.strikeEnd>elapsedTime?(late?9:4):e.telegraph?(late?8:3):walk?1+gait%2:late?7:0;
+    const tg=e.telegraph,ordinary=tg?.kind==='ordinary';
+    const high=['slam','reverse','back','cross','return'].includes(tg?.move);
+    const windup=ordinary&&tg.timer>tg.maxTimer*.64?7:high?8:3;
+    const strike=late||['thrust','thrust2','side','reverse','back','cross'].includes(e.strikeMove)?9:4;
+    const cell=fall?6:e.strikeEnd>elapsedTime?strike:ordinary?windup:hurt?5:tg?(late?8:3):walk?1+gait%2:late?7:0;
     return ['lords',row*12+cell];
   }
   function startBossIntro(room,kind,remote=null){
@@ -3713,6 +3845,7 @@ function revealLord(g,bi){
   function packWarning(tg){
     if(!tg)return null;
     const timer=+tg.timer.toFixed(3);
+    if(tg.kind==='ordinary')return {kind:tg.kind,move:tg.move,angle:tg.angle,timer,maxTimer:tg.maxTimer};
     if(tg.kind!=='court')return {...tg,timer};
     if(tg.sent&&++tg.sent%8!==0)return {cast:tg.cast,timer};
     tg.sent=1;
@@ -3784,7 +3917,9 @@ function revealLord(g,bi){
           ex.shieldHp = se.shieldHp; ex.maxShieldHp = se.maxShieldHp;
           ex.facingAngle = se.facingAngle; ex.alerted = se.alerted; ex.dmg = se.dmg;
           ex.spawnGrace = se.spawnGrace !== undefined ? se.spawnGrace : (ex.spawnGrace || 0);
-          if(ex.telegraph&&!se.tg)ex.strikeEnd=elapsedTime+.18;
+          if(ex.telegraph&&!se.tg&&ex.telegraph.kind!=='ordinary'){
+            ex.strikeMove=null;ex.strikeEnd=elapsedTime+.18;
+          }
           if(se.tg?.cast&&!se.tg.kind){
             if(ex.telegraph?.cast===se.tg.cast)ex.telegraph.timer=se.tg.timer;
           }else ex.telegraph=se.tg?{...se.tg}:null;
@@ -4143,6 +4278,13 @@ function revealLord(g,bi){
       if (isCoopHost()) {
         for (const a of allies.values()) if (a && !a.downed) liveTargets.push(a);
       }
+      if(major(e)){
+        for(let k=liveTargets.length-1;k>=0;k--){
+          const u=liveTargets[k];
+          if((u===player?dungeon.currentRoomId:u.roomId)!==room.id)liveTargets.splice(k,1);
+        }
+        if(!liveTargets.length)continue;
+      }
       let tgt = liveTargets[0] || player;
       if (liveTargets.length > 1) {
         let bestD2 = dist2(tgt.x, tgt.y, e.x, e.y);
@@ -4249,6 +4391,11 @@ function revealLord(g,bi){
       const dx = tgt.x - e.x, dy = tgt.y - e.y, d = Math.hypot(dx, dy) || 1, targetAng = Math.atan2(dy, dx);
       const turnRate = e.type === 'shield' ? 1.15 : 8.5;
       if (e.attackCd > 0) e.attackCd -= sdt;
+      if(major(e)){
+        // Cooldowns run independently. Don't start a skill in the middle of a combo.
+        if(!e.telegraph||e.telegraph.kind==='ordinary')e.specialCd-=sdt;
+        if(e.recover>0)e.recover=Math.max(0,e.recover-sdt);
+      }
       let slowMult=e.pin>0?0:e.mountainSlow>0?.65:1;
 
       // --- Unified Enemy & Boss Attack Telegraph Execution ---
@@ -4262,8 +4409,12 @@ function revealLord(g,bi){
         if (tg.timer <= 0) {
           e.telegraph = null;
           e.strikeEnd=elapsedTime+.18;
+          if(tg.kind==='ordinary'){
+            resolveStroke(e,tg,room);
+            continue;
+          }
           if(tg.kind==='court'){
-            courtImpact(e,tg,room);
+            e.strikeMove=null;courtImpact(e,tg,room);
             if(isCoopHost())coopSend({type:'court_hit',uid:e.uid,roomId:room.id,w:tg});
             e.telegraph=e.ritual?.shift()||null;
             if(tg.advance&&e.hp>0){
@@ -4332,10 +4483,13 @@ function revealLord(g,bi){
           e.telegraph = { kind: 'shieldBash', timer: 0.52, maxTimer: 0.52, angle: e.facingAngle, range: 68, arc: 0.85, label: '盾撞!' };
         }
       } else if (e.type === 'boss' || e.type === 'demon') {
-        const a=computeGridPathAngle(e,tgt.x,tgt.y,room);
-        if(d>e.r+57)moveEntityWalkable(e,Math.cos(a)*e.speed*slowMult*sdt,Math.sin(a)*e.speed*slowMult*sdt,e.roomId);
-        e.specialCd-=sdt;
-        if(e.specialCd<=0)planLord(e,tgt,room);
+        if(e.recover>0)continue;
+        if(e.specialCd<=0){
+          planLord(e,tgt,room);
+        }else if(!startExchange(e,tgt,d,room)&&d>e.r+57){
+          const a=computeGridPathAngle(e,tgt.x,tgt.y,room);
+          moveEntityWalkable(e,Math.cos(a)*e.speed*slowMult*sdt,Math.sin(a)*e.speed*slowMult*sdt,e.roomId);
+        }
       }else if(e.type==='miniboss'){
         if (e.dashTimer > 0) {
           e.dashTimer -= sdt;
@@ -5461,7 +5615,7 @@ function revealLord(g,bi){
 
   function drawEnemyTelegraph(e) {
     const tg = e.telegraph;
-    if (!tg) return;
+    if (!tg||tg.kind==='ordinary') return;
     const rm = dungeon ? dungeon.rooms[e.roomId] : null;
     const prog = Math.max(0, Math.min(1, 1 - tg.timer / tg.maxTimer));
     const pulse = 0.55 + 0.45 * Math.sin(elapsedTime * 28);
@@ -5897,6 +6051,9 @@ function revealLord(g,bi){
         drawShieldRiposte(v, prog);
         ctx.restore();
         continue;
+      }
+      if(v.type==='ordinary'){
+        drawOrdinary(v,prog);ctx.restore();continue;
       }
       if(v.type==='court'){
         ctx.globalAlpha=alpha;courtPaint(v.zones,dungeon.rooms[v.room],v.color,prog,true);ctx.restore();continue;
@@ -7485,6 +7642,13 @@ function revealLord(g,bi){
     if (!msg || !msg.type) return;
     if(msg.type==='entrance'&&isCoopGuest()&&dungeon?.rooms[msg.roomId]){
       startBossIntro(dungeon.rooms[msg.roomId],msg.kind,msg);return;
+    }
+    if(msg.type==='lord_strike'&&isCoopGuest()&&dungeon&&msg.trip===dungeon.trip){
+      const e=enemies.find(u=>u.uid===msg.uid);
+      if(e&&major(e)&&Object.hasOwn(lordStrokes,msg.hit?.move)){
+        applyStroke(e,msg.hit,dungeon.rooms[e.roomId]);
+      }
+      return;
     }
     if(msg.type==='court_hit'&&isCoopGuest()&&dungeon){
       const e=enemies.find(u=>u.uid===msg.uid);

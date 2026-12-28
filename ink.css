@@ -154,3 +154,38 @@ body button.medal#btnStealth.active:before{background:#244537!important}
  body #bossHudName{letter-spacing:0;font-size:16px}
  #hudTop.lord-active~#waveBanner{top:58px;padding:4px 10px!important;font-size:13px}
 }
+
+/* A compact lacquer HUD, independent of the perspective plane. */
+body #hudTop {background:none!important;padding:clamp(6px,1.25vh,14px) 1.25vw}
+body #hudTop .hud-left{padding-left:72px;gap:4px}
+body #hudTop .hud-left .bar-row{position:relative}
+body #hudTop .hud-left .bar-shell,body #hudTop .hud-left .bar-row:first-child .bar-shell{
+ height:16px!important;background:#201c18!important;padding:3px 7px!important;
+ box-shadow:inset 0 2px #9a8564,inset 0 -2px #504231!important;
+ clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%,4px 50%)
+}
+body #hudTop .hud-left .bar-row:first-child .bar-shell{height:22px!important}
+body #hudTop .bar-row:first-child .bar-shell:after{display:none}
+body #hudTop #hpFill{background:linear-gradient(#ec6152 14%,#bf4033 15% 84%,#8a3226 85%)!important}
+body #hudTop #xpFill{background:linear-gradient(#74a78f 14%,#398778 15% 84%,#205b55 85%)!important}
+body #hudTop .hud-left .bar-num{background:transparent!important;font-size:12px!important;text-shadow:1px 1px #16130f,-1px -1px #16130f}
+body #hudTop .weapon-line{background:#161c17aa!important;border:0!important;padding:0 5px;font-size:12px;gap:5px}
+body #hudTop .hud-center{background:none!important;border:0!important;box-shadow:none!important;padding:2px 0;pointer-events:none}
+body #hudTop .room-title, body #hudTop .room-sub{font-size:15px;text-shadow:-1px -1px #15120f,1px 1px #15120f,1px -1px #15120f,-1px 1px #15120f,0 1px 5px black}
+body #hudTop .room-sub{font-size:12px;color:#eedeba}
+body #hudTop .hud-right button{height:26px;min-width:34px;padding:0 6px;letter-spacing:0;font-size:13px;background:#151815ab!important;border-width:1px!important;box-shadow:inset 0 0 0 1px #867351!important}
+body #hudTop #minimapCanvas{width:161px;height:93px;background:#0d1714ab!important;border:2px solid #211c16!important;box-shadow:0 0 0 1px #978769,inset 0 0 0 1px #776543!important;image-rendering:pixelated}
+body button.medal[id]:not(.ready,.charging,.active,.blocking,.parrying,.ready-spin,.ready-flash){background:#baa077ae!important}
+body button.medal[id]:not(.ready,.charging,.active,.blocking,.parrying,.ready-spin,.ready-flash):before{background:#171b17cf!important}
+body button.medal[id].empty-slot{opacity:calc(var(--op)*.46)!important}
+body button.medal[id]:not(:active) .big-char{text-shadow:1px 1px #140f09}
+@media (max-width:960px),(max-height:520px){
+ body #hudTop .hud-left{transform:scale(.74);margin-right:-92px}
+ body #hudTop .hud-center{transform:scale(.8)}
+ body #hudTop .hud-right-wrap{transform:scale(.72)}
+}
+@media (max-width:690px),(max-height:350px){
+ body #hudTop .hud-left{transform:scale(.6);margin-right:-121px}
+ body #hudTop .hud-center{transform:scale(.65)}
+ body #hudTop .hud-right-wrap{transform:scale(.58);margin-left:-50px}
+}
