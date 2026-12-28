@@ -1,7 +1,8 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.4.3';
+  const GAME_VERSION = '0.4.4';
+  const ASSASSIN_SLASH_RADIUS = 91.78;
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY='mfzc_v040_saves';
   const SETTINGS_KEY='mofeng_dungeon_settings_v1';
@@ -183,12 +184,12 @@
       hp: 85, moveSpeed: 140, dmgBase: 5, fireRate: 1.12, critChance: 0.05, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
       weaponType: 'greatsword',
       weapons: ['玄铁重剑', '赤炎巨刃', '镇岳圣剑', '开天诛神'],
-      desc: '重剑侠客 · 双键操控：举盾防御/完美招架反击，点按重劈或长按1秒释放360°蓄力旋斩。',
+      desc: '重剑侠客 · 点按重劈，长按1秒旋斩。举盾后0.2秒内挡住正面攻击，自动施展「震岳盾反」。',
 
     },
     assassin: {
       id: 'assassin', char: '影', name: '无影', color: '#4b4641',
-      hp: 50, moveSpeed: 150, dmgBase: 9, fireRate: 0.85, critChance: 0.08, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
+      hp: 50, moveSpeed: 150, dmgBase: 9, fireRate: 1 / 0.91, critChance: 0.08, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
       weaponType: 'katana',
       weapons: ['夜樱太刀', '紫电妖刀', '绯樱绝影', '天照·阎魔'],
       desc: '居合刺客 · 单键操控：点按三段连斩，长按收鞘蓄力，2秒+瞬发拔刀「一闪」穿透破阵。',
@@ -1629,7 +1630,7 @@
     const pCnt = getCoopPlayerCount();
     const bossScales = [1.0, 1.8, 2.6, 3.4];
     const coopBossMult = (type === 'miniboss' || type === 'boss' || type === 'demon') ? bossScales[Math.min(3, pCnt - 1)] : 1;
-    const finalHp = Math.round(d.hp * coopBossMult * (['miniboss','boss','demon'].includes(type) ? 1.15 : 1.10));
+    const finalHp = Math.round(d.hp * coopBossMult * (['miniboss','boss','demon'].includes(type) ? 1.15 : 1.21));
     const finalDmg = Math.max(1, Math.round(d.dmg * dmgScale));
 
     const e = {
@@ -3104,7 +3105,7 @@
 
     SFX.slash();
     const wDef = getEquippedWeapon(player);
-    const radius = 40*PX_PER_UNIT*player.reachMult;
+    const radius = ASSASSIN_SLASH_RADIUS * player.reachMult;
     const arc = player.comboStep === 2 ? 2.15 : 1.72;
     const cols = [wDef.vfx || '#be185d', wDef.vfx2 || '#7e22ce', '#d97706'];
     const cCol = cols[player.comboStep];
@@ -3127,7 +3128,7 @@
   function executeAssassinPartialDraw(angle, chargeSec) {
     SFX.katanaDraw(); addShake(4); player.weaponSwingAnim = 0.28; player.swingDir *= -1;
     const wDef = getEquippedWeapon(player);
-    const radius = 40*PX_PER_UNIT*player.reachMult;
+    const radius = ASSASSIN_SLASH_RADIUS * player.reachMult;
     const zone=sector(player,angle,radius,1.15);hitBoxes(zone);
     spawnWeaponActionVfx('combo1', player.x, player.y, angle, radius, 0.28, player.swingDir < 0,{half:zone.half});
     for (let j = enemies.length - 1; j >= 0; j--) {
@@ -3267,6 +3268,22 @@
     updateWarriorBtnsUI();
   }
 
+  function shieldRiposte() {
+    const origin = castPoint(player);
+    const zone = sector(origin, player.aimAngle, 88, getWarriorDefHalfArc());
+    const fx = { type: 'shieldRiposte', x: zone.x, y: zone.y, angle: zone.a,
+      radius: zone.r, arc: zone.half * 2, life: 0.32, maxLife: 0.32 };
+    vfx.push(fx);
+    sendCoopVfx(fx);
+    const targets = arcFoes(origin, zone.a, zone.r, zone.half);
+    const damage = player.dmgBase * 1.25;
+    hitBoxes(zone);
+    for (const e of targets) {
+      dealDamage(e, damage, 0, 0, true, '#bf792b', false, origin.x, origin.y);
+      if (state !== 'playing') break;
+    }
+  }
+
   function hurtPlayer(rawDmg, srcX = null, srcY = null, attacker = null, sourceId = null) {
     if (player.downed || player.invuln > 0 || state !== 'playing') return false;
     const srcKey = sourceId !== null ? sourceId : (attacker && attacker.uid ? attacker.uid : null);
@@ -3281,8 +3298,7 @@
         if (player.blockTime <= parryWin) {
           player.blockTime = Math.max(player.blockTime, parryWin + 0.01);
           SFX.parry(); addShake(6); player.invuln = Math.max(player.invuln, 0.42);
-          vfx.push({ type: 'ring', x: player.x, y: player.y, r: 12, maxR: 105, color: '#d97706', life: 0.3, maxLife: 0.3, lineW: 4.5 });
-          addFloatText(player.x, player.y - 30, '完美格挡!', '#b45309', 19);
+          shieldRiposte();
 
           if (attacker && attacker.hp > 0) {
             const pushAng = Math.atan2(attacker.y - player.y, attacker.x - player.x);
@@ -3769,11 +3785,13 @@
         if (st.life <= 0) { const rm = dungeon.rooms[st.roomId]; if (rm) spawnEnemyInRoom(rm, st.x, st.y, st.type, true); spawnTelegraphs.splice(i, 1); }
       }
       updateEnemies(sdt);
+      if (state !== 'playing') return;
     } else {
       updateGuestEnemySync(sdt);
       if (!player.downed) separateFighters(player,player.x,player.y,null);
     }
     updateBullets(sdt);
+    if (state !== 'playing') return;
 
     for (let i = drops.length - 1; i >= 0; i--) {
       const d = drops[i]; d.life -= sdt;
@@ -3829,8 +3847,16 @@
 
   function updateEnemies(sdt) {
 
-    for (let i = enemies.length - 1; i >= 0; i--) {
-      const e = enemies[i]; if (e.hp <= 0) { enemies.splice(i, 1); continue; }
+    // A riposte can remove several combatants during a single enemy's turn.
+    const turnOrder = player.isBlocking ? enemies.slice() : enemies;
+    for (let i = turnOrder.length - 1; i >= 0; i--) {
+      if (state !== 'playing') return;
+      const e = turnOrder[i];
+      if (e.hp <= 0) {
+        const idx = enemies.indexOf(e);
+        if (idx >= 0) enemies.splice(idx, 1);
+        continue;
+      }
       const room = dungeon.rooms[e.roomId]; if (!room) continue;
       if (e.hitFlash > 0) e.hitFlash -= sdt;
       if (e._pathTimer > 0) e._pathTimer -= sdt;
@@ -4074,7 +4100,7 @@
       }
 
       for (let j = i - 1; j >= 0; j--) {
-        const o = enemies[j]; if (o.roomId !== e.roomId) continue;
+        const o = turnOrder[j]; if (o.hp <= 0 || o.roomId !== e.roomId) continue;
         const sdx = e.x - o.x, sdy = e.y - o.y, minD = e.r + o.r, d2 = sdx * sdx + sdy * sdy;
         if (d2 > 0 && d2 < minD * minD) { const dist = Math.sqrt(d2), push = (minD - dist) * 0.35; moveEntityWalkable(e, (sdx / dist) * push, (sdy / dist) * push, e.roomId); }
       }
@@ -4102,7 +4128,9 @@
       if (b.life <= 0 || !isPointWalkable(b.x, b.y, 3)) { enemyBullets.splice(i, 1); continue; }
       if (dist2(b.x, b.y, player.x, player.y) <= (b.r + player.r) ** 2) {
 
-        hurtPlayer(b.dmg, b.x - b.vx * 0.05, b.y - b.vy * 0.05, null, `eb_${b.srcUid}`); enemyBullets.splice(i, 1);
+        enemyBullets.splice(i, 1);
+        hurtPlayer(b.dmg, b.x - b.vx * 0.05, b.y - b.vy * 0.05, null, `eb_${b.srcUid}`);
+        if (state !== 'playing') return;
       }
     }
   }
@@ -5213,12 +5241,59 @@
 
 
 
+  function drawShieldRiposte(v, progress) {
+    const t = bladeFrame(progress) / 23;
+    const surge = 1 - (1 - t) ** 4;
+    const {line, dot} = inkBrush(ctx, settings.vfxQuality === 'low' ? 2.5 : 1.6);
+    traceZone(sector(v, v.angle, v.radius, v.arc / 2));
+    ctx.clip();
+    ctx.translate(v.x, v.y);
+    ctx.rotate(v.angle);
+    ctx.globalAlpha = Math.min(1, (1 - t) * 2);
+    // A bronze shield boss with swept wings, fixed to the point of impact.
+    const tip = 29 + (v.radius - 29) * surge;
+    const core = 23 + 31 * surge;
+    for (const [size, color] of [[13, lacquer], [11, brass], [8, '#74321b'], [5, ivory]]) {
+      for (let i = -size; i <= size; i += 1.5) {
+        const h = (size - Math.abs(i)) * 1.18;
+        line(core + i, -h, core + i, h, color);
+      }
+    }
+    for (const side of [-1, 1]) {
+      for (const [color, width] of [['#71351c', 4], [brass, 3], [ivory, 1]]) {
+        line(core + 13, 0, core + 5, side * 16, color, width);
+        line(core + 5, side * 16, core - 15, side * 26, color, width);
+        line(core - 15, side * 26, core - 10, side * 17, color, width);
+        line(core - 10, side * 17, core - 4, side * 17, color, width);
+      }
+      for (let i = 0; i < 5; i++) {
+        const a = side * (.19 + i * .2);
+        const r = tip - (i % 2) * 13, from = r - (1 - t) * (18 + i * 4);
+        const x = Math.cos(a), y = Math.sin(a);
+        line(x * from, y * from, x * r, y * r, '#b55b20', 2);
+        line(x * from, y * from, x * r, y * r, i % 2 ? brass : ivory);
+      }
+    }
+    line(core + 14, 0, tip, 0, brass, 3);
+    line(core + 14, 0, tip, 0, ivory);
+    for (let i = 0; i < 32 * effectDensity(); i++) {
+      const a = Math.sin(37 * i) * v.arc / 2;
+      const d = 22 + (v.radius - 22) * t * (.8 + .45 * Math.cos(i));
+      dot(Math.cos(a) * d, Math.sin(a) * d, i % 3 ? brass : ivory, 1 + i % 2);
+    }
+  }
+
   function drawVFX() {
     for (const v of vfx) {
       if(v.type==='footwind')continue;
       const alpha = Math.max(0, Math.min(1, v.life / v.maxLife));
       const prog = 1 - alpha;
       ctx.save();
+      if (v.type === 'shieldRiposte') {
+        drawShieldRiposte(v, prog);
+        ctx.restore();
+        continue;
+      }
       if(v.type==='court'){
         ctx.globalAlpha=alpha;courtPaint(v.zones,dungeon.rooms[v.room],v.color,prog,true);ctx.restore();continue;
       }
