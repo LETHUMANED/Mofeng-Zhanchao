@@ -1,0 +1,88 @@
+/* Ink lacquer controls */
+body #warriorControls,body #assassinControls{display:contents;transform:none!important}
+body .hidden,body [hidden]{display:none!important}
+#minimapCanvas,#hudCopperPill,.map-coin-pill{cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation}
+body button.medal[id]{
+ position:fixed!important;left:var(--x)!important;top:var(--y)!important;right:auto!important;bottom:auto!important;
+ width:var(--d)!important;height:var(--d)!important;min-width:0!important;min-height:0!important;max-width:none!important;
+ display:flex;align-items:center;justify-content:center;gap:0;flex-direction:column;
+ padding:0!important;margin:0!important;touch-action:none;pointer-events:auto;cursor:pointer;
+ z-index:24;opacity:var(--op)!important;clip-path:polygon(21% 0,79% 0,100% 21%,100% 79%,79% 100%,21% 100%,0 79%,0 21%)!important;
+ background:linear-gradient(135deg,#ffe2a0,#80512a 48%,#d9b477)!important;
+ box-shadow:none!important;border:none!important;border-radius:0!important;
+ transition:none!important;isolation:isolate;transform:none!important
+}
+body button.medal.hidden[id]{display:none!important}
+body button.medal[id]:before,body button.medal[id]:after{content:"";display:block!important;position:absolute;inset:2px;width:auto;height:auto;clip-path:inherit;z-index:-1;pointer-events:none;border:0;border-radius:0;transform:none;background:repeating-linear-gradient(0deg,#211b16 0 3px,#2d201a 4px,#29211c 6px)!important}
+body button.medal[id]:after{inset:2px;z-index:1;background:conic-gradient(#080905cf var(--cd,0deg),transparent 0)!important}
+body button.medal[id]:is(:active,.blocking,.active,.charging):before{background:#772c20!important}
+body button.medal[id]:is(.ready,.ready-spin,.ready-flash,.parrying){background:#fff193!important}
+body button.medal[id]:is(.ready,.ready-spin,.ready-flash,.parrying):before{background:#6b411b!important;inset:4px}
+body button.medal[id] img,.leaf img{width:57%;height:57%;image-rendering:pixelated;pointer-events:none}
+body button.medal[id] .big-char{font-size:clamp(9px,calc(var(--d)*.19),16px)!important;line-height:1.1!important;letter-spacing:0!important;color:#fff0cb!important;position:static!important;text-shadow:1px 1px #120b07!important}
+body button.medal[id] .sub-char{display:none}
+.medal em{position:absolute;inset:0;z-index:2;font-size:calc(var(--d)*.36);font-style:normal;display:grid;place-items:center;color:#fff1bf;text-shadow:2px 2px #281611}
+#btnPotion #potionCountBadge{top:8%;right:8%;padding:0 2px;min-width:12px;font-size:12px}
+#btnPotion.empty img{opacity:.48}
+#cancelArt{position:fixed;left:50%;bottom:23%;z-index:40;transform:translateX(-50%);padding:15px 20px;color:#ffe8c2;background:#311d17c7;border:2px solid #ebc988;pointer-events:none}
+#cancelArt.hot{background:#ad3724}
+#scrollPane{--cream:#ffedc2;--gold:#eac180;--dim:#cfbca0;--rim:#83653f;--ink:#191715;position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;background:#0d1013ad;color:var(--cream);font-size:clamp(13px,1.95vh,17px);text-align:left;pointer-events:auto}
+#scrollPane *{box-sizing:border-box;font-family:JianghuPixel,monospace}
+#scrollPane .folio{width:min(855px,96vw);max-height:96dvh;display:flex;flex-direction:column;gap:10px;padding:18px 22px 10px;background:linear-gradient(120deg,#30271f,#161919 62%,#2c211b);border:3px solid #1c110c;outline:2px solid #bd9057;box-shadow:inset 0 0 0 2px #84613c,0 10px 50px #09070795}
+#scrollPane header,#scrollPane .tabs,#scrollPane .belt,#scrollPane .knobs{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#scrollPane header{padding-bottom:8px;border-bottom:1px solid var(--rim)}
+#scrollPane h2,#scrollPane h3,#scrollPane p{color:inherit;line-height:1.44;margin:0;font-size:inherit}
+#scrollPane h2{letter-spacing:.24em;font-size:1.52em;color:var(--cream)}
+#scrollPane h3{font-size:1.3em;color:var(--gold);margin-bottom:4px}
+#scrollPane small,#scrollPane #bookInfo{font-size:.9em;color:var(--dim);display:block}
+#scrollPane h3 small{display:inline;font-size:.7em}
+#scrollPane button,#scrollPane select{border:1px solid var(--rim);background:#30271e;color:var(--cream);cursor:pointer;padding:.6em .9em;font-size:1em;min-width:0;line-height:1.24;letter-spacing:0;box-shadow:inset 0 0 0 2px #201c16;touch-action:manipulation}
+#scrollPane button:hover,#scrollPane .picked{border-color:#ffde94;background:#503727}
+#scrollPane button:disabled{opacity:.6;cursor:default}
+#scrollPane .picked{box-shadow:inset 0 0 0 2px #ae7539}
+#scrollPane button.verm{background:#963a28;border-color:#f5bb72}
+#scrollPane #shut{font:24px/1 sans-serif;padding:3px 8px}
+#scrollPane .spread{display:grid;grid-template-columns:40% 1fr;gap:15px;min-height:0;height:min(348px,57vh)}
+#scrollPane .shelf,#scrollPane .pile,#scrollPane .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow:auto;touch-action:pan-y}
+#scrollPane .shelf{grid-template-rows:repeat(4,minmax(0,1fr))}
+#scrollPane button.leaf{display:flex;gap:.5em;align-items:center;text-align:left;padding:5px;touch-action:pan-y}
+.leaf img,.leaf i{width:36%;height:auto;aspect-ratio:1;flex-shrink:0;max-height:100%;object-fit:contain}
+.leaf span{white-space:nowrap}
+.leaf small{margin-top:4px}
+#scrollPane .study{display:flex;flex-direction:column;gap:8px;min-height:0}
+.illustration{display:flex;align-items:center;gap:8px}
+.illustration canvas{width:44%;background:radial-gradient(#564630,#1a1613);border:1px solid #735b39;image-rendering:pixelated}
+#scrollPane .study button,#scrollPane .belt button{flex:1}
+#scrollPane .belt b{color:var(--gold);margin-right:4px}
+#scrollPane .lore{overflow-y:auto;touch-action:pan-y;min-height:0}
+#scrollPane .combo{padding:6px 0;border-bottom:1px dashed #695438;margin-bottom:4px;color:#ddd2bb}
+#scrollPane strong{color:var(--gold)}
+#scrollPane .lit strong{color:#71deb4}
+#notice{min-height:1.35em;color:#edc386;text-align:center;font-size:.93em}
+#scrollPane .pile{grid-template-columns:repeat(3,minmax(0,1fr));min-height:95px;max-height:49vh}
+#scrollPane .pile .leaf i{width:42px}
+#scrollPane .pile>p{grid-column:1/-1}
+#plan,#mock{width:100%;height:min(60vh,485px);background:#151915;touch-action:none;min-height:0}
+#mock{position:relative}
+#mock .bounds{position:absolute;outline:1px dashed #ad8754}
+#scrollPane #mock button{position:absolute;padding:0;touch-action:none;font-size:clamp(8px,1.8vh,14px);white-space:nowrap;border-radius:50%}
+#scrollPane .knobs label{display:flex;align-items:center;gap:3px;white-space:nowrap}
+.knobs input[type=range]{width:min(84px,8vw)}
+.knobs input{accent-color:#d18955}
+#scrollPane[data-mode=lab] .folio{max-width:540px}
+@media(max-height:550px),(max-width:800px){
+ #scrollPane .folio{padding:6px 10px;gap:5px}
+ #scrollPane header{padding:0 0 3px}
+ #scrollPane .spread{gap:9px;height:56vh}
+ #scrollPane button,#scrollPane select{padding:.4em .55em}
+ #scrollPane .study{gap:4px}
+ #scrollPane .shelf{gap:4px}
+ #scrollPane .leaf small{margin:0}
+ #scrollPane .illustration canvas{max-height:22vh;object-fit:contain}
+ #scrollPane .pile{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #scrollPane .tools{gap:4px}
+ #scrollPane .knobs{font-size:11px}
+ #scrollPane #shut{font-size:18px}
+ #scrollPane #mock{height:52vh}
+ #scrollPane .leaf img{max-width:33%}
+}
