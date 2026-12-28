@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.3.2</title>
+<title>墨锋斩潮 v0.3.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -1227,6 +1227,551 @@
     opacity: 0; transition: opacity 0.22s ease, transform 0.22s ease; white-space: nowrap;
   }
   #waveBanner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  /* =========================================================================
+     v0.3.3 PIXEL × JIANGHU × INK-WASH BLACK & WHITE UI OVERHAUL
+     Palette: 95% Xuan-Paper & Ink (#F4EFE4/#E9E3D5/#D8D0BF/#1B1917/#4B4641/#8C857A)
+              + 5% Muted Cinnabar Seal (#A3352B / #74241D)
+     Equipment 1★~5★ rarity colors remain intact.
+     ========================================================================= */
+  :root {
+    --px-paper-light: #f4efe4;
+    --px-paper: #e9e3d5;
+    --px-paper-dark: #d8d0bf;
+    --px-paper-deep: #c3baa7;
+    --px-ink: #1b1917;
+    --px-ink-mid: #4b4641;
+    --px-ink-light: #8c857a;
+    --px-cinnabar: #a3352b;
+    --px-cinnabar-dark: #74241d;
+    --paper-bg: #e9e3d5;
+    --ink: #1b1917;
+    --muted: #4b4641;
+    --cinnabar: #a3352b;
+  }
+
+  /* Custom Pixel-Ink Scrollbar (Zero white native browser scrollbars!) */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #1b1917 #d8d0bf;
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track {
+    background: #d8d0bf;
+    border-left: 1px solid #8c857a;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #1b1917;
+    border: 1px solid #4b4641;
+    border-radius: 0 !important;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: #a3352b; }
+
+  /* Global Pixel Crispness — No Glassmorphism, No Soft Modern Pills */
+  .overlay {
+    background: rgba(20, 18, 16, 0.72) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Main Menu — Xuan-Paper Pixel Scroll */
+  .main-menu-screen {
+    background: #e9e3d5 !important;
+    background-image: radial-gradient(rgba(27, 25, 23, 0.06) 1px, transparent 0) !important;
+    background-size: 6px 6px !important;
+    color: #1b1917 !important;
+  }
+  .main-menu-screen::before {
+    content: "";
+    position: fixed;
+    inset: 10px;
+    border: 2px solid #4b4641;
+    box-shadow: inset 0 0 0 3px #e9e3d5, inset 0 0 0 4px #8c857a;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .menu-scenery-seal-box {
+    border-radius: 0 !important;
+    background: #a3352b !important;
+    color: #f4efe4 !important;
+    border: 2px solid #74241d !important;
+    box-shadow: 3px 3px 0 #1b1917 !important;
+  }
+  .menu-scenery-verse { color: #4b4641 !important; letter-spacing: 3px; }
+  .menu-main-title {
+    color: #1b1917 !important;
+    text-shadow: 4px 4px 0 #c3baa7 !important;
+  }
+  .menu-panel {
+    width: min(360px, 88vw) !important;
+    max-width: 360px !important;
+    gap: 10px !important;
+  }
+  .menu-row-3 {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+  }
+  .menu-action-btn {
+    border-radius: 0 !important;
+    background: #f4efe4 !important;
+    color: #1b1917 !important;
+    border: 2px solid #1b1917 !important;
+    box-shadow: 3px 3px 0 #1b1917 !important;
+    white-space: nowrap !important;
+    padding: 9px 10px !important;
+    font-size: 16px !important;
+    letter-spacing: 2px !important;
+    transition: transform 0.06s steps(2), background 0.08s !important;
+  }
+  .menu-action-btn:hover {
+    background: #d8d0bf !important;
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 #1b1917 !important;
+  }
+  .menu-action-btn:active {
+    transform: translate(2px, 2px) !important;
+    box-shadow: 1px 1px 0 #1b1917 !important;
+  }
+  .menu-action-btn.primary {
+    background: #1b1917 !important;
+    color: #f4efe4 !important;
+    border: 2px solid #1b1917 !important;
+    box-shadow: 4px 4px 0 #4b4641 !important;
+  }
+  .menu-action-btn.primary:hover {
+    background: #2f2b27 !important;
+  }
+  .menu-action-btn.coop {
+    background: #e9e3d5 !important;
+    color: #1b1917 !important;
+    border: 2px solid #1b1917 !important;
+  }
+  .menu-row-3 .menu-action-btn {
+    font-size: 14px !important;
+    letter-spacing: 1px !important;
+    padding: 8px 6px !important;
+  }
+  .menu-footer {
+    color: #4b4641 !important;
+    z-index: 4;
+  }
+  .menu-credits { color: #8c857a !important; }
+  .version-pill {
+    border-radius: 0 !important;
+    background: #f4efe4 !important;
+    color: #1b1917 !important;
+    border: 2px solid #1b1917 !important;
+    box-shadow: 2px 2px 0 #1b1917 !important;
+  }
+
+  /* Modals — Xuan-Paper Double-Frame Pixel Scroll */
+  .modal-card {
+    border-radius: 0 !important;
+    background: #e9e3d5 !important;
+    background-image: radial-gradient(rgba(27, 25, 23, 0.045) 1px, transparent 0) !important;
+    background-size: 6px 6px !important;
+    color: #1b1917 !important;
+    border: 2px solid #1b1917 !important;
+    box-shadow: inset 0 0 0 3px #e9e3d5, inset 0 0 0 4px #8c857a, 6px 6px 0 #1b1917 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .modal-title {
+    display: inline-block !important;
+    background: #1b1917 !important;
+    color: #f4efe4 !important;
+    padding: 5px 26px !important;
+    border: 2px solid #4b4641 !important;
+    box-shadow: 4px 4px 0 #8c857a !important;
+    letter-spacing: 6px !important;
+    text-shadow: none !important;
+    margin-bottom: 10px !important;
+  }
+  .modal-sub { color: #4b4641 !important; }
+
+  /* Buttons inside Modals */
+  .primary-btn, .secondary-btn, .danger-btn, .forge-btn, .equip-act-btn {
+    border-radius: 0 !important;
+    transition: transform 0.06s steps(2) !important;
+  }
+  .primary-btn {
+    background: #1b1917 !important;
+    color: #f4efe4 !important;
+    border: 2px solid #1b1917 !important;
+    box-shadow: 3px 3px 0 #4b4641 !important;
+  }
+  .primary-btn:hover { background: #2f2b27 !important; }
+  .primary-btn:active { transform: translate(2px, 2px) !important; box-shadow: 1px 1px 0 #4b4641 !important; }
+  .secondary-btn {
+    background: #f4efe4 !important;
+    color: #1b1917 !important;
+    border: 2px solid #1b1917 !important;
+    box-shadow: 3px 3px 0 #1b1917 !important;
+  }
+  .secondary-btn:hover { background: #d8d0bf !important; }
+  .secondary-btn:active { transform: translate(2px, 2px) !important; box-shadow: 1px 1px 0 #1b1917 !important; }
+  .danger-btn, .save-slot-del {
+    background: #f4efe4 !important;
+    color: #a3352b !important;
+    border: 2px solid #a3352b !important;
+    border-radius: 0 !important;
+    box-shadow: 2px 2px 0 #74241d !important;
+  }
+  .danger-btn:hover, .save-slot-del:hover {
+    background: #a3352b !important;
+    color: #f4efe4 !important;
+  }
+
+  /* Save Slots & Class Cards */
+  .save-slot, .class-card {
+    border-radius: 0 !important;
+    background: #f4efe4 !important;
+    color: #1b1917 !important;
+    border: 2px solid #1b1917 !important;
+    box-shadow: 3px 3px 0 #1b1917 !important;
+  }
+  .save-slot.empty {
+    background: #e9e3d5 !important;
+    border: 2px dashed #4b4641 !important;
+    box-shadow: 2px 2px 0 #8c857a !important;
+  }
+  .save-slot.empty > div[style*="color:#fde047"] { color: #1b1917 !important; }
+  .save-slot:hover, .class-card:hover {
+    background: #d8d0bf !important;
+    border-color: #a3352b !important;
+  }
+  .save-slot-idx, .save-meta, .class-desc { color: #4b4641 !important; }
+  .save-glyph, .class-glyph, .coop-save-glyph {
+    border-radius: 0 !important;
+    background: #a3352b !important;
+    color: #f4efe4 !important;
+    border: 2px solid #74241d !important;
+    box-shadow: 2px 2px 0 #1b1917 !important;
+  }
+  .weapon-badge {
+    border-radius: 0 !important;
+    background: #1b1917 !important;
+    color: #f4efe4 !important;
+    border: 1px solid #1b1917 !important;
+    padding: 2px 8px !important;
+  }
+
+  /* Settings, Tutorial, Changelog, Stats, Co-op, Upgrades */
+  .setting-row, .tut-section, .coop-box, .stat-box, .char-stat-item, .changelog-item, .upgrade-branch-col, .coop-save-card {
+    border-radius: 0 !important;
+    background: #f4efe4 !important;
+    border: 2px solid #4b4641 !important;
+    color: #1b1917 !important;
+    box-shadow: 2px 2px 0 #8c857a !important;
+  }
+  .setting-label, .tut-section h3, .changelog-ver, .char-stat-v, .stat-box .v, .upgrade-branch-head {
+    color: #1b1917 !important;
+  }
+  .setting-hint, .tut-section p, .changelog-body, .char-stat-k, .stat-box .k, .coop-status {
+    color: #4b4641 !important;
+  }
+  .char-stats-head {
+    border-radius: 0 !important;
+    background: #1b1917 !important;
+    color: #f4efe4 !important;
+    border: 2px solid #1b1917 !important;
+  }
+  .char-stat-glyph {
+    border-radius: 0 !important;
+    background: #1b1917 !important;
+    color: #f4efe4 !important;
+  }
+  .seg-group {
+    border-radius: 0 !important;
+    background: #d8d0bf !important;
+    border: 2px solid #1b1917 !important;
+  }
+  .seg-btn {
+    border-radius: 0 !important;
+    color: #4b4641 !important;
+  }
+  .seg-btn.active {
+    background: #1b1917 !important;
+    color: #f4efe4 !important;
+  }
+  .coop-room-code { color: #a3352b !important; }
+  .coop-input {
+    border-radius: 0 !important;
+    background: #f4efe4 !important;
+    color: #1b1917 !important;
+    border: 2px solid #1b1917 !important;
+  }
+  .upgrade-card {
+    border-radius: 0 !important;
+    background: #f4efe4 !important;
+    color: #1b1917 !important;
+    border: 2px solid #1b1917 !important;
+    border-left: 5px solid #1b1917 !important;
+    box-shadow: 3px 3px 0 #1b1917 !important;
+  }
+  .upgrade-card:hover {
+    background: #d8d0bf !important;
+    border-left-color: #a3352b !important;
+  }
+  .upgrade-name { color: #1b1917 !important; }
+  .upgrade-lv { color: #a3352b !important; font-weight: 700; }
+  .upgrade-desc { color: #4b4641 !important; }
+  .val-hl { color: #a3352b !important; font-weight: 700; }
+  .upgrade-tag {
+    border-radius: 0 !important;
+    background: #1b1917 !important;
+    color: #f4efe4 !important;
+  }
+
+  /* Equipment Bag & Forge — Xuan-Paper Pixel Frame (Keep 1★~5★ star colors!) */
+  .equip-meta-bar, .equip-worn-card, .equip-batch-bar, .equip-detail-box, .forge-item-card {
+    border-radius: 0 !important;
+    background: #f4efe4 !important;
+    color: #1b1917 !important;
+    border: 2px solid #1b1917 !important;
+    box-shadow: 2px 2px 0 #8c857a !important;
+  }
+  .equip-meta-bar span, .equip-worn-name, .equip-detail-name { color: #1b1917 !important; }
+  .equip-worn-sub, .equip-detail-sub, .equip-stash-hint { color: #4b4641 !important; }
+  .equip-slot-badge {
+    border-radius: 0 !important;
+    background: #1b1917 !important;
+    color: #f4efe4 !important;
+  }
+  .stash-cell {
+    border-radius: 0 !important;
+    background: #f4efe4 !important;
+    box-shadow: 2px 2px 0 rgba(27, 25, 23, 0.25) !important;
+  }
+  .stash-cell.empty {
+    background: #d8d0bf !important;
+    border: 1px dashed #8c857a !important;
+    color: #8c857a !important;
+    box-shadow: none !important;
+  }
+  .stash-cell.selected {
+    outline: 2px solid #1b1917 !important;
+    outline-offset: 2px;
+  }
+  .star-filter-btn {
+    border-radius: 0 !important;
+    background: #f4efe4 !important;
+    border: 2px solid #1b1917 !important;
+    color: #1b1917 !important;
+  }
+  .star-filter-btn.active {
+    background: #1b1917 !important;
+    color: #f4efe4 !important;
+  }
+  .batch-sell-btn {
+    border-radius: 0 !important;
+    background: #f4efe4 !important;
+    color: #a3352b !important;
+    border: 2px solid #a3352b !important;
+    box-shadow: 2px 2px 0 #74241d !important;
+  }
+  .batch-sell-btn:disabled {
+    color: #8c857a !important;
+    border-color: #8c857a !important;
+    box-shadow: none !important;
+  }
+  #btnCloseEquip {
+    background: #1b1917 !important;
+    color: #f4efe4 !important;
+    border: 2px solid #1b1917 !important;
+    box-shadow: 3px 3px 0 #4b4641 !important;
+  }
+
+  /* 5-Mountain World Map — Fixed Viewport Fit & Pixel Scroll Top/Bottom Bars */
+  #mapOverlay {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  .world-map-wrap {
+    position: relative !important;
+    width: 100% !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+  .map-save-pill {
+    border-radius: 0 !important;
+    background: #e9e3d5 !important;
+    color: #1b1917 !important;
+    border: 2px solid #1b1917 !important;
+    box-shadow: 3px 3px 0 #1b1917 !important;
+  }
+  .map-title-tag {
+    background: #1b1917 !important;
+    color: #f4efe4 !important;
+    padding: 3px 20px !important;
+    border: 2px solid #4b4641 !important;
+    box-shadow: 3px 3px 0 #8c857a !important;
+    text-shadow: none !important;
+    font-size: 20px !important;
+  }
+  .map-bottom-hint {
+    position: fixed !important;
+    bottom: max(12px, env(safe-area-inset-bottom, 12px)) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    border-radius: 0 !important;
+    background: #e9e3d5 !important;
+    color: #1b1917 !important;
+    border: 2px solid #1b1917 !important;
+    box-shadow: 3px 3px 0 #1b1917 !important;
+    z-index: 12 !important;
+    white-space: nowrap !important;
+  }
+
+  /* Combat HUD — Crisp Xuan-Paper & Ink Pixel Layout */
+  .hud-card, .hud-left-card, .hud-room-card, .hud-skill-pill, .hud-weapon-pill, .hud-copper-pill {
+    border-radius: 0 !important;
+    background: rgba(233, 227, 213, 0.94) !important;
+    color: #1b1917 !important;
+    border: 2px solid #1b1917 !important;
+    box-shadow: 3px 3px 0 #1b1917 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .hud-room-title { color: #1b1917 !important; text-shadow: none !important; }
+  .hud-room-sub { color: #4b4641 !important; }
+  .bar-track {
+    border-radius: 0 !important;
+    background: #f4efe4 !important;
+    border: 1.5px solid #1b1917 !important;
+  }
+  .hp-fill {
+    border-radius: 0 !important;
+    background: repeating-linear-gradient(90deg, #a3352b 0 11px, #74241d 11px 12px) !important;
+    box-shadow: none !important;
+  }
+  .xp-fill {
+    border-radius: 0 !important;
+    background: repeating-linear-gradient(90deg, #4b4641 0 11px, #1b1917 11px 12px) !important;
+    box-shadow: none !important;
+  }
+  .bar-label, .bar-text { color: #1b1917 !important; text-shadow: none !important; }
+  .icon-btn {
+    border-radius: 0 !important;
+    background: #f4efe4 !important;
+    color: #1b1917 !important;
+    border: 2px solid #1b1917 !important;
+    box-shadow: 2px 2px 0 #1b1917 !important;
+  }
+  .icon-btn:hover { background: #d8d0bf !important; }
+  .icon-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #1b1917 !important; }
+  #minimapCanvas {
+    border-radius: 0 !important;
+    background: rgba(233, 227, 213, 0.94) !important;
+    border: 2px solid #1b1917 !important;
+    box-shadow: 3px 3px 0 #1b1917 !important;
+    image-rendering: pixelated;
+  }
+
+  /* Boss HP Bar — Ink & Cinnabar */
+  .boss-hud-bar {
+    border-radius: 0 !important;
+    background: rgba(233, 227, 213, 0.96) !important;
+    border: 2px solid #1b1917 !important;
+    box-shadow: 4px 4px 0 #1b1917 !important;
+    color: #1b1917 !important;
+  }
+  .boss-hud-name { color: #1b1917 !important; text-shadow: none !important; }
+  .boss-hud-hp-num { color: #a3352b !important; }
+  .boss-hud-track {
+    border-radius: 0 !important;
+    background: #f4efe4 !important;
+    border: 2px solid #1b1917 !important;
+  }
+  .boss-hud-fill {
+    border-radius: 0 !important;
+    background: repeating-linear-gradient(90deg, #a3352b 0 14px, #74241d 14px 16px) !important;
+  }
+  .boss-hud-trail { border-radius: 0 !important; background: #c3baa7 !important; }
+
+  /* Standalone Backpack Button & Contextual Buttons */
+  .equip-float-btn {
+    border-radius: 0 !important;
+    background: #e9e3d5 !important;
+    color: #1b1917 !important;
+    border: 2px solid #1b1917 !important;
+    box-shadow: 3px 3px 0 #1b1917 !important;
+  }
+  .equip-float-btn span { color: #1b1917 !important; text-shadow: none !important; }
+  .interact-btn, .leave-stage-btn {
+    border-radius: 0 !important;
+    background: #1b1917 !important;
+    color: #f4efe4 !important;
+    border: 2px solid #1b1917 !important;
+    box-shadow: 3px 3px 0 #4b4641 !important;
+  }
+  .leave-stage-btn {
+    background: #a3352b !important;
+    border-color: #74241d !important;
+    box-shadow: 3px 3px 0 #1b1917 !important;
+  }
+
+  /* Bottom-Right Action Keys — Pixel Octagon Seals (Zero Neon Circles!) */
+  .iaido-single-btn, .warrior-atk-btn, .warrior-def-btn, .stealth-btn, .potion-btn {
+    border-radius: 0 !important;
+    clip-path: polygon(22% 0%, 78% 0%, 100% 22%, 100% 78%, 78% 100%, 22% 100%, 0% 78%, 0% 22%) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    filter: drop-shadow(3px 3px 0 #1b1917);
+  }
+  .iaido-single-btn, .warrior-atk-btn {
+    background: #1b1917 !important;
+    border: 3px solid #4b4641 !important;
+    color: #f4efe4 !important;
+  }
+  .iaido-single-btn .big-char, .warrior-atk-btn .big-char { color: #f4efe4 !important; text-shadow: none !important; }
+  .iaido-single-btn .sub-char, .warrior-atk-btn .sub-char { color: #c3baa7 !important; }
+  .iaido-single-btn.charging, .warrior-atk-btn.charging {
+    background: #a3352b !important;
+    border-color: #f4efe4 !important;
+  }
+  .warrior-def-btn, .stealth-btn, .potion-btn {
+    background: #f4efe4 !important;
+    border: 3px solid #1b1917 !important;
+    color: #1b1917 !important;
+  }
+  .warrior-def-btn .big-char, .stealth-btn .big-char, .potion-btn .big-char { color: #1b1917 !important; text-shadow: none !important; }
+  .warrior-def-btn .sub-char, .stealth-btn .sub-char, .potion-btn .sub-char { color: #4b4641 !important; }
+  .warrior-def-btn.active, .stealth-btn.active {
+    background: #1b1917 !important;
+    color: #f4efe4 !important;
+    border-color: #a3352b !important;
+  }
+  .warrior-def-btn.active .big-char, .stealth-btn.active .big-char { color: #f4efe4 !important; }
+  .warrior-def-btn.active .sub-char, .stealth-btn.active .sub-char { color: #d8d0bf !important; }
+  .potion-count-badge {
+    border-radius: 0 !important;
+    background: #a3352b !important;
+    color: #f4efe4 !important;
+    border: 1.5px solid #1b1917 !important;
+  }
+
+  /* Wave Banner & Jianghu Transition */
+  #waveBanner {
+    background: #e9e3d5 !important;
+    color: #1b1917 !important;
+    border: 2px solid #1b1917 !important;
+    box-shadow: 4px 4px 0 #1b1917 !important;
+    text-shadow: none !important;
+  }
+  .jh-seal {
+    border-radius: 0 !important;
+    background: #a3352b !important;
+    color: #f4efe4 !important;
+    border: 3px solid #74241d !important;
+    box-shadow: 4px 4px 0 #1b1917 !important;
+  }
 </style>
 </head>
 <body>
@@ -1315,12 +1860,12 @@
 
 <!-- Standalone Backpack Equipment Button -->
 <button class="equip-float-btn hidden" id="btnEquip" type="button" title="装备行囊 [I]">
-  <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M13 10V7.5C13 5.8 14.3 4.5 16 4.5H20C21.7 4.5 23 5.8 23 7.5V10" stroke="#d97706" stroke-width="2.4" stroke-linecap="round"/>
-    <rect x="7" y="10" width="22" height="21" rx="5" fill="#4a301e" stroke="#f5c451" stroke-width="2"/>
-    <path d="M7 17.5C7 17.5 12 20.5 18 20.5C24 20.5 29 17.5 29 17.5" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>
-    <rect x="15.5" y="17.5" width="5" height="6" rx="1.4" fill="#fde047" stroke="#24160e" stroke-width="1.2"/>
-    <path d="M11 25.5H25" stroke="rgba(254,243,199,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+  <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges;">
+    <path d="M13 10V6H23V10" stroke="#1b1917" stroke-width="2.5"/>
+    <rect x="7" y="10" width="22" height="20" fill="#d8d0bf" stroke="#1b1917" stroke-width="2.5"/>
+    <path d="M7 18H29" stroke="#1b1917" stroke-width="2"/>
+    <rect x="15" y="15" width="6" height="7" fill="#a3352b" stroke="#1b1917" stroke-width="1.8"/>
+    <path d="M11 25H25" stroke="#4b4641" stroke-width="2"/>
   </svg>
   <span>装备</span>
 </button>
@@ -1470,7 +2015,7 @@
 
   <div class="menu-footer">
     <div class="menu-credits">特别鸣谢：蓝灯 · Gemini</div>
-    <div class="version-pill" id="versionPill">v0.3.2</div>
+    <div class="version-pill" id="versionPill">v0.3.3</div>
   </div>
 </div>
 
@@ -1525,7 +2070,16 @@
     <h2 class="modal-title">江 湖 更 新 日 志</h2>
     <div class="changelog-list">
       <div class="changelog-item">
-        <div class="changelog-ver"><span>v0.3.2 · 像素水墨风 24 帧特效重绘 & 武器同步挥砍动作</span><span>最新</span></div>
+        <div class="changelog-ver"><span>v0.3.3 · 像素水墨黑白江湖风全 UI 重构 & 职业代号焕新</span><span>最新</span></div>
+        <div class="changelog-body">
+          · 全界面彻底重构为「像素 × 江湖 × 水墨黑白」风格（宣纸浅底 + 浓墨双线框 + 硬边像素投影 + 暗朱砂印泥点缀，保留 1★~5★ 装备星级辨识色）。<br>
+          · 全面替换浏览器原生滚动条为黑白像素墨条，战斗技能键改为黑白像素八角印钮，小地图与摇杆同步升级为像素宣纸水墨风。<br>
+          · 双职业更名为江湖代号：「重锋（锋）」与「无影（影）」（完全兼容旧存档）。<br>
+          · 修复主界面按钮折行以及五岳选关界面底栏与左侧「紫云古刹」名牌贴边问题。
+        </div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-ver"><span>v0.3.2 · 像素水墨风 24 帧特效重绘 & 武器同步挥砍动作</span><span>历史</span></div>
         <div class="changelog-body">
           · 全部 28 把武器底层重绘为统一「像素水墨风」原生 24 帧序列帧特效（低饱和国画矿物色 + 浓墨飞白，柔和不扎眼），并严格区分 1★~5★ 阶梯表现：1★ 极简纯墨、2★ 矿物变色、3★ 像素微粒点缀、4★ 流派专属辨识纹路、5★ 显著传说水墨特效。<br>
           · 实装与特效完全同步的手持武器挥砍动作与刀身残影：普攻起手急斩收刀、太刀三段双连交叉挥砍、重剑 360° 旋斩随身挥转、居合拔刀横斩、蓄力后拉与格挡横架全面联动。<br>
@@ -1691,7 +2245,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.3.2</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.3.3</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -1719,7 +2273,7 @@
   <div class="modal-card" style="max-width:680px;padding:14px 18px;">
     <h2 class="modal-title" style="font-size:21px;">兵 甲 行 囊</h2>
     <div class="equip-header-bar">
-      <span id="equipHeroMeta">陆镇岳 · Lv.1 / 50</span>
+      <span id="equipHeroMeta">重锋 · Lv.1 / 50</span>
       <span class="coin-pill">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#d97706" stroke="#78350f" stroke-width="1.6"/><circle cx="12" cy="12" r="8.2" fill="none" stroke="#fef3c7" stroke-width="0.9" opacity="0.8"/><rect x="8.8" y="8.8" width="6.4" height="6.4" rx="0.6" fill="#292524" stroke="#78350f" stroke-width="1.2"/></svg>
         <span id="equipCopperText">0</span> 铜币
@@ -1909,7 +2463,7 @@
         <div class="coop-save-left">
           <div class="coop-save-glyph" id="coopSaveGlyph" style="color:#f59e0b;">战</div>
           <div style="min-width:0;">
-            <div style="font-size:15.5px;color:#fef3c7;" id="coopSaveTitle">档位 1 · 陆镇岳 · Lv.1</div>
+            <div style="font-size:15.5px;color:#1b1917;" id="coopSaveTitle">档位 1 · 重锋 · Lv.1</div>
             <div style="font-size:12.5px;color:rgba(231,222,203,0.78);" id="coopSaveMeta">1★ 玄铁重剑 · 铜币 0</div>
           </div>
         </div>
@@ -1942,7 +2496,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.3.2';
+  const GAME_VERSION = '0.3.3';
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY = 'mofeng_dungeon_saves_v1';
   const SETTINGS_KEY = 'mofeng_dungeon_settings_v1';
@@ -2092,7 +2646,7 @@
     {
       id: 2, name: '紫云古刹', seal: '紫', subtitle: '紫雾缭绕，古刹藏锋',
       layers: 3, playable: true, minLv: 20,
-      u: 0.21, v: 0.27, labelU: 0.075, labelV: 0.24, accent: '#9333ea',
+      u: 0.21, v: 0.27, labelU: 0.118, labelV: 0.24, accent: '#9333ea',
       theme: { kind: 'temple', floor0: '#ece4f4', floor1: '#d3c4e3', wall: '#281836', pattern: 'rgba(107, 33, 168, 0.14)', rug0: 'rgba(147, 51, 234, 0.14)', rug1: 'rgba(147, 51, 234, 0.04)', trim: 'rgba(192, 132, 252, 0.42)', lantern: '#c084fc' },
       poly: [
         [0.21, 0.06], [0.25, 0.14], [0.29, 0.20], [0.35, 0.28], [0.34, 0.39],
@@ -2115,7 +2669,7 @@
     },
     {
       id: 4, name: '赤霄圣殿', seal: '霄', subtitle: '朱墙九塔，万刃归宗',
-      layers: 3, playable: true, minLv: 50,
+      layers: 3, playable: true, minLv: 40,
       u: 0.51, v: 0.45, labelU: 0.40, labelV: 0.16, accent: '#b91c1c',
       theme: { kind: 'palace', floor0: '#f3e1d6', floor1: '#ddbeb0', wall: '#331518', pattern: 'rgba(153, 27, 27, 0.15)', rug0: 'rgba(185, 28, 28, 0.16)', rug1: 'rgba(185, 28, 28, 0.05)', trim: 'rgba(253, 224, 71, 0.48)', lantern: '#ef4444' },
       poly: [
@@ -2134,15 +2688,15 @@
 
   const CLASSES = {
     warrior: {
-      id: 'warrior', char: '岳', name: '陆镇岳', color: '#f59e0b',
+      id: 'warrior', char: '锋', name: '重锋', color: '#1b1917',
       hp: 85, moveSpeed: 140, dmgBase: 5, fireRate: 1.12, critChance: 0.05, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
       weaponType: 'greatsword',
       weapons: ['玄铁重剑', '赤炎巨刃', '镇岳圣剑', '开天诛神'],
-      desc: '重剑侠客 · 双键操控：举盾防御/完美招架反击，点按重劈或长按1秒释放180°蓄力旋斩。',
+      desc: '重剑侠客 · 双键操控：举盾防御/完美招架反击，点按重劈或长按1秒释放360°蓄力旋斩。',
       skillIds: ['wDefArc', 'wParrySpin', 'wReflect', 'wShieldAtk', 'wAegis', 'wShock', 'wParryHeal', 'wShieldDash', 'wShieldBreak', 'wWave', 'wMomentum', 'wSpinRange', 'wScorch', 'wBattleFury', 'wRend', 'wChargeLunge', 'wSpinLeech', 'wAftershock']
     },
     assassin: {
-      id: 'assassin', char: '影', name: '沈孤影', color: '#ff7eb6',
+      id: 'assassin', char: '影', name: '无影', color: '#4b4641',
       hp: 50, moveSpeed: 150, dmgBase: 9, fireRate: 0.85, critChance: 0.08, dmgTakenMult: 1.0, defense: 0, hpRegen: 0,
       weaponType: 'katana',
       weapons: ['夜樱太刀', '紫电妖刀', '绯樱绝影', '天照·阎魔'],
@@ -7941,8 +8495,8 @@
     const pad = 22, scale = Math.min((mw - pad * 2) / Math.max(1, maxX - minX), (mh - pad * 2) / Math.max(1, maxY - minY));
     const ox = (mw - (maxX - minX) * scale) / 2 - minX * scale, oy = (mh - (maxY - minY) * scale) / 2 - minY * scale;
 
-    // Only reveal corridor links once BOTH adjacent rooms have been entered!
-    miniCtx.strokeStyle = 'rgba(244, 234, 213, 0.34)'; miniCtx.lineWidth = 4;
+    // Only reveal corridor links once BOTH adjacent rooms have been entered! (Pixel-Ink Black & White)
+    miniCtx.strokeStyle = '#8c857a'; miniCtx.lineWidth = 4;
     for (const c of dungeon.corridors) {
       const a = dungeon.rooms[c.aId], b = dungeon.rooms[c.bId];
       if (!a.visited || !b.visited) continue;
@@ -7951,12 +8505,12 @@
     const icons = { spawn: '亭', normal: '兵', chest: '箱', spring: '泉', apothecary: '药', shrine: '茶', bell: '钟', boss: currentFloor >= 3 ? '魔' : '王' };
     for (const r of dungeon.rooms) {
       if (!r.visited) continue;
-      const rx = r.x * scale + ox, ry = r.y * scale + oy, rw = r.w * scale, rh = r.h * scale, isCur = r.id === dungeon.currentRoomId;
-      miniCtx.fillStyle = r.type === 'boss' ? 'rgba(185,28,28,0.52)' : (r.type === 'normal' ? (r.cleared ? 'rgba(22,163,74,0.34)' : 'rgba(217,119,6,0.38)') : 'rgba(56,189,248,0.32)');
+      const rx = Math.round(r.x * scale + ox), ry = Math.round(r.y * scale + oy), rw = Math.round(r.w * scale), rh = Math.round(r.h * scale), isCur = r.id === dungeon.currentRoomId;
+      miniCtx.fillStyle = isCur ? '#1b1917' : (r.type === 'boss' ? '#f4efe4' : (r.cleared ? '#d8d0bf' : '#e9e3d5'));
       miniCtx.fillRect(rx, ry, rw, rh);
-      miniCtx.strokeStyle = isCur ? '#fde047' : 'rgba(244,234,213,0.52)';
-      miniCtx.lineWidth = isCur ? 3 : 1.5; miniCtx.strokeRect(rx, ry, rw, rh);
-      miniCtx.fillStyle = r.type === 'boss' ? '#fda4af' : '#f4ead5';
+      miniCtx.strokeStyle = r.type === 'boss' ? '#a3352b' : (isCur ? '#1b1917' : '#4b4641');
+      miniCtx.lineWidth = (isCur || r.type === 'boss') ? 3 : 1.5; miniCtx.strokeRect(rx, ry, rw, rh);
+      miniCtx.fillStyle = isCur ? '#f4efe4' : (r.type === 'boss' ? '#a3352b' : '#1b1917');
       const mFont = Math.max(11, Math.min(16, Math.round(Math.min(rw, rh) * 0.62)));
       miniCtx.font = `700 ${mFont}px ${FONT_JH}`; miniCtx.textAlign = 'center'; miniCtx.textBaseline = 'middle';
       miniCtx.fillText(icons[r.type] || '房', rx + rw / 2, ry + rh / 2 + 1);
@@ -7965,12 +8519,13 @@
       let cIdx = 0;
       for (const a of allies.values()) {
         if (!a) continue;
-        miniCtx.fillStyle = a.downed ? '#ef4444' : ALLY_COLORS[cIdx % ALLY_COLORS.length];
-        miniCtx.beginPath(); miniCtx.arc(a.x * scale + ox, a.y * scale + oy, 5, 0, Math.PI * 2); miniCtx.fill();
+        miniCtx.fillStyle = a.downed ? '#a3352b' : '#4b4641';
+        miniCtx.fillRect(Math.round(a.x * scale + ox) - 4, Math.round(a.y * scale + oy) - 4, 8, 8);
         cIdx++;
       }
     }
-    miniCtx.fillStyle = '#fde047'; miniCtx.beginPath(); miniCtx.arc(player.x * scale + ox, player.y * scale + oy, 5, 0, Math.PI * 2); miniCtx.fill();
+    miniCtx.fillStyle = '#a3352b';
+    miniCtx.fillRect(Math.round(player.x * scale + ox) - 4, Math.round(player.y * scale + oy) - 4, 8, 8);
   }
 
   function drawAllies() {
@@ -8259,10 +8814,13 @@
     if (state === 'playing') {
       ctx.save();
       ctx.beginPath(); ctx.arc(joyMove.baseX, joyMove.baseY, joyMove.radius, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(22, 19, 16, 0.14)'; ctx.fill();
-      ctx.strokeStyle = joyMove.active ? 'rgba(153, 27, 27, 0.75)' : 'rgba(22, 19, 16, 0.35)'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.beginPath(); ctx.arc(joyMove.knobX, joyMove.knobY, joyMove.radius * 0.42, 0, Math.PI * 2);
-      ctx.fillStyle = joyMove.active ? 'rgba(153, 27, 27, 0.65)' : 'rgba(22, 19, 16, 0.42)'; ctx.fill();
+      ctx.fillStyle = 'rgba(233, 227, 213, 0.42)'; ctx.fill();
+      ctx.strokeStyle = joyMove.active ? '#a3352b' : '#1b1917'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(joyMove.knobX, joyMove.knobY, joyMove.radius * 0.40, 0, Math.PI * 2);
+      ctx.fillStyle = '#f4efe4'; ctx.fill();
+      ctx.strokeStyle = '#1b1917'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(joyMove.knobX, joyMove.knobY, joyMove.radius * 0.16, 0, Math.PI * 2);
+      ctx.fillStyle = joyMove.active ? '#a3352b' : '#4b4641'; ctx.fill();
       ctx.restore();
     }
 
@@ -8335,25 +8893,30 @@
         wmCtx.restore();
       }
 
-      // Clean unobtrusive Jianghu Ink-Calligraphy Stage Name beside each mountain (NO card box!)
+      // Crisp Pixel-Ink Xuan-Paper Plaque beside each mountain
       const lift = isHover ? -2 : 0;
-      wmCtx.font = `700 ${isHover ? 24 : 22}px ${FONT_JH}`;
+      wmCtx.font = `700 ${isHover ? 20 : 19}px ${FONT_JH}`;
       wmCtx.textAlign = 'center'; wmCtx.textBaseline = 'middle';
-      wmCtx.lineJoin = 'round';
-      // Soft Xuan-paper halo behind ink text for clean legibility over clouds/sky
-      wmCtx.strokeStyle = isHover ? 'rgba(255, 250, 232, 0.94)' : 'rgba(244, 238, 224, 0.84)';
-      wmCtx.lineWidth = 4.5;
-      wmCtx.strokeText(m.name, lx, ly + lift);
-      wmCtx.fillStyle = isHover ? (isUnlocked ? '#7f1d1d' : '#1c1917') : (isUnlocked ? '#161310' : 'rgba(41, 37, 36, 0.62)');
-      wmCtx.fillText(m.name, lx, ly + lift);
+      const txtW = wmCtx.measureText(m.name).width;
+      const boxW = Math.round(txtW + 42), boxH = 30;
+      const bx = Math.round(lx - boxW * 0.5), by = Math.round(ly - boxH * 0.5 + lift);
+      wmCtx.fillStyle = '#1b1917';
+      wmCtx.fillRect(bx + 3, by + 3, boxW, boxH);
+      wmCtx.fillStyle = isHover ? '#f4efe4' : '#e9e3d5';
+      wmCtx.fillRect(bx, by, boxW, boxH);
+      wmCtx.strokeStyle = isHover ? '#a3352b' : '#1b1917'; wmCtx.lineWidth = 2;
+      wmCtx.strokeRect(bx, by, boxW, boxH);
+      wmCtx.fillStyle = isUnlocked ? '#1b1917' : '#8c857a';
+      wmCtx.fillText(m.name, bx + (boxW - 22) * 0.5, by + boxH * 0.5 + 1);
 
-      // Tiny unobtrusive cinnabar seal beside the calligraphy name ('破' if cleared, seal if unlocked, '锁' if locked)
-      const sealX = lx + wmCtx.measureText(m.name).width * 0.5 + 14;
-      const sealY = ly + lift;
-      wmCtx.fillStyle = isCleared ? '#991b1b' : (isUnlocked ? '#b91c1c' : 'rgba(120, 113, 108, 0.65)');
-      wmCtx.strokeStyle = 'rgba(254, 243, 199, 0.88)'; wmCtx.lineWidth = 1.2;
-      wmCtx.fillRect(sealX - 9, sealY - 9, 18, 18); wmCtx.strokeRect(sealX - 9, sealY - 9, 18, 18);
-      wmCtx.fillStyle = '#fef9eb'; wmCtx.font = `700 12px ${FONT_JH}`;
+      // Square Cinnabar Pixel Seal inside plaque ('破' if cleared, seal if unlocked, '锁' if locked)
+      const sealX = bx + boxW - 15;
+      const sealY = by + boxH * 0.5;
+      wmCtx.fillStyle = isCleared ? '#74241d' : (isUnlocked ? '#a3352b' : '#8c857a');
+      wmCtx.fillRect(sealX - 9, sealY - 9, 18, 18);
+      wmCtx.strokeStyle = '#f4efe4'; wmCtx.lineWidth = 1;
+      wmCtx.strokeRect(sealX - 8, sealY - 8, 16, 16);
+      wmCtx.fillStyle = '#f4efe4'; wmCtx.font = `700 12px ${FONT_JH}`;
       wmCtx.fillText(isCleared ? '破' : (isUnlocked ? m.seal : '锁'), sealX, sealY + 0.5);
 
       // Subtle status hint underneath ONLY when hovered
