@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.6.5';
+  const GAME_VERSION = '0.7.0';
   const ASSASSIN_SLASH_RADIUS = 101.78;
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY='mfzc_v040_saves';
@@ -689,7 +689,7 @@
   }
 
   function initExternalAssets() {
-    for(const name of ['terrace','banks','summit'])loadAssetImage(name,'assets/ink/'+name+'.webp');
+    for(const name of ['tingfeng','terrace','banks','summit'])loadAssetImage(name,'assets/ink/'+name+'.webp');
     for(const name of ['points','stride','spearwork','poles','legends'])loadAssetImage(name,'assets/ink/'+name+'.webp',name==='points'?invalidateItemCachesAndRefreshUI:null);
     loadAssetImage('bridge','assets/ink/bridge.webp');
     loadAssetImage('blades','assets/ink/blades.webp');
@@ -914,6 +914,7 @@
   let state = 'start', settingsReturnState = 'start', equipReturnState = 'playing';
   let saveSelectPurpose = 'solo', coopReturnState = 'start';
   let selectedStashUid = null, nextItemUid = 1;
+  let forgeSelectedTarget=null;
 
   let animId = null, lastTime = 0, worldMapAnimT = 0;
 
@@ -942,7 +943,7 @@
   const keys = {};
   const joyMove = { id: null, baseX: 96, baseY: 300, knobX: 96, knobY: 300, vx: 0, vy: 0, radius: 52, active: false };
 
-  const COOP_PREFIX = 'mfzc-v060-';
+  const COOP_PREFIX = 'mfzc-v070-';
   const COOP_MAX_PLAYERS = 4;
   const ALLY_COLORS = ['#38bdf8', '#4ade80', '#c084fc', '#fb923c'];
   const coop = { active: false, role: null, peer: null, conns: new Map(), hostConn: null, myId: 'P1', roomCode: '', myClassId: 'warrior', diff: 'normal', connected: false, stateTimer: 0, worldTimer: 0, roster: [] };
@@ -965,6 +966,7 @@
   }
   function coopSend(msg, excludePeerId = null) {
     if (!coop.connected) return;
+    if(dungeon&&['art_pose','art_fx','p_vfx','art_status','p_state','team_wipe','paid_return','ally_hit','enemy_killed','supply_drop','supply_hit','entrance','sync_floor'].includes(msg.type)&&msg.trip==null)msg={...msg,trip:dungeon.trip};
     if (coop.role === 'host') {
       for (const [pid, c] of coop.conns.entries()) {
         if (excludePeerId && pid === excludePeerId) continue;
@@ -1198,7 +1200,7 @@
 
     if (r.type === 'normal') {
       // Wide-open central fighting floor! Obstacles sit along flanks/corners for stealth & kiting without choking movement.
-      const pat = mIdx===0 ? r.layout : (r.id + mIdx) % 4;
+      const pat=r.layout;
       if (pat === 0) {
         obs.push({ shape: 'circle', kind: sigProp, x: cx - hw * 0.66, y: cy - hh * 0.62, r: 17 });
         obs.push({ shape: 'circle', kind: sigProp, x: cx + hw * 0.68, y: cy + hh * 0.60, r: 17 });
@@ -1231,17 +1233,15 @@
       const ox = hw * 0.72, oy = hh * 0.68;
       [[-ox, -oy], [ox, -oy], [-ox, oy], [ox, oy]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: mKind === 'frost' ? 'ice_crystal' : (mKind === 'cliff' ? 'sword_stele' : 'crimson_pillar'), x: cx + dx, y: cy + dy, r: 20 }));
       [[-hw * 0.72, 0], [hw * 0.72, 0]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'bamboo', passable: true, x: cx + dx, y: cy + dy, r: 28 }));
-    } else if (r.type === 'spawn' && mIdx===0) {
-      for(const side of [-1,1])obs.push({shape:'circle',kind:'rock',x:cx+side*(hw-46),y:r.y+39,r:30});
     } else if (r.type === 'spawn') {
-      const ox = hw * 0.68, oy = hh * 0.64;
-      [[-ox, -oy], [ox, -oy], [-ox, oy], [ox, oy]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: 'lantern', x: cx + dx, y: cy + dy, r: 13 }));
+      for(const side of [-1,1])obs.push({shape:'circle',kind:'rock',x:cx+side*(hw-46),y:r.y+39,r:30});
+
     } else {
       // Harmless & Chest rooms: open centers; spacious corners with mountain signature decor
       const ox = hw * 0.70, oy = hh * 0.66;
       [[-ox, -oy], [ox, -oy], [-ox, oy], [ox, oy]].forEach(([dx, dy]) => obs.push({ shape: 'circle', kind: sigProp === 'crimson_pillar' ? 'urn' : sigProp, x: cx + dx, y: cy + dy, r: 15 }));
     }
-    if(mIdx===0&&r.type!=='spawn'){
+    if(r.type!=='spawn'){
       for(const side of [-1,1])obs.push({shape:'circle',kind:'rock',x:cx+side*(hw-46),y:r.y+39,r:30});
     }
     if(r.type==='furnace')obs.push({shape:'circle',kind:'stove',x:cx,y:cy-10,r:31});
@@ -1249,8 +1249,8 @@
     const slots=[[-1,-1],[1,-1],[-1,1],[1,1]];
     const n=r.type==='normal'?3:r.type==='spawn'?2:1;
     for(let i=0;i<n;i++){
-      const [sx,sy]=slots[(i+(mIdx===0&&r.type==='normal'?r.layout:r.id)+mIdx)%4];
-      obs.push({kind:'supply',id:i,x:cx+sx*(hw-(mIdx===0?89:116)),y:cy+sy*(hh-(mIdx===0?78:43)),r:18,passable:true,shape:'circle'});
+      const [sx,sy]=slots[(i+(r.type==='normal'?r.layout:r.id)+mIdx)%4];
+      obs.push({kind:'supply',id:i,x:cx+sx*(hw-89),y:cy+sy*(hh-78),r:18,passable:true,shape:'circle'});
     }
     return obs;
   }
@@ -1317,7 +1317,7 @@
   // =========================================================================
   // --- DUNGEON GENERATOR (10 Rooms: 1 Spawn + 4 Normal + 4 Harmless + 1 Boss)
   // =========================================================================
-  const roomGrid=m=>m===0?{CELL_X:1030,CELL_Y:947,CORR_W:132}:{CELL_X:820,CELL_Y:640,CORR_W:132};
+  const roomGrid=()=>({CELL_X:1030,CELL_Y:947,CORR_W:132});
   function generateDungeonFloor(mountainIdx, floorNum) {
     const courtyardSeed=Math.floor(Math.random()*4);
     const {CELL_X,CELL_Y,CORR_W}=roomGrid(mountainIdx);
@@ -1440,9 +1440,7 @@
         const arr = harmlessMeta[rType] || ['歇脚亭'];
         rName = arr[(hCountUsed[rType]++) % arr.length];
       }
-      const [w,h]=mountainIdx===0
-        ? (rType==='boss'?[960,680]:rType==='normal'?[760,520]:[580,420])
-        : (rType==='boss'?[820,600]:rType==='normal'?[640,460]:[500,380]);
+      const [w,h]=rType==='boss'?[960,680]:rType==='normal'?[760,520]:[580,420];
       const cx = n.gx * CELL_X, cy = n.gy * CELL_Y;
       const isCombat = (rType === 'normal' || rType === 'boss');
       const r = {
@@ -2153,6 +2151,7 @@
     const effCritMult = (atk.critMult || 1.5) + (opts && opts.bonusCritMult ? opts.bonusCritMult : 0);
     if (allowCrit && ((opts && opts.forceCrit) || Math.random() < effCritChance)) { dmg *= effCritMult; isCrit = true; }
     dmg = Math.max(1, Math.round(dmg));
+    if(enemy.dummy)return hitWood(enemy,dmg,isCrit,opts);
 
     // Co-op Guest: forward authoritative damage to Host while rendering crisp instant local feedback
     if (isCoopGuest() && !byAlly) {
@@ -3062,7 +3061,7 @@ function revealLord(g,bi){
   function spawnPostDemonChestRoom(bossRoom) {
     if (!dungeon || dungeon.rooms.some(r => r.type === 'chest')) return;
     const {CELL_X,CELL_Y,CORR_W}=roomGrid(dungeon.mountainIdx);
-    const [w,h]=dungeon.mountainIdx===0?[580,420]:[520,400];
+    const [w,h]=[580,420];
     const occSet = new Set(dungeon.rooms.map(r => `${r.gx},${r.gy}`));
     const candidates = [[1, 0, '右'], [0, -1, '北'], [0, 1, '南'], [-1, 0, '左']];
     let pick = candidates.find(([dx, dy]) => !occSet.has(`${bossRoom.gx + dx},${bossRoom.gy + dy}`)) || candidates[0];
@@ -3662,6 +3661,7 @@ function revealLord(g,bi){
   }
 
   function hurtPlayer(rawDmg, srcX = null, srcY = null, attacker = null, sourceId = null) {
+    if(atHome()&&!(attacker?.dummy&&sourceId==='training'&&practicing()))return false;
     if(player.kit?.retreat&&state==='playing'&&!player.downed){player.kit.retreat.evaded=true;return false}
     if(player.kit?.flight&&/_(court|slam)$/.test(sourceId))return false;
     if (player.downed || player.invuln > 0 || state !== 'playing') return false;
@@ -3682,7 +3682,7 @@ function revealLord(g,bi){
           if (attacker && attacker.hp > 0) {
             const pushAng = Math.atan2(attacker.y - player.y, attacker.x - player.x);
             const c = clampDashToWalkable(attacker.x, attacker.y, attacker.x + Math.cos(pushAng) * 90, attacker.y + Math.sin(pushAng) * 90, attacker.r, attacker.roomId);
-            if(!major(attacker)){attacker.x=c.x;attacker.y=c.y;ailment(attacker,"stun",.9);}
+            if(!attacker.dummy&&!major(attacker)){attacker.x=c.x;attacker.y=c.y;ailment(attacker,"stun",.9);}
           }
 
           return false;
@@ -3691,6 +3691,7 @@ function revealLord(g,bi){
     }
 
     if(counterStrike(srcX,srcY,attacker))return false;
+    if(attacker?.dummy){addFloatText(player.x,player.y-33,'中招','#ffb780',16);return false}
     const kit=player.kit;
     if(kit.peak!=null)guardMult*=.6;
     if(kit.strongSpin&&player.warriorSpinTimer>0)guardMult*=.5;
@@ -3853,7 +3854,7 @@ function revealLord(g,bi){
     if (!isCoopLive() || !player || !dungeon) return;
     coopSend({
       type: 'p_state',
-      fromId: coop.myId,
+      yard:atHome(), fromId: coop.myId,
       x: Math.round(player.x), y: Math.round(player.y),
       faceDir: player.faceDir||1, aimAngle: +(player.aimAngle || 0).toFixed(2),
       hp: Math.ceil(player.hp), maxHp: player.maxHp, shieldHp: Math.round(player.shieldHp || 0),
@@ -3894,6 +3895,7 @@ function revealLord(g,bi){
     return changes;
   }
   function broadcastWorldSync() {
+    if(atHome())return;
     if (!isCoopHost() || !dungeon) return;
     coopSend({
       type: 'world_sync',
@@ -3914,6 +3916,7 @@ function revealLord(g,bi){
   }
 
   function applyWorldSyncFromHost(msg) {
+    if(atHome())return;
     if (!isCoopGuest() || !dungeon || !msg) return;
     if(msg.trip!=null&&msg.trip!==dungeon.trip)return;
     const prevLocked = dungeon.lockedRoomId;
@@ -4028,6 +4031,7 @@ function revealLord(g,bi){
     elapsedTime += sdt;
 
     if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - sdt);
+    if(atHome())practiceTick(sdt);
     if (player.potionCd > 0) { player.potionCd = Math.max(0, player.potionCd - sdt); updatePotionBtnUI(); }
     if (player.fireCd > 0) player.fireCd = Math.max(0, player.fireCd - sdt);
     if (player.weaponSwingAnim > 0) player.weaponSwingAnim = Math.max(0, player.weaponSwingAnim - sdt);
@@ -4098,7 +4102,7 @@ function revealLord(g,bi){
       player.revivingAlly = false; player.reviveTimer = 0;
       if (isCoopLive() && isAllPlayersDowned()) { coopSend({ type: 'team_wipe' }); triggerGameOver(); return; }
     } else {
-      const inCombat = (dungeon.lockedRoomId !== null) || enemies.some(e => e.hp > 0 && e.alerted && e.roomId === dungeon.currentRoomId);
+      const inCombat = !atHome() && ((dungeon.lockedRoomId !== null) || enemies.some(e => e.hp > 0 && e.alerted && e.roomId === dungeon.currentRoomId));
       player.isQinggong = !player.isStealth && !inCombat && !player.isBlocking && !player.isWarriorCharging && !player.isSheathed;
       let spd = player.isStealth ? 40 : player.moveSpeed;
       if (!player.isStealth) {
@@ -4190,14 +4194,15 @@ function revealLord(g,bi){
     // Keep the arena centered while sealed, track the hero on small screens.
     const arena = dungeon.rooms[dungeon.lockedRoomId];
     const fullView = arena && viewW >= (arena.w+96)*worldZoom()*aspectX() && viewH >= (arena.h+135)*worldZoom();
-    const focus = bambooView() ? terraceFocus(dt) : fullView ? { x:arena.cx, y:arena.cy-46 } : player;
+    const focus = atHome()?yardFocus():bambooView() ? terraceFocus(dt) : fullView ? { x:arena.cx, y:arena.cy-46 } : player;
     camera.x += (focus.x - camera.x) * Math.min(1, dt * 8.5);
     camera.y += (focus.y - camera.y) * Math.min(1, dt * 8.5);
     if (camera.shake > 0) camera.shake = Math.max(0, camera.shake - dt * 22);
 
+    if(atHome())woodPractice();
     updateInteractables(curRoom);
 
-    if (!isCoopGuest()) {
+    if (!atHome()&&!isCoopGuest()) {
       if (dungeon.lockedRoomId !== null) {
         const lockRoom = dungeon.rooms[dungeon.lockedRoomId];
         if (lockRoom && lockRoom.state === 'combat' && lockRoom.remainingToSpawn > 0) {
@@ -4218,7 +4223,7 @@ function revealLord(g,bi){
       }
       updateEnemies(sdt);
       if (state !== 'playing') return;
-    } else {
+    } else if(!atHome()){
       updateGuestEnemySync(sdt);
       if (!player.downed) separateFighters(player,player.x,player.y,null);
     }
@@ -4603,6 +4608,7 @@ function revealLord(g,bi){
 
   function updateInteractables(curRoom) {
     activeInteractable = null;
+    if(atHome())return nearHouse();
     if (!player || player.downed) { btnInteract.classList.add('hidden'); return; }
     // Priority #1: Co-op Nearest Downed Ally Revive (5-second one-tap channel when standing near downed teammate!)
     if (isCoopLive()) {
@@ -4654,6 +4660,7 @@ function revealLord(g,bi){
   function triggerInteract() {
     if (!activeInteractable || state !== 'playing' || !player || player.downed) return;
     initAudio();
+    if(atHome())return useHouse(activeInteractable.house);
     const { type, room } = activeInteractable;
     if (type === 'revive_ally') {
       if (!player.revivingAlly || player.revivingAllyId !== activeInteractable.targetId) {
@@ -4799,11 +4806,11 @@ function revealLord(g,bi){
   }
   // Keep combat in world coordinates. Only the stage is projected; UI and inputs stay flat.
   // Project the world only. UI and screen-space controls remain orthographic.
-  const bambooView=()=>dungeon?.mountainIdx===0;
-  const aspectX=()=>bambooView()?1.53:4/3;
+  const bambooView=()=>!!dungeon&&!atHome();
+  const aspectX=()=>dungeon?1.53:4/3;
   const tilt=.148;
   let gardenZoom=1, projected=null;
-  const worldZoom=()=>bambooView()?gardenZoom:Math.max(.78,Math.min(2.4,viewW/965,viewH/663));
+  const worldZoom=()=>atHome()?yardZoom():bambooView()?gardenZoom:Math.max(.78,Math.min(2.4,viewW/965,viewH/663));
   function sizeStage(){
     projected=null;syncProjection();
   }
@@ -5111,7 +5118,7 @@ function revealLord(g,bi){
   }
 
   function landscape() {
-    if(bambooView()){ctx.fillStyle='#293e35';ctx.fillRect(-viewW*.1,-viewH*.1,viewW*1.2,viewH*1.2);return}
+    if(dungeon){ctx.fillStyle='#293e35';ctx.fillRect(-viewW*.1,-viewH*.1,viewW*1.2,viewH*1.2);return}
     const img=loadAssetImage('ridge'+currentMountainIdx,'assets/ink/ridge'+currentMountainIdx+'.webp');
     const w=Math.max(viewW,viewH*2);
     const x=(viewW-w)/2,y=(viewH-w/2)/2;
@@ -5320,7 +5327,7 @@ function revealLord(g,bi){
   const obstacleArt={bamboo_pot:0,ice_crystal:1,urn:2,sword_stele:3,crimson_pillar:4,lantern:7,screen:6,supply:5};
   function paintRoom(r,m) {
     const {x,y,w,h,cx,cy}=r, royal=r.type==='boss';
-    const garden=m===0&&isAssetReady(ASSET_IMGS.terrace);
+    const garden=isAssetReady(ASSET_IMGS.terrace);
     if(garden)paintTerrace(r);else{
     const floor=floorKinds[r.type] ?? (r.id+m+currentFloor)%4;
     ctx.fillStyle=royal?'#4d443b':'#aea58c';ctx.fillRect(x,y,w,h);
@@ -5403,6 +5410,7 @@ function revealLord(g,bi){
   }
   function drawDungeonWorld() {
     if(!dungeon)return;
+    if(atHome())return drawYard();
     const vis=getDungeonVisibilitySets(), wallT=12;
     const halfW=viewW*.58/(worldZoom()*aspectX()),halfH=viewH*.58/worldZoom();
     const visible=r=>r.x<camera.x+halfW+90 && r.x+r.w>camera.x-halfW-90 && r.y<camera.y+halfH+218 && r.y+r.h>camera.y-halfH-65;
@@ -5658,12 +5666,36 @@ function revealLord(g,bi){
     return maxDist;
   }
 
+  // Ordinary strokes reuse the windup bearing and hit shape, including follow-ups.
+  function warnOrdinary(e,tg,room,prog){
+    if(!room||!lordStrokes[tg.move])return;
+    const bow=tg.move==='bow',a=tg.angle;
+    const range=bow?castTelegraphRayDist(e.x,e.y,a,lordStrokes.bow[0],3,room):0;
+    const z=bow?lane(e,at(e,a,range),7+player.r):strikeZone({...tg,x:e.x,y:e.y});
+    ctx.save();ctx.beginPath();ctx.rect(room.x,room.y,room.w,room.h);ctx.clip();
+    if(!bow&&room.obstacles.some(o=>!o.passable&&distance(e,o)<z.r+(o.r||40))){
+      ctx.beginPath();ctx.moveTo(z.x,z.y);
+      const count=Math.ceil(z.half*40);
+      for(let j=0;j<=count;j++){
+        const dir=a+z.half*(2*j/count-1);
+        const pt=at(z,dir,castTelegraphRayDist(z.x,z.y,dir,z.r,4,room));
+        ctx.lineTo(pt.x,pt.y);
+      }
+      ctx.closePath();ctx.clip();
+    }
+    edgeZone(z,'#ed3824',.95,.21+prog*.2);
+    traceZone(z);ctx.clip();
+    const inner=bow?lane(e,at(e,a,range*prog),z.r):{...z,r:z.r*prog};
+    edgeZone(inner,prog>.8?'#fff0a8':'#ffaf55',.9,.15);
+    ctx.restore();
+  }
   function drawEnemyTelegraph(e) {
     const tg = e.telegraph;
-    if (!tg||tg.kind==='ordinary') return;
+    if(!tg)return;
     const rm = dungeon ? dungeon.rooms[e.roomId] : null;
     const prog = Math.max(0, Math.min(1, 1 - tg.timer / tg.maxTimer));
     const pulse = 0.55 + 0.45 * Math.sin(elapsedTime * 28);
+    if(tg.kind==='ordinary')return warnOrdinary(e,tg,rm,prog);
     ctx.save();
     if(tg.kind==='court'){courtPaint(tg.zones,rm,e.color,prog)}else if (tg.kind === 'aimLine') {
       // Archer crimson-gold dotted aim sightline clipped to forward wall / obstacle
@@ -5747,6 +5779,7 @@ function revealLord(g,bi){
   }
 
   function drawEnemiesAndStealth() {
+    if(atHome())return showTargets();
     const vis = getDungeonVisibilitySets();
     // Draw ground attack telegraphs underneath entities first so characters stay sharp!
     for (const e of enemies) {
@@ -5894,8 +5927,8 @@ function revealLord(g,bi){
   function drawHeldEffect(){
     const {x,y,r,isBlocking:guard,isSheathed:sheath,isWarriorCharging:charge}=player;
     const parry=guard&&player.blockTime<=getWarriorParryWin();
-    const aiming=guard||charge||sheath||assassinAtkDrag.active||warriorAtkDrag.active||warriorDefDrag.active;
-    const a=aiming?player.aimAngle:(player.kit.travel?.a??moveInputAngle??player.aimAngle);
+    const aiming=player.kit.gather!=null||guard||charge||sheath||assassinAtkDrag.active||warriorAtkDrag.active||warriorDefDrag.active;
+    const a=(player.classId==='lancer'&&aimDrag?.a!=null)?aimDrag.a:aiming?player.aimAngle:(player.kit.travel?.a??moveInputAngle??player.aimAngle);
     const {line,ring}=inkBrush(ctx,1.6);
     if(guard){
       const c=parry?ivory:jade;
@@ -5906,7 +5939,7 @@ function revealLord(g,bi){
         line(x+(r+14)*Math.cos(b),y+(r+14)*Math.sin(b),x+(r+21)*Math.cos(b),y+(r+21)*Math.sin(b),brass,2);
       }
     }
-    if(aiming||moveInputAngle!=null||!mouse.active){
+    if(player.classId==='lancer'||aiming||moveInputAngle!=null||!mouse.active){
       const u=Math.cos(a),v=Math.sin(a),d=r+(guard?31:20);
       for(const s of [-1,1]){
         const tx=x+u*d,ty=y+v*d,bx=tx-6*u+s*5*v,by=ty-6*v-s*5*u;
@@ -6139,6 +6172,7 @@ function revealLord(g,bi){
   }
 
   function renderMinimap() {
+    if(atHome())return;
     if (!dungeon || !player) return;
     const mw = miniCanvas.width, mh = miniCanvas.height;
     miniCtx.clearRect(0, 0, mw, mh);
@@ -6393,7 +6427,7 @@ function revealLord(g,bi){
       ctx.fillStyle=ft.color;ctx.fillText(ft.text,0,0);ctx.restore();
     }
     ctx.restore();
-    if(bambooView())driftingLeaves(hudCtx);
+    if(dungeon)driftingLeaves(hudCtx);
     drawScreenHUD(hudCtx);
   }
   function drawScreenHUD(ctx){
@@ -6576,8 +6610,8 @@ function revealLord(g,bi){
     setHudText(regenHudEl,player.hpRegen > 0 ? `回复 ${player.hpRegen}/秒` : '');
 
     const mt = MOUNTAINS[currentMountainIdx], curRoom = dungeon.rooms[dungeon.currentRoomId];
-    setHudText(roomTitle,`${mt.name} · 第${currentFloor}层 · ${curRoom ? curRoom.name : '石廊'}`);
-    if (curRoom) {
+    if(!atHome())setHudText(roomTitle,`${mt.name} · 第${currentFloor}层 · ${curRoom ? curRoom.name : '石廊'}`);
+    if (curRoom&&!atHome()) {
       const qgTag = player.isQinggong ? ' · 轻功疾行' : '';
       if (curRoom.type === 'normal' || curRoom.type === 'boss') {
         if (curRoom.cleared) setHudText(roomSub,`已肃清 · 斩敌 ${kills}${qgTag}`);
@@ -6627,8 +6661,7 @@ function revealLord(g,bi){
         });
         div.addEventListener('click', () => {
           initAudio(); activeSlotIdx = i;
-          if (saveSelectPurpose === 'coop') openCoopLobbyForSlot(slot, coopReturnState);
-          else loadSlotIntoWorldMap(slot);
+          enterYard(slot);
         });
       }
       saveGrid.appendChild(div);
@@ -6637,10 +6670,8 @@ function revealLord(g,bi){
 
   function openSaveSelect(purpose = 'solo') {
     saveSelectPurpose = purpose;
-    if (saveOverlayTitle) saveOverlayTitle.textContent = purpose === 'coop' ? '多 人 联 机 · 选 择 存 档' : '选 择 存 档';
-    if (saveOverlaySub) saveOverlaySub.textContent = purpose === 'coop'
-      ? '选择出战角色存档进入联机大厅（点击空档可新建角色，联机所得实时保存）'
-      : '六个江湖行囊，点击空档新建角色，点击已有存档进入五岳选关';
+    if(saveOverlayTitle)saveOverlayTitle.textContent='选 择 存 档';
+    if(saveOverlaySub)saveOverlaySub.textContent='空档新建角色 · 选择已有存档返回听风别院';
     hideAllOverlays();
     state = 'saves';
     renderSaveSlots();
@@ -6670,8 +6701,7 @@ function revealLord(g,bi){
           artsVersion:2,weaponTier: 0, arts:[],slots:[null,null,null],secrets:[], clearedMountains: [], kills: 0, updatedAt: Date.now()
         };
         saveSlots[activeSlotIdx] = newSlot; saveStorage(SAVE_SLOTS_KEY, saveSlots);
-        if (saveSelectPurpose === 'coop') openCoopLobbyForSlot(newSlot, coopReturnState);
-        else loadSlotIntoWorldMap(newSlot);
+        enterYard(newSlot);
       });
       classGrid.appendChild(card);
     });
@@ -6684,11 +6714,7 @@ function revealLord(g,bi){
     const wEnh = player.equippedWeaponEnhance || 0;
     mapSaveInfo.textContent = `档位 ${activeSlotIdx + 1} · ${cls.name} · Lv.${player.level || 1} · ${STAR_META[wDef.star].label}${wDef.name}${wEnh > 0 ? `+${wEnh}` : ''}`;
     if (mapCopperText) mapCopperText.textContent = String(player.copper || 0);
-    const mapCoopBtn = document.getElementById('btnMapCoop');
-    if (mapCoopBtn) {
-      const cnt = getCoopPlayerCount();
-      mapCoopBtn.textContent = isCoopHost() ? `联机(房主 ${cnt}/4)` : (isCoopGuest() ? `联机(队友 ${cnt}/4)` : '联机');
-    }
+
   }
 
   function hydratePlayerFromSlot(slot) {
@@ -6730,14 +6756,13 @@ function revealLord(g,bi){
     recalcPlayerStats(player, false);
   }
 
-  function loadSlotIntoWorldMap(slot) {
-    hydratePlayerFromSlot(slot);
+  function openMountains(slot) {
     hideAllOverlays(); state = 'map';
     refreshMapTopBar();
     const clearedCnt = (slot.clearedMountains || []).length;
     const nextMt = MOUNTAINS[Math.min(MOUNTAINS.length - 1, clearedCnt)];
     if (isCoopHost()) {
-      mapBottomHint.textContent = `联机房主模式 · 点击任意已解锁山峰，即可带队友同步入局！`;
+      mapBottomHint.textContent = '房主选山后，待全员准备再出征';
     } else if (isCoopGuest()) {
       mapBottomHint.textContent = `联机队友模式 · 等待房主选择山峰入局…（期间可整理背包 / 强化装备）`;
     } else {
@@ -6748,7 +6773,8 @@ function revealLord(g,bi){
     mapOverlay.classList.remove('hidden'); syncClassControls();
   }
 
-  function enterMountainStage(mountainIdx, syncedPayload = null) {
+  function enterMountainStage(mountainIdx, syncedPayload = null, confirmed=false) {
+    if(departing||rally&&!confirmed&&!syncedPayload)return;
     const mt = MOUNTAINS[mountainIdx];
     if (!mt || !mt.playable) { SFX.block(); mapBottomHint.textContent = `「${mt ? mt.name : ''}」迷雾未散，敬请期待后续更新`; return; }
     if (!syncedPayload && isCoopGuest()) {
@@ -6761,6 +6787,13 @@ function revealLord(g,bi){
       const prevMt = MOUNTAINS[mountainIdx - 1];
       mapBottomHint.textContent = `「${mt.name}」尚未解锁 · 请先通关「${prevMt ? prevMt.name : '上一关'}」`;
       return;
+    }
+    if(atHome()&&coop.role==='host'&&[...coop.conns.values()].some(c=>!c.open)){mapBottomHint.textContent='有队友正在连接，请稍后出征';return}
+    if(atHome()){
+      if(!syncedPayload&&isCoopHost()&&!confirmed)return askParty(mountainIdx);
+      clearRally();departing=true;practice=null;persistActiveSlot();hideAllOverlays();cancelControls();
+      hydratePlayerFromSlot(saveSlots[activeSlotIdx]);clearMoves();state='departing';syncClassControls();
+      dungeon=null;
     }
     currentMountainIdx = mountainIdx; currentFloor = syncedPayload ? (syncedPayload.floorNum || 1) : 1; elapsedTime = 0;
     player.bellCritBonus = 0;
@@ -6783,6 +6816,7 @@ function revealLord(g,bi){
       }
       state = 'playing'; syncClassControls();
       showBanner(`${mt.name} · 第 ${currentFloor} 层`, 1.8); updateHUD(); lastTime = performance.now();
+      departing=false;
       sendPlayerStateNow();
 
     });
@@ -6792,9 +6826,9 @@ function revealLord(g,bi){
     if(isCoopLive()){stageCommand('map');return}
     persistActiveSlot();
     const mt = MOUNTAINS[currentMountainIdx];
-    playJianghuTransition('归', '凯 旋 离 山', `已破 ${mt.name}，重返五岳山河图`, () => {
+    playJianghuTransition('归', '凯 旋 离 山', `已破 ${mt.name}，重返听风别院`, () => {
       dungeon = null; resetAllWeaponHolds();
-      if (activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) loadSlotIntoWorldMap(saveSlots[activeSlotIdx]);
+      if (activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) enterYard(saveSlots[activeSlotIdx]);
       else { hideAllOverlays(); state = 'start'; startOverlay.classList.remove('hidden'); syncClassControls(); }
     });
   }
@@ -6939,12 +6973,12 @@ function revealLord(g,bi){
     enemies=[];drops=[];enemyBullets=[];bullets=[];vfx=[];spawnTelegraphs=[];
     allies.clear();bannerTimer=0;waveBanner.classList.add('hidden');
     const slot=saveSlots[activeSlotIdx];
-    if(slot)loadSlotIntoWorldMap(slot);
+    if(slot)enterYard(slot);
     else{hideAllOverlays();state='start';startOverlay.classList.remove('hidden');syncClassControls()}
   }
   function openPauseModal(){
     if(state!=='playing'||teamBag)return;
-    if(isCoopLive())stageCommand('pause');else showPause();
+    if(!atHome()&&isCoopLive())stageCommand('pause');else showPause();
   }
   // Each discarded item has one host-owned lifetime and exactly one winner.
   function putSharedItem(m,owner){
@@ -7013,7 +7047,7 @@ function revealLord(g,bi){
     teamBag=isCoopLive()&&equipReturnState==='playing';
     if(teamBag)cancelControls();else{state='equip';resetAllWeaponHolds()}
     const closeBtn = document.getElementById('btnCloseEquip');
-    if (closeBtn) closeBtn.textContent = teamBag?'返回战斗 · 联机未暂停':equipReturnState === 'map' ? '返 回 五 岳' : '返 回 地 牢';
+    if (closeBtn) closeBtn.textContent = atHome()&&equipReturnState==='playing'?'返回别院':teamBag?'返回战斗 · 联机未暂停':equipReturnState === 'map' ? '返 回 五 岳' : '返 回 地 牢';
     renderEquipmentModal();
     equipOverlay.classList.remove('hidden');
   }
@@ -7027,6 +7061,7 @@ function revealLord(g,bi){
   }
   function openForgeModal() {
     if (!player) return;
+    fromSmith=state==='playing'&&atHome();el('btnCloseForge').textContent=fromSmith?'返回别院':'返回五岳';
     state = 'forge';
     forgeSelectedTarget = { kind: 'weapon' };
     renderForgeModal();
@@ -7034,6 +7069,7 @@ function revealLord(g,bi){
   }
   function closeForgeModal() {
     equipUpgradeOverlay.classList.add('hidden');
+    if(fromSmith)return returnHome();
     state = 'map';
     refreshMapTopBar();
   }
@@ -7316,6 +7352,7 @@ function revealLord(g,bi){
   }
 
   function triggerGameOver() {
+    el('btnRetryStage').hidden=isCoopLive();
     dismissTeamBag();
     state = 'gameover'; resetAllWeaponHolds(); syncClassControls();
     const mt = MOUNTAINS[currentMountainIdx];
@@ -7342,21 +7379,13 @@ function revealLord(g,bi){
   document.getElementById('btnDismissRotate').addEventListener('click', () => rotatePrompt.classList.add('dismissed'));
   document.getElementById('btnPlaySaves').addEventListener('click',enterScroll);
   document.getElementById('btnBackFromSaves').addEventListener('click', () => {
-    if (saveSelectPurpose === 'coop' && coopReturnState === 'map' && activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) {
-      loadSlotIntoWorldMap(saveSlots[activeSlotIdx]);
-    } else {
-      hideAllOverlays(); state = 'start'; startOverlay.classList.remove('hidden');
-    }
+    hideAllOverlays(); state='start';startOverlay.classList.remove('hidden');
   });
   document.getElementById('btnBackFromClass').addEventListener('click', () => { openSaveSelect(saveSelectPurpose); });
-  document.getElementById('btnMapToSaves').addEventListener('click', () => { openSaveSelect('solo'); });
+  document.getElementById('btnMapToSaves').onclick=()=>{if(!rally&&atHome())returnHome()};
   document.getElementById('btnMapEquip').addEventListener('click', () => { if (state !== 'map') return; initAudio(); openEquipModal('map'); });
   document.getElementById('btnMapForge').addEventListener('click', () => { if (state !== 'map') return; initAudio(); openForgeModal(); });
-  document.getElementById('btnMapCoop').addEventListener('click', () => {
-    if (state !== 'map' || activeSlotIdx < 0 || !saveSlots[activeSlotIdx]) return;
-    initAudio(); persistActiveSlot();
-    openCoopLobbyForSlot(saveSlots[activeSlotIdx], 'map');
-  });
+
   document.getElementById('btnCloseForge').addEventListener('click', closeForgeModal);
   document.getElementById('btnMapSettings').addEventListener('click', () => { settingsReturnState = 'map'; settingsOverlay.classList.remove('hidden'); });
   document.getElementById('btnTutorial').addEventListener('click', () => { initAudio(); tutorialOverlay.classList.remove('hidden'); });
@@ -7392,15 +7421,16 @@ function revealLord(g,bi){
   btnSpeed.addEventListener('click', () => { speedIndex = (speedIndex + 1) % SPEED_STEPS.length; gameSpeed = SPEED_STEPS[speedIndex]; syncHUDToggles(); });
   btnMute.addEventListener('click', () => { muted = !muted; settings.sound = muted ? 'off' : 'on'; saveStorage(SETTINGS_KEY, settings); syncSettingsUI(); syncHUDToggles(); });
   function showPause() {
-    document.getElementById('btnExitToMap').textContent=isCoopLive()?'全队返回选关':'返回选关';
-    document.getElementById('btnResume').textContent=isCoopLive()?'全队继续探索':'继续探索';
+    el('btnExitToMap').textContent=atHome()?'保存并返回主菜单':isCoopLive()?'全队返回别院':'返回别院';
+    document.getElementById('btnResume').textContent=!atHome()&&isCoopLive()?'全队继续探索':'继续探索';
     state = 'pause'; resetAllWeaponHolds(); syncClassControls();
     const mt = MOUNTAINS[currentMountainIdx];
     pauseStats.innerHTML = `<div class="stat-box"><div class="k">山峰</div><div class="v">${mt.name}</div></div><div class="stat-box"><div class="k">层数</div><div class="v">第 ${currentFloor} 层</div></div><div class="stat-box"><div class="k">斩敌</div><div class="v">${kills}</div></div>`;
+    if(atHome())pauseStats.textContent='听风别院 · '+CLASSES[player.classId].name+'　铜币 '+player.copper;
     pauseOverlay.classList.remove('hidden');
   }
   function closePauseModal() {
-    if(isCoopLive()){stageCommand('resume');return}
+    if(!atHome()&&isCoopLive()){stageCommand('resume');return}
     if (state !== 'pause') return;
     pauseOverlay.classList.add('hidden'); state = 'playing'; syncClassControls(); lastTime = performance.now();
   }
@@ -7408,6 +7438,7 @@ function revealLord(g,bi){
   document.getElementById('btnResume').addEventListener('click', closePauseModal);
   btnStealth.addEventListener('click', () => { initAudio(); toggleStealth(); });
   document.getElementById('btnExitToMap').addEventListener('click', () => {
+    if(atHome())return leaveHome();
     stageCommand('map');
   });
   document.getElementById('btnRetryStage').addEventListener('click', () => { gameOverOverlay.classList.add('hidden'); enterMountainStage(currentMountainIdx); });
@@ -7531,6 +7562,7 @@ function revealLord(g,bi){
     if(teamBag)return;
     if (e.repeat) return; keys[e.code] = true;
     if (e.code === 'Escape') {
+      if(state==='map'&&atHome()&&!panelMode&&!rally&&settingsOverlay.classList.contains('hidden'))return returnHome();
       if (changelogOverlay && !changelogOverlay.classList.contains('hidden')) { changelogOverlay.classList.add('hidden'); return; }
 
       if (state === 'playing') { openPauseModal(); return; }
@@ -7564,17 +7596,17 @@ function revealLord(g,bi){
   const coopSaveGlyph = document.getElementById('coopSaveGlyph');
   const coopSaveTitle = document.getElementById('coopSaveTitle');
   const coopSaveMeta = document.getElementById('coopSaveMeta');
-  const btnCoopChangeSave = document.getElementById('btnCoopChangeSave');
+
   const btnCoopDisconnect = document.getElementById('btnCoopDisconnect');
   const btnCoopBack = document.getElementById('btnCoopBack');
   const coopRoomCodeEl = document.getElementById('coopRoomCode'), btnCoopCreate = document.getElementById('btnCoopCreate');
-  const btnCoopCopy = document.getElementById('btnCoopCopy'), btnCoopStart = document.getElementById('btnCoopStart');
+  const btnCoopCopy=document.getElementById('btnCoopCopy');
   const coopJoinInput = document.getElementById('coopJoinInput'), btnCoopJoin = document.getElementById('btnCoopJoin'), coopStatusText = document.getElementById('coopStatusText');
 
   function teardownCoop() {
-    for (const c of coop.conns.values()) { try { c.close(); } catch (_) {} }
-    coop.conns.clear();
-    if (coop.hostConn) { try { coop.hostConn.close(); } catch (_) {} coop.hostConn = null; }
+    clearRally();coop.roomCode='';
+    const links=[...coop.conns.values(),coop.hostConn];coop.conns.clear();coop.hostConn=null;
+    for(const c of links)try{c?.close()}catch(_){}
     if (coop.peer) { try { coop.peer.destroy(); } catch (_) {} coop.peer = null; }
     coop.active = false; coop.connected = false; coop.role = null; coop.myId = 'P1'; coop.roster = [];
     allies.clear();
@@ -7604,29 +7636,17 @@ function revealLord(g,bi){
     }
     coop.roster = roster;
     coopSend({ type: 'roster_update', roster, diff: coop.diff });
-    coopStatusText.textContent = `${buildCoopRosterText()} · 点击进入五岳选关`;
+    coopStatusText.textContent = `${buildCoopRosterText()} · 返回别院即可同游`;
     refreshMapTopBar();
   }
 
   function resetCoopLobbyUI() {
-    if (!coop.connected) {
-      coopRoomCodeEl.textContent = '----'; coopRoomCodeEl.classList.add('hidden');
-      btnCoopCopy.classList.add('hidden'); btnCoopStart.classList.add('hidden');
-      btnCoopStart.disabled = true; btnCoopStart.textContent = '等 待 队 友 加 入';
-      coopStatusText.textContent = '支持最多 4 人联机同游（允许重复职业）';
-      btnCoopDisconnect.classList.add('hidden');
-    } else {
-      btnCoopDisconnect.classList.remove('hidden');
-      if (coop.role === 'host') {
-        coopRoomCodeEl.textContent = coop.roomCode || '----'; coopRoomCodeEl.classList.remove('hidden');
-        btnCoopCopy.classList.remove('hidden'); btnCoopStart.classList.remove('hidden');
-        btnCoopStart.disabled = coop.conns.size === 0;
-        btnCoopStart.textContent = coop.conns.size > 0 ? `进 入 五 岳 选 关 (${getCoopPlayerCount()}/4)` : '等 待 队 友 加 入';
-        coopStatusText.textContent = coop.conns.size > 0 ? `${buildCoopRosterText()} · 点击进入五岳选关` : `房间 ${coop.roomCode} 已开启（1/4），等待队友加入`;
-      } else {
-        coopStatusText.textContent = `已加入房间 ${coop.roomCode}（${buildCoopRosterText()}）· 等待房主选关`;
-      }
-    }
+    const open=!!coop.peer,host=open&&coop.role==='host';
+    coopRoomCodeEl.textContent=host?coop.roomCode:'----';
+    coopRoomCodeEl.classList.toggle('hidden',!host);btnCoopCopy.classList.toggle('hidden',!host);
+    btnCoopDisconnect.classList.toggle('hidden',!open);
+    btnCoopCreate.disabled=btnCoopJoin.disabled=open;
+    coopStatusText.textContent=open?buildCoopRosterText():'支持最多 4 人联机同游，可重复职业';
   }
 
   function renderCoopSaveSummary() {
@@ -7641,17 +7661,11 @@ function revealLord(g,bi){
     coopSaveMeta.textContent = `${STAR_META[wDef.star].label}${wDef.name}${armorTxt} · 铜币 ${player.copper || 0}`;
   }
 
-  function openCoopLobbyForSlot(slot, fromState = 'start') {
-    if (!coop.connected) teardownCoop();
-    hydratePlayerFromSlot(slot);
-    coopReturnState = fromState;
-    if (!coop.connected) coop.diff = 'normal';
-    resetCoopLobbyUI();
-    renderCoopSaveSummary();
-    btnCoopBack.textContent = fromState === 'map' ? '返 回 五 岳' : '返 回 主 菜 单';
-    hideAllOverlays();
-    if (fromState === 'map') mapOverlay.classList.remove('hidden');
-    state = 'coop_lobby';
+  function openCoopLobbyForSlot(){
+    if(!atHome())return;
+    coopReturnState='yard';coop.diff='normal';
+    resetCoopLobbyUI();renderCoopSaveSummary();
+    btnCoopBack.textContent='返回别院';hideAllOverlays();state='coop_lobby';syncClassControls();
     coopOverlay.classList.remove('hidden');
   }
 
@@ -7662,29 +7676,17 @@ function revealLord(g,bi){
     else coopSend(payload);
   }
 
-  document.getElementById('btnCoop').addEventListener('click', () => {
-    initAudio();
-    coopReturnState = 'start';
-    openSaveSelect('coop');
-  });
-  btnCoopChangeSave.addEventListener('click', () => {
-    initAudio(); teardownCoop();
-    openSaveSelect('coop');
-  });
-  btnCoopDisconnect.addEventListener('click', () => {
-    initAudio(); teardownCoop();
-    resetCoopLobbyUI();
-    if (coopReturnState === 'map' && activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) loadSlotIntoWorldMap(saveSlots[activeSlotIdx]);
-  });
-  btnCoopBack.addEventListener('click', () => {
-    if (coopReturnState === 'map' && activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) {
-      loadSlotIntoWorldMap(saveSlots[activeSlotIdx]);
-    } else {
-      teardownCoop();
-      hideAllOverlays(); state = 'start'; startOverlay.classList.remove('hidden');
-    }
-  });
+  btnCoopDisconnect.onclick=()=>{teardownCoop();enterYard(saveSlots[activeSlotIdx])};
+  btnCoopBack.onclick=()=>{
+    if(coop.role==='guest'&&!coop.connected)teardownCoop();
+    returnHome();
+  };
   function handleCoopDataMessage(msg, senderPeerId = null) {
+    if(yardMessage(msg,senderPeerId))return;
+    if(atHome()&&['ally_hit','enemy_killed','art_status','team_wipe','paid_return','sync_floor','entrance','supply_drop','supply_hit'].includes(msg?.type))return;
+    if(msg?.type==='p_state'&&!!msg.yard!==atHome())return;
+    if(msg?.type==='away'){teardownCoop();resetCoopLobbyUI();coopStatusText.textContent='队伍正在出征，请稍后加入';return}
+    if(msg?.trip!=null&&msg.type!=='sync_floor'&&msg.trip!==dungeon?.trip)return;
     if(!dungeon&&['enemy_killed','ally_hit','p_state','p_vfx','paid_return','team_wipe'].includes(msg?.type))return;
     if(partyMessage(msg,senderPeerId))return;
     if(receiveArt(msg,senderPeerId))return;
@@ -7713,12 +7715,13 @@ function revealLord(g,bi){
       return;
     }
     if (msg.type === 'room_full') {
-      teardownCoop();
+      teardownCoop();resetCoopLobbyUI();
       coopStatusText.textContent = '该房间已满（4/4 人），无法加入';
       return;
     }
     if (msg.type === 'welcome' && coop.role === 'guest') {
       coop.myId = msg.yourId || 'P2';
+      enterYard(saveSlots[activeSlotIdx]);
       coop.diff = msg.diff || coop.diff;
       sendCoopHello();
       return;
@@ -7743,15 +7746,14 @@ function revealLord(g,bi){
       ex.classId = msg.classId || 'warrior'; ex.level = msg.level || 1; ex.weaponId = msg.weaponId;
       allies.set(pid, ex);
       if (coop.role === 'host') {
-        btnCoopStart.disabled = false;
-        btnCoopStart.textContent = `进 入 五 岳 选 关 (${getCoopPlayerCount()}/4)`;
+
         broadcastHostRoster();
       } else {
         coopStatusText.textContent = `已连接房间 ${coop.roomCode} · ${buildCoopRosterText()}`;
       }
-    } else if (msg.type === 'enter_map') {
-      if (activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) loadSlotIntoWorldMap(saveSlots[activeSlotIdx]);
+
     } else if (msg.type === 'start_dungeon') {
+      if(!isCoopGuest()||!atHome()||!msg.payload)return;
       if (!player && activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) hydratePlayerFromSlot(saveSlots[activeSlotIdx]);
       if (!player) player = createPlayer(coop.myClassId);
       enterMountainStage(msg.mountainIdx || 0, msg.payload || null);
@@ -7900,16 +7902,21 @@ function revealLord(g,bi){
     }
   }
   btnCoopCreate.addEventListener('click', () => {
+    if(!atHome()||state!=='coop_lobby')return;
     if (typeof Peer === 'undefined') { coopStatusText.textContent = 'PeerJS 离线，暂无法联机'; return; }
     teardownCoop(); const code = String(1000 + Math.floor(Math.random() * 9000));
     coop.role = 'host'; coop.myId = 'P1'; coop.roomCode = code; coopRoomCodeEl.textContent = code; coopRoomCodeEl.classList.remove('hidden');
-    btnCoopCopy.classList.remove('hidden'); btnCoopStart.classList.remove('hidden'); btnCoopStart.disabled = true; btnCoopStart.textContent = '等 待 队 友 加 入';
+    btnCoopCreate.disabled=btnCoopJoin.disabled=true;
     coopStatusText.textContent = '正在创建多人 P2P 房间（最多 4 人）…';
     coop.peer = new Peer(COOP_PREFIX + code);
-    coop.peer.on('open', () => { coopStatusText.textContent = `房间 ${code} 已开启（1/4），等待队友加入`; });
+    coop.peer.on('open',()=>{if(coop.roomCode!==code)return;resetCoopLobbyUI();if(state==='coop_lobby')returnHome()});
     coop.peer.on('connection', (conn) => {
+      if(!atHome()||departing||rally){
+        conn.on('open',()=>{conn.send({type:'away'});setTimeout(()=>conn.close(),300)});return;
+      }
+      if(coop.role!=='host'||coop.roomCode!==code){conn.close();return}
       if (coop.conns.size >= COOP_MAX_PLAYERS - 1) {
-        conn.on('open', () => { try { conn.send({ type: 'room_full' }); conn.close(); } catch (_) {} });
+        conn.on('open', () => { try { conn.send({ type: 'room_full' }); setTimeout(()=>conn.close(),300); } catch (_) {} });
         return;
       }
       // Assign first free slot P2 / P3 / P4
@@ -7917,56 +7924,63 @@ function revealLord(g,bi){
       for (const cand of ['P2', 'P3', 'P4']) { if (!coop.conns.has(cand)) { assignedId = cand; break; } }
       coop.conns.set(assignedId, conn);
       conn.on('open', () => {
+        if(!atHome()||departing||coop.conns.get(assignedId)!==conn){conn.close();return}
         coop.connected = true; coop.active = true;
         btnCoopDisconnect.classList.remove('hidden');
-        btnCoopStart.disabled = false;
-        btnCoopStart.textContent = `进 入 五 岳 选 关 (${getCoopPlayerCount()}/4)`;
+
         coopSendTo(assignedId, { type: 'welcome', yourId: assignedId, diff: coop.diff });
         sendCoopHello(assignedId);
         broadcastHostRoster();
       });
-      conn.on('data', (data) => handleCoopDataMessage(data, assignedId));
+      conn.on('data', (data) => coop.conns.get(assignedId)===conn&&handleCoopDataMessage(data, assignedId));
       conn.on('close', () => {
-        if(!coop.conns.has(assignedId))return;
+        if(coop.conns.get(assignedId)!==conn)return;
         coop.conns.delete(assignedId);
         allies.delete(assignedId);
-        if(dungeon)stageCommand('map');
+        if(rally)quitRally();if(dungeon&&!atHome())stageCommand('map');
         showBanner(`队友 ${assignedId} 已离开联机`, 1.8);
         if (coop.conns.size === 0) {
           coop.connected = false; coop.active = false;
-          btnCoopStart.disabled = true; btnCoopStart.textContent = '等 待 队 友 加 入';
+
           coopStatusText.textContent = `房间 ${coop.roomCode} 等待队友加入（1/4）`;
         } else {
-          btnCoopStart.textContent = `进 入 五 岳 选 关 (${getCoopPlayerCount()}/4)`;
+
           broadcastHostRoster();
         }
         refreshMapTopBar();
       });
     });
-    coop.peer.on('error', () => { coopStatusText.textContent = '房间创建失败，请重试'; });
+    coop.peer.on('error',()=>{if(coop.roomCode===code&&!coop.connected){teardownCoop();resetCoopLobbyUI();coopStatusText.textContent='房间创建失败，请重试'}});
   });
   btnCoopCopy.addEventListener('click', () => { if (navigator.clipboard) navigator.clipboard.writeText(coop.roomCode).catch(() => {}); coopStatusText.textContent = `已复制房号 ${coop.roomCode}`; });
   btnCoopJoin.addEventListener('click', () => {
+    if(!atHome()||state!=='coop_lobby')return;
     if (typeof Peer === 'undefined') { coopStatusText.textContent = 'PeerJS 离线'; return; }
     const code = (coopJoinInput.value || '').trim(); if (!code) return;
     teardownCoop(); coop.role = 'guest'; coop.roomCode = code; coopStatusText.textContent = `正在连接房间 ${code}…`;
     coop.peer = new Peer();
+    resetCoopLobbyUI();coopStatusText.textContent='正在连接房间 '+code+'…';
+    coop.peer.on('error',()=>{if(coop.roomCode===code&&!coop.connected){teardownCoop();resetCoopLobbyUI();coopStatusText.textContent='无法加入，请检查房号与网络'}});
     coop.peer.on('open', () => {
+      if(coop.role!=='guest'||coop.roomCode!==code)return;
       const conn = coop.peer.connect(COOP_PREFIX + code); coop.hostConn = conn;
       conn.on('open', () => {
+        if(coop.hostConn!==conn){conn.close();return}
         coop.connected = true; coop.active = true;
         btnCoopDisconnect.classList.remove('hidden');
         coopStatusText.textContent = `已加入房间 ${code}，等待房主同步队伍信息…`;
       });
-      conn.on('data', (data) => handleCoopDataMessage(data, null));
-      conn.on('close', () => { if(coop.hostConn!==conn)return;if(dungeon)stageCommand('map',true);teardownCoop(); showBanner('与房主连接已断开', 2.0); });
+      conn.on('data', (data) => coop.hostConn===conn&&handleCoopDataMessage(data, null));
+      conn.on('close',()=>{
+        if(coop.hostConn!==conn)return;
+        teardownCoop();
+        if(state==='coop_lobby'){resetCoopLobbyUI();coopStatusText.textContent='房间连接已关闭';return}
+        if(dungeon)stageCommand('map',true);else if(departing){++transitionId;jianghuTransition.classList.remove('show');enterYard(saveSlots[activeSlotIdx])}
+        showBanner('已与房主断开，返回自己的别院',2);
+      });
     });
   });
-  btnCoopStart.addEventListener('click', () => {
-    if (!isCoopHost()) return;
-    coopSend({ type: 'enter_map', diff: 'normal' });
-    if (activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) loadSlotIntoWorldMap(saveSlots[activeSlotIdx]);
-  });
+
 
 
 // 暮色山门
@@ -7980,7 +7994,7 @@ pickGate(gateButtons[0]);
 startOverlay.addEventListener('keydown',e=>{
  const i=gateButtons.indexOf(document.activeElement);
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-  e.preventDefault();gateButtons[(i+(e.key==='ArrowUp'?4:1))%5].focus();
+  e.preventDefault();gateButtons[(i+(e.key==='ArrowUp'?gateButtons.length-1:1))%gateButtons.length].focus();
  }
 });
 function enterScroll(){
@@ -8032,7 +8046,7 @@ function drawGate(now){
   const d=3*Math.sin(i+t*6);
   L(x-4,y-d,x,y,'#492e38');L(x,y,x+4,y-d,'#492e38');
  }
- for(const [x,y,dx,dy,c] of [[519,130,37,16,'#ab1322'],[516,135,33,16,'#ea4026'],[487,197,50,43,'#ae1829'],[494,154,37,28,'#e8cabe'],[405,182,-49,12,'#99162a'],[624,150,51,53,'#791a25']]){
+ for(const [x,y,dx,dy,c] of [[519,130,37,16,'#ab1322'],[516,135,33,16,'#ea4026'],[487,197,50,43,'#ae1829'],[491,151,35,22,'#e8cabe'],[405,182,-49,12,'#99162a'],[624,150,51,53,'#791a25']]){
   for(let j=1;j<39;j++){
    const u=j/38,yy=y+dy*u+u*4*Math.sin(u*6-t*4);
    L(x+dx*u,yy,x+dx*u,yy+3*(1-u),c);
@@ -8049,8 +8063,9 @@ function drawGate(now){
   function loop(now) {
     drawGate(now);
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000)); lastTime = now;
-    if (state === 'map' || state === 'forge' || (state === 'equip' && equipReturnState === 'map') || (state === 'coop_lobby' && coopReturnState === 'map')) renderWorldMap(dt);
+    if (state === 'map' || (state === 'forge'&&!fromSmith) || (state === 'equip' && equipReturnState === 'map') || (state === 'coop_lobby' && coopReturnState === 'map')) renderWorldMap(dt);
     else { if(!panelMode||isCoopLive())update(dt); render(); }
+    yardHUD();
     tickDeck();
     animId = requestAnimationFrame(loop);
   }
@@ -8168,16 +8183,17 @@ function pointSeg(o,b,e){
 }
 function unlock(i){
  if(!wears(...links3[i][0]))return false;
+ if(atHome()){showStatus(links3[i][1]);return true}
  if(!player.secrets.includes(i)){
   player.secrets.push(i);persistActiveSlot();showBanner('悟得合招 · '+links3[i][1],2);
  }else showStatus(links3[i][1]);
  return true;
 }
 function later(time,fn){player.kit.tasks.push({time,fn})}
-function hurtArt(e,m,id,forceCrit=false,kb=0,a=0,origin=player){
+function hurtArt(e,m,id,forceCrit=false,kb=0,a=0,origin=player,source){
  if(e.hp<=0||state!=='playing')return;
  if(major(e))kb=0;
- dealDamage(e,player.dmgBase*m,Math.cos(a)*kb,Math.sin(a)*kb,true,arts[id].color,false,origin.x,origin.y,{forceCrit});
+ dealDamage(e,player.dmgBase*m,Math.cos(a)*kb,Math.sin(a)*kb,true,arts[id].color,false,origin.x,origin.y,{forceCrit,art:id,source});
 }
 function ailment(e,key,amount){
  if(key==='pin'&&!major(e))e.pin=amount;
@@ -8189,6 +8205,7 @@ function ailment(e,key,amount){
 
 function markPose(u,id,a,t,move,reach){
  u.artPose={id,a,left:t,dur:t,move};
+ if(u.classId==='lancer')u.artPose.side=Math.abs(Math.cos(a))>.25?Math.sign(Math.cos(a)):u.faceDir||1;
  if(id===26&&(move===1||move===2))u.artPose.cut=makeSweep(a,move,Number.isFinite(reach)&&reach>0&&reach<=300?reach:148);
 }
 function stroke(id,o,a=0,r=arts[id].r,t=arts[id].dur,variant=0,remote=''){
@@ -8218,7 +8235,7 @@ function receiveArt(m,sender){
   if(m.type==='art_pose'){const u=allies.get(pid);if(u)markPose(u,m.id,m.a,m.t,Number.isInteger(m.move)?m.move:undefined,m.reach)}
   else if(Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.r>=0&&m.r<=1200){
    stroke(m.id,m,m.a,m.r,m.t,m.variant,pid);
-   if(m.id===12&&m.variant===2&&distance(player,m)<=160&&!player.downed){
+   if(!atHome()&&m.id===12&&m.variant===2&&distance(player,m)<=160&&!player.downed){
     player.shieldHp=Math.max(player.shieldHp,Math.ceil(player.maxHp*.1));player.kit.ward=4;
    }
   }
@@ -8274,6 +8291,7 @@ function weightedHit(e,force){
  else heavyImpact(e,force);
 }
 function slide(e,a,d){
+ if(e.dummy)return false;
  if(major(e))return false;
  const end=clampDashToWalkable(e.x,e.y,e.x+Math.cos(a)*d,e.y+Math.sin(a)*d,e.r,e.roomId);
  const stopped=distance(e,end)<d-3;
@@ -8650,7 +8668,8 @@ function spearHit(a,r,m,mode=0,opts={}){
   const d=distance(o,e),angle=direction(o,e);
   const sharp=opts.edge&&d>=(k.power?80:110)*p.reachMult;
   const mult=sharp?1.5:opts.edge&&d<45?.7:1;
-  hurtArt(e,m*mult,id,false,opts.kb||0,angle,o);
+  hurtArt(e,m*mult,id,false,opts.kb||0,angle,o,mode===5?'回马枪':mode===4?'贯虹':mode===7?'拳脚':mode===12?'百鸟朝凤':
+   mode===13||mode===14&&!k.power?'惊龙破':mode===14?'龙战':!opts.id?'六合枪法':undefined);
   if(opts.push&&e.hp>0)slide(e,angle,Math.max(0,124*p.reachMult-d));
   if(sharp)tip=e;
  }
@@ -8788,11 +8807,7 @@ function stepSpear(p,k,dt){
 }
 
 
-// 枪身随掌心转动。枪影和撞击火花单独绘在命中时的世界坐标。
-
-// A single arc drives the spear tip, trailing ink and contacts. The angle is
-// mirrored in world space once. The character's sprite transform is inverted
-// at the grip so that perspective and facing cannot displace the point.
+// Record the swept tip in world space independently of the two facing sprites.
 function makeSweep(a,move,r){
  const half=move===1?1.52:.55;
  const turn=(Math.cos(a)<0?-1:1)*(move===1?1:-1);
@@ -8818,17 +8833,9 @@ function sweepContacts(p,pose){
  cut.passed=u;
  spearHit(a,cut.r,cut.move===1?.95:1.1,cut.move,{edge:true,posed:true,half,cut});
 }
-function alignSweep(unit,pose,world,frame,angle){
+function recordSweep(unit,pose){
  const cut=pose.cut,{phase,u}=sweepTime(pose);
- const tip=sweepPoint(unit,cut,u);
- const [gx,gy]=spearGrips[frame],local=ctx.getTransform().inverse().multiply(world);
- const dx=local.a*tip.x+local.c*tip.y+local.e-gx;
- const dy=local.b*tip.x+local.d*tip.y+local.f-gy;
- const k=Math.max(0,Math.min(1,phase/.17,(.81-phase)/.21));
- // Aim the rigid pole at the contact. Only the light travels beyond its tip.
- const aim=angle+normalizeAngle(Math.atan2(dy,dx)-angle)*k;
- const distance=Math.hypot(dx,dy);
- const spark=phase>=.17&&phase<=.60?distance:0;
+
  if(phase>=.17&&phase<=.78){
   const history=cut.history,prior=history.at(-1);
   if(!prior||prior.u<u){
@@ -8841,7 +8848,7 @@ function alignSweep(unit,pose,world,frame,angle){
    }
   }
  }
- return [aim,spark];
+
 }
 function paintSweep(unit){
  const pose=unit?.artPose,cut=pose?.cut;
@@ -8912,63 +8919,55 @@ const spearGrips=[
  [25,-33,-16,-30],[30,-30,-12,-28],[21,-37,-16,-35],
  [62,-43,-12,-33],[47,-8,-12,-33],[46,-90,-25,-40],
  [18,-35,-8,-39],[39,-42,-8,-36],[44,-48,21,-43],
- [71,-48,37,-37],[9,-91,1,-91],[53,-84,3,-49],
+ [71,-44,37,-42],[9,-91,1,-91],[53,-84,3,-49],
  [68,-58,45,-55],[55,-9,-6,-41],[23,-4,-13,-36],
  [33,-42,10,-44],[42,-92,-14,-51],[61,-61,-2,-41]
 ];
-const poleAngles=[3.007,3.032,3.032,3.022,3.007,2.992,-.073,-.048,-.054,-.134,.401,-.614,
- .15,-.127,-.214,-.31,0,-.61,-.13,.483,.84,.087,-.632,-.307];
+const poleAngles=spearGrips.map(([x,y,rx,ry],i)=>i<6?
+ [3.007,3.032,3.032,3.022,3.007,2.992][i]:Math.atan2(y-ry,x-rx));
 const poleTails=[45,45,45,45,45,45,77,79,79,89,86,98,
  85,74,62,51,67,77,53,81,75,64,79,70];
 // Like bodyActions, hold each drawing for multiple slots on a 24-slot clock.
 // The first extension coincides with the contact time of each thrust.
+// [first tick, drawing, step, lift]. Strike ticks 4, 4..14, 4..14 and 5.
 const spearKeys={
- // Draw and stab, descending sweep, rising cut, leaping finisher.
- 0:[[0,12,-5],[2,13,-1],[3,14,3],[4,15,9],[9,14,5],[13,13,1],[17,8,-2],[21,6,0]],
- 1:[[0,8,-2],[2,16,-5],[5,17,-1],[8,18,5],[10,19,7],[14,20,5],[17,21,1],[20,7,0],[22,6,0]],
- 2:[[0,7,-1],[2,20,-4],[5,19,0],[8,21,2],[10,18,5],[12,17,6],[14,22,5],[17,13,1],[21,6,0]],
- 3:[[0,12,-7],[2,21,-4],[4,23,8],[7,15,12],[12,19,6],[16,7,1],[20,6,0]],
- 4:[[0,12,-6],[2,15,12],[9,18,7],[13,19,4],[16,21,1],[20,6,0]],
- 5:[[0,12,-3],[3,13,0],[4,15,7],[12,14,3],[16,7,0],[20,6,0]],
- 6:[[0,11,-2,-1.1],[3,9,5,0],[6,10,6,.9],[9,7,3,1.9],[12,8,0,2.85],
-    [15,11,-3,3.85],[18,11,1,4.8],[21,9,4,5.9],[23,6,0]],
- 7:[[0,7,0],[4,9,5],[12,8,0],[20,6,0]],
- 10:[[0,16,-4],[3,17,1],[5,18,9],[13,19,6],[20,6,0]],
- 12:[[0,13,-3],[5,15,7],[14,14,2],[20,8,0]],
- 13:[[0,12,-5],[4,23,12],[9,15,10],[15,19,5],[20,6,0]],
- 14:[[0,21,-2],[6,18,7],[16,13,1]],
- 15:[[0,10,3,1.2],[7,7,0,.5],[14,8,-3],[21,6,0]]
+ 0:[[0,12,-6],[2,13,-3],[3,14,2],[4,15,10],[9,9,6],[12,14,4],[16,13,1],[20,6,0]],
+ 1:[[0,8,-2],[2,16,-4],[4,17,-2],[7,23,1],[9,18,6],[11,19,8],[14,20,5],[17,10,1],[20,7,-1],[22,6,0]],
+ 2:[[0,7,-1],[2,10,-3],[4,20,-5],[7,19,-1],[9,21,4],[11,18,7],[13,17,6],[15,22,4],[18,11,1],[21,8,0]],
+ 3:[[0,12,-8],[3,13,-4],[4,23,4,6],[5,15,13],[11,18,8],[14,9,4],[18,13,1],[21,6,0]],
+ 4:[[0,12,-9],[1,14,-2],[2,15,14,3],[10,18,10],[14,9,6],[17,21,1],[21,7,-1]],
+ 5:[[0,15,10],[8,9,6],[12,14,3],[16,13,-2],[20,6,0]],
+ 6:[[0,16,-4],[3,17,-1],[6,18,7],[9,19,5],[12,20,0],[15,10,-2],[18,21,0],[21,11,-2]],
+ 7:[[0,8,-2],[3,9,5],[10,13,2],[16,8,0],[21,6,0]],
+ 9:[[0,7,0],[4,11,-2],[8,22,0],[12,16,0],[18,11,0],[22,6,0]],
+ 10:[[0,16,-4],[2,17,-2],[4,18,9],[11,9,5],[16,21,2],[21,7,0]],
+ 12:[[0,15,6],[7,14,4],[11,13,-1],[15,12,-3],[20,8,0]],
+ 13:[[0,15,12],[8,9,6],[13,21,3],[17,13,1],[21,6,0]],
+ 14:[[0,18,7],[7,14,2],[12,13,-2],[19,8,0]],
+ 15:[[0,19,7],[5,20,3],[11,10,0],[16,7,-2],[21,6,0]]
 };
 function sampleSpear(move,q){
  const keys=spearKeys[move]||spearKeys[0],tick=Math.min(23,Math.floor(q*24));
  let n=keys.length-1;
  while(n&&tick<keys[n][0])n--;
- const [,frame,dx,a=poleAngles[frame]]=keys[n];
- return [frame,dx,frame===23?8:0,a];
+ const [,frame,dx,lift=0]=keys[n];
+ return [frame,dx,lift,poleAngles[frame]];
 }
-function drawPoleFighter(g,frame,i,a,bare,charge=0,boost=false,sneak=false,returning=false,spark=0){
+function drawPoleFighter(g,frame,i,a,bare,charge=0,boost=false,sneak=false,returning=false){
  const running=frame<6,img=running?ASSET_IMGS.stride:ASSET_IMGS.spearwork;
  if(!isAssetReady(img))return;
  const sx=frame%6*224,sy=running?(sneak?144:0):Math.floor((frame-6)/6)*144;
  const [fx,fy,rx,ry]=spearGrips[frame];
  const px=returning?rx:fx,py=returning?ry:fy+(running&&sneak?8:0);
- // Slide the grip when a foreshortened strike ends close to the hand.
- const rest=POLE_LENGTH-(returning?45:poleTails[frame]);
- const end=spark?Math.min(rest,spark):rest,tail=POLE_LENGTH-end;
+ const tail=returning?45:poleTails[frame],end=POLE_LENGTH-tail;
  const armed=!bare&&isAssetReady(ASSET_IMGS.poles);
- // Show the shaft behind the shoulder when the forward hand swings off-axis.
- const behind=armed&&!running&&!returning&&Math.abs(normalizeAngle(a-poleAngles[frame]))>.1;
- if(behind){
-  g.save();g.translate(px,py);g.rotate(a);
-  poleImage(g,i,tail);
-  g.restore();
- }
+ if(!running&&!returning)a=poleAngles[frame];
  g.drawImage(img,sx,sy,224,144,-112,-144,224,144);
  if(!armed)return;
  g.save();g.translate(px,py);g.rotate(a);
- if(behind){g.save();g.beginPath();g.rect(0,-7,end,14);g.clip()}
+
  poleImage(g,i,tail);
- if(behind)g.restore();
+
  // The tassel is tied to the ferrule, and follows the pose rather than a timer.
  const flip=Math.cos(a)<0?-1:1;
  g.save();g.translate(end-33,0);g.scale(1,flip);
@@ -8981,20 +8980,7 @@ function drawPoleFighter(g,frame,i,a,bare,charge=0,boost=false,sneak=false,retur
  tuft('#b52229',[2,-1,0,2,-7,8,-5,5,-15,10,-12,5,-20,7,-13,3,-17,1,-8,2,-3,-2]);
  tuft('#f04537',[1,0,-9,6,-6,3,-15,5,-10,3,-3,0]);
  g.fillStyle='#ce8e50';g.fillRect(0,-2,2,4);g.restore();
- // The leading streak meets the same point used to sweep damage.
- if(spark>end+1){
-  const tint=i<2?'#a5ecff':spears[i].vfx;
-  const gap=spark-end;
-  const {line}=inkBrush(g,1.5);
-  g.save();g.translate(end,0);
-  for(const side of [-1,1]){
-   line(0,0,gap*.32,side*4,'#315979');
-   line(gap*.32,side*4,gap,0,tint);
-   line(gap*.14,side*2,gap*.74,0,tint);
-  }
-  line(0,0,gap,0,'#fffbe5');
-  g.restore();
- }
+
  if(charge>.1||boost){
   const f=boost?1:charge/1.5,c=charge>=1.5?'#ffe887':boost?'#ff8032':'#77e8f2';
   const {line:L}=inkBrush(g,1.4),tm=Math.floor(elapsedTime*24);
@@ -9028,17 +9014,16 @@ function drawLancer(u,r,forced){
  const {x,y}=u,k=u===player?spearState(u):u.spear||{},pose=u.artPose;
  const i=getItemDef(u.weaponId||u.equippedWeaponId)?.pole||0;
  const dead=u.hp<=0||u.downed||forced===4;
- const q=pose?movePhase(pose):0,aim=pose?.a??u.aimAngle??0;
- const move=pose?.move??(pose?.id===31?9:pose?.id===30?10:k.move??0);
- const holding=k.gather!=null&&(!pose||q>.72&&k.gather>.1)&&!k.lodged;
- const side=pose||holding?(Math.cos(aim)<0?-1:1):u.faceDir||1;
- const local=side===1?aim:normalizeAngle(Math.PI-aim);
+ const q=pose?movePhase(pose):0;
+ const move=pose?.move??({24:5,25:3,26:12,27:6,28:10,29:6,30:15,31:9})[pose?.id]??0;
+ const holding=k.gather!=null&&!k.lodged&&(!pose||q>.78&&k.gather>.14);
+ const side=pose?.side??u.faceDir??1;
  const size=r/16.5;
  const free=!pose&&!holding&&!k.flight&&!k.wheel&&!k.shift&&!forced&&!dead;
  const last=lancerStride(u,free),walking=last.walk>elapsedTime;
  const canRun=walking&&isAssetReady(ASSET_IMGS.stride);
  let frame=u.isStealth?7:6,offset=0,lift=Math.round(Math.sin(elapsedTime*3.2));
- let angle=poleAngles[frame],spark=0,returning=false;
+ let angle=poleAngles[frame],returning=false;
  if(k.lodged?.left<=2.8){
   ctx.save();ctx.translate(k.lodged.x,k.lodged.y);ctx.scale(1/aspectX(),1);
   ctx.rotate(1.43);poleImage(ctx,i,POLE_LENGTH);ctx.restore();
@@ -9050,29 +9035,28 @@ function drawLancer(u,r,forced){
    const foot=Math.floor(last.step)%6;
    frame=footCycles[2][foot];lift=u.isStealth?0:footLifts[foot];
    angle=carry===3?poleAngles[frame]:[-.18,-1.12,-2.27][carry];
-  }else if(carry){
-   frame=carry===1?7:8;lift=0;angle=[0,-.7,-1.94,-2.87][carry];returning=true;
+ }else if(carry){
+  frame=carry===1?7:8;lift=0;angle=[0,-.7,-1.94,-2.87][carry];returning=true;
   }
  }
  if(pose&&pose.id!==16){
   [frame,offset,lift,angle]=sampleSpear(move,q);
-  angle+=Math.atan2(Math.sin(local),Math.cos(local)*aspectX());
+
  }
  if(holding){
-  frame=k.gather<.12?7:12;angle=Math.atan2(Math.sin(local),Math.cos(local)*aspectX());
-  offset=k.gather<.12?-3:-7;lift=0;
+  frame=12;angle=poleAngles[frame];offset=-7;lift=0;
  }
  if(k.wheel)[frame,offset,lift,angle]=sampleSpear(6,(2-k.wheel)*2%1);
  if(k.shift==='back'||pose?.id===16||forced===1){
-  frame=q<.68?8:7;lift=Math.round(Math.sin(q*Math.PI)*13);angle=-.3;
+  frame=q<.68?8:7;lift=[0,7,12,10,5,0][Math.min(5,Math.floor(q*6))];angle=poleAngles[frame];
  }else if(k.shift==='side'||k.shift==='fetch'){frame=3;lift=7;angle=3.02}
  if(k.flight){
   const f=1-k.flight/.78;
-  lift=Math.round(Math.sin(f*Math.PI)*85);frame=f<.51?22:19;angle=f<.51?-.85:.78;
+  [frame,offset,lift,angle]=sampleSpear(9,f);lift=[0,36,65,81,85,78,61,32,0][Math.min(8,Math.floor(f*9))];
  }
  if(frame<6&&!isAssetReady(ASSET_IMGS.stride))frame=7;
  const sweep=pose?.cut&&!holding&&!k.shift&&!k.flight&&!dead&&!forced;
- const world=sweep?ctx.getTransform():null;
+ if(sweep)recordSweep(u,pose);
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(x),Math.round(y+r*.89));
  if(bambooView()){
   ctx.fillStyle='#1e2a205e';ctx.beginPath();ctx.ellipse(-r*.65,0,r*1.92,r*.52,-.09,0,Math.PI*2);ctx.fill();
@@ -9083,14 +9067,8 @@ function drawLancer(u,r,forced){
  ctx.scale(side/aspectX(),1);ctx.translate(offset,-lift);
  if(dead){ctx.translate(34,-10);ctx.rotate(-1.48)}
  ctx.scale(size,size);
- if(pose&&[9,14,15,18,23].includes(frame)&&!holding&&!k.flight&&!k.wheel&&!sweep){
-  const [gx,gy]=spearGrips[frame];
-  const dx=148*aspectX()*Math.cos(local)/1.1-offset-gx*size;
-  const dy=(148*Math.sin(local)-39-r*.89)/1.1+lift-gy*size;
-  angle=Math.atan2(dy,dx);
- }
- if(sweep)[angle,spark]=alignSweep(u,pose,world,frame,angle);
- drawPoleFighter(ctx,frame,i,angle,dead||!!k.lodged,holding?k.gather:0,k.power,free&&u.isStealth,returning,spark);
+
+ drawPoleFighter(ctx,frame,i,angle,dead||!!k.lodged,holding?k.gather:0,k.power,free&&u.isStealth,returning);
  ctx.restore();return true;
 }
 
@@ -9258,7 +9236,7 @@ function spearInk(g,id,r,q,v,castAngle=null){
 }
 function spearDemo(g,id,q){
  const sweep=[27,29,30].includes(id),x=sweep?0:-95+([24,25].includes(id)?q*100:0);
- const m=({24:5,25:3,26:12,27:6,28:10,29:6,30:15,31:14})[id];
+ const m=({24:5,25:3,26:12,27:6,28:10,29:6,30:15,31:9})[id];
  const [frame,dx,dy,a]=sampleSpear(m,id===26?q*3%1:q);
  g.save();g.translate(x+dx,32-dy-(id===30?Math.sin(q*Math.PI)*62:0));g.scale(.8,.8);
  drawPoleFighter(g,frame,0,a,id===28&&q>.4);g.restore();
@@ -9456,7 +9434,7 @@ function paintMoves(){
   ctx.globalAlpha=Math.min(1,f.left/f.t*5)*(f.id===12?.66:1);
   if(f.id>=24){
    // Align the stroke plane to the grip, retaining the cast origin and angle.
-   const lift=f.variant%100===8?19:39;ctx.translate(-lift*Math.sin(f.a),-lift*Math.cos(f.a));
+   const lift=f.variant%100===8?19:([0,3,4,5,12,13].includes(f.variant%100)?34:39);ctx.translate(-lift*Math.sin(f.a),-lift*Math.cos(f.a));
   }
   if(f.id===28&&f.variant%100===10)spearInk(ctx,f.id,f.r,1-f.left/f.t,f.variant,f.a);
   else motif(ctx,f.id,f.r,1-f.left/f.t,f.variant);
@@ -9481,7 +9459,7 @@ function paintMoves(){
  }
 
 
- if(aimDrag&&aimDrag.a!=null){
+ if(player.classId!=='lancer'&&aimDrag&&aimDrag.a!=null){
   const a=aimDrag,col=a.cancel?'#e9684e':'#ffe6a6';
   const end=clampPoint(player,a.a,a.range??arts[a.id].r);
   ctx.save();ctx.translate(end.x,end.y);ctx.rotate(a.a);
@@ -9577,6 +9555,265 @@ function drawStove(x,y){
 }
 
 const el=id=>document.getElementById(id);
+// 听风别院. The painted ground, solids and facility anchors share one coordinate system.
+const manor={scale:1.34,aspect:1.53};
+const yx=n=>n*manor.scale/manor.aspect, yy=n=>n*manor.scale;
+const houses=[
+ ['gate','山门 · 出征',797,217,78,149],['book','藏经阁',1350,311,84,138],
+ ['smith','铸剑坊',228,748,551,149],['inn','客栈 · 联机',1348,748,584,154],
+ ['home','居所',800,715,781,94],['range','演武场',299,270,123,0]
+];
+const atHome=()=>!!dungeon?.yard;
+const practicing=()=>atHome()&&player.x<yx(554)&&player.y<=yy(349);
+const yardZoom=()=>Math.max(viewW/1100,viewH/734);
+let practice=null,rally=null,fromSmith=false,departing=false;
+function yardFocus(){
+ const z=yardZoom(),vw=viewW/(2*z*manor.aspect),vh=viewH/(2*z);
+ return {x:Math.max(vw,Math.min(yx(1586)-vw,player.x)),y:Math.max(vh,Math.min(yy(992)-vh,player.y-24))};
+}
+function enterYard(slot){
+ hideAllOverlays();hydratePlayerFromSlot(slot);cancelControls();clearMoves();
+ practice=null;departing=false;clearRally();
+ elapsedTime=0;currentFloor=1;currentMountainIdx=0;camera.shake=0;
+ const solids=[
+ [0,0,1586,153],[0,0,675,225],[901,0,296,220],[1182,0,404,283],
+ [0,0,55,992],[1518,0,68,992],[0,830,1586,162],[476,730,617,149],
+ [0,495,188,245],[188,538,235,177],[1150,588,436,142],
+ [0,330,146,205],[54,306,169,14],[379,306,164,14],
+ [419,394,245,110],[490,340,94,70],[290,390,83,48],
+ [940,257,132,53],[1128,365,458,169],[1036,421,129,60],
+ [946,518,98,88],[1031,561,72,62],[444,617,199,48],[921,633,143,49]
+ ];
+ const room={id:0,type:'spawn',state:'safe',name:'听风别院',visited:true,peeked:true,cleared:true,
+ x:0,y:0,w:yx(1586),h:yy(992),cx:yx(793),cy:yy(496),fogAlpha:0,remainingToSpawn:0,
+ obstacles:solids.map(([x,y,w,h])=>({shape:'rect',kind:'wall',x:yx(x),y:yy(y),w:yx(w),h:yy(h)}))};
+ dungeon={yard:true,trip:'yard',mountainIdx:0,floorNum:1,rooms:[room],corridors:[],currentRoomId:0,lockedRoomId:null};
+ player.x=yx(({P1:766,P2:838,P3:699,P4:901})[coop.myId]);player.y=yy(640);player.hp=player.maxHp;
+ Object.assign(camera,yardFocus());player.isQinggong=true;
+ enemies=[];drops=[];bullets=[];enemyBullets=[];particles=[];spawnTelegraphs=[];floatTexts=[];vfx=[];afterimages=[];
+ stealthTarget=activeInteractable=statusNote=bossIntroState=executionState=stealthKillState=null;
+ hitPauseUntil=bannerTimer=0;waveBanner.classList.remove('show');
+ returnHome();sendPlayerStateNow();
+}
+function returnHome(){
+ hideAllOverlays();state='playing';cancelControls();syncClassControls();updateHUD();
+ updateInteractables(dungeon.rooms[0]);lastTime=performance.now();
+}
+function leaveHome(){
+ persistActiveSlot();teardownCoop();cancelControls();clearMoves();practice=null;dungeon=null;player=null;
+ hideAllOverlays();state='start';startOverlay.classList.remove('hidden');syncClassControls();
+}
+function useHouse(id){
+ if(!atHome()||state!=='playing'||rally||departing||panelMode||teamBag)return;
+ initAudio();cancelControls();persistActiveSlot();
+ if(id==='gate'){
+  if(isCoopGuest())return showStatus('由房主选择山峰，等候出征邀请');
+  openMountains(saveSlots[activeSlotIdx]);
+ }else if(id==='inn')openCoopLobbyForSlot();
+ else if(id==='book')openBook();
+ else if(id==='smith')openForgeModal();
+ else if(id==='home')openEquipModal('playing');
+}
+function nearHouse(){
+ const h=houses.find(([,name,x,y,label,r])=>r&&distance(player,{x:yx(x),y:yy(y)})<r);
+ activeInteractable=h?{house:h[0]}:null;
+ btnInteract.classList.toggle('hidden',!h);
+ if(h)setHudText(btnInteract,(h[0]==='home'?'整理行囊':h[1])+' [E]');
+}
+function drawYard(){
+ upright.length=0;
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ if(isAssetReady(ASSET_IMGS.tingfeng))ctx.drawImage(ASSET_IMGS.tingfeng,0,0,yx(1586),yy(992));
+ ctx.scale(1/manor.aspect,1);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='26px '+FONT_JH;
+ for(const [id,name,x,y,label] of houses){
+  const w=Math.ceil(ctx.measureText(name).width/2)+23,hot=activeInteractable?.house===id;
+  ctx.save();ctx.translate(yy(x),yy(label));
+  ctx.fillStyle='#1a130ffc';ctx.fillRect(-w-4,-27,w*2+8,54);
+  ctx.strokeStyle=hot?'#ffde85':'#b98b52';ctx.lineWidth=2;ctx.strokeRect(-w,-23,2*w,46);
+  if(hot||id==='gate'){ctx.fillStyle='#732e20';ctx.fillRect(-w+3,-20,w*2-6,40)}
+  ctx.fillStyle='#ffe4ab';for(const off of [-w+7,w-11])ctx.fillRect(off,-2,4,4);
+  ctx.fillText(name,0,0);ctx.restore();
+ }
+ ctx.restore();
+}
+function newRecord(){
+ return {start:null,time:0,total:0,best:0,hits:0,crit:0,peak:0,window:[],rolling:0,source:'待出招'};
+}
+function woodPractice(){
+ if(!!practice===practicing())return;
+ if(!practice){
+  practice={...newRecord(),free:false,full:false};
+  practice.mode=0;
+  enemies=[211,305,394,478].map((x,i)=>({uid:'wood'+i,dummy:true,x:yx(x),y:yy(i===3?222:258),r:i===3?15:18,
+   roomId:0,type:'wood',hp:1e8,maxHp:1e8,alerted:true,vx:0,vy:0,hitFlash:0}));
+ }else{
+  const k=player.kit;
+  enemies=[];practice=null;clearMoves();resetAllWeaponHolds();
+  player.kit.cd[16]=k.cd[16];player.kit.returnCD=k.returnCD;player.activeCut=null;
+  player.invuln=0;player.hp=player.maxHp;bullets=[];enemyBullets=[];afterimages=[];vfx=[];
+ }
+}
+function practiceTick(dt){
+ woodPractice();if(!practice)return;
+ const k=player.kit;
+ if(practice.free)for(const i of player.slots)if(i!=null)k.cd[i]=0;
+ if(practice.full){
+  if(player.classId==='warrior')k.will=100;
+  if(player.classId==='assassin')for(const e of enemies){e.scar=5;e.scarLife=6}
+  if(player.classId==='lancer'){k.momentum=5;k.fade=8}
+ }
+ if(practice.mode===3)stepAutomaton(dt);
+ for(const e of enemies)e.hitFlash=Math.max(0,e.hitFlash-dt);
+ const r=practice;
+ if(r.start!==null){
+  r.time=elapsedTime-r.start;
+  while(r.window.length&&elapsedTime-r.window[0].t>=3)r.rolling-=r.window.shift().n;
+ }
+}
+function hitWood(e,dmg,crit,opts){
+ if(!practice||!practicing()||!enemies.includes(e))return false;
+ if(practice.mode===2)dmg=Math.max(1,Math.round(dmg*.7));
+ const r=practice;r.start??=elapsedTime;r.total+=dmg;r.hits++;r.crit+=+crit;r.best=Math.max(dmg,r.best);
+ r.rolling+=dmg;r.window.push({n:dmg,t:elapsedTime});r.peak=Math.max(r.peak,r.rolling/3);
+ const id=opts?.art??player.artPose?.id;
+ r.source=opts?.source??(id!=null&&arts[id]?arts[id].name:'普攻');
+ e.hitFlash=.12;addFloatText(e.x,e.y-45,(crit?'暴 ':'')+dmg,crit?'#ffcf64':'#fff2ce',crit?22:18);
+ addParticles(e.x,e.y-18,'#ffcf84',5,96);SFX.hit();return false;
+}
+function yardHUD(){
+ const visible=atHome()&&state==='playing'&&!teamBag&&!panelMode;
+ document.body.classList.toggle('manor',atHome());
+ el('yardNav').hidden=!visible||!!practice;
+ el('record').hidden=!visible||!practice;
+ if(!visible)return;
+ const r=practice;
+ setHudText(roomTitle,r?'听风别院 · 演武场':isCoopGuest()?'房主的听风别院':'听风别院');
+ setHudText(roomSub,coop.roomCode&&coop.role?'房号 '+coop.roomCode+' · '+coop.myId+' · '+getCoopPlayerCount()+'/4':r?'个人记录 · 近三秒秒伤':'靠近后按 E 或点交互 · M 导览');
+ el('depart').hidden=isCoopGuest();
+ if(!r)return;
+ setHudText(el('targetMode'),['木人阵','单桩','铁甲 · 减伤30%','机关 · 反击'][r.mode]+'  ›');
+ setHudText(el('score'),(r.rolling/3).toFixed(1));
+ setHudText(el('detail'),'峰值 '+r.peak.toFixed(1)+'　最高 '+r.best+'\n累计 '+r.total+'　'+r.time.toFixed(1)+' 秒\n暴击 '+Math.round(100*r.crit/(r.hits||1))+'%　'+r.source);
+ for(const [id,name] of [['free','技能无冷却'],['full','无限资源']]){
+  setHudText(el(id),name+'　'+(r[id]?'开':'关'));el(id).classList.toggle('on',r[id]);
+ }
+}
+el('guide').onclick=floorPlan;
+el('depart').onclick=()=>useHouse('gate');
+el('inn').onclick=()=>useHouse('inn');
+el('resetDps').onclick=()=>{if(practice)Object.assign(practice,newRecord())};
+el('free').onclick=()=>{if(practice)practice.free=!practice.free};
+el('full').onclick=()=>{
+ if(!practice)return;
+ if(!(practice.full=!practice.full)){
+  player.kit.will=player.kit.momentum=0;for(const e of enemies)e.scar=0;
+ }
+};
+
+
+// Room-wide consent is bound to one invitation and the current roster.
+let invitation=0;
+function clearRally(){
+ rally=null;el('rally').hidden=true;
+}
+function quitRally(){
+ if(!rally)return;
+ coopSend({type:'yard_cancel',token:rally.token});
+ clearRally();
+}
+function showRally(){
+ const r=rally;el('rally').hidden=false;
+ setHudText(el('goal'),MOUNTAINS[r.idx].name+' · '+r.count+'/'+r.size+' 已准备');
+ el('ready').disabled=r.accepted;setHudText(el('ready'),r.accepted?'等候队友':'准备出征');
+}
+function askParty(idx){
+ if(rally||departing)return;
+ rally={idx,token:++invitation,count:1,size:1+coop.conns.size,votes:new Set(),accepted:true};
+ coopSend({type:'yard_call',idx,token:rally.token,size:rally.size});showRally();
+}
+el('ready').onclick=()=>{
+ if(!rally||rally.accepted||!isCoopGuest())return;
+ rally.accepted=true;coopSend({type:'yard_ready',token:rally.token});showRally();
+};
+el('standDown').onclick=quitRally;
+function yardMessage(m,sender){
+ if(!m?.type?.startsWith('yard_'))return false;
+ if(!atHome()||departing)return true;
+ if(m.type==='yard_call'&&isCoopGuest()&&MOUNTAINS[m.idx]){
+  returnHome();rally={idx:m.idx,token:m.token,count:1,size:m.size,accepted:false};showRally();
+ }
+ if(!rally||m.token!==rally.token)return true;
+ if(m.type==='yard_cancel'){
+  if(isCoopHost())quitRally();else clearRally();
+  showStatus('已取消出征');return true;
+ }
+ if(m.type==='yard_count'&&isCoopGuest()){rally.count=m.count;showRally()}
+ if(m.type==='yard_ready'&&isCoopHost()&&coop.conns.has(sender)){
+  rally.votes.add(sender);rally.count=1+rally.votes.size;showRally();
+  coopSend({type:'yard_count',token:m.token,count:rally.count});
+  if(rally.votes.size===coop.conns.size)enterMountainStage(rally.idx,null,true);
+ }
+ return true;
+}
+
+
+// Anchored practice targets. The automaton can trigger defensive reactions but never takes HP.
+el('targetMode').onclick=()=>{
+ if(!practice)return;
+ const mode=practice.mode=(practice.mode+1)%4;
+ if(mode===0)enemies=practice.group;
+ else if(mode===1){practice.group=enemies;enemies=[enemies[1]]}
+ practice.beat=1.8;practice.zone=null;
+ Object.assign(practice,newRecord());
+};
+function stepAutomaton(dt){
+ const r=practice,e=enemies[0];
+ r.beat-=dt;
+ if(r.beat<=.64&&!r.zone)r.zone=sector(e,direction(e,player),132,1.03);
+ if(r.beat<=0){
+  const z=r.zone;r.zone=null;r.beat=2.4;
+  if(inZone(z,player)&&practicing())hurtPlayer(1,e.x,e.y,e,'training');
+ }
+}
+function showTargets(){
+ if(!practice)return;
+ if(practice.zone){
+  edgeZone(practice.zone,'#e93f1c',1,.3);
+  edgeZone({...practice.zone,r:132*(1-practice.beat/.64)},'#ffcf71',1,.15);
+ }
+ for(const e of enemies){
+  if(practice.mode&&practice.mode!==1){
+   ctx.save();ctx.translate(e.x,e.y-31);ctx.scale(1/manor.aspect,1);
+   const c=practice.mode===2?'#8da5ae':'#bb482b';
+   for(let n=0;n<3;n++){
+    ctx.fillStyle='#271c17';ctx.fillRect(-17+n*2,n*9,34-n*4,12);
+    ctx.fillStyle=c;ctx.fillRect(-15+n*2,n*9+2,30-n*4,7);
+    ctx.fillStyle='#efce8c';ctx.fillRect(-12+n*2,n*9+3,3,3);
+   }
+   ctx.restore();
+  }
+  if(e.hitFlash>0)starGlint(ctx,e.x,e.y-22,13*e.hitFlash/.12,'#ffcc74');
+ }
+}
+function yardPlan(g,w,h){
+ const s=Math.min(w/1586,h/992)*zoom;
+ g.translate(w/2+panX,h/2+panY);g.scale(s,s);g.translate(-793,-496);
+ if(isAssetReady(ASSET_IMGS.tingfeng))g.drawImage(ASSET_IMGS.tingfeng,0,0);
+ g.textBaseline='middle';g.textAlign='center';g.font='40px '+FONT_JH;
+ for(const [,label,x,y,top] of houses){
+  const pad=g.measureText(label).width/2+22;
+  g.fillStyle='#231911ed';g.fillRect(x-pad,top-34,pad*2,68);
+  g.strokeStyle='#bf9656';g.lineWidth=3;g.strokeRect(x-pad,top-34,pad*2,68);
+  g.fillStyle='#ffe4b3';g.fillText(label,x,top);
+ }
+ for(const a of [...allies.values(),player]){
+  g.beginPath();g.arc(a.x/yx(1),a.y/yy(1),20,0,7);
+  g.fillStyle=a===player?'#ec4423':'#63edd5';g.fill();g.strokeStyle='#fff4c9';g.lineWidth=6;g.stroke();
+ }
+}
+
+
 const shell=document.createElement('div');
 shell.id='scrollPane';shell.hidden=true;document.body.append(shell);
 let panelMode='',selectedArt=0,readPage=0,tip='',panelOrigin='';
@@ -9598,7 +9835,7 @@ function closePane(){
 }
 function say(msg){if(el('notice'))el('notice').textContent=msg;else showStatus(msg)}
 function calm(){
- return !!player&&!player.downed&&(state==='map'||(state==='playing'&&dungeon?.lockedRoomId==null&&!enemies.some(e=>e.roomId===dungeon.currentRoomId&&e.alerted&&e.hp>0)&&!player.kit.busy));
+ return !!player&&!player.downed&&(state==='map'||atHome()&&state==='playing'||(state==='playing'&&dungeon?.lockedRoomId==null&&!enemies.some(e=>e.roomId===dungeon.currentRoomId&&e.alerted&&e.hp>0)&&!player.kit.busy));
 }
 function openBook(id=ownIds()[0]){
  if(!calm()){showStatus('脱离战斗后可参悟武学');return}
@@ -9706,7 +9943,7 @@ let zoom=1,panX=0,panY=0;
 function floorPlan(){
  if(!dungeon||state!=='playing')return;
  zoom=1;panX=panY=0;
- openPane('plan','楼层舆图',MOUNTAINS[currentMountainIdx].name+' · 第'+currentFloor+'层'+(isCoopLive()?' · 联机实时':' · 已暂停'),`<canvas id="plan"></canvas><div class="tabs"><span>朱砂为你　青色为同伴　灰色待探</span><button id="minus">−</button><button id="homeZoom">居中</button><button id="plus">＋</button></div>`);
+ openPane('plan',atHome()?'别院导览':'楼层舆图',atHome()?'听风别院':MOUNTAINS[currentMountainIdx].name+' · 第'+currentFloor+'层'+(isCoopLive()?' · 联机实时':' · 已暂停'),`<canvas id="plan"></canvas><div class="tabs"><span>朱砂为你　青色为同伴${atHome()?'':'　灰色待探'}</span><button id="minus">−</button><button id="homeZoom">居中</button><button id="plus">＋</button></div>`);
  const cv=el('plan'),pointers=new Map();
  const scale=v=>{zoom=Math.min(5,Math.max(.65,zoom*v))};
  el('minus').onclick=()=>scale(.8);el('plus').onclick=()=>scale(1.25);el('homeZoom').onclick=()=>{panX=panY=0;zoom=1};
@@ -9725,6 +9962,7 @@ function paintPlan(){
  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
  if(cv.width!==2*w||cv.height!==2*h){cv.width=w*2;cv.height=h*2}
  const g=cv.getContext('2d');g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,w,h);
+ if(atHome())return yardPlan(g,w,h);
  const vis=getDungeonVisibilitySets(),rs=dungeon.rooms;
  const shown=rs.filter(r=>r.visited||vis.adjRoomIds.has(r.id));
  const x=shown.map(r=>r.cx),y=shown.map(r=>r.cy),x1=Math.min(...x),x2=Math.max(...x),y1=Math.min(...y),y2=Math.max(...y);
@@ -9928,6 +10166,7 @@ function mountControls(){
  miniCanvas.onclick=floorPlan;miniCanvas.title='放大地图 M';
  window.addEventListener('resize',setPads);setPads();showDeck(state==='playing');
  window.addEventListener('keydown',e=>{
+ if(rally){if(e.code==='Escape')quitRally();e.stopImmediatePropagation();return}
   if(teamBag){
    if(!e.repeat&&(e.code==='Escape'||e.code==='KeyI'))closeEquipModal();
    e.stopImmediatePropagation();return;
@@ -9939,6 +10178,7 @@ function mountControls(){
   if(e.repeat)return;
   const c=e.code;
 
+ if(c==='KeyE'&&atHome()&&state==='playing'&&activeInteractable?.house){triggerInteract();e.stopImmediatePropagation();return}
   if(c==='KeyB'&&player&&['playing','map'].includes(state))openBook();
   if(state!=='playing'||!player)return;
   if(c==='KeyM')floorPlan();

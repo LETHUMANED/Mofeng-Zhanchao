@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.6.5</title>
+<title>墨锋斩潮 v0.7.0</title>
 <link rel="preload" href="assets/ink/pixel.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <style>
@@ -1836,7 +1836,7 @@
   #waveBanner{font-size:clamp(15px,2.2vh,21px);letter-spacing:2px;padding:6px 16px;max-width:85vw;white-space:normal;text-align:center;background:#211c16e8!important;color:#ffe5a9!important;border-color:#ae915f!important;box-shadow:2px 2px 0 #151310!important}
   #hudTop #classBadge,#hudTop #weaponName{white-space:nowrap}
 </style>
-<link rel="stylesheet" href="ink.css?v=065live">
+<link rel="stylesheet" href="ink.css?v=070live">
 <style>
 .medal .big-char{white-space:nowrap;font-size:clamp(9px,1.65vh,15px)!important}
 .shelf .leaf span,.belt button{overflow-wrap:anywhere}
@@ -1904,6 +1904,12 @@
   </div>
 </div>
 
+<nav id="yardNav" hidden><button id="guide">导览</button><button id="inn">客栈 · 联机</button><button id="depart">山门 · 出征</button></nav>
+<aside id="record" hidden>
+  <div>个人秒伤 · 近 3 秒</div><strong id="score"></strong><div id="detail"></div>
+  <button id="targetMode"></button><button id="free"></button><button id="full"></button><button id="resetDps">重置记录</button>
+</aside>
+<div id="rally" hidden><div><h2 id="goal"></h2><button id="standDown">取消出征</button> <button id="ready">准备出征</button></div></div>
 <!-- v0.0.4.8 Top-of-Screen Boss HP Bar -->
 <div class="boss-hud-bar hidden" id="bossHudBar">
   <div class="boss-hud-header">
@@ -1919,7 +1925,7 @@
 <!-- Contextual Interact & Leave Stage Buttons -->
 <div class="action-float-wrap">
   <button class="interact-btn hidden" id="btnInteract">交互 [G]</button>
-  <button class="leave-stage-btn hidden" id="btnLeaveStage">离 开 关 卡</button>
+  <button class="leave-stage-btn hidden" id="btnLeaveStage">返 回 别 院</button>
 </div>
 
 <!-- Standalone Backpack Equipment Button -->
@@ -1988,7 +1994,6 @@
 
     <div class="menu-panel">
       <button class="menu-action-btn primary" id="btnPlaySaves">开 始 游 戏</button>
-      <button class="menu-action-btn coop" id="btnCoop">多 人 联 机</button>
       <div class="menu-row-3">
         <button class="menu-action-btn" id="btnTutorial">游 戏 教 程</button>
         <button class="menu-action-btn" id="btnChangelog">更 新 日 志</button>
@@ -1999,7 +2004,7 @@
 
   <div class="menu-footer">
     <div class="menu-credits">特别鸣谢：兰特 · Gemini · GPT</div>
-    <div class="version-pill" id="versionPill">v0.6.5</div>
+    <div class="version-pill" id="versionPill">v0.7.0</div>
   </div>
 </div>
 
@@ -2007,7 +2012,7 @@
 <div class="overlay hidden" id="saveOverlay">
   <div class="modal-card" style="max-width:680px;">
     <h2 class="modal-title" id="saveOverlayTitle">选 择 存 档</h2>
-    <p class="modal-sub" id="saveOverlaySub" style="margin-bottom:6px;">六个江湖行囊，点击空档新建角色，点击已有存档进入五岳选关</p>
+    <p class="modal-sub" id="saveOverlaySub" style="margin-bottom:6px;">空档新建角色 · 选择已有存档返回听风别院</p>
     <div class="save-grid" id="saveGrid"></div>
     <button class="secondary-btn" id="btnBackFromSaves" style="max-width:220px;margin:0 auto;">返 回 主 菜 单</button>
   </div>
@@ -2030,7 +2035,7 @@
     <div class="map-topbar">
       <div class="map-save-pill">
         <span id="mapSaveInfo">档位1 · 重剑战士 · Lv.1</span>
-        <button class="seg-btn active" id="btnMapToSaves" style="padding:3px 10px;">换档</button>
+        <button class="seg-btn active" id="btnMapToSaves" style="padding:3px 10px;">回别院</button>
       </div>
 
       <div class="map-actions-group">
@@ -2041,7 +2046,6 @@
         <button class="map-top-btn" id="btnMapEquip">背包</button>
         <button class="map-top-btn forge" id="btnMapForge">装备升级</button>
 <button class="map-top-btn" id="mapBook">藏经阁</button>
-        <button class="map-top-btn coop" id="btnMapCoop">联机</button>
         <button class="icon-btn" id="btnMapSettings">设置</button>
       </div>
     </div>
@@ -2055,6 +2059,9 @@
     <h2 class="modal-title">江 湖 更 新 日 志</h2>
     <div class="changelog-list">
       <div class="changelog-item">
+<div class="changelog-ver"><span>v0.7.0 · 听风别院</span><span>正式版</span></div>
+<div class="changelog-body">选档后回到别院，西北演武场可测秒伤，东北藏经阁习武，西南铸剑坊强化，东南客栈组队。靠近按 E 或点击交互，从山门出征。<br>演武开关仅对自己生效，离开即关闭。联机由房主选山，全员准备后出征，归院保留队伍。<br>惊鸿换新装，重排六合枪法、回马枪和八门武学。首领普攻增加落点预警，五山统一竹林庭院景致。</div>
+</div><div class="changelog-item">
 <div class="changelog-ver"><span>v0.6.5 · 枪出如龙</span><span>正式版</span></div>
 <div class="changelog-body">惊鸿重绘四段普攻和十四把长枪，出招时枪身长度固定，枪芒延伸至命中位置。<br>普通房同屏上限从单人 5 只起，每多 1 位侠客增加 1 只。普通房开场弓兵减至 1 只，增援弓兵权重降至 8%。</div>
 </div><div class="changelog-item">
@@ -2193,7 +2200,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.6.5</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.7.0</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -2266,7 +2273,7 @@
       <button class="primary-btn" id="btnResume">继 续 探 索</button>
       <div class="btn-row">
         <button class="secondary-btn" id="btnPauseSettings">设 置</button>
-        <button class="secondary-btn" id="btnExitToMap">返 回 选 关</button>
+        <button class="secondary-btn" id="btnExitToMap">返 回 别 院</button>
       </div>
     </div>
   </div>
@@ -2281,7 +2288,7 @@
     <div class="menu-stack">
 <button class="primary-btn" id="buyLife">铜币复活</button>
       <button class="primary-btn" id="btnRetryStage">再 闯 此 山</button>
-      <button class="secondary-btn" id="btnGameOverMap">返 回 五 岳 选 关</button>
+      <button class="secondary-btn" id="btnGameOverMap">返 回 别 院</button>
     </div>
   </div>
 </div>
@@ -2300,7 +2307,6 @@
             <div style="font-size:12.5px;color:rgba(231,222,203,0.78);" id="coopSaveMeta">1★ 玄铁重剑 · 铜币 0</div>
           </div>
         </div>
-        <button class="seg-btn active" id="btnCoopChangeSave" style="padding:4px 11px;flex-shrink:0;">换 档</button>
       </div>
     </div>
     <div class="coop-box">
@@ -2309,7 +2315,6 @@
         <button class="secondary-btn hidden" id="btnCoopCopy">复制房号</button>
       </div>
       <div class="coop-room-code hidden" id="coopRoomCode">----</div>
-      <button class="primary-btn hidden" id="btnCoopStart" style="margin-top:6px;" disabled>等 待 队 友 加 入</button>
     </div>
     <div class="coop-box">
       <div class="coop-input-row">
@@ -2325,6 +2330,6 @@
   </div>
 </div>
 
-<script src="game.js?v=065live"></script>
+<script src="game.js?v=070live"></script>
 </body>
 </html>

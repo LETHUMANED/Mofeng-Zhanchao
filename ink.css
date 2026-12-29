@@ -193,7 +193,7 @@ body button.medal[id]:not(:active) .big-char{text-shadow:1px 1px #140f09}
 /* 银枪惊鸿 · 暮色山门 */
 #hudTop[data-hero="lancer"] .hud-left::before{background-image:url('assets/ink/silver.webp?v=064live')}
 #startOverlay,#classOverlay,#saveOverlay{
- background:#201c2a url('assets/ink/dusk.webp') center/100% 100% no-repeat!important;
+ background:#201c2a url('assets/ink/dusk.webp?v=070live') center/100% 100% no-repeat!important;
  image-rendering:pixelated}
 #startOverlay:before,#classOverlay:before,#saveOverlay:before{
  content:'';position:absolute;inset:0;display:block;pointer-events:none;opacity:1;
@@ -279,4 +279,38 @@ body button.medal[id]:not(:active) .big-char{text-shadow:1px 1px #140f09}
  #saveGrid .save-slot-del{font-size:2.5vh;line-height:1;padding:1vh 1.2vh}
  #saveGrid .save-art{height:12vh}
  #saveGrid .save-slot-main .save-meta{font-size:min(1.41vw,2.93vh)!important}
+}
+
+.manor #minimapCanvas,.manor #btnPotion,[hidden]:is(#record,#yardNav,#rally,#depart,#btnRetryStage){display:none!important}
+#yardNav,#record,#rally{position:absolute;right:max(14px,env(safe-area-inset-right));top:52px;z-index:33;pointer-events:auto;font-size:clamp(12px,2vh,19px);color:#ffe3a3}
+#yardNav{display:flex;gap:8px}
+#record,#rally>div{background:#201a15f5;border:2px solid #ad8144;outline:3px solid #1d1611;box-shadow:inset 0 0 0 3px #36291f,0 4px 12px #160c0888;text-align:center;padding:.76em}
+#record{min-width:12em}
+#score{display:block;color:#ffcd6d;font-weight:400;font-size:2em}
+#detail{line-height:1.65;border-block:1px solid #735434;white-space:pre-line;padding:.3em;margin-bottom:.5em}
+:is(#yardNav,#record,#rally) button{font:inherit;letter-spacing:0;color:#ffe3ad;border:1px solid #bc9254;background:#2c231c;box-shadow:0 0 0 2px #1b1410;cursor:pointer;padding:.4em .7em;touch-action:manipulation}
+#record button{display:block;width:100%;margin-top:.38em}
+#record .on{background:#225746}
+#yardNav #depart,#record #resetDps,#rally #ready{background:#832f22}
+#rally{inset:0;z-index:500;display:grid;place-items:center;background:#0b090799}
+#rally>div{padding:1.25em 2.3em 1.65em}
+#rally h2{font-weight:400;font-size:1.45em}
+#rally button{margin:.4em}
+@media(max-height:560px){
+ #yardNav,#record{top:36px;right:10px}
+ #record{font-size:11px;padding:.42em}
+ #detail{line-height:1.3}
+ #record button{padding:.3em}
+}
+
+body.manor #hudTop .hud-center{background:#181510db!important;border:1px solid #b38c56!important;padding:6px 15px;box-shadow:0 0 0 2px #201913!important}
+body.manor #hudTop #roomSub{color:#e1c593!important}
+@media(max-height:490px){
+ #record{font-size:11px;min-width:12.5em}
+ #record button{padding:.21em .3em}
+ #detail{margin:0;padding:0}
+ #score{font-size:1.65em}
+}
+@media(max-height:380px){
+ #record{max-height:47vh;overflow:auto}
 }
