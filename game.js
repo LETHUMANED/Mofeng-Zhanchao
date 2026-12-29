@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.6.3';
+  const GAME_VERSION = '0.6.4';
   const ASSASSIN_SLASH_RADIUS = 101.78;
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY='mfzc_v040_saves';
@@ -5500,7 +5500,8 @@ function revealLord(g,bi){
      [159,85,209,86],[147,124,181,143],[145,124,181,143],[149,89,183,92],null,[92,108,61,131],
      [90,110,57,136],[130,83,146,49],[94,88,52,97],[97,110,60,119]]
   ];
-  const footCycles=[[0,2,3,5,4,1],[0,1,2,3,4,5]];
+  const footCycles=[[0,2,3,5,4,1],[0,1,2,3,4,5],[0,1,5,3,4,2]];
+  const footLifts=[0,3,1,0,3,1];
   const bodyActions={
     basic: [6,6,7,7,8,8,8,9,9,9,11,12,12,13,14,14,14,14,15,16,16,17,17,18],
     spin:  [7,8,8,9,9,11,12,13,14,15,16,17,9,11,12,13,14,14,15,16,17,17,18,18],
@@ -5555,17 +5556,20 @@ function revealLord(g,bi){
     const offset=kind==='shield'?0:kind==='miniboss'?6:12;
     return ['unit4',offset+(hurt?5:strike?4:tg?charge>.16?3:0:moving?1+gait%2:0)];
   }
-  function fighter(unit,kind,r,forced) {
-    if(kind==='lancer')return drawLancer(unit,r,forced);
-    if(!(kind in spriteRows))return false;
-    const row=spriteRows[kind],hero=row<2,{x,y}=unit;
-    const pose=lastPose.get(unit)||{x,y,walk:-1,step:0,dir:1};
+  function advanceFootwork(pose,x,y,hero){
     const distance=Math.hypot(pose.x-x,pose.y-y);
     if(distance>.04){
       pose.step+=Math.min(distance,36)/(hero?10:14);
       pose.walk=elapsedTime+.085;
     }
     pose.x=x;pose.y=y;
+  }
+  function fighter(unit,kind,r,forced) {
+    if(kind==='lancer')return drawLancer(unit,r,forced);
+    if(!(kind in spriteRows))return false;
+    const row=spriteRows[kind],hero=row<2,{x,y}=unit;
+    const pose=lastPose.get(unit)||{x,y,walk:-1,step:0,dir:1};
+    advanceFootwork(pose,x,y,hero);
     const swing=unit.activeCut;
     const facing=hero&&unit.artPose?.left>0?unit.artPose.a:hero?(swing?.life>0?swing.angle:unit.aimAngle):unit.telegraph?.angle??unit.facingAngle;
     const side=Math.cos(facing??0);
@@ -5597,7 +5601,7 @@ function revealLord(g,bi){
     else if(hurt)ctx.filter='brightness(1.48)';
     if(useSheet){
       const scale=hero?r*(row ? .0505:.055):r*(kind==='boss' ? .026:kind==='demon' ? .027:kind==='miniboss' ? .041:.046);
-      const lift=hero&&key!=='prowl'&&frame<6?[0,3,1,0,3,1][Math.floor(pose.step)%6]:0;
+      const lift=hero&&key!=='prowl'&&frame<6?footLifts[Math.floor(pose.step)%6]:0;
       ctx.translate(0,-lift);ctx.scale(scale,scale+bob/144);ctx.translate(-112,-144);
       const cols=key==='lords'?12:6;
       ctx.drawImage(img,frame%cols*224,Math.floor(frame/cols)*144,224,144,0,0,224,144);
@@ -7996,18 +8000,17 @@ function drawGate(now){
    const g=cv.getContext('2d'),q=(t*.37+i*.3)%1;
    g.clearRect(0,0,344,384);g.imageSmoothingEnabled=false;
    const attack=(cv.parentNode.matches(':hover,:focus-visible')||matchMedia('(pointer:coarse)').matches&&Math.floor(t/4)%3===i)&&q<.43;
-   if(attack&&i===2){
+   if(attack&&i===2&&isAssetReady(ASSET_IMGS.spearwork)){
     const [frame,dx,dy,angle]=sampleSpear(2,q/.43);
-    g.save();g.translate(121+dx,350-dy);g.scale(1.9,1.9);
+    g.save();g.translate(109+dx,342-dy);g.scale(1.7,1.7);
     drawPoleFighter(g,frame,0,angle,156,false);g.restore();
-   }else if(attack&&isAssetReady(ASSET_IMGS.unit1)&&isAssetReady(ASSET_IMGS.unit2)){
+   }else if(attack&&i!==2&&isAssetReady(ASSET_IMGS.unit1)&&isAssetReady(ASSET_IMGS.unit2)){
     const index=[6,7,9,11,12,13,15,17][Math.min(7,Math.floor(q*8/.43))];
     g.drawImage(ASSET_IMGS[i?'unit1':'unit2'],index%6*224,(index/6|0)*144,224,144,-60,66,468,308);
     g.save();g.translate(127,235);g.rotate(-.4);motif(g,i?3:11,181,q/.43);g.restore();
    }else if(isAssetReady(ASSET_IMGS.legends)){
     const bob=Math.floor(Math.sin(t*3+i)*3);
     g.drawImage(ASSET_IMGS.legends,i*344,0,344,384,0,bob,344,384-bob);
-    if(i===2)poleImage(g,0,253,212+bob*.4,-1.32+.018*Math.sin(t*2),306);
    }
   });return;
  }
@@ -8820,12 +8823,12 @@ function alignSweep(unit,pose,world,frame,angle,len){
  const cut=pose.cut,{phase,u}=sweepTime(pose);
  const tip=sweepPoint(unit,cut,u);
  const [gx,gy]=spearGrips[frame],local=ctx.getTransform().inverse().multiply(world);
- const dx=local.a*tip.x+local.c*tip.y+local.e-(gx-128);
- const dy=local.b*tip.x+local.d*tip.y+local.f-(gy-150);
+ const dx=local.a*tip.x+local.c*tip.y+local.e-gx;
+ const dy=local.b*tip.x+local.d*tip.y+local.f-gy;
  const k=Math.max(0,Math.min(1,phase/.17,(.81-phase)/.21));
  // Project the iron head to the target while the hand slides along the haft.
  const aim=angle+normalizeAngle(Math.atan2(dy,dx)-angle)*k;
- const end=len*.69*(1-k)+Math.hypot(dx,dy)*k;
+ const tail=poleTails[frame],end=(len-tail)*(1-k)+Math.hypot(dx,dy)*k;
  if(phase>=.17&&phase<=.78){
   const history=cut.history,prior=history.at(-1);
   if(!prior||prior.u<u){
@@ -8838,7 +8841,7 @@ function alignSweep(unit,pose,world,frame,angle,len){
    }
   }
  }
- return [aim,end/.69];
+ return [aim,end+tail];
 }
 function paintSweep(unit){
  const pose=unit?.artPose,cut=pose?.cut;
@@ -8895,129 +8898,100 @@ function poleImage(g,i,x,y,a,len=209){
  g.drawImage(sheet,0,i*32,640,32,-len*.31,-6,len,12);
  g.restore();
 }
-// A cell's grip is measured from its top left. Its feet are at (128,150).
+// Six running cells and six combat poses. Palm coordinates are measured
+// from the foot anchor. The second hand guides the shaft at the neutral angle.
 const spearGrips=[
- [129,99],[108,101],[167,91],[187,107],[112,76],[136,110],[149,91],[161,83],
- [164,117],[166,75],[142,51],[170,111],[108,106],[122,99],[133,94],[167,140]
+ [-17,-38],[-12,-43],[-14,-38],[-5,-39],[-10,-35],[-10,-38],
+ [25,-33,-16,-30],[30,-30,-12,-28],[21,-37,-16,-35],
+ [62,-43,-12,-33],[47,-8,-12,-33],[46,-90,-25,-40]
 ];
+const poleAngles=[3.007,3.032,3.032,3.022,3.007,2.992,-.073,-.048,-.054,-.134,.401,-.614];
+const poleTails=[45,45,45,45,45,45,77,79,79,89,86,118];
+// Like bodyActions, hold each drawing for multiple slots on a 24-slot clock.
+// The first extension coincides with the contact time of each thrust.
 const spearKeys={
- // pose, horizontal transfer, elevation, angle offset
- 0:[[1,-4,0,-.08],[1,-6,0,0],[6,0,0,0],[2,8,0,0],[2,10,0,0],[6,6,0,.02],[6,2,0,.04],[0,0,0,.04],[0,0,0,0]],
- 1:[[0,0,0,0],[4,-3,0,-1.12],[6,1,0,-1.05],[2,6,0,-.15],[3,6,0,.92],[8,3,0,1.18],[5,0,0,.64],[0,0,0,.05],[0,0,0,0]],
- 2:[[5,0,0,.18],[8,-2,0,.51],[8,-1,0,.54],[6,2,0,.1],[2,5,1,-.22],[9,6,1,-.56],[9,3,0,-.42],[6,0,0,-.12],[0,0,0,0]],
- 3:[[1,-7,0,0],[13,-5,2,0],[7,-1,4,.08],[3,7,0,0],[3,9,0,0],[3,6,0,.04],[8,3,0,.16],[5,0,0,.06],[0,0,0,0]],
- 4:[[1,-6,0,0],[2,3,0,0],[3,12,0,0],[3,14,0,0],[3,11,0,0],[8,7,0,.12],[5,1,0,.21],[1,-2,0,0],[0,0,0,0]],
- 5:[[1,-2,0,0],[2,6,1,0],[3,12,0,0],[3,8,0,0],[6,2,0,0],[0,0,0,0]],
- 6:[[4,0,0,-1.1],[6,4,3,-.4],[7,7,9,.26],[8,5,1,1.38],[5,0,0,2.1],[4,-3,0,3.25],[10,0,6,4.5],[9,2,3,5.6],[0,0,0,6.28]],
- 7:[[5,0,0,0],[6,5,0,0],[2,8,0,0],[6,3,0,0],[0,0,0,0]],
- 10:[[10,-4,3,-.43],[7,4,8,-.1],[11,7,8,.33],[15,2,0,.41],[5,0,0,0]],
- 12:[[1,-3,0,-.11],[6,1,0,0],[2,6,0,0],[6,2,0,.08],[1,0,0,0]],
- 13:[[5,-5,0,0],[3,12,0,0],[3,8,0,0],[6,5,0,.05],[0,0,0,0]],
- 14:[[5,-2,0,0],[2,8,1,0],[6,3,0,0],[1,0,0,0]],
- 15:[[11,3,8,.54],[15,2,0,1.31],[8,0,0,.53],[5,0,0,.09],[0,0,0,0]]
+ 0:[[0,8,-4],[3,9,7],[6,9,10],[11,7,4],[16,8,0],[20,6,0]],
+ 1:[[0,6,0],[2,11,-3],[7,9,5],[11,10,7],[16,7,3],[20,6,0]],
+ 2:[[0,7,-3],[2,10,-2],[8,9,4],[11,11,7],[17,8,1],[21,6,0]],
+ 3:[[0,7,-6],[3,8,-4],[5,9,11],[12,10,7],[16,7,2],[21,6,0]],
+ 4:[[0,8,-6],[2,9,12],[10,10,5],[16,7,1],[20,6,0]],
+ 5:[[0,8,-3],[4,9,7],[12,7,2],[19,6,0]],
+ 6:[[0,11,-2,-1.1],[3,9,5,0],[6,10,6,.9],[9,7,3,1.9],[12,8,0,2.85],
+    [15,11,-3,3.85],[18,11,1,4.8],[21,9,4,5.9],[23,6,0]],
+ 7:[[0,7,0],[4,9,5],[12,8,0],[20,6,0]],
+ 10:[[0,11,-4],[5,9,9],[13,10,6],[20,6,0]],
+ 12:[[0,8,-3],[5,9,7],[14,7,2],[20,8,0]],
+ 13:[[0,7,-5],[4,9,12],[15,10,5],[20,6,0]],
+ 14:[[0,8,-2],[6,9,7],[16,7,1]],
+ 15:[[0,10,3,1.2],[7,7,0,.5],[14,8,-3],[21,6,0]]
 };
 function sampleSpear(move,q){
- const keys=spearKeys[move]||spearKeys[0],i=Math.min(23,Math.floor(q*24))/23*(keys.length-1);
- const from=keys[Math.floor(i)],to=keys[Math.min(keys.length-1,Math.ceil(i))],s=i%1;
- return [s<.5?from[0]:to[0],...from.slice(1).map((x,j)=>x+(to[j+1]-x)*s)];
+ const keys=spearKeys[move]||spearKeys[0],tick=Math.min(23,Math.floor(q*24));
+ let n=keys.length-1;
+ while(n&&tick<keys[n][0])n--;
+ const [,frame,dx,a=poleAngles[frame]]=keys[n];
+ return [frame,dx,0,a];
 }
-// The second half of spearwork contains the same poses without the legs.
-// stride holds three 24-frame gaits, matching torsos, then nine carry poses.
-// Waist motion and palm sockets in atlas pixels, relative to the planted feet.
-const spearBelts=[
- [128,106],[123,111],[131,110],[139,116],[128,108],[128,117],[128,109],[132,107],
- [132,115],[131,110],[128,97],[128,101],[128,107],[129,107],[128,107],[128,122]
-];
-const strideDrop=[
- 1,2,3,3,4,4,3,2,1,1,0,0,
- 2,3,5,6,7,7,6,5,3,2,1,1,
- 9,10,10,11,11,11,11,10,10,9,9,9
-];
-const carryHands=[
- [-23,-3],[-23,-3],[-23,-3],[-22,-3],[-22,-2],[-21,-2],[-20,-2],[-18,-1],[-17,-1],[-16,0],[-15,0],[-14,1],
- [-14,1],[-13,1],[-13,1],[-14,1],[-15,0],[-16,0],[-17,0],[-18,-1],[-19,-1],[-20,-2],[-21,-2],[-22,-3],
- [-21,-1],[-21,-1],[-21,-1],[-21,-1],[-20,0],[-19,0],[-18,0],[-17,1],[-15,1],[-14,2],[-13,2],[-13,3],
- [-12,3],[-12,3],[-12,3],[-12,3],[-13,2],[-14,2],[-15,2],[-16,1],[-18,1],[-19,0],[-20,0],[-21,-1],
- [-20,2],[-20,2],[-20,2],[-20,2],[-19,3],[-18,3],[-17,3],[-16,4],[-15,4],[-14,5],[-13,5],[-12,6],
- [-11,6],[-11,6],[-11,6],[-11,6],[-12,5],[-13,5],[-14,5],[-16,4],[-17,4],[-18,3],[-19,3],[-20,2],
- [1,-7],[-2,-9],[-4,-10],[-7,-11],[-10,-10],[-12,-9],[-15,-7],[-17,-5],[-20,-2]
-];
-
-function strideCell(n){
- ctx.drawImage(ASSET_IMGS.stride,n%8*160,Math.floor(n/8)*160,160,160,-80,-150,160,160);
-}
-function drawPoleFighter(g,frame,i,a,len,bare,charge=0,boost=false,step=-1,upper=-1){
- const walking=upper>=0,img=walking?ASSET_IMGS.stride:ASSET_IMGS.spearwork;
+function drawPoleFighter(g,frame,i,a,len,bare,charge=0,boost=false,sneak=false,returning=false){
+ const running=frame<6,img=running?ASSET_IMGS.stride:ASSET_IMGS.spearwork;
  if(!isAssetReady(img))return;
- const tile=upper+72;
- const sx=walking?tile%8*160:frame%4*256,sy=walking?Math.floor(tile/8)*160:Math.floor(frame/4)*160+(step>=0?640:0);
- const ox=walking?80:128;
- const [x,y]=walking?carryHands[upper]:spearGrips[frame];
- const px=walking?x:x-128,py=walking?y-44:y-150;
- // The butt goes behind the shoulder on extended attacks.
- const behind=!bare&&!walking&&[2,3,6,7,8,9,11].includes(frame);
- if(behind)poleImage(g,i,px,py,a,len);
- g.drawImage(img,sx,sy,ox*2,160,-ox,-150,ox*2,160);
- if(bare)return;
- g.save();g.translate(px,py);g.rotate(a);
- if(behind){g.save();g.beginPath();g.rect(0,-10,len,20);g.clip()}
- poleImage(g,i,0,0,0,len);
- if(behind)g.restore();
- const end=len*.69,tm=Math.floor(elapsedTime*24);
- const {line:L,dot:D}=inkBrush(g,1.65);
- // Red horsehair tied below the spear point.
- const trail=walking?Math.max(0,-Math.cos(a)):0;
- for(let j=0;j<4;j++){
-  const d=len*.473,dy=(j-1)*3;
-  for(let n=0;n<12;n++){
-   const xx=d-n*(2.2-trail*1.05),yy=dy+n*(.3+j*.17-trail*2.6)+Math.sin(n*.45-tm*.45+j)*n*.34;
-   D(xx,yy,j===0?'#ff7440':j===3?'#701326':'#cf182a',2);
-  }
+ const sx=frame%6*224,sy=running&&sneak?144:0;
+ const [fx,fy,rx,ry]=spearGrips[frame];
+ const px=returning?rx:fx,py=returning?ry:fy+(sy?8:0);
+ const tail=returning?45:poleTails[frame],end=len-tail;
+ const armed=!bare&&isAssetReady(ASSET_IMGS.poles);
+ // Show the shaft behind the shoulder when the forward hand swings off-axis.
+ const behind=armed&&!running&&!returning&&Math.abs(normalizeAngle(a-poleAngles[frame]))>.1;
+ if(behind){
+  g.save();g.translate(px,py);g.rotate(a);
+  g.drawImage(ASSET_IMGS.poles,0,i*32,640,32,-tail,-5,len,10);
+  g.restore();
  }
+ g.drawImage(img,sx,sy,224,144,-112,-144,224,144);
+ if(!armed)return;
+ g.save();g.translate(px,py);g.rotate(a);
+ if(behind){g.save();g.beginPath();g.rect(0,-6,end,12);g.clip()}
+ g.drawImage(ASSET_IMGS.poles,0,i*32,640,32,-tail,-5,len,10);
+ if(behind)g.restore();
+ // The tassel is tied to the ferrule, and follows the pose rather than a timer.
+ const flip=Math.cos(a)<0?-1:1;
+ g.save();g.translate(end-len*(i ? .296 : .19),0);g.scale(1,flip);
+ const tuft=(color,points)=>{
+  g.fillStyle=color;g.beginPath();
+  for(let j=0;j<points.length;j+=2)g.lineTo(points[j],points[j+1]);
+  g.closePath();g.fill();
+ };
+ tuft('#591625',[3,-2,2,3,-9,12,-6,7,-20,12,-15,7,-24,8,-15,3,-21,0,-9,1,-3,-3]);
+ tuft('#b52229',[2,-1,0,2,-7,8,-5,5,-15,10,-12,5,-20,7,-13,3,-17,1,-8,2,-3,-2]);
+ tuft('#f04537',[1,0,-9,6,-6,3,-15,5,-10,3,-3,0]);
+ g.fillStyle='#ce8e50';g.fillRect(0,-2,2,4);g.restore();
  if(charge>.1||boost){
   const f=boost?1:charge/1.5,c=charge>=1.5?'#ffe887':boost?'#ff8032':'#77e8f2';
+  const {line:L}=inkBrush(g,1.4),tm=Math.floor(elapsedTime*24);
   for(let n=0;n<12;n++){
-   const d=(n*19+tm*7)%Math.floor(end),s=n%2?1:-1,h=(end-d)*.24*s;
+   const d=(n*19+tm*7)%Math.max(1,Math.floor(end)),s=n%2?1:-1,h=(end-d)*.24*s;
    L(d,h,d+10,h*.71,n%3?c:'#fff7cd',f>.6?2:1);
   }
   starGlint(g,end,0,7+12*f+3*Math.sin(tm),c);
  }
  g.restore();
- // Repaint the actual fist over the pole, preserving the glove silhouette.
- g.drawImage(img,sx+ox+px-4,sy+150+py-4,9,9,px-4,py-4,9,9);
- if(frame===0&&!walking&&Math.abs(a+.12)<.12)
-  g.drawImage(img,sx+149,sy+92,9,9,21,-58,9,9);
+ const glove=(x,y)=>g.drawImage(img,sx+112+x-3,sy+144+y-3,7,7,x-3,y-3,7,7);
+ glove(px,py);
+ if(rx!=null&&!returning)glove(rx,ry);
 }
-// Drive planted feet by projected distance. Carry follows time so a tap
-// can reverse in mid-draw without restarting the animation.
-function lancerStride(u,size,side,free){
+function lancerStride(u,free){
  const {x,y}=u,now=elapsedTime;
- const last=lastPose.get(u)||{x,y,time:now,cycle:0,walk:0,carry:0,ready:0};
+ const last=lastPose.get(u)||{x,y,time:now,step:0,walk:-1,carry:0,ready:0};
  const dt=Math.max(0,Math.min(.08,now-last.time));
- const gait=u.isStealth?2:u.isQinggong||u.curActualSpeed>200?1:0;
- const travel=Math.hypot((x-last.x)*aspectX(),y-last.y)/(size*(bambooView()?1.10:1));
- if(travel>.04&&travel<85){
-  if(last.walk+.12<now)last.cycle=0;
-  const sign=side*(x-last.x)<-.05?-1:1;
-  last.cycle=(1+last.cycle+sign*travel/[117,172,68][gait])%1;
-  last.walk=now+(u===player?.035:.12);
- }
+ advanceFootwork(last,x,y,true);
+ last.time=now;lastPose.set(u,last);
  const walking=last.walk>now;
- // Mirror the previous local angle on a turn to keep the tip in world space.
- if(side!==last.side&&last.angle!=null)last.angle=normalizeAngle(Math.PI-last.angle);
- if(last.carry>0&&(!free||last.side!==side)){
-  last.transfer={start:now-dt,angle:last.angle,len:last.len,turn:free};
- }
- last.side=side;
  if(!free){
   last.carry=0;
   last.ready=now+.14;
- }else if(walking&&now>=last.ready)last.carry=Math.min(1,last.carry+dt/.24);
- else last.carry=Math.max(0,last.carry-dt/.22);
- last.x=x;last.y=y;last.time=now;lastPose.set(u,last);
- const step=walking?gait*24+Math.floor(last.cycle*24):-1;
- const t=last.carry;
- return {step,cycle:last.cycle,carry:t*t*(3-2*t),last};
+ }else if(walking&&now>=last.ready)last.carry=Math.min(1,last.carry+dt/.17);
+ else last.carry=Math.max(0,last.carry-dt/.17);
+ return last;
 }
 function drawLancer(u,r,forced){
  if(!isAssetReady(ASSET_IMGS.spearwork))return false;
@@ -9029,82 +9003,70 @@ function drawLancer(u,r,forced){
  const holding=k.gather!=null&&(!pose||q>.72&&k.gather>.1)&&!k.lodged;
  const side=pose||holding?(Math.cos(aim)<0?-1:1):u.faceDir||1;
  const local=side===1?aim:normalizeAngle(Math.PI-aim);
- const size=r*.051;
- const canStride=!k.flight&&!k.wheel&&!k.shift&&!forced&&!dead&&pose?.id!==16&&isAssetReady(ASSET_IMGS.stride);
- const free=canStride&&!pose&&!holding;
- const stride=lancerStride(u,size,side,free);
- let step=canStride?stride.step:-1;
- const carry=stride.carry;
- const upper=!free||step<0&&!carry?-1:carry===1&&step>=0?step:72+Math.round(8*carry);
- let frame=0,offset=0,lift=upper>=0?0:Math.round(Math.sin(elapsedTime*3));
- let angle=-.12,len=172;
+ const size=r/16.5;
+ const free=!pose&&!holding&&!k.flight&&!k.wheel&&!k.shift&&!forced&&!dead;
+ const last=lancerStride(u,free),walking=last.walk>elapsedTime;
+ const canRun=walking&&isAssetReady(ASSET_IMGS.stride);
+ let frame=u.isStealth?7:6,offset=0,lift=Math.round(Math.sin(elapsedTime*3.2));
+ let angle=poleAngles[frame],len=151,returning=false;
  if(k.lodged?.left<=2.8){
   ctx.save();ctx.translate(k.lodged.x,k.lodged.y);ctx.scale(1/aspectX(),1);
   poleImage(ctx,i,-12,-87,1.43,132);ctx.restore();
  }
+ if(free){
+  // The hand draws back, tips the point over the shoulder, then trails it.
+  const carry=Math.round(last.carry*3);
+  if(canRun){
+   const foot=Math.floor(last.step)%6;
+   frame=footCycles[2][foot];lift=u.isStealth?0:footLifts[foot];
+   angle=carry===3?poleAngles[frame]:[-.18,-1.12,-2.27][carry];
+  }else if(carry){
+   frame=carry===1?7:8;lift=0;angle=[0,-.7,-1.94,-2.87][carry];returning=true;
+  }
+ }
  if(pose&&pose.id!==16){
   [frame,offset,lift,angle]=sampleSpear(move,q);
-  angle+=local;
-  len=210+18*Math.sin(q*Math.PI);
+  angle+=Math.atan2(Math.sin(local),Math.cos(local)*aspectX());
+  if(frame===9)len=184;
+  if(frame===11)len=165;
  }
- if(holding){frame=k.gather<.12?5:1;angle=local;offset=-Math.min(8,k.gather*6);lift=0}
- if(k.wheel){[frame,offset,lift,angle]=sampleSpear(6,(2-k.wheel)*2%1)}
+ if(holding){
+  frame=k.gather<.12?7:8;angle=Math.atan2(Math.sin(local),Math.cos(local)*aspectX());
+  offset=k.gather<.12?-3:-7;lift=0;
+ }
+ if(k.wheel)[frame,offset,lift,angle]=sampleSpear(6,(2-k.wheel)*2%1);
  if(k.shift==='back'||pose?.id===16||forced===1){
-  frame=q<.68?14:5;lift=Math.sin(q*Math.PI)*13;angle=-.3;
- }else if(k.shift==='side'||k.shift==='fetch'){frame=13;lift=7;angle=-.45}
- if(k.flight){const f=1-k.flight/.78;lift+=Math.sin(f*Math.PI)*85;frame=f<.51?10:11;angle=f<.51?1.18:.78}
- if(u.isStealth&&!pose&&!holding&&step<0)frame=5;
- if(frame===10||frame===11||frame===15)step=-1;
+  frame=q<.68?8:7;lift=Math.round(Math.sin(q*Math.PI)*13);angle=-.3;
+ }else if(k.shift==='side'||k.shift==='fetch'){frame=3;lift=7;angle=3.02}
+ if(k.flight){
+  const f=1-k.flight/.78;
+  lift=Math.round(Math.sin(f*Math.PI)*85);frame=f<.51?11:10;angle=f<.51?-.85:.78;
+ }
+ if(frame<6&&!isAssetReady(ASSET_IMGS.stride))frame=7;
  const sweep=pose?.cut&&!holding&&!k.shift&&!k.flight&&!dead&&!forced;
  const world=sweep?ctx.getTransform():null;
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(x),Math.round(y+r*.89));
- if(bambooView()){standUpright(x,y+r*.89);ctx.scale(1.10,1.10)}
- ctx.fillStyle='#1d161569';ctx.beginPath();ctx.ellipse(0,-2,r*1.32,r*.34,0,0,7);ctx.fill();
- if(u.hitFlash>0||u.hurtEnd>elapsedTime)ctx.filter='brightness(1.65)';
- if(step>=0||upper>=0){
-  ctx.save();ctx.scale(side*size/aspectX(),size);
-  strideCell(step>=0?step:153); // Planted legs during the return to guard.
-  ctx.restore();
-  const [beltX,beltY]=upper>=0?[128,106]:spearBelts[frame];
-  const drop=step<0?0:strideDrop[Math.floor(step/24)*12+step%12];
-  offset=(128-beltX)*size;lift=(beltY-106-drop)*size;
+ if(bambooView()){
+  ctx.fillStyle='#1e2a205e';ctx.beginPath();ctx.ellipse(-r*.65,0,r*1.92,r*.52,-.09,0,Math.PI*2);ctx.fill();
+  standUpright(x,y+r*.89);ctx.scale(1.10,1.10);
  }
+ ctx.fillStyle='#1d161569';ctx.beginPath();ctx.ellipse(0,-2,r*1.32,r*.34,0,0,7);ctx.fill();
+ if(u.hitFlash>0||u.hurtEnd>elapsedTime)ctx.filter='brightness(1.48)';
  ctx.scale(side/aspectX(),1);ctx.translate(offset,-lift);
  if(dead){ctx.translate(34,-10);ctx.rotate(-1.48)}
  ctx.scale(size,size);
- // Aim from the animated palm to a point on the projected attack axis.
- let tiltAngle=Math.atan2(Math.sin(angle),Math.cos(angle)*aspectX());
- if(free&&(upper>=0||!u.isStealth)){
-  // From a two-handed guard to an angled one-handed carry behind the hip.
-  tiltAngle=-.124-carry*(2.49+.052*Math.sin(stride.cycle*4*Math.PI));
-  len=172-12*carry;
- }
- if(pose&&!holding&&!k.flight&&!k.shift&&!k.wheel&&[0,3,4,5,12,13,14].includes(move)&&q<.72){
+ if(pose&&frame===9&&!holding&&!k.flight&&!k.wheel&&!sweep){
   const [gx,gy]=spearGrips[frame];
-  const dx=148*aspectX()*Math.cos(local)/1.1-offset-(gx-128)*size;
-  const dy=(148*Math.sin(local)-39-r*.89)/1.1+lift-(gy-150)*size;
-  const correction=normalizeAngle(Math.atan2(dy,dx)-tiltAngle);
-  tiltAngle+=correction*Math.min(1,q*6,(.72-q)*5);
+  const dx=148*aspectX()*Math.cos(local)/1.1-offset-gx*size;
+  const dy=(148*Math.sin(local)-39-r*.89)/1.1+lift-gy*size;
+  angle=Math.atan2(dy,dx);
  }
- // Catch the turning spear before the active frames. A strike always
- // owns its entire contact interval, including at high attack speeds.
- const last=stride.last,transfer=last.transfer;
- if(transfer){
-  const span=transfer.turn ? .155 : .105;
-  const phase=pose?1-pose.left/pose.dur:0;
-  const v=Math.min(1,Math.max((elapsedTime-transfer.start)/span,phase/.14));
-  if(v>=1||dead||forced||k.flight||k.wheel||k.shift||transfer.turn!==free)last.transfer=null;
-  else{
-   const w=v*v*(3-2*v);
-   tiltAngle=transfer.angle+normalizeAngle(tiltAngle-transfer.angle)*w;
-   len=transfer.len+(len-transfer.len)*w;
-  }
- }
- if(sweep)[tiltAngle,len]=alignSweep(u,pose,world,frame,tiltAngle,len);
- last.angle=tiltAngle;last.len=len;
- drawPoleFighter(ctx,frame,i,tiltAngle,len,dead||!!k.lodged,holding?k.gather:0,k.power,step,upper);
+ if(sweep)[angle,len]=alignSweep(u,pose,world,frame,angle,len);
+ drawPoleFighter(ctx,frame,i,angle,len,dead||!!k.lodged,holding?k.gather:0,k.power,free&&u.isStealth,returning);
  ctx.restore();return true;
 }
+
+
 
 function spearMeter(k){
  ctx.fillStyle=lacquer;ctx.fillRect(-30,23,60,9);

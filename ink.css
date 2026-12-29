@@ -191,7 +191,7 @@ body button.medal[id]:not(:active) .big-char{text-shadow:1px 1px #140f09}
 }
 
 /* 银枪惊鸿 · 暮色山门 */
-#hudTop[data-hero="lancer"] .hud-left::before{background-image:url('assets/ink/silver.webp')}
+#hudTop[data-hero="lancer"] .hud-left::before{background-image:url('assets/ink/silver.webp?v=064live')}
 #startOverlay,#classOverlay,#saveOverlay{
  background:#201c2a url('assets/ink/dusk.webp') center/100% 100% no-repeat!important;
  image-rendering:pixelated}
@@ -250,7 +250,7 @@ body button.medal[id]:not(:active) .big-char{text-shadow:1px 1px #140f09}
 #saveGrid strong{font-size:min(6vh,38px)}
 #saveGrid .save-slot-del{padding:.6vh 1vh;font-size:clamp(10px,2.35vh,16px);line-height:1}
 #saveGrid .save-slot-main{width:100%;justify-content:center}
-.save-art{display:block;flex:0 0 auto;height:14vh;max-height:118px;aspect-ratio:344/384;background:url('assets/ink/legends.webp') 0 0/300% 400%}
+.save-art{display:block;flex:0 0 auto;height:14vh;max-height:118px;aspect-ratio:344/384;background:url('assets/ink/legends.webp?v=064live') 0 0/300% 100%}
 .save-art.assassin{background-position:50% 0}.save-art.lancer{background-position:100% 0}
 #saveGrid .save-meta,#classGrid .class-desc{margin:0;font-size:clamp(10px,min(1.35vw,2.65vh),20px)!important;line-height:1.44!important;color:#462e24!important;text-align:left}
 #classGrid .identity{font-size:min(5.7vh,44px);line-height:1.2;letter-spacing:.1em;color:#3c211e}
