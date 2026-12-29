@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.6.1';
+  const GAME_VERSION = '0.6.2';
   const ASSASSIN_SLASH_RADIUS = 101.78;
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY='mfzc_v040_saves';
@@ -690,7 +690,7 @@
 
   function initExternalAssets() {
     for(const name of ['terrace','banks','summit'])loadAssetImage(name,'assets/ink/'+name+'.webp');
-    for(const name of ['points','spearwork','poles','legends'])loadAssetImage(name,'assets/ink/'+name+'.webp',name==='points'?invalidateItemCachesAndRefreshUI:null);
+    for(const name of ['points','stride','spearwork','poles','legends'])loadAssetImage(name,'assets/ink/'+name+'.webp',name==='points'?invalidateItemCachesAndRefreshUI:null);
     loadAssetImage('bridge','assets/ink/bridge.webp');
     loadAssetImage('blades','assets/ink/blades.webp');
     loadAssetImage('equipment', 'assets/ink/equipment.webp', invalidateItemCachesAndRefreshUI);
@@ -8185,7 +8185,10 @@ function ailment(e,key,amount){
  if(isCoopGuest())coopSend({type:'art_status',uid:e.uid,key,amount});
 }
 
-function markPose(u,id,a,t,move){u.artPose={id,a,left:t,dur:t,move}}
+function markPose(u,id,a,t,move,reach){
+ u.artPose={id,a,left:t,dur:t,move};
+ if(id===26&&(move===1||move===2))u.artPose.cut=makeSweep(a,move,Number.isFinite(reach)&&reach>0&&reach<=300?reach:148);
+}
 function stroke(id,o,a=0,r=arts[id].r,t=arts[id].dur,variant=0,remote=''){
  const f={id,x:o.x,y:o.y,a,r,t,left:t,variant,remote};
  strokes.push(f);
@@ -8210,7 +8213,7 @@ function receiveArt(m,sender){
  if(m.type==='art_fx'||m.type==='art_pose'){
   const pid=sender||m.fromId;
   if(!Number.isInteger(m.id)||!arts[m.id]||!Number.isFinite(m.a)||!(m.t>0&&m.t<=6)||!dungeon||pid===coop.myId)return true;
-  if(m.type==='art_pose'){const u=allies.get(pid);if(u)markPose(u,m.id,m.a,m.t,Number.isInteger(m.move)?m.move:undefined)}
+  if(m.type==='art_pose'){const u=allies.get(pid);if(u)markPose(u,m.id,m.a,m.t,Number.isInteger(m.move)?m.move:undefined,m.reach)}
   else if(Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.r>=0&&m.r<=1200){
    stroke(m.id,m,m.a,m.r,m.t,m.variant,pid);
    if(m.id===12&&m.variant===2&&distance(player,m)<=160&&!player.downed){
@@ -8585,7 +8588,7 @@ function performSpear(request){
  const interval=1/(p.fireRate*p.atkSpdMult);
  p.fireCd=interval;
  const duration=Math.min(.69,interval*.92);
- // Damage is resolved once on extension, at the current grip origin.
+ // Straight thrusts resolve on extension. Sweeps check each traversed angle.
  function windup(mode,r,m,opts,wind=.16){
   const t=mode===7?duration*.6:duration;
   spearPose(26,a,t,mode);
@@ -8605,10 +8608,12 @@ function performSpear(request){
  if(k.power){p.fireCd*=.64;k.flurry={n:3,first:true,delay:0,gap:.083,m:.48,a};return}
  const i=k.chainTime?k.chain:0;
  k.chain=(i+1)%4;k.chainTime=1.65;
- windup(i,reach,[1,.95,1.1,1.4][i],{half:i===1?1.52:i===2?.55:0,edge:true,kb:i===3?145:0},[.16,.2,.2,.21][i]);
+ if(i===1||i===2){spearPose(26,a,duration,i,reach);return}
+ windup(i,reach,i===3?1.4:1,{edge:true,kb:i===3?145:0},i===3?.21:.16);
  if(i===3)spearShift('lunge',clampPoint(p,a,28),duration*.2,()=>{});
 }
 function stepSpearInput(p,k,dt){
+ if(p.artPose?.cut)sweepContacts(p,p.artPose);
  if(k.contact&&(k.contact.left-=dt)<=.00001){
   const impact=k.contact;k.contact=null;impact.hit();
  }
@@ -8624,21 +8629,22 @@ function gainSpear(n){
  const k=player.kit;
  k.momentum=Math.min(5,k.momentum+n);k.fade=8;
 }
-function spearPose(id,a,t,move){
+function spearPose(id,a,t,move,reach){
  const p=player;p.aimAngle=a;p.kit.spearMove=move;
- markPose(p,id,a,t,move);
- if(isCoopLive())coopSend({type:'art_pose',id,a,t,move,fromId:coop.myId});
+ markPose(p,id,a,t,move,reach);
+ if(isCoopLive())coopSend({type:'art_pose',id,a,t,move,reach,fromId:coop.myId});
 }
 function spearHit(a,r,m,mode=0,opts={}){
  const p=player,k=p.kit,weapon=getEquippedWeapon(),o=castPoint(p),half=opts.half||0;
  const z=half?sector(o,a,r,half):lane(o,at(o,a,Math.max(0,r-10)),10);
  const id=opts.id??26,t=opts.t||.32;
  if(!opts.posed)spearPose(id,a,t,mode);
- stroke(id,o,a,r,t,100*(weapon.pole||0)+mode);
+ if(!opts.cut)stroke(id,o,a,r,t,100*(weapon.pole||0)+mode);
  hitBoxes(z);
  let tip=null;
  for(const e of liveFoes(o,r)){
-  if(state!=='playing'||!inZone(z,e,e.r))continue;
+  if(state!=='playing'||!inZone(z,e,e.r)||opts.cut?.targets.has(e.uid??e))continue;
+  opts.cut?.targets.add(e.uid??e);
   const d=distance(o,e),angle=direction(o,e);
   const sharp=opts.edge&&d>=(k.power?80:110)*p.reachMult;
   const mult=sharp?1.5:opts.edge&&d<45?.7:1;
@@ -8648,6 +8654,8 @@ function spearHit(a,r,m,mode=0,opts={}){
  }
  if(tip){
   SFX.parry();stroke(26,tip,a,25,.22,8);
+  if(opts.cut?.rewarded)return;
+  if(opts.cut)opts.cut.rewarded=true;
   if(!opts.finisher)gainSpear(opts.precise?3:1);
   if(k.power&&wears(24,25,31)){
    if(!k.discovered){unlock(4);k.discovered=true}
@@ -8780,6 +8788,106 @@ function stepSpear(p,k,dt){
 
 // 枪身随掌心转动。枪影和撞击火花单独绘在命中时的世界坐标。
 
+// A single arc drives the spear tip, trailing ink and contacts. The angle is
+// mirrored in world space once. The character's sprite transform is inverted
+// at the grip so that perspective and facing cannot displace the point.
+function makeSweep(a,move,r){
+ const half=move===1?1.52:.55;
+ const turn=(Math.cos(a)<0?-1:1)*(move===1?1:-1);
+ return {a,move,r,half,turn,passed:0,history:[],targets:new Set()};
+}
+function sweepTime(pose){
+ const phase=1-pose.left/pose.dur;
+ const u=Math.max(0,Math.min(1,(phase-.17)/.43));
+ return {phase,u:u*u*(3-2*u)};
+}
+function sweepAngle(cut,u){
+ return cut.a+cut.turn*cut.half*(2*u-1);
+}
+function sweepPoint(o,cut,u){
+ const a=sweepAngle(cut,u);
+ return {x:o.x+Math.cos(a)*cut.r,y:o.y-39+Math.sin(a)*cut.r};
+}
+function sweepContacts(p,pose){
+ const cut=pose.cut,{u}=sweepTime(pose);
+ if(u<=cut.passed)return;
+ if(!cut.passed)SFX.slash();
+ const a=sweepAngle(cut,(u+cut.passed)*.5),half=cut.half*(u-cut.passed);
+ cut.passed=u;
+ spearHit(a,cut.r,cut.move===1?.95:1.1,cut.move,{edge:true,posed:true,half,cut});
+}
+function alignSweep(unit,pose,world,frame,angle,len){
+ const cut=pose.cut,{phase,u}=sweepTime(pose);
+ const tip=sweepPoint(unit,cut,u);
+ const [gx,gy]=spearGrips[frame],local=ctx.getTransform().inverse().multiply(world);
+ const dx=local.a*tip.x+local.c*tip.y+local.e-(gx-128);
+ const dy=local.b*tip.x+local.d*tip.y+local.f-(gy-150);
+ const k=Math.max(0,Math.min(1,phase/.17,(.81-phase)/.21));
+ // Project the iron head to the target while the hand slides along the haft.
+ const aim=angle+normalizeAngle(Math.atan2(dy,dx)-angle)*k;
+ const end=len*.69*(1-k)+Math.hypot(dx,dy)*k;
+ if(phase>=.17&&phase<=.78){
+  const history=cut.history,prior=history.at(-1);
+  if(!prior||prior.u<u){
+   const count=1+Math.ceil((u-(prior?.u||0))*cut.half*40);
+   for(let n=1;n<=count;n++){
+    const t=n/count,v=(prior?.u||0)*(1-t)+u*t;
+    const x=(prior?.x??unit.x)*(1-t)+unit.x*t,y=(prior?.y??unit.y)*(1-t)+unit.y*t;
+    const at=(prior?.phase??.17)*(1-t)+Math.min(.60,phase)*t;
+    history.push({u:v,x,y,phase:at,tip:sweepPoint({x,y},cut,v)});
+   }
+  }
+ }
+ return [aim,end/.69];
+}
+function paintSweep(unit){
+ const pose=unit?.artPose,cut=pose?.cut;
+ if(!cut||!cut.history.length||unit.downed)return;
+ const {phase}=sweepTime(pose),list=cut.history.filter(h=>phase-h.phase<.205);
+ if(list.length<2)return;
+ const w=getItemDef(unit.weaponId||unit.equippedWeaponId)||spears[0];
+ const c=w.star>1?w.vfx:'#a5ecff';
+ const last=list.at(-1);
+ const fade=Math.min(1,(.805-phase)*6);
+ if(fade<=0)return;
+ ctx.save();
+ // The outer edge ends at the exact sampled tip. Each past point keeps
+ // its own world origin even as the player turns, runs or stops.
+ const width=cut.move===1?27:21;
+ const density=effectDensity();
+ function ribbon(offset,size,tint,alpha,from=0,to=1){
+  const l=Math.floor((list.length-1)*from),end=Math.floor((list.length-1)*to);
+  if(l===end)return;
+  ctx.beginPath();
+  for(let pass=0;pass<2;pass++){
+   for(let j=l;j<=end;j++){
+    const i=pass?end+l-j:j,pt=list[i],f=(i-l)/(end-l);
+    const env=Math.min(1,(.205+pt.phase-phase)*12);
+    const d=(offset+size*pass)*Math.pow(Math.sin(Math.PI*f),.6)*(.32+.68*f)*env;
+    const z=d/cut.r;
+    ctx.lineTo(Math.round(pt.tip.x+(pt.x-pt.tip.x)*z),Math.round(pt.tip.y+(pt.y-39-pt.tip.y)*z));
+   }
+  }
+  ctx.closePath();ctx.globalAlpha=fade*alpha;ctx.fillStyle=tint;ctx.fill();
+ }
+ ribbon(0,width*1.65,'#222036',.53);
+ ribbon(0,width*1.27,'#315979',.91);
+ ribbon(0,width,c,1);
+ ribbon(1,width*.48,'#fffde7',1);
+ ribbon(width*1.65,4,c,.88,.13,.98);
+ ribbon(width*2.05,2.6,'#fff6cd',.85,.28,.93);
+ if(w.star>=4)ribbon(width*2.4,4,w.star===5?'#ffd98d':c,.8,.19,.97);
+ ctx.globalAlpha=fade;
+ const {dot}=inkBrush(ctx,1.6);
+ for(let j=1;j<list.length;j+=Math.max(1,Math.round(4/density))){
+  const pt=list[j],a=sweepAngle(cut,pt.u);
+  const d=(.16+.75*Math.abs(Math.sin(pt.u*57)))*width*1.8;
+  dot(pt.tip.x-d*Math.cos(a),pt.tip.y-d*Math.sin(a),j%2?c:'#fff4d0',w.star===5?2.4:1.2);
+ }
+ if(phase<=.60)starGlint(ctx,last.tip.x,last.tip.y,6+(w.star>=4?5:1),c);
+ ctx.restore();
+}
+
 function poleImage(g,i,x,y,a,len=209){
  const sheet=ASSET_IMGS.poles;
  if(!isAssetReady(sheet))return;
@@ -8793,8 +8901,8 @@ const spearGrips=[[142,85],[116,87],[178,74],[195,88],[123,57],[138,93],[160,70]
 const spearKeys={
  // pose, horizontal transfer, elevation, angle offset
  0:[[1,-4,0,-.08],[1,-6,0,0],[6,0,0,0],[2,8,0,0],[2,10,0,0],[6,6,0,.02],[6,2,0,.04],[0,0,0,.04],[0,0,0,0]],
- 1:[[4,-3,0,-1.38],[4,-4,0,-1.51],[6,1,1,-1.17],[2,7,3,-.58],[7,10,6,.15],[8,8,0,.82],[5,3,0,1.43],[5,0,0,.66],[0,0,0,0]],
- 2:[[5,-2,0,.32],[8,-3,0,.52],[8,2,0,.52],[6,5,3,.16],[9,7,8,-.34],[9,5,11,-.57],[10,2,8,-.41],[5,0,0,-.18],[0,0,0,0]],
+ 1:[[0,0,0,0],[4,-3,0,-1.12],[6,1,0,-1.05],[2,6,0,-.15],[3,6,0,.92],[8,3,0,1.18],[5,0,0,.64],[0,0,0,.05],[0,0,0,0]],
+ 2:[[5,0,0,.18],[8,-2,0,.51],[8,-1,0,.54],[6,2,0,.1],[2,5,1,-.22],[9,6,1,-.56],[9,3,0,-.42],[6,0,0,-.12],[0,0,0,0]],
  3:[[1,-7,0,0],[13,-5,2,0],[7,-1,4,.08],[3,7,0,0],[3,9,0,0],[3,6,0,.04],[8,3,0,.16],[5,0,0,.06],[0,0,0,0]],
  4:[[1,-6,0,0],[2,3,0,0],[3,12,0,0],[3,14,0,0],[3,11,0,0],[8,7,0,.12],[5,1,0,.21],[1,-2,0,0],[0,0,0,0]],
  5:[[1,-2,0,0],[2,6,1,0],[3,12,0,0],[3,8,0,0],[6,2,0,0],[0,0,0,0]],
@@ -8811,14 +8919,25 @@ function sampleSpear(move,q){
  const from=keys[Math.floor(i)],to=keys[Math.min(keys.length-1,Math.ceil(i))],s=i%1;
  return [s<.5?from[0]:to[0],...from.slice(1).map((x,j)=>x+(to[j+1]-x)*s)];
 }
-function drawPoleFighter(g,frame,i,a,len,bare,charge=0,boost=false){
+// The ground contact, skirt and boot cycle has 24 cells per gait.
+// Hand coordinates are registered to the same waist movement as the atlas.
+const strideY=[
+ [76,76,77,78,79,79,78,78,77,76,75,75],
+ [75,77,78,80,81,81,81,79,78,76,75,75],
+ [85,86,86,87,87,87,87,86,86,85,85,85]
+];
+// Waist pivot and hem of each upper-body pose, in the source sprite cell.
+const spearBelts=[[133,86,90],[126,97,100],[133,87,90],[150,105,109],
+ [129,86,90],[130,107,110],[126,86,90],[131,86,89],[130,106,112],[132,95,99],null,null,[125,84,85]];
+function drawPoleFighter(g,frame,i,a,len,bare,charge=0,boost=false,step=-1){
  const img=ASSET_IMGS.spearwork;
  if(!isAssetReady(img))return;
- const [x,y]=spearGrips[frame];
+ const [x,y]=spearGrips[frame],sx=frame%4*256,sy=Math.floor(frame/4)*160;
+ const height=step>=0?spearBelts[frame][2]:160;
  // In extended poses the butt passes behind the shoulder.
  const behind=!bare&&[2,3,6,7,8,9,11].includes(frame);
  if(behind)poleImage(g,i,x-128,y-150,a,len);
- g.drawImage(img,frame%4*256,Math.floor(frame/4)*160,256,160,-128,-150,256,160);
+ g.drawImage(img,sx,sy,256,height,-128,-150,256,height);
  if(bare)return;
  g.save();g.translate(x-128,y-150);g.rotate(a);
  if(behind){g.save();g.beginPath();g.rect(0,-10,len,20);g.clip()}
@@ -8844,14 +8963,22 @@ function drawPoleFighter(g,frame,i,a,len,bare,charge=0,boost=false){
  }
  g.restore();
  // Repaint the actual fist over the pole, preserving the glove silhouette.
- g.drawImage(img,frame%4*256+x-4,Math.floor(frame/4)*160+y-4,9,9,x-132,y-154,9,9);
+ g.drawImage(img,sx+x-4,sy+y-4,9,9,x-132,y-154,9,9);
+ if(frame===12)g.drawImage(img,sx+133,sy+y-4,10,10,5,y-154,10,10);
 }
 function drawLancer(u,r,forced){
  if(!isAssetReady(ASSET_IMGS.spearwork))return false;
  const {x,y}=u,k=u===player?spearState(u):u.spear||{},pose=u.artPose;
- const last=lastPose.get(u)||{x,y,step:0,walk:0};
- const dist=Math.hypot(x-last.x,y-last.y);
- if(dist>.04){last.walk=elapsedTime+.085;last.step+=Math.min(28,dist)/12}
+ const last=lastPose.get(u)||{x,y,cycle:0,walk:0};
+ const gait=u.isStealth?2:u.isQinggong||u.curActualSpeed>200?1:0;
+ const travel=Math.hypot((x-last.x)*aspectX(),y-last.y)/(r*.051*(bambooView()?1.10:1));
+ if(travel>.04&&travel<75){
+  if(last.walk+.12<elapsedTime)last.cycle=0;
+  const facing=pose?Math.sign(Math.cos(pose.a)):u.faceDir;
+  const retreat=facing*(x-last.x)<-.05;
+  last.cycle=(1+last.cycle+(retreat?-1:1)*travel/[114,164,76][gait])%1;
+  last.walk=elapsedTime+(u===player?.046:.12);
+ }
  last.x=x;last.y=y;lastPose.set(u,last);
  const i=getItemDef(u.weaponId||u.equippedWeaponId)?.pole||0;
  const dead=u.hp<=0||u.downed||forced===4,walking=last.walk>elapsedTime;
@@ -8860,9 +8987,10 @@ function drawLancer(u,r,forced){
  const holding=k.gather!=null&&(!pose||q>.72&&k.gather>.1)&&!k.lodged;
  const side=pose||holding?(Math.cos(aim)<0?-1:1):u.faceDir||1;
  const local=side===1?aim:normalizeAngle(Math.PI-aim);
- let frame=walking?[12,13,7,13][Math.floor(last.step)%4]:0;
- let offset=0,lift=walking?Math.abs(Math.sin(last.step*Math.PI*.5))*5:Math.sin(elapsedTime*3)*1.25;
- let angle=walking?-.16:-.04+.025*Math.sin(elapsedTime*3),len=198;
+ let step=walking&&!k.flight&&!k.wheel&&!k.shift&&!forced&&!dead&&pose?.id!==16&&
+  isAssetReady(ASSET_IMGS.stride)?gait*24+Math.floor(last.cycle*24):-1;
+ let frame=step>=0?12:0,offset=0,lift=step>=0?0:Math.sin(elapsedTime*3)*1.25;
+ let angle=step>=0?-.09+.022*Math.sin(last.cycle*4*Math.PI):-.04+.025*Math.sin(elapsedTime*3),len=198;
  if(k.lodged?.left<=2.8){
   ctx.save();ctx.translate(k.lodged.x,k.lodged.y);ctx.scale(1/aspectX(),1);
   poleImage(ctx,i,-12,-87,1.43,132);ctx.restore();
@@ -8878,14 +9006,26 @@ function drawLancer(u,r,forced){
   frame=q<.68?14:5;lift=Math.sin(q*Math.PI)*13;angle=-.3;
  }else if(k.shift==='side'||k.shift==='fetch'){frame=13;lift=7;angle=-.45}
  if(k.flight){const f=1-k.flight/.78;lift+=Math.sin(f*Math.PI)*85;frame=f<.51?10:11;angle=f<.51?1.18:.78}
- if(u.isStealth&&!pose&&!holding)frame=walking?13:5;
+ if(u.isStealth&&!pose&&!holding&&step<0)frame=5;
+ if(!spearBelts[frame])step=-1;
+ const sweep=pose?.cut&&!holding&&!k.shift&&!k.flight&&!dead&&!forced;
+ const world=sweep?ctx.getTransform():null;
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(x),Math.round(y+r*.89));
  if(bambooView()){standUpright(x,y+r*.89);ctx.scale(1.10,1.10)}
  ctx.fillStyle='#1d161569';ctx.beginPath();ctx.ellipse(0,-2,r*1.32,r*.34,0,0,7);ctx.fill();
+ const size=r*.051;
+ if(u.hitFlash>0||u.hurtEnd>elapsedTime)ctx.filter='brightness(1.65)';
+ if(step>=0){
+  // Keep walking under a moving attack, even when aiming behind the player.
+  ctx.save();ctx.scale(side*size/aspectX(),size);
+  ctx.drawImage(ASSET_IMGS.stride,step%8*160,Math.floor(step/8)*160,160,160,-80,-150,160,160);
+  ctx.restore();
+  const [beltX,beltY]=spearBelts[frame],hip=strideY[gait][step%12]+9;
+  offset=125-beltX;
+  offset*=size;lift=(beltY-hip)*size;
+ }
  ctx.scale(side/aspectX(),1);ctx.translate(offset,-lift);
  if(dead){ctx.translate(34,-10);ctx.rotate(-1.48)}
- if(u.hitFlash>0||u.hurtEnd>elapsedTime)ctx.filter='brightness(1.65)';
- const size=r*.051;
  ctx.scale(size,size);
  // Aim from the animated palm to a point on the projected attack axis.
  let tiltAngle=Math.atan2(Math.sin(angle),Math.cos(angle)*aspectX());
@@ -8896,7 +9036,8 @@ function drawLancer(u,r,forced){
   const correction=normalizeAngle(Math.atan2(dy,dx)-tiltAngle);
   tiltAngle+=correction*Math.min(1,q*6,(.72-q)*5);
  }
- drawPoleFighter(ctx,frame,i,tiltAngle,len,dead||!!k.lodged,holding?k.gather:0,k.power);
+ if(sweep)[tiltAngle,len]=alignSweep(u,pose,world,frame,tiltAngle,len);
+ drawPoleFighter(ctx,frame,i,tiltAngle,len,dead||!!k.lodged,holding?k.gather:0,k.power,step);
  ctx.restore();return true;
 }
 
@@ -8946,10 +9087,10 @@ function inkFrame(id,m,pole,frame){
   const xx=x*.29+u*.71,yy=y*.29+v*.71;
   polygon([x,y,xx-h,yy+p,u,v,xx+h,yy-p],tint,alpha);
  }
- const arc=m===1||m===2||m===6||m===15||m===7;
+ const arc=m===6||m===15||m===7;
  if(arc){
-  const spin=m===6||m===15,start=spin?-Math.PI*.92:m===2?.55:m===7?-.92:-1.52;
-  const travel=spin?Math.PI*2:m===2?-1.1:m===7?1.84:3.04;
+  const spin=m===6||m===15,start=spin?-Math.PI*.92:-.92;
+  const travel=spin?Math.PI*2:1.84;
   function arcBrush(start,end,r,depth,tint,alpha=1){
    if(end<=start)return;
    const front=[],back=[];
@@ -8964,17 +9105,13 @@ function inkFrame(id,m,pole,frame){
   const end=Math.min(1,.19+f*1.64),from=Math.max(0,end-.74+tail*.42);
   const a=start+travel*from,b=start+travel*end;
   const draw=(lo,hi,rad,d,c,alpha)=>travel>0?arcBrush(lo,hi,rad,d,c,alpha):arcBrush(hi,lo,rad,d,c,alpha);
-  draw(a,b,100,m===2?21:36,dark,.34);
-  draw(a,b,100,m===2?16:24,acc,.88);
-  draw(a,b,99,m===2?12:17,col);
-  draw(a,b,96,m===2?5:8,white);
+  draw(a,b,100,36,dark,.34);
+  draw(a,b,100,24,acc,.88);
+  draw(a,b,99,17,col);
+  draw(a,b,96,8,white);
   draw(a+travel*.025,b,77,5,col,.88);
   draw(a+travel*.13,b,68,3,white,.76);
-  if(m===2){
-   const x=97*Math.cos(b),y=97*Math.sin(b);
-   streak(x*.41,y*.26,x,y,3,col);
-   streak(x*.6,y*.33,x,y,1.5,white);
-  }
+
   draw(a-travel*.1,b-travel*.08,103,2,white,.96);
   if(spin){
    draw(a+3.14,b+3.14,91,12,col,.87);
@@ -9251,13 +9388,15 @@ function paintGroundArts(){
 }
 function paintMoves(){
  const k=player.kit;
+ paintSweep(player);
+ if(isCoopLive())for(const ally of allies.values())paintSweep(ally);
  for(const c of shadows(k)){
   if(distance(player,c)<15&&!c.artPose)continue;
   ctx.save();ctx.globalAlpha=.49;
   fighter({...player,x:c.x,y:c.y,artPose:c.artPose,activeCut:null,isSheathed:false,faceDir:c.artPose?Math.sign(Math.cos(c.artPose.a)):player.faceDir},player.classId,player.r);ctx.restore();
  }
  for(const f of strokes){
-  if(f.id===12&&!f.variant)continue;
+  if(f.id===12&&!f.variant||f.id===26&&[1,2].includes(f.variant%100))continue;
   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.a);
   ctx.globalAlpha=Math.min(1,f.left/f.t*5)*(f.id===12?.66:1);
   if(f.id>=24){
