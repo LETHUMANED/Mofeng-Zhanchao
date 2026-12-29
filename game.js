@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.6.2';
+  const GAME_VERSION = '0.6.3';
   const ASSASSIN_SLASH_RADIUS = 101.78;
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY='mfzc_v040_saves';
@@ -7998,7 +7998,7 @@ function drawGate(now){
    const attack=(cv.parentNode.matches(':hover,:focus-visible')||matchMedia('(pointer:coarse)').matches&&Math.floor(t/4)%3===i)&&q<.43;
    if(attack&&i===2){
     const [frame,dx,dy,angle]=sampleSpear(2,q/.43);
-    g.save();g.translate(121+dx,350-dy);g.scale(1.55,1.55);
+    g.save();g.translate(121+dx,350-dy);g.scale(1.9,1.9);
     drawPoleFighter(g,frame,0,angle,156,false);g.restore();
    }else if(attack&&isAssetReady(ASSET_IMGS.unit1)&&isAssetReady(ASSET_IMGS.unit2)){
     const index=[6,7,9,11,12,13,15,17][Math.min(7,Math.floor(q*8/.43))];
@@ -8896,8 +8896,10 @@ function poleImage(g,i,x,y,a,len=209){
  g.restore();
 }
 // A cell's grip is measured from its top left. Its feet are at (128,150).
-const spearGrips=[[142,85],[116,87],[178,74],[195,88],[123,57],[138,93],[160,70],[173,64],
- [175,108],[178,54],[143,31],[170,120],[156,77],[137,77],[126,64],[173,142]];
+const spearGrips=[
+ [129,99],[108,101],[167,91],[187,107],[112,76],[136,110],[149,91],[161,83],
+ [164,117],[166,75],[142,51],[170,111],[108,106],[122,99],[133,94],[167,140]
+];
 const spearKeys={
  // pose, horizontal transfer, elevation, angle offset
  0:[[1,-4,0,-.08],[1,-6,0,0],[6,0,0,0],[2,8,0,0],[2,10,0,0],[6,6,0,.02],[6,2,0,.04],[0,0,0,.04],[0,0,0,0]],
@@ -8919,37 +8921,56 @@ function sampleSpear(move,q){
  const from=keys[Math.floor(i)],to=keys[Math.min(keys.length-1,Math.ceil(i))],s=i%1;
  return [s<.5?from[0]:to[0],...from.slice(1).map((x,j)=>x+(to[j+1]-x)*s)];
 }
-// The ground contact, skirt and boot cycle has 24 cells per gait.
-// Hand coordinates are registered to the same waist movement as the atlas.
-const strideY=[
- [76,76,77,78,79,79,78,78,77,76,75,75],
- [75,77,78,80,81,81,81,79,78,76,75,75],
- [85,86,86,87,87,87,87,86,86,85,85,85]
+// The second half of spearwork contains the same poses without the legs.
+// stride holds three 24-frame gaits, matching torsos, then nine carry poses.
+// Waist motion and palm sockets in atlas pixels, relative to the planted feet.
+const spearBelts=[
+ [128,106],[123,111],[131,110],[139,116],[128,108],[128,117],[128,109],[132,107],
+ [132,115],[131,110],[128,97],[128,101],[128,107],[129,107],[128,107],[128,122]
 ];
-// Waist pivot and hem of each upper-body pose, in the source sprite cell.
-const spearBelts=[[133,86,90],[126,97,100],[133,87,90],[150,105,109],
- [129,86,90],[130,107,110],[126,86,90],[131,86,89],[130,106,112],[132,95,99],null,null,[125,84,85]];
-function drawPoleFighter(g,frame,i,a,len,bare,charge=0,boost=false,step=-1){
- const img=ASSET_IMGS.spearwork;
+const strideDrop=[
+ 1,2,3,3,4,4,3,2,1,1,0,0,
+ 2,3,5,6,7,7,6,5,3,2,1,1,
+ 9,10,10,11,11,11,11,10,10,9,9,9
+];
+const carryHands=[
+ [-23,-3],[-23,-3],[-23,-3],[-22,-3],[-22,-2],[-21,-2],[-20,-2],[-18,-1],[-17,-1],[-16,0],[-15,0],[-14,1],
+ [-14,1],[-13,1],[-13,1],[-14,1],[-15,0],[-16,0],[-17,0],[-18,-1],[-19,-1],[-20,-2],[-21,-2],[-22,-3],
+ [-21,-1],[-21,-1],[-21,-1],[-21,-1],[-20,0],[-19,0],[-18,0],[-17,1],[-15,1],[-14,2],[-13,2],[-13,3],
+ [-12,3],[-12,3],[-12,3],[-12,3],[-13,2],[-14,2],[-15,2],[-16,1],[-18,1],[-19,0],[-20,0],[-21,-1],
+ [-20,2],[-20,2],[-20,2],[-20,2],[-19,3],[-18,3],[-17,3],[-16,4],[-15,4],[-14,5],[-13,5],[-12,6],
+ [-11,6],[-11,6],[-11,6],[-11,6],[-12,5],[-13,5],[-14,5],[-16,4],[-17,4],[-18,3],[-19,3],[-20,2],
+ [1,-7],[-2,-9],[-4,-10],[-7,-11],[-10,-10],[-12,-9],[-15,-7],[-17,-5],[-20,-2]
+];
+
+function strideCell(n){
+ ctx.drawImage(ASSET_IMGS.stride,n%8*160,Math.floor(n/8)*160,160,160,-80,-150,160,160);
+}
+function drawPoleFighter(g,frame,i,a,len,bare,charge=0,boost=false,step=-1,upper=-1){
+ const walking=upper>=0,img=walking?ASSET_IMGS.stride:ASSET_IMGS.spearwork;
  if(!isAssetReady(img))return;
- const [x,y]=spearGrips[frame],sx=frame%4*256,sy=Math.floor(frame/4)*160;
- const height=step>=0?spearBelts[frame][2]:160;
- // In extended poses the butt passes behind the shoulder.
- const behind=!bare&&[2,3,6,7,8,9,11].includes(frame);
- if(behind)poleImage(g,i,x-128,y-150,a,len);
- g.drawImage(img,sx,sy,256,height,-128,-150,256,height);
+ const tile=upper+72;
+ const sx=walking?tile%8*160:frame%4*256,sy=walking?Math.floor(tile/8)*160:Math.floor(frame/4)*160+(step>=0?640:0);
+ const ox=walking?80:128;
+ const [x,y]=walking?carryHands[upper]:spearGrips[frame];
+ const px=walking?x:x-128,py=walking?y-44:y-150;
+ // The butt goes behind the shoulder on extended attacks.
+ const behind=!bare&&!walking&&[2,3,6,7,8,9,11].includes(frame);
+ if(behind)poleImage(g,i,px,py,a,len);
+ g.drawImage(img,sx,sy,ox*2,160,-ox,-150,ox*2,160);
  if(bare)return;
- g.save();g.translate(x-128,y-150);g.rotate(a);
+ g.save();g.translate(px,py);g.rotate(a);
  if(behind){g.save();g.beginPath();g.rect(0,-10,len,20);g.clip()}
  poleImage(g,i,0,0,0,len);
  if(behind)g.restore();
  const end=len*.69,tm=Math.floor(elapsedTime*24);
  const {line:L,dot:D}=inkBrush(g,1.65);
  // Red horsehair tied below the spear point.
+ const trail=walking?Math.max(0,-Math.cos(a)):0;
  for(let j=0;j<4;j++){
   const d=len*.473,dy=(j-1)*3;
   for(let n=0;n<12;n++){
-   const xx=d-n*2.2,yy=dy+n*(.3+j*.17)+Math.sin(n*.45-tm*.45+j)*n*.34;
+   const xx=d-n*(2.2-trail*1.05),yy=dy+n*(.3+j*.17-trail*2.6)+Math.sin(n*.45-tm*.45+j)*n*.34;
    D(xx,yy,j===0?'#ff7440':j===3?'#701326':'#cf182a',2);
   }
  }
@@ -8963,34 +8984,60 @@ function drawPoleFighter(g,frame,i,a,len,bare,charge=0,boost=false,step=-1){
  }
  g.restore();
  // Repaint the actual fist over the pole, preserving the glove silhouette.
- g.drawImage(img,sx+x-4,sy+y-4,9,9,x-132,y-154,9,9);
- if(frame===12)g.drawImage(img,sx+133,sy+y-4,10,10,5,y-154,10,10);
+ g.drawImage(img,sx+ox+px-4,sy+150+py-4,9,9,px-4,py-4,9,9);
+ if(frame===0&&!walking&&Math.abs(a+.12)<.12)
+  g.drawImage(img,sx+149,sy+92,9,9,21,-58,9,9);
+}
+// Drive planted feet by projected distance. Carry follows time so a tap
+// can reverse in mid-draw without restarting the animation.
+function lancerStride(u,size,side,free){
+ const {x,y}=u,now=elapsedTime;
+ const last=lastPose.get(u)||{x,y,time:now,cycle:0,walk:0,carry:0,ready:0};
+ const dt=Math.max(0,Math.min(.08,now-last.time));
+ const gait=u.isStealth?2:u.isQinggong||u.curActualSpeed>200?1:0;
+ const travel=Math.hypot((x-last.x)*aspectX(),y-last.y)/(size*(bambooView()?1.10:1));
+ if(travel>.04&&travel<85){
+  if(last.walk+.12<now)last.cycle=0;
+  const sign=side*(x-last.x)<-.05?-1:1;
+  last.cycle=(1+last.cycle+sign*travel/[117,172,68][gait])%1;
+  last.walk=now+(u===player?.035:.12);
+ }
+ const walking=last.walk>now;
+ // Mirror the previous local angle on a turn to keep the tip in world space.
+ if(side!==last.side&&last.angle!=null)last.angle=normalizeAngle(Math.PI-last.angle);
+ if(last.carry>0&&(!free||last.side!==side)){
+  last.transfer={start:now-dt,angle:last.angle,len:last.len,turn:free};
+ }
+ last.side=side;
+ if(!free){
+  last.carry=0;
+  last.ready=now+.14;
+ }else if(walking&&now>=last.ready)last.carry=Math.min(1,last.carry+dt/.24);
+ else last.carry=Math.max(0,last.carry-dt/.22);
+ last.x=x;last.y=y;last.time=now;lastPose.set(u,last);
+ const step=walking?gait*24+Math.floor(last.cycle*24):-1;
+ const t=last.carry;
+ return {step,cycle:last.cycle,carry:t*t*(3-2*t),last};
 }
 function drawLancer(u,r,forced){
  if(!isAssetReady(ASSET_IMGS.spearwork))return false;
  const {x,y}=u,k=u===player?spearState(u):u.spear||{},pose=u.artPose;
- const last=lastPose.get(u)||{x,y,cycle:0,walk:0};
- const gait=u.isStealth?2:u.isQinggong||u.curActualSpeed>200?1:0;
- const travel=Math.hypot((x-last.x)*aspectX(),y-last.y)/(r*.051*(bambooView()?1.10:1));
- if(travel>.04&&travel<75){
-  if(last.walk+.12<elapsedTime)last.cycle=0;
-  const facing=pose?Math.sign(Math.cos(pose.a)):u.faceDir;
-  const retreat=facing*(x-last.x)<-.05;
-  last.cycle=(1+last.cycle+(retreat?-1:1)*travel/[114,164,76][gait])%1;
-  last.walk=elapsedTime+(u===player?.046:.12);
- }
- last.x=x;last.y=y;lastPose.set(u,last);
  const i=getItemDef(u.weaponId||u.equippedWeaponId)?.pole||0;
- const dead=u.hp<=0||u.downed||forced===4,walking=last.walk>elapsedTime;
+ const dead=u.hp<=0||u.downed||forced===4;
  const q=pose?movePhase(pose):0,aim=pose?.a??u.aimAngle??0;
  const move=pose?.move??(pose?.id===31?9:pose?.id===30?10:k.move??0);
  const holding=k.gather!=null&&(!pose||q>.72&&k.gather>.1)&&!k.lodged;
  const side=pose||holding?(Math.cos(aim)<0?-1:1):u.faceDir||1;
  const local=side===1?aim:normalizeAngle(Math.PI-aim);
- let step=walking&&!k.flight&&!k.wheel&&!k.shift&&!forced&&!dead&&pose?.id!==16&&
-  isAssetReady(ASSET_IMGS.stride)?gait*24+Math.floor(last.cycle*24):-1;
- let frame=step>=0?12:0,offset=0,lift=step>=0?0:Math.sin(elapsedTime*3)*1.25;
- let angle=step>=0?-.09+.022*Math.sin(last.cycle*4*Math.PI):-.04+.025*Math.sin(elapsedTime*3),len=198;
+ const size=r*.051;
+ const canStride=!k.flight&&!k.wheel&&!k.shift&&!forced&&!dead&&pose?.id!==16&&isAssetReady(ASSET_IMGS.stride);
+ const free=canStride&&!pose&&!holding;
+ const stride=lancerStride(u,size,side,free);
+ let step=canStride?stride.step:-1;
+ const carry=stride.carry;
+ const upper=!free||step<0&&!carry?-1:carry===1&&step>=0?step:72+Math.round(8*carry);
+ let frame=0,offset=0,lift=upper>=0?0:Math.round(Math.sin(elapsedTime*3));
+ let angle=-.12,len=172;
  if(k.lodged?.left<=2.8){
   ctx.save();ctx.translate(k.lodged.x,k.lodged.y);ctx.scale(1/aspectX(),1);
   poleImage(ctx,i,-12,-87,1.43,132);ctx.restore();
@@ -9007,28 +9054,31 @@ function drawLancer(u,r,forced){
  }else if(k.shift==='side'||k.shift==='fetch'){frame=13;lift=7;angle=-.45}
  if(k.flight){const f=1-k.flight/.78;lift+=Math.sin(f*Math.PI)*85;frame=f<.51?10:11;angle=f<.51?1.18:.78}
  if(u.isStealth&&!pose&&!holding&&step<0)frame=5;
- if(!spearBelts[frame])step=-1;
+ if(frame===10||frame===11||frame===15)step=-1;
  const sweep=pose?.cut&&!holding&&!k.shift&&!k.flight&&!dead&&!forced;
  const world=sweep?ctx.getTransform():null;
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(x),Math.round(y+r*.89));
  if(bambooView()){standUpright(x,y+r*.89);ctx.scale(1.10,1.10)}
  ctx.fillStyle='#1d161569';ctx.beginPath();ctx.ellipse(0,-2,r*1.32,r*.34,0,0,7);ctx.fill();
- const size=r*.051;
  if(u.hitFlash>0||u.hurtEnd>elapsedTime)ctx.filter='brightness(1.65)';
- if(step>=0){
-  // Keep walking under a moving attack, even when aiming behind the player.
+ if(step>=0||upper>=0){
   ctx.save();ctx.scale(side*size/aspectX(),size);
-  ctx.drawImage(ASSET_IMGS.stride,step%8*160,Math.floor(step/8)*160,160,160,-80,-150,160,160);
+  strideCell(step>=0?step:153); // Planted legs during the return to guard.
   ctx.restore();
-  const [beltX,beltY]=spearBelts[frame],hip=strideY[gait][step%12]+9;
-  offset=125-beltX;
-  offset*=size;lift=(beltY-hip)*size;
+  const [beltX,beltY]=upper>=0?[128,106]:spearBelts[frame];
+  const drop=step<0?0:strideDrop[Math.floor(step/24)*12+step%12];
+  offset=(128-beltX)*size;lift=(beltY-106-drop)*size;
  }
  ctx.scale(side/aspectX(),1);ctx.translate(offset,-lift);
  if(dead){ctx.translate(34,-10);ctx.rotate(-1.48)}
  ctx.scale(size,size);
  // Aim from the animated palm to a point on the projected attack axis.
  let tiltAngle=Math.atan2(Math.sin(angle),Math.cos(angle)*aspectX());
+ if(free&&(upper>=0||!u.isStealth)){
+  // From a two-handed guard to an angled one-handed carry behind the hip.
+  tiltAngle=-.124-carry*(2.49+.052*Math.sin(stride.cycle*4*Math.PI));
+  len=172-12*carry;
+ }
  if(pose&&!holding&&!k.flight&&!k.shift&&!k.wheel&&[0,3,4,5,12,13,14].includes(move)&&q<.72){
   const [gx,gy]=spearGrips[frame];
   const dx=148*aspectX()*Math.cos(local)/1.1-offset-(gx-128)*size;
@@ -9036,8 +9086,23 @@ function drawLancer(u,r,forced){
   const correction=normalizeAngle(Math.atan2(dy,dx)-tiltAngle);
   tiltAngle+=correction*Math.min(1,q*6,(.72-q)*5);
  }
+ // Catch the turning spear before the active frames. A strike always
+ // owns its entire contact interval, including at high attack speeds.
+ const last=stride.last,transfer=last.transfer;
+ if(transfer){
+  const span=transfer.turn ? .155 : .105;
+  const phase=pose?1-pose.left/pose.dur:0;
+  const v=Math.min(1,Math.max((elapsedTime-transfer.start)/span,phase/.14));
+  if(v>=1||dead||forced||k.flight||k.wheel||k.shift||transfer.turn!==free)last.transfer=null;
+  else{
+   const w=v*v*(3-2*v);
+   tiltAngle=transfer.angle+normalizeAngle(tiltAngle-transfer.angle)*w;
+   len=transfer.len+(len-transfer.len)*w;
+  }
+ }
  if(sweep)[tiltAngle,len]=alignSweep(u,pose,world,frame,tiltAngle,len);
- drawPoleFighter(ctx,frame,i,tiltAngle,len,dead||!!k.lodged,holding?k.gather:0,k.power,step);
+ last.angle=tiltAngle;last.len=len;
+ drawPoleFighter(ctx,frame,i,tiltAngle,len,dead||!!k.lodged,holding?k.gather:0,k.power,step,upper);
  ctx.restore();return true;
 }
 
