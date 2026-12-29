@@ -43,8 +43,8 @@ body button.medal[id] .sub-char{display:none}
 #scrollPane button.verm{background:#963a28;border-color:#f5bb72}
 #scrollPane #shut{font:24px/1 sans-serif;padding:3px 8px}
 #scrollPane .spread{display:grid;grid-template-columns:40% 1fr;gap:15px;min-height:0;height:min(348px,57vh)}
-#scrollPane .shelf,#scrollPane .pile,#scrollPane .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow:auto;touch-action:pan-y}
-#scrollPane .shelf{grid-template-rows:repeat(4,minmax(0,1fr))}
+#scrollPane .shelf,#scrollPane .pile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow:auto;touch-action:pan-y}
+#scrollPane .shelf{grid-template-rows:repeat(5,minmax(0,1fr))}
 #scrollPane button.leaf{display:flex;gap:.5em;align-items:center;text-align:left;padding:5px;touch-action:pan-y}
 .leaf img,.leaf i{width:36%;height:auto;aspect-ratio:1;flex-shrink:0;max-height:100%;object-fit:contain}
 .leaf span{white-space:nowrap}
@@ -155,7 +155,6 @@ body button.medal#btnStealth.active:before{background:#244537!important}
  #hudTop.lord-active~#waveBanner{top:58px;padding:4px 10px!important;font-size:13px}
 }
 
-#scrollPane[data-mode=lab] .folio{max-width:540px}
 /* A compact lacquer HUD, independent of the perspective plane. */
 body #hudTop {background:none!important;padding:clamp(6px,1.25vh,14px) 1.25vw}
 body #hudTop .hud-left{padding-left:72px;gap:4px}
@@ -180,8 +179,6 @@ body button.medal[id]:not(.ready,.charging,.active,.blocking,.parrying,.ready-sp
 body button.medal[id]:not(.ready,.charging,.active,.blocking,.parrying,.ready-spin,.ready-flash):before{background:#171b17cf!important}
 body button.medal[id].empty-slot{opacity:calc(var(--op)*.46)!important}
 body button.medal[id]:not(:active) .big-char{text-shadow:1px 1px #140f09}
-#scrollPane .tools{display:grid;grid-template-columns:1fr 1fr;gap:5px;overflow:auto;touch-action:pan-y}
-#scrollPane .tools select{color:#ffe7ad;background:#2a261d;min-width:0}
 @media (max-width:960px),(max-height:520px){
  body #hudTop .hud-left{transform:scale(.74);margin-right:-92px}
  body #hudTop .hud-center{transform:scale(.8)}
@@ -192,3 +189,155 @@ body button.medal[id]:not(:active) .big-char{text-shadow:1px 1px #140f09}
  body #hudTop .hud-center{transform:scale(.65)}
  body #hudTop .hud-right-wrap{transform:scale(.58);margin-left:-50px}
 }
+
+/* 银枪惊鸿 · 暮色山门 */
+#hudTop[data-hero="lancer"] .hud-left::before{background-image:url('../assets/ink/silver.webp?v=064live')}
+#startOverlay,#classOverlay,#saveOverlay{
+ background:#201c2a url('../assets/ink/dusk.webp?v=080p1') center/100% 100% no-repeat!important;
+ image-rendering:pixelated}
+#startOverlay:before,#classOverlay:before,#saveOverlay:before{
+ content:'';position:absolute;inset:0;display:block;pointer-events:none;opacity:1;
+ background:linear-gradient(90deg,#14121fbc,#17142661 31%,transparent 59%),linear-gradient(0deg,#140e1ed4,transparent 22%)!important}
+#wind{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#startOverlay .menu-stage{top:48%;left:4%;width:min(41vw,78vh);gap:3vh}
+#startOverlay #titleSeal img{filter:drop-shadow(1px 4px #321720) drop-shadow(0 2px 9px #170d0f)}
+#startOverlay .menu-panel{display:flex;flex-direction:column;align-items:center;gap:.35vh;margin:0}
+#startOverlay .menu-panel .menu-row-3{display:contents}
+#startOverlay .menu-panel button.menu-action-btn,#startOverlay .menu-panel #btnPlaySaves{
+ position:relative;width:min(32vw,55vh);font-size:clamp(13px,min(2vw,4.5vh),44px);
+ color:#ffebc2!important;background:none!important;line-height:1;letter-spacing:.32em;
+ height:8.5vh;padding:0 0 0 .32em;display:flex;justify-content:center;align-items:center;
+ text-shadow:1px 2px #24141a,0 0 7px #160f14!important;transform:none;outline:none}
+#startOverlay .menu-panel button.menu-action-btn.lit,#startOverlay .menu-panel #btnPlaySaves.lit{
+ background:transparent url('../assets/ink/stroke.webp') center/97% 100% no-repeat!important;
+ color:#fff1bb!important;text-shadow:1px 2px #822518!important}
+#startOverlay .menu-panel .lit:before,#startOverlay .menu-panel .lit:after{
+ content:'◆';display:block;position:absolute;left:15%;top:50%;transform:translateY(-50%);color:#ffce72;font-size:55%;text-shadow:1px 1px #501614}
+#startOverlay .menu-panel .lit:after{left:auto;right:15%}
+#startOverlay .menu-footer{bottom:3%;left:3%;right:3%}
+#startOverlay .menu-credits,#startOverlay #versionPill{
+ background:none!important;padding:0;color:#edd1a6!important;text-shadow:1px 2px #251016;letter-spacing:.07em;
+ font-size:clamp(10px,min(1.3vw,2.45vh),22px);border:none;box-shadow:none}
+#classOverlay:before,#saveOverlay:before{background:#151322be!important}
+:is(#classOverlay,#saveOverlay) .modal-card{
+ position:relative;max-width:min(96vw,157vh,1250px)!important;width:100%!important;
+ max-height:99vh!important;padding:1vh!important;background:none!important;box-shadow:none!important;
+ border:none!important;display:flex;flex-direction:column;align-items:center;gap:1.5vh;overflow:visible}
+:is(#classOverlay,#saveOverlay) .modal-card:before,:is(#classOverlay,#saveOverlay) .modal-card:after{display:none}
+:is(#classOverlay,#saveOverlay) .modal-title{
+ font-size:clamp(16px,5vh,44px);color:#ffe3a1!important;text-shadow:1px 3px #411822;
+ margin:0;padding:0;line-height:1.3;letter-spacing:.12em}
+#saveOverlaySub{color:#eed7b9!important;font-size:clamp(10px,2.4vh,20px);margin:0!important}
+:is(#saveGrid,#classGrid){display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));margin:1.6vh 0;gap:3vh 1.5vw}
+#saveGrid .save-slot,#classGrid .class-card{
+ position:relative;opacity:1;min-width:0;min-height:0;display:flex;flex-direction:column;
+ justify-content:space-evenly;align-items:center;gap:.6vh;
+ padding:1.8vh min(1.3vw,2.4vh);border:2px solid #845331!important;border-radius:1px;
+ background:linear-gradient(90deg,#95734375,transparent 9%,#fff6da45 50%,transparent 91%,#95734375),
+ repeating-linear-gradient(0deg,#e2c698,#f2dbaf 6px,#efd5a9 8px)!important;
+ box-shadow:0 6px 16px #120c14b8,inset 0 0 0 3px #edd6ad,inset 0 0 0 4px #8d603c88!important;
+ color:#35221c!important;text-align:center}
+#saveGrid .save-slot{height:min(26vh,205px)}
+#classGrid .class-card{height:min(64vh,590px)}
+#saveGrid .save-slot:before,#saveGrid .save-slot:after,#classGrid .class-card:before,#classGrid .class-card:after{
+ content:'';display:block;position:absolute;inset:-.75vh -3% auto;height:1.6vh;min-height:5px;
+ border:1px solid #301c18;background:linear-gradient(90deg,#321d18 2%,#e8bc63 2% 4%,transparent 4% 96%,#e8bc63 96% 98%,#321d18 98%),
+ linear-gradient(#4d251e,#b87948 35%,#773518 52%,#3c2016)}
+#saveGrid .save-slot:after,#classGrid .class-card:after{top:auto;bottom:-.75vh}
+#saveGrid .save-slot:hover,#classGrid .class-card:is(:hover,:focus-visible){filter:brightness(1.08);transform:translateY(-.75vh)}
+#saveGrid .save-slot-head{width:100%}
+#saveGrid .save-slot-idx,#saveGrid strong{font-size:clamp(11px,min(1.65vw,3.1vh),26px);color:#74271a!important}
+#saveGrid strong{font-size:min(6vh,38px)}
+#saveGrid .save-slot-del{padding:.6vh 1vh;font-size:clamp(10px,2.35vh,16px);line-height:1}
+#saveGrid .save-slot-main{width:100%;justify-content:center}
+.save-art{display:block;flex:0 0 auto;height:14vh;max-height:118px;aspect-ratio:344/384;background:url('../assets/ink/legends.webp?v=064live') 0 0/300% 100%}
+.save-art.assassin{background-position:50% 0}.save-art.lancer{background-position:100% 0}
+#saveGrid .save-meta,#classGrid .class-desc{margin:0;font-size:clamp(10px,min(1.35vw,2.65vh),20px)!important;line-height:1.44!important;color:#462e24!important;text-align:left}
+#classGrid .identity{font-size:min(5.7vh,44px);line-height:1.2;letter-spacing:.1em;color:#3c211e}
+#classGrid small{margin-left:.5em;padding:.22em .4em;background:#932e20;color:#ffdda3;font-size:.57em;vertical-align:middle}
+#classGrid canvas{height:34vh;width:auto;max-width:100%;object-fit:contain;min-height:0;filter:drop-shadow(0 3px 1px #50331a70)}
+#classGrid .stats{border-block:1px solid #9768398e;padding:.6vh 0;color:#74271a;font-size:clamp(10px,min(1.25vw,2.42vh),19px);white-space:nowrap}
+:is(#classOverlay,#saveOverlay) .secondary-btn{width:min(25vw,250px);padding:1.5vh 0!important;font-size:min(3vh,22px);color:#ffe8be!important;background:#52241d!important;border:1px solid #eabb70!important}
+@media(max-aspect-ratio:1/1){
+ #startOverlay .menu-stage{width:68vw;left:3vw;top:43%;transform:translateY(-50%)}
+ #startOverlay .menu-panel button.menu-action-btn,#startOverlay .menu-panel #btnPlaySaves{width:55vw;font-size:5vw}
+ #saveGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:2vh 4vw}
+ #saveGrid .save-slot{height:20vh}.save-art{height:8vh}
+ #classGrid{gap:3vw}#classGrid .stats{white-space:normal}
+ #classGrid .identity{font-size:5vw}#classGrid .class-card{height:50vh}
+ #classGrid canvas{height:18vh}
+}
+#saveGrid .save-meta{min-width:0;line-height:1.36!important;white-space:nowrap}
+#saveGrid .save-slot-main{gap:.6vw;min-height:0}
+#saveGrid .save-slot:not(.empty){gap:.3vh}
+@media(max-height:550px) and (orientation:landscape){
+ #saveGrid .save-slot{padding:1.35vh 1.1vw}
+ #saveGrid .save-slot-head{flex-shrink:0}
+ #saveGrid .save-slot-main{flex:1 1 auto}
+ #saveGrid .save-slot-idx{font-size:min(1.55vw,3.1vh);letter-spacing:0}
+ #saveGrid .save-meta{font-size:min(1.32vw,2.78vh);line-height:1.38;letter-spacing:0}
+ #saveGrid .save-slot-del{font-size:2.5vh;line-height:1;padding:1vh 1.2vh}
+ #saveGrid .save-art{height:12vh}
+ #saveGrid .save-slot-main .save-meta{font-size:min(1.41vw,2.93vh)!important}
+}
+
+.manor #minimapCanvas,.manor #btnPotion,[hidden]:is(#record,#yardNav,#rally,#depart,#btnRetryStage){display:none!important}
+#yardNav,#record,#rally{position:absolute;right:max(14px,env(safe-area-inset-right));top:52px;z-index:33;pointer-events:auto;font-size:clamp(12px,2vh,19px);color:#ffe3a3}
+#yardNav{display:flex;gap:8px}
+#record,#rally>div{background:#201a15f5;border:2px solid #ad8144;outline:3px solid #1d1611;box-shadow:inset 0 0 0 3px #36291f,0 4px 12px #160c0888;text-align:center;padding:.76em}
+#record{min-width:12em}
+#score{display:block;color:#ffcd6d;font-weight:400;font-size:2em}
+#detail{line-height:1.65;border-block:1px solid #735434;white-space:pre-line;padding:.3em;margin-bottom:.5em}
+:is(#yardNav,#record,#rally) button{font:inherit;letter-spacing:0;color:#ffe3ad;border:1px solid #bc9254;background:#2c231c;box-shadow:0 0 0 2px #1b1410;cursor:pointer;padding:.4em .7em;touch-action:manipulation}
+#record button{display:block;width:100%;margin-top:.38em}
+#record .on{background:#225746}
+#yardNav #depart,#record #resetDps,#rally #ready{background:#832f22}
+#rally{inset:0;z-index:500;display:grid;place-items:center;background:#0b090799}
+#rally>div{padding:1.25em 2.3em 1.65em}
+#rally h2{font-weight:400;font-size:1.45em}
+#rally button{margin:.4em}
+@media(max-height:560px){
+ #yardNav,#record{top:36px;right:10px}
+ #record{font-size:11px;padding:.42em}
+ #detail{line-height:1.3}
+ #record button{padding:.3em}
+}
+
+body.manor #hudTop .hud-center{background:#181510db!important;border:1px solid #b38c56!important;padding:6px 15px;box-shadow:0 0 0 2px #201913!important}
+body.manor #hudTop #roomSub{color:#e1c593!important}
+@media(max-height:490px){
+ #record{font-size:11px;min-width:12.5em}
+ #record button{padding:.21em .3em}
+ #detail{margin:0;padding:0}
+ #score{font-size:1.65em}
+}
+@media(max-height:380px){
+ #record{max-height:47vh;overflow:auto}
+}
+
+#energy{font-size:12px;line-height:17px;color:#ffeac0;padding-left:6px;text-shadow:1px 1px #140f0c;background:linear-gradient(90deg,var(--ink) var(--level),#332422 var(--level)) left bottom/100% 3px no-repeat}
+#taskStrip:not([hidden]){position:fixed;z-index:24;left:50%;bottom:8vh;transform:translateX(-50%);padding:7px 10px;background:#221912f2;border:1px solid #c9a66c;color:#ffe5ac;font:14px var(--font-jh,serif);white-space:nowrap}
+#stopLesson{margin-left:10px;background:#703524;color:#fee4a5;padding:4px 8px;border:1px solid #a87a55}
+.handbook{overflow:auto;max-height:58dvh;touch-action:pan-y;text-align:left}
+#scrollPane .leaf.supreme{border-color:#c48d4a}
+#scrollPane .primer{overflow:auto;line-height:1.7;padding:1em;color:#eac997;touch-action:pan-y}
+#scrollPane .primer p{margin:1em 0;font-size:clamp(13px,2.5vh,18px)}
+#scrollPane[data-mode=lesson] .folio{height:auto;max-height:90vh;width:min(590px,90vw);display:flex;flex-direction:column}
+#scrollPane .primer button{flex:1}
+body button.medal.dry{filter:grayscale(.95)}
+body button.medal[data-key] .hotkey{content:attr(data-key);position:absolute;inset:auto auto 9% 17%;color:#ffe7ac;font-size:12px;background:#271c17;border:1px solid #c39354;width:1.25em;line-height:1.3}
+body button.medal[id][data-key] .big-char{font-size:clamp(8px,calc(var(--d)*.174),12px)!important}
+#scrollPane .illustration p{line-height:1.35}
+#scrollPane .shelf{grid-template-rows:repeat(5,minmax(0,1fr))}
+#scrollPane button.leaf{padding:2px}
+#scrollPane .leaf span{font-size:clamp(10px,1.5vw,16px)}
+@media(max-height:500px){#scrollPane .shelf .leaf img{width:24%}#scrollPane .belt button{padding:4px 1px;font-size:11px}#taskStrip:not([hidden]){bottom:4%;font-size:11px}#scrollPane .study{overflow:auto;touch-action:pan-y}}
+
+body button.medal[data-key] .hotkey{inset:11% auto auto 10%;font-size:calc(var(--d)*.16);pointer-events:none}
+#record{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:38vh;overflow:auto;touch-action:pan-y;font-size:clamp(10px,1.75vh,15px)}
+#record>*{grid-column:span 2}
+#record button{grid-column:span 1;min-width:0;padding:.35em;margin:0}
+#record #detail{margin:0;padding:.12em;line-height:1.25}
+#score{font-size:1.5em}
+@media(max-height:520px){#record{max-height:34vh;gap:2px;padding:.22em}#record button{padding:.19em}#record #score{font-size:1.2em}}
+@media(pointer:coarse){body button.medal[data-key] .hotkey{display:none}}

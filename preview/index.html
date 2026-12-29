@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.5.0-preview.2</title>
+<title>墨锋斩潮 v0.8.0-preview.1</title>
 <link rel="preload" href="../assets/ink/pixel.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <style>
@@ -1836,7 +1836,7 @@
   #waveBanner{font-size:clamp(15px,2.2vh,21px);letter-spacing:2px;padding:6px 16px;max-width:85vw;white-space:normal;text-align:center;background:#211c16e8!important;color:#ffe5a9!important;border-color:#ae915f!important;box-shadow:2px 2px 0 #151310!important}
   #hudTop #classBadge,#hudTop #weaponName{white-space:nowrap}
 </style>
-<link rel="stylesheet" href="ink.css?v=050p2">
+<link rel="stylesheet" href="ink.css?v=080p1">
 <style>
 .medal .big-char{white-space:nowrap;font-size:clamp(9px,1.65vh,15px)!important}
 .shelf .leaf span,.belt button{overflow-wrap:anywhere}
@@ -1869,6 +1869,7 @@
       <div class="bar-shell" style="height:7px;"><div class="bar-fill xp-fill" id="xpFill" style="width:0%"></div></div>
       <span class="bar-num" id="xpText" style="font-size:11.5px;color:#fde68a;">Lv.1 0%</span>
     </div>
+<div id="energy"></div>
     <div class="bar-row hidden" id="shieldRow">
       <span class="bar-char" style="color:#34d399">盾</span>
       <div class="bar-shell" style="height:7px;"><div class="bar-fill sh-fill" id="shFill" style="width:0%"></div></div>
@@ -1904,6 +1905,13 @@
   </div>
 </div>
 
+<div id="taskStrip" hidden><span id="taskText"></span><button id="stopLesson">退出教学</button></div>
+<nav id="yardNav" hidden><button id="train">习武</button><button id="guide">导览</button><button id="inn">客栈 · 联机</button><button id="depart">山门 · 出征</button></nav>
+<aside id="record" hidden>
+  <div>个人秒伤 · 近 3 秒</div><strong id="score"></strong><div id="detail"></div>
+  <button id="targetMode"></button><button id="free"></button><button id="full"></button><button id="resetDps">重置记录</button>
+</aside>
+<div id="rally" hidden><div><h2 id="goal"></h2><button id="standDown">取消出征</button> <button id="ready">准备出征</button></div></div>
 <!-- v0.0.4.8 Top-of-Screen Boss HP Bar -->
 <div class="boss-hud-bar hidden" id="bossHudBar">
   <div class="boss-hud-header">
@@ -1919,7 +1927,7 @@
 <!-- Contextual Interact & Leave Stage Buttons -->
 <div class="action-float-wrap">
   <button class="interact-btn hidden" id="btnInteract">交互 [G]</button>
-  <button class="leave-stage-btn hidden" id="btnLeaveStage">离 开 关 卡</button>
+  <button class="leave-stage-btn hidden" id="btnLeaveStage">返 回 别 院</button>
 </div>
 
 <!-- Standalone Backpack Equipment Button -->
@@ -1978,17 +1986,16 @@
 
 <!-- Dedicated Full-Screen Main Menu (v0.0.4.8 Jianghu Ink-Wash Scroll) -->
 <div class="main-menu-screen" id="startOverlay">
-
+  <canvas aria-hidden="true" id="wind" width="1360" height="766"></canvas>
   <div class="menu-stage">
     <div class="menu-hero">
       <button class="menu-title-btn" id="titleSeal" type="button" aria-label="墨锋斩潮">
-        <img src="../assets/ink/title.webp" alt="墨锋斩潮" width="514" height="174">
+        <img src="../assets/ink/gilt.webp" alt="墨锋斩潮" width="514" height="174">
       </button>
     </div>
 
     <div class="menu-panel">
       <button class="menu-action-btn primary" id="btnPlaySaves">开 始 游 戏</button>
-      <button class="menu-action-btn coop" id="btnCoop">多 人 联 机</button>
       <div class="menu-row-3">
         <button class="menu-action-btn" id="btnTutorial">游 戏 教 程</button>
         <button class="menu-action-btn" id="btnChangelog">更 新 日 志</button>
@@ -1999,7 +2006,7 @@
 
   <div class="menu-footer">
     <div class="menu-credits">特别鸣谢：兰特 · Gemini · GPT</div>
-    <div class="version-pill" id="versionPill">v0.5.0-preview.2</div>
+    <div class="version-pill" id="versionPill">v0.8.0-preview.1</div>
   </div>
 </div>
 
@@ -2007,13 +2014,13 @@
 <div class="overlay hidden" id="saveOverlay">
   <div class="modal-card" style="max-width:680px;">
     <h2 class="modal-title" id="saveOverlayTitle">选 择 存 档</h2>
-    <p class="modal-sub" id="saveOverlaySub" style="margin-bottom:6px;">六个江湖行囊，点击空档新建角色，点击已有存档进入五岳选关</p>
+    <p class="modal-sub" id="saveOverlaySub" style="margin-bottom:6px;">空档新建角色 · 选择已有存档返回听风别院</p>
     <div class="save-grid" id="saveGrid"></div>
     <button class="secondary-btn" id="btnBackFromSaves" style="max-width:220px;margin:0 auto;">返 回 主 菜 单</button>
   </div>
 </div>
 
-<!-- Class Selection Overlay (Warrior & Assassin only) -->
+<!-- 择道入局 -->
 <div class="overlay hidden" id="classOverlay">
   <div class="modal-card" style="max-width:580px;">
     <h2 class="modal-title">择 道 入 局</h2>
@@ -2030,7 +2037,7 @@
     <div class="map-topbar">
       <div class="map-save-pill">
         <span id="mapSaveInfo">档位1 · 重剑战士 · Lv.1</span>
-        <button class="seg-btn active" id="btnMapToSaves" style="padding:3px 10px;">换档</button>
+        <button class="seg-btn active" id="btnMapToSaves" style="padding:3px 10px;">回别院</button>
       </div>
 
       <div class="map-actions-group">
@@ -2041,7 +2048,6 @@
         <button class="map-top-btn" id="btnMapEquip">背包</button>
         <button class="map-top-btn forge" id="btnMapForge">装备升级</button>
 <button class="map-top-btn" id="mapBook">藏经阁</button>
-        <button class="map-top-btn coop" id="btnMapCoop">联机</button>
         <button class="icon-btn" id="btnMapSettings">设置</button>
       </div>
     </div>
@@ -2055,16 +2061,35 @@
     <h2 class="modal-title">江 湖 更 新 日 志</h2>
     <div class="changelog-list">
       <div class="changelog-item">
-<div class="changelog-ver"><span>v0.5.0-preview.2 · 见招拆招</span><span>内测版</span></div>
-<div class="changelog-body">十五位首领拥有独立普攻。留意抬手和转身，闪避或迎面格挡，抓住收招间隙还击。普攻没有红色范围提示，招式和特殊机制仍有预警。</div>
-</div><div class="changelog-item"><div class="changelog-ver"><span>v0.5.0-preview.1 · 山门论剑</span><span>内测版</span></div>
-<div class="changelog-body">刀痕与战意登场。旧武学铜币已原价退回，请到藏经阁重新搭配。攻击距离增加10，三槽与独立闪避保留。<br>五山十五位人类武者，新增决战场地、半血变招和破势。人物新增双色描边。</div>
-</div><div class="changelog-item"><div class="changelog-ver"><span>v0.4.6-preview.1 · 同行破阵</span><span>内测版</span></div>
-<div class="changelog-body">联机暂停及返回选关全队同步，行囊不暂停战斗。队友丢出的装备只能拾取一次。修复贴墙时被拉回入口的问题。<br>五山关底首领换装，新增距离招式与连击。守关之王奖励 120～210 铜币，木箱铜币增加。</div>
+<div class="changelog-ver"><span>v0.8.0 · 武道重铸</span><span>内测版</span></div>
+<div class="changelog-body">无影留影，重锋攻守，惊鸿游身。三职业各八门常技、两门绝技，四槽自由搭配，取消固定合招。<br>旧内测档保留等级、铜币、装备与进度，旧武学清空，不返还铜币。演武教学赠本门初式。<br>别院视野可调，枫下通行。五山庭院、首领步法与听声调查更新。小兵生命增加15%，首领生命增加25%。</div>
+</div><div class="changelog-item">
+<div class="changelog-ver"><span>v0.7.0 · 听风别院</span><span>正式版</span></div>
+<div class="changelog-body">选档后回到别院，西北演武场可测秒伤，东北藏经阁习武，西南铸剑坊强化，东南客栈组队。靠近按 E 或点击交互，从山门出征。<br>演武开关仅对自己生效，离开即关闭。联机由房主选山，全员准备后出征，归院保留队伍。<br>惊鸿换新装，重排六合枪法、回马枪和八门武学。首领普攻增加落点预警，五山统一竹林庭院景致。</div>
+</div><div class="changelog-item">
+<div class="changelog-ver"><span>v0.6.5 · 枪出如龙</span><span>正式版</span></div>
+<div class="changelog-body">惊鸿重绘四段普攻和十四把长枪，出招时枪身长度固定，枪芒延伸至命中位置。<br>普通房同屏上限从单人 5 只起，每多 1 位侠客增加 1 只。普通房开场弓兵减至 1 只，增援弓兵权重降至 8%。</div>
+</div><div class="changelog-item">
+<div class="changelog-ver"><span>v0.6.4 · 银发红缨</span><span>正式版</span></div>
+<div class="changelog-body">惊鸿换上黑斗笠与玄甲，银发随步，提枪疾行。三位侠客采用相同的六帧跑步节奏，惊鸿重新绘制直刺、横扫和上挑。选角立绘、存档和头像同步焕新。</div>
+</div><div class="changelog-item">
+<div class="changelog-ver"><span>v0.6.3 · 收枪行步</span><span>正式版</span></div>
+<div class="changelog-body">重绘惊鸿的像素造型，统一三位侠客的身量。起步收枪，行进时单手斜提，停步回到双手持枪。普通移动、轻功和潜行各有步态，移动中可以直接出枪。</div>
+</div><div class="changelog-item">
+<div class="changelog-ver"><span>v0.6.2 · 六合枪法</span><span>正式版</span></div>
+<div class="changelog-body">惊鸿的普通移动、轻功和潜行使用独立步态。横扫与上挑按枪尖轨迹绘制枪芒，枪锋扫到敌人时结算伤害，每段对同一目标只命中一次。</div>
+</div><div class="changelog-item">
+<div class="changelog-ver"><span>v0.6.1 · 银枪再起</span><span>正式版</span></div>
+<div class="changelog-body">惊鸿重绘出枪动作与枪芒。普攻冷却期间可预按下一枪，招式与闪避取消预按。<br>移除角色外描边，脚下金圈标记自己，潜行时转为青色。</div>
+</div><div class="changelog-item">
+<div class="changelog-ver"><span>v0.6.0 · 银枪惊鸿</span><span>正式版</span></div>
+<div class="changelog-body">空档可直接选择惊鸿。十四杆长枪、八门武学、四式双招与两式隐藏合招登场。旧档装备、铜币和已习武学保留。<br>重锋完美格挡自动盾反调整为前方120°、半径150、攻击力155%。<br>重绘暮色山门、六卷存档及三侠选角。联机请全员刷新到本版再建房。</div>
+</div><div class="changelog-item"><div class="changelog-ver"><span>v0.5.0 · 山门论剑</span><span>正式版</span></div>
+<div class="changelog-body">刀痕与战意登场，十六门武学与合招重新设计。已购旧武学按原价退回铜币，请前往藏经阁重新搭配。<br>攻击距离增加10，新增人物描边、青岚竹院与五山决战场地。<br>十五位首领拥有独立普攻。留意抬手和转身，闪避或迎面格挡，抓住收招间隙还击。普攻没有红色范围提示，招式和特殊机制仍有预警。</div>
 </div>
 <div class="changelog-item">
-<div class="changelog-ver"><span>v0.4.5 · 竹院试游</span><span>内测版</span></div>
-<div class="changelog-body">青岚竹峰扩建庭院，沿北门进入山林。石阶、竹影与流瀑相映，庭院随行程变换。内测存档独立，单人时按 F8 或连点铜币五次开启演武测试。</div>
+<div class="changelog-ver"><span>v0.4.6 · 同行破阵</span><span>正式版</span></div>
+<div class="changelog-body">联机暂停及返回选关全队同步，行囊不暂停战斗。队友丢出的装备只能拾取一次。修复贴墙时被拉回入口的问题。<br>五山关底首领换装，新增距离招式与连击。守关之王奖励 120～210 铜币，木箱铜币增加。</div>
 </div>
 <div class="changelog-item">
 <div class="changelog-ver"><span>v0.4.4 · 震岳盾反</span><span>正式版</span></div>
@@ -2095,21 +2120,14 @@
 <!-- Tutorial Overlay -->
 <div class="overlay hidden" id="tutorialOverlay">
   <div class="modal-card" style="max-width:560px;">
-    <h2 class="modal-title">江 湖 秘 籍</h2>
-    <div class="tut-section">
-      <h3>一、潜行暗杀、迷雾与听觉</h3>
-      <p>按 Shift 键或点击「潜行」切换静步（移速降至40，四周暗角浮现）。潜行靠近未警觉敌怪8码内，按 G 或左键可触发「潜行处决」且不招惹全房仇恨！未探索房间笼罩迷雾，靠近门口可窥见大概，踏入方显全貌。</p>
-    </div>
-    <div class="tut-section">
-      <h3>二、新增敌方：盾兵「盾」</h3>
-      <p>移速缓慢（50）、伤害10，正面举盾并拥有独立护盾血条，转向极慢。可正面强破护盾触发眩晕，或灵活绕后/拔刀一闪直接穿背斩杀。</p>
-    </div>
-    <div class="tut-section">
-      <h3>三、电脑端鼠键操控</h3>
-      <p>重锋「震岳盾反」：举盾后 0.2 秒内挡住正面攻击，自动反击前方 120°、半径 88 内的敌人，造成攻击力 125% 的伤害。每次举盾最多触发一次，无需装备武学。</p>
-<p>WASD 移动，鼠标左键普攻或蓄力，右键格挡或潜行。Shift 潜行，空格闪避，G 交互，R 血瓶，M 楼层地图，I 行囊，Esc 暂停。</p><p>石竹丛能掩护潜行，旗帜只作装饰。击碎普通木箱，靠近即可拾取铜币和血瓶。秘藏古箱仍需交互开启。</p>
-<h3>四、藏经阁与铸魂炉</h3><p>B 打开藏经阁。初入江湖没有武学，用铜币购买后在非战斗时装入 Q、E、F 槽。点击自动瞄准，拖动指定方向，拖入取消区放弃。角色升级自动提升属性，武学无等级。每层一座铸魂炉可回收未锁定兵甲。</p>
-    </div>
+<h2 class="modal-title">武 道 手 札</h2><div class="handbook">
+<div class="tut-section"><h3>壹　听风别院</h3><p>选档后点「习武」进入演练，完成四项练习即可习得本门初式。西北演武场能测试秒伤，切换木人、铁甲和反击机关。无限资源和无冷却只在场内生效，离场恢复。客栈组队，山门出征。</p></div>
+<div class="tut-section"><h3>贰　临阵操控</h3><p>WASD 移动，鼠标左键或 J 普攻，按住蓄力。右键或 K 格挡、游身，Shift 潜行，空格闪避。院内 E、关内 G 交互，R 饮药，M 导览，I 行囊，Esc 暂停。联机整理行囊时战斗继续。</p>
+<p>B 打开藏经阁。点击武学，选择 Z X C V 任一槽位。触屏点按自动选敌，拖动瞄准，拖入取消区放弃。每门定价一次，通关第一山可解锁两门同价绝技，仅可携带其中一门。</p></div>
+<div class="tut-section"><h3>叁　三门心法</h3><p>无影　影息每秒回12，普攻回7，背刺增伤35%并回15。长按0.8秒消耗20影息打出一闪。残影模仿斩击，极限闪避留影。</p>
+<p>重锋　普攻入攻势，举盾入守势。正面0.2秒内完美格挡可盾反，刷新剩余冷却最长的一门常技。蓄力1秒旋斩，满150战意时长按技能0.3秒强化，力劈华山需满蓄。</p>
+<p>惊鸿　枪尖110起伤害一倍半，近身不足45时八成。游身两次，前后侧接不同普攻。按住0.65秒后用移动方向选定军、破军、回龙或侧扫。0.85至1.10秒松手为精准，六势可惊龙破。长按技能0.3秒消耗六势强化。出招后2秒内普攻变招。</p></div>
+<div class="tut-section"><h3>肆　听声辨位</h3><p>靠近石竹丛潜行，贴近未警觉的守卫后按 G 处决。跑步、闪避和击碎木箱会引来调查。木箱藏铜币与药，铸魂炉可回收装备。注意首领起手，避开预警后再近身。</p></div></div>
     <button class="primary-btn" id="btnCloseTutorial" style="margin-top:8px;">明 悟 退 下</button>
   </div>
 </div>
@@ -2120,6 +2138,7 @@
     <h2 class="modal-title">系 统 设 置</h2>
     <div class="settings-list">
 <button class="primary-btn" id="arrange">操作布局与瞄准</button>
+<div class="setting-row"><div class="setting-label">别院视野</div><div class="seg-group" data-setting="yardScale"><button class="seg-btn" data-val="1">近景</button><button class="seg-btn" data-val="1.25">宽阔</button><button class="seg-btn" data-val="1.5">远景</button></div></div>
       <div class="setting-row">
         <div class="setting-label">特效画质</div>
         <div class="seg-group" data-setting="vfxQuality">
@@ -2178,7 +2197,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.5.0-preview.2</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.8.0-preview.1</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -2251,7 +2270,7 @@
       <button class="primary-btn" id="btnResume">继 续 探 索</button>
       <div class="btn-row">
         <button class="secondary-btn" id="btnPauseSettings">设 置</button>
-        <button class="secondary-btn" id="btnExitToMap">返 回 选 关</button>
+        <button class="secondary-btn" id="btnExitToMap">返 回 别 院</button>
       </div>
     </div>
   </div>
@@ -2266,7 +2285,7 @@
     <div class="menu-stack">
 <button class="primary-btn" id="buyLife">铜币复活</button>
       <button class="primary-btn" id="btnRetryStage">再 闯 此 山</button>
-      <button class="secondary-btn" id="btnGameOverMap">返 回 五 岳 选 关</button>
+      <button class="secondary-btn" id="btnGameOverMap">返 回 别 院</button>
     </div>
   </div>
 </div>
@@ -2274,18 +2293,17 @@
 <!-- Co-op Multiplayer Lobby Overlay (Up to 4 Players, Duplicate Classes Allowed!) -->
 <div class="overlay hidden" id="coopOverlay">
   <div class="modal-card" style="max-width:540px;">
-    <h2 class="modal-title" style="font-size:22px;">多 人 联 机 · 至 多 四 人</h2>
-    <p class="modal-sub" style="margin-bottom:8px;">携带所选存档出战 · 支持重复职业 · 同图同步与每人独立掉落</p>
+    <h2 class="modal-title" style="font-size:22px;">客 栈 联 机 · 至 多 四 人</h2>
+    <p class="modal-sub" style="margin-bottom:8px;">加入后同游房主别院 · 房主在山门选关 · 全员准备后出征</p>
     <div class="coop-box">
       <div class="coop-save-card" id="coopSaveCard">
         <div class="coop-save-left">
           <div class="coop-save-glyph" id="coopSaveGlyph" style="color:#f59e0b;">战</div>
           <div style="min-width:0;">
             <div style="font-size:15.5px;color:#1b1917;" id="coopSaveTitle">档位 1 · 重锋 · Lv.1</div>
-            <div style="font-size:12.5px;color:rgba(231,222,203,0.78);" id="coopSaveMeta">1★ 玄铁重剑 · 铜币 0</div>
+            <div style="font-size:14px;color:#59402d;" id="coopSaveMeta">1★ 玄铁重剑 · 铜币 0</div>
           </div>
         </div>
-        <button class="seg-btn active" id="btnCoopChangeSave" style="padding:4px 11px;flex-shrink:0;">换 档</button>
       </div>
     </div>
     <div class="coop-box">
@@ -2294,7 +2312,6 @@
         <button class="secondary-btn hidden" id="btnCoopCopy">复制房号</button>
       </div>
       <div class="coop-room-code hidden" id="coopRoomCode">----</div>
-      <button class="primary-btn hidden" id="btnCoopStart" style="margin-top:6px;" disabled>等 待 队 友 加 入</button>
     </div>
     <div class="coop-box">
       <div class="coop-input-row">
@@ -2310,6 +2327,6 @@
   </div>
 </div>
 
-<script src="game.js?v=050p2"></script>
+<script src="game.js?v=080p1"></script>
 </body>
 </html>
