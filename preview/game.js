@@ -6572,7 +6572,7 @@ if(player?.kit?.cinema&&state==='playing'){
  const k=player.kit,f=k.cinema/.4;
  ctx.save();ctx.globalAlpha=Math.min(1,Math.sin(f*Math.PI)*2);
  ctx.fillStyle='#0b0a13a8';ctx.fillRect(0,0,viewW,viewH);
- const art=ASSET_IMGS.legends,i=['assassin','warrior','lancer'].indexOf(player.classId);
+ const art=ASSET_IMGS.legends,i=['warrior','assassin','lancer'].indexOf(player.classId);
  const h=viewH*.64,w=h*.896,x=viewW*.13+28*f;
  ctx.fillStyle='#221713';ctx.fillRect(x,viewH*.6,w*1.85,63);
  if(isAssetReady(art))ctx.drawImage(art,i*art.width/3,0,art.width/3,art.height,x,viewH*.15,w,h);
@@ -10511,10 +10511,12 @@ if(/^Key[ZXCV]$/.test(e.code)&&player)releaseSkill(player.slots[skillKeys.indexO
 }
 
   window.addEventListener('resize', resize);
+  // Read saves and build selectable classes before the first menu click, even on a slow connection.
+  buildClassSelectUI(); loadAllPersistent(); resize();
+  mountControls();
+  lastTime = performance.now(); animId = requestAnimationFrame(loop);
   window.onload = () => {
-    initWeaponSprites(); buildClassSelectUI(); loadAllPersistent(); resize();
-    mountControls();
-    lastTime = performance.now(); animId = requestAnimationFrame(loop);
+    initWeaponSprites();
     setTimeout(() => checkForUpdates(false), 600);
   };
 })();
