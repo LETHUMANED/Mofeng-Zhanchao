@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>墨锋斩潮 v0.5.0</title>
+<title>墨锋斩潮 v0.6.0</title>
 <link rel="preload" href="assets/ink/pixel.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <style>
@@ -1836,7 +1836,7 @@
   #waveBanner{font-size:clamp(15px,2.2vh,21px);letter-spacing:2px;padding:6px 16px;max-width:85vw;white-space:normal;text-align:center;background:#211c16e8!important;color:#ffe5a9!important;border-color:#ae915f!important;box-shadow:2px 2px 0 #151310!important}
   #hudTop #classBadge,#hudTop #weaponName{white-space:nowrap}
 </style>
-<link rel="stylesheet" href="ink.css?v=050live">
+<link rel="stylesheet" href="ink.css?v=060live">
 <style>
 .medal .big-char{white-space:nowrap;font-size:clamp(9px,1.65vh,15px)!important}
 .shelf .leaf span,.belt button{overflow-wrap:anywhere}
@@ -1978,11 +1978,11 @@
 
 <!-- Dedicated Full-Screen Main Menu (v0.0.4.8 Jianghu Ink-Wash Scroll) -->
 <div class="main-menu-screen" id="startOverlay">
-
+  <canvas aria-hidden="true" id="wind" width="1360" height="766"></canvas>
   <div class="menu-stage">
     <div class="menu-hero">
       <button class="menu-title-btn" id="titleSeal" type="button" aria-label="墨锋斩潮">
-        <img src="assets/ink/title.webp" alt="墨锋斩潮" width="514" height="174">
+        <img src="assets/ink/gilt.webp" alt="墨锋斩潮" width="514" height="174">
       </button>
     </div>
 
@@ -1999,7 +1999,7 @@
 
   <div class="menu-footer">
     <div class="menu-credits">特别鸣谢：兰特 · Gemini · GPT</div>
-    <div class="version-pill" id="versionPill">v0.5.0</div>
+    <div class="version-pill" id="versionPill">v0.6.0</div>
   </div>
 </div>
 
@@ -2013,7 +2013,7 @@
   </div>
 </div>
 
-<!-- Class Selection Overlay (Warrior & Assassin only) -->
+<!-- 择道入局 -->
 <div class="overlay hidden" id="classOverlay">
   <div class="modal-card" style="max-width:580px;">
     <h2 class="modal-title">择 道 入 局</h2>
@@ -2055,7 +2055,9 @@
     <h2 class="modal-title">江 湖 更 新 日 志</h2>
     <div class="changelog-list">
       <div class="changelog-item">
-<div class="changelog-ver"><span>v0.5.0 · 山门论剑</span><span>正式版</span></div>
+<div class="changelog-ver"><span>v0.6.0 · 银枪惊鸿</span><span>正式版</span></div>
+<div class="changelog-body">空档可直接选择惊鸿。十四杆长枪、八门武学、四式双招与两式隐藏合招登场。旧档装备、铜币和已习武学保留。<br>重锋完美格挡自动盾反调整为前方120°、半径150、攻击力155%。<br>重绘暮色山门、六卷存档及三侠选角。联机请全员刷新到本版再建房。</div>
+</div><div class="changelog-item"><div class="changelog-ver"><span>v0.5.0 · 山门论剑</span><span>正式版</span></div>
 <div class="changelog-body">刀痕与战意登场，十六门武学与合招重新设计。已购旧武学按原价退回铜币，请前往藏经阁重新搭配。<br>攻击距离增加10，新增人物描边、青岚竹院与五山决战场地。<br>十五位首领拥有独立普攻。留意抬手和转身，闪避或迎面格挡，抓住收招间隙还击。普攻没有红色范围提示，招式和特殊机制仍有预警。</div>
 </div>
 <div class="changelog-item">
@@ -2102,8 +2104,10 @@
     </div>
     <div class="tut-section">
       <h3>三、电脑端鼠键操控</h3>
-      <p>重锋「震岳盾反」：举盾后 0.2 秒内挡住正面攻击，自动反击前方 120°、半径 88 内的敌人，造成攻击力 125% 的伤害。每次举盾最多触发一次，无需装备武学。</p>
-<p>WASD 移动，鼠标左键普攻或蓄力，右键格挡或潜行。Shift 潜行，空格闪避，G 交互，R 血瓶，M 楼层地图，I 行囊，Esc 暂停。</p><p>石竹丛能掩护潜行，旗帜只作装饰。击碎普通木箱，靠近即可拾取铜币和血瓶。秘藏古箱仍需交互开启。</p>
+      <p>重锋「震岳盾反」：举盾后 0.2 秒内挡住正面攻击，自动反击前方 120°、半径 150 内的敌人，造成攻击力 155% 的伤害。每次举盾最多触发一次，无需装备武学。</p>
+<p>惊鸿 · 左键或 J 点按六合枪法。距离不足45时伤害七成，110～148的枪尖伤害一倍半。枪尖命中积一势，8秒内可续势。五势后点按使出惊龙破，五刺可转向。长按0.5 / 1 / 1.5秒释放贯虹，满蓄最远260，精准命中再加两势。</p>
+<p>右键、K 或回马枪键后撤90，0.22秒内避开攻击，反刺从140%提升至280%，并加两势。冷却3秒，与闪避独立。</p>
+<p>WASD 移动，鼠标左键普攻或蓄力，右键格挡、潜行或回马枪。Shift 潜行，空格闪避，G 交互，R 血瓶，M 楼层地图，I 行囊，Esc 暂停。</p><p>石竹丛能掩护潜行，旗帜只作装饰。击碎普通木箱，靠近即可拾取铜币和血瓶。秘藏古箱仍需交互开启。</p>
 <h3>四、藏经阁与铸魂炉</h3><p>B 打开藏经阁。初入江湖没有武学，用铜币购买后在非战斗时装入 Q、E、F 槽。点击自动瞄准，拖动指定方向，拖入取消区放弃。角色升级自动提升属性，武学无等级。每层一座铸魂炉可回收未锁定兵甲。</p>
     </div>
     <button class="primary-btn" id="btnCloseTutorial" style="margin-top:8px;">明 悟 退 下</button>
@@ -2174,7 +2178,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">版本检测</div>
-          <div class="setting-hint" id="updateStatusText">当前 v0.5.0</div>
+          <div class="setting-hint" id="updateStatusText">当前 v0.6.0</div>
         </div>
         <button class="seg-btn active" id="btnCheckUpdate" style="padding:5px 12px;">检查更新</button>
       </div>
@@ -2306,6 +2310,6 @@
   </div>
 </div>
 
-<script src="game.js?v=050live"></script>
+<script src="game.js?v=060live"></script>
 </body>
 </html>

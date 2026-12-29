@@ -189,3 +189,94 @@ body button.medal[id]:not(:active) .big-char{text-shadow:1px 1px #140f09}
  body #hudTop .hud-center{transform:scale(.65)}
  body #hudTop .hud-right-wrap{transform:scale(.58);margin-left:-50px}
 }
+
+/* 银枪惊鸿 · 暮色山门 */
+#hudTop[data-hero="lancer"] .hud-left::before{background-image:url('assets/ink/silver.webp')}
+#startOverlay,#classOverlay,#saveOverlay{
+ background:#201c2a url('assets/ink/dusk.webp') center/100% 100% no-repeat!important;
+ image-rendering:pixelated}
+#startOverlay:before,#classOverlay:before,#saveOverlay:before{
+ content:'';position:absolute;inset:0;display:block;pointer-events:none;opacity:1;
+ background:linear-gradient(90deg,#14121fbc,#17142661 31%,transparent 59%),linear-gradient(0deg,#140e1ed4,transparent 22%)!important}
+#wind{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#startOverlay .menu-stage{top:48%;left:4%;width:min(41vw,78vh);gap:3vh}
+#startOverlay #titleSeal img{filter:drop-shadow(1px 4px #321720) drop-shadow(0 2px 9px #170d0f)}
+#startOverlay .menu-panel{display:flex;flex-direction:column;align-items:center;gap:.35vh;margin:0}
+#startOverlay .menu-panel .menu-row-3{display:contents}
+#startOverlay .menu-panel button.menu-action-btn,#startOverlay .menu-panel #btnPlaySaves{
+ position:relative;width:min(32vw,55vh);font-size:clamp(13px,min(2vw,4.5vh),44px);
+ color:#ffebc2!important;background:none!important;line-height:1;letter-spacing:.32em;
+ height:8.5vh;padding:0 0 0 .32em;display:flex;justify-content:center;align-items:center;
+ text-shadow:1px 2px #24141a,0 0 7px #160f14!important;transform:none;outline:none}
+#startOverlay .menu-panel button.menu-action-btn.lit,#startOverlay .menu-panel #btnPlaySaves.lit{
+ background:transparent url('assets/ink/stroke.webp') center/97% 100% no-repeat!important;
+ color:#fff1bb!important;text-shadow:1px 2px #822518!important}
+#startOverlay .menu-panel .lit:before,#startOverlay .menu-panel .lit:after{
+ content:'◆';display:block;position:absolute;left:15%;top:50%;transform:translateY(-50%);color:#ffce72;font-size:55%;text-shadow:1px 1px #501614}
+#startOverlay .menu-panel .lit:after{left:auto;right:15%}
+#startOverlay .menu-footer{bottom:3%;left:3%;right:3%}
+#startOverlay .menu-credits,#startOverlay #versionPill{
+ background:none!important;padding:0;color:#edd1a6!important;text-shadow:1px 2px #251016;letter-spacing:.07em;
+ font-size:clamp(10px,min(1.3vw,2.45vh),22px);border:none;box-shadow:none}
+#classOverlay:before,#saveOverlay:before{background:#151322be!important}
+:is(#classOverlay,#saveOverlay) .modal-card{
+ position:relative;max-width:min(96vw,157vh,1250px)!important;width:100%!important;
+ max-height:99vh!important;padding:1vh!important;background:none!important;box-shadow:none!important;
+ border:none!important;display:flex;flex-direction:column;align-items:center;gap:1.5vh;overflow:visible}
+:is(#classOverlay,#saveOverlay) .modal-card:before,:is(#classOverlay,#saveOverlay) .modal-card:after{display:none}
+:is(#classOverlay,#saveOverlay) .modal-title{
+ font-size:clamp(16px,5vh,44px);color:#ffe3a1!important;text-shadow:1px 3px #411822;
+ margin:0;padding:0;line-height:1.3;letter-spacing:.12em}
+#saveOverlaySub{color:#eed7b9!important;font-size:clamp(10px,2.4vh,20px);margin:0!important}
+:is(#saveGrid,#classGrid){display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));margin:1.6vh 0;gap:3vh 1.5vw}
+#saveGrid .save-slot,#classGrid .class-card{
+ position:relative;opacity:1;min-width:0;min-height:0;display:flex;flex-direction:column;
+ justify-content:space-evenly;align-items:center;gap:.6vh;
+ padding:1.8vh min(1.3vw,2.4vh);border:2px solid #845331!important;border-radius:1px;
+ background:linear-gradient(90deg,#95734375,transparent 9%,#fff6da45 50%,transparent 91%,#95734375),
+ repeating-linear-gradient(0deg,#e2c698,#f2dbaf 6px,#efd5a9 8px)!important;
+ box-shadow:0 6px 16px #120c14b8,inset 0 0 0 3px #edd6ad,inset 0 0 0 4px #8d603c88!important;
+ color:#35221c!important;text-align:center}
+#saveGrid .save-slot{height:min(26vh,205px)}
+#classGrid .class-card{height:min(64vh,590px)}
+#saveGrid .save-slot:before,#saveGrid .save-slot:after,#classGrid .class-card:before,#classGrid .class-card:after{
+ content:'';display:block;position:absolute;inset:-.75vh -3% auto;height:1.6vh;min-height:5px;
+ border:1px solid #301c18;background:linear-gradient(90deg,#321d18 2%,#e8bc63 2% 4%,transparent 4% 96%,#e8bc63 96% 98%,#321d18 98%),
+ linear-gradient(#4d251e,#b87948 35%,#773518 52%,#3c2016)}
+#saveGrid .save-slot:after,#classGrid .class-card:after{top:auto;bottom:-.75vh}
+#saveGrid .save-slot:hover,#classGrid .class-card:is(:hover,:focus-visible){filter:brightness(1.08);transform:translateY(-.75vh)}
+#saveGrid .save-slot-head{width:100%}
+#saveGrid .save-slot-idx,#saveGrid strong{font-size:clamp(11px,min(1.65vw,3.1vh),26px);color:#74271a!important}
+#saveGrid strong{font-size:min(6vh,38px)}
+#saveGrid .save-slot-del{padding:.6vh 1vh;font-size:clamp(10px,2.35vh,16px);line-height:1}
+#saveGrid .save-slot-main{width:100%;justify-content:center}
+.save-art{display:block;flex:0 0 auto;height:14vh;max-height:118px;aspect-ratio:344/384;background:url('assets/ink/legends.webp') 0 0/300% 400%}
+.save-art.assassin{background-position:50% 0}.save-art.lancer{background-position:100% 0}
+#saveGrid .save-meta,#classGrid .class-desc{margin:0;font-size:clamp(10px,min(1.35vw,2.65vh),20px)!important;line-height:1.44!important;color:#462e24!important;text-align:left}
+#classGrid .identity{font-size:min(5.7vh,44px);line-height:1.2;letter-spacing:.1em;color:#3c211e}
+#classGrid small{margin-left:.5em;padding:.22em .4em;background:#932e20;color:#ffdda3;font-size:.57em;vertical-align:middle}
+#classGrid canvas{height:34vh;width:auto;max-width:100%;object-fit:contain;min-height:0;filter:drop-shadow(0 3px 1px #50331a70)}
+#classGrid .stats{border-block:1px solid #9768398e;padding:.6vh 0;color:#74271a;font-size:clamp(10px,min(1.25vw,2.42vh),19px);white-space:nowrap}
+:is(#classOverlay,#saveOverlay) .secondary-btn{width:min(25vw,250px);padding:1.5vh 0!important;font-size:min(3vh,22px);color:#ffe8be!important;background:#52241d!important;border:1px solid #eabb70!important}
+@media(max-aspect-ratio:1/1){
+ #startOverlay .menu-stage{width:68vw;left:3vw;top:43%;transform:translateY(-50%)}
+ #startOverlay .menu-panel button.menu-action-btn,#startOverlay .menu-panel #btnPlaySaves{width:55vw;font-size:5vw}
+ #saveGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:2vh 4vw}
+ #saveGrid .save-slot{height:20vh}.save-art{height:8vh}
+ #classGrid{gap:3vw}#classGrid .stats{white-space:normal}
+ #classGrid .identity{font-size:5vw}#classGrid .class-card{height:50vh}
+ #classGrid canvas{height:18vh}
+}
+#saveGrid .save-meta{min-width:0;line-height:1.36!important;white-space:nowrap}
+#saveGrid .save-slot-main{gap:.6vw;min-height:0}
+#saveGrid .save-slot:not(.empty){gap:.3vh}
+@media(max-height:550px) and (orientation:landscape){
+ #saveGrid .save-slot{padding:1.35vh 1.1vw}
+ #saveGrid .save-slot-head{flex-shrink:0}
+ #saveGrid .save-slot-main{flex:1 1 auto}
+ #saveGrid .save-slot-idx{font-size:min(1.55vw,3.1vh);letter-spacing:0}
+ #saveGrid .save-meta{font-size:min(1.32vw,2.78vh);line-height:1.38;letter-spacing:0}
+ #saveGrid .save-slot-del{font-size:2.5vh;line-height:1;padding:1vh 1.2vh}
+ #saveGrid .save-art{height:12vh}
+ #saveGrid .save-slot-main .save-meta{font-size:min(1.41vw,2.93vh)!important}
+}

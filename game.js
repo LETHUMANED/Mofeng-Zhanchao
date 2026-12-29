@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.5.0';
+  const GAME_VERSION = '0.6.0';
   const ASSASSIN_SLASH_RADIUS = 101.78;
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY='mfzc_v040_saves';
@@ -176,7 +176,7 @@
     }
   ];
 
-  // --- 2 Classes Only (Warrior & Assassin) ---
+  // 江湖三侠
 
   const CLASSES = {
     warrior: {
@@ -194,6 +194,12 @@
       weapons: ['夜樱太刀', '紫电妖刀', '绯樱绝影', '天照·阎魔'],
       desc: '居合刺客 · 单键操控：点按三段连斩，长按收鞘蓄力，2秒+瞬发拔刀「一闪」穿透破阵。',
 
+    },
+    lancer: {
+      id:'lancer',char:'鸿',name:'惊鸿',color:'#775046',hp:72,moveSpeed:145,dmgBase:7,fireRate:1/.78,
+      critChance:.08,dmgTakenMult:1,defense:0,hpRegen:0,weaponType:'spear',
+      weapons:['白蜡枪','流云','龙胆','九霄盘龙枪'],
+      desc:'枪尖命中积势，五势触发惊龙破。长按贯虹，回马枪闪避反刺。'
     }
   };
 
@@ -207,7 +213,7 @@
   ];
 
   // =========================================================================
-  // --- 42-ITEM EQUIPMENT CATALOG (14 Greatswords + 14 Katanas + 14 Armors)
+  // 武器与通用护甲
   // =========================================================================
   const STAR_META = {
     1: { star: 1, reqLv: 1,  label: '1★', color: '#e7e5e4', border: '#a8a29e', bg: 'rgba(168,162,158,0.18)', glow: 'rgba(214,211,209,0.45)' },
@@ -217,7 +223,7 @@
     5: { star: 5, reqLv: 40, label: '5★', color: '#fbbf24', border: '#f59e0b', bg: 'rgba(251,191,36,0.24)',  glow: 'rgba(245,158,11,0.85)' }
   };
 
-  const DEFAULT_WEAPON_ID = { warrior: 'gs_1_xuantie', assassin: 'kt_1_yeying' };
+  const DEFAULT_WEAPON_ID = { lancer:'sp_0', warrior: 'gs_1_xuantie', assassin: 'kt_1_yeying' };
 
   const ALL_ITEMS_LIST = [
     // --- Greatswords (重剑战士专属 · 14 种: 2 / 3 / 3 / 4 / 2) ---
@@ -269,6 +275,18 @@
     { id: 'ar_5_shanhe',    slot: 'armor', classId: 'all', star: 5, reqLv: 40, name: '山河玄墨圣甲', hp: 98,  def: 42, style: '墨锋破阵', critChance: 0.14, dmgMult: 0.18, desc: '墨玉鎏金帝甲，山河浮雕披风', art: { shape: 'imperial_ink',   c1: '#0c0a09', c2: '#d97706', trim: '#fef08a' } }
   ];
 
+  const spears=[
+    ['白蜡枪',1,7,'#e8dcc2'],['红缨枪',1,9,'#f2e4cb'],
+    ['虎牙枪',2,13,'#ffb060'],['青竹枪',2,16,'#8cebae'],['寒铁枪',2,18,'#9cbfee'],
+    ['流云',3,24,'#8beaff'],['破阵',3,27,'#ffa571'],['惊雷',3,30,'#dcb5ff'],
+    ['龙胆',4,41,'#60cbff',{critChance:.14}],['追月',4,36,'#ffeb91',{atkSpd:.22}],
+    ['断魂',4,39,'#fa729c',{critMult:.55}],['覆海',4,37,'#42e3c1',{reachMult:.18}],
+    ['百鸟朝凤枪',5,60,'#ff682f',{critChance:.17,critMult:.42}],['九霄盘龙枪',5,54,'#53e2f3',{atkSpd:.25,reachMult:.15}]
+  ].map(([name,star,dmg,vfx,extra],pole)=>({
+    id:'sp_'+pole,slot:'weapon',classId:'lancer',weaponType:'spear',pole,star,reqLv:STAR_META[star].reqLv,
+    name,dmg,vfx,vfx2:'#fff3ce',desc:'银枪 · 六合枪法',...extra
+  }));
+  ALL_ITEMS_LIST.push(...spears);
   const ITEMS_DB = {};
   const ITEMS_BY_STAR = { 1: [], 2: [], 3: [], 4: [], 5: [] };
   ALL_ITEMS_LIST.forEach(it => { ITEMS_DB[it.id] = it; ITEMS_BY_STAR[it.star].push(it); });
@@ -672,6 +690,7 @@
 
   function initExternalAssets() {
     for(const name of ['terrace','banks','summit'])loadAssetImage(name,'assets/ink/'+name+'.webp');
+    for(const name of ['points','lancer','poles','legends'])loadAssetImage(name,'assets/ink/'+name+'.webp',name==='points'?invalidateItemCachesAndRefreshUI:null);
     loadAssetImage('bridge','assets/ink/bridge.webp');
     loadAssetImage('blades','assets/ink/blades.webp');
     loadAssetImage('equipment', 'assets/ink/equipment.webp', invalidateItemCachesAndRefreshUI);
@@ -689,6 +708,7 @@
     return i < 0 ? -1 : 28+i;
   }
   function getItemAtlasSlice(itemId, mode = 'icon') {
+    const j=getItemDef(itemId)?.pole;if(j!=null&&isAssetReady(ASSET_IMGS.points))return {img:ASSET_IMGS.points,sx:j%7*128,sy:(j/7|0)*128,sw:128,sh:128};
     const img=ASSET_IMGS.equipment, i=itemCell(itemId,mode);
     if (i<0 || !isAssetReady(img)) return null;
     return {img, sx:i%7*128, sy:Math.floor(i/7)*128, sw:128, sh:128};
@@ -722,14 +742,14 @@
     const slice = getItemAtlasSlice(def.id, 'icon');
     if (slice) {
       g.drawImage(slice.img, slice.sx, slice.sy, slice.sw, slice.sh, 6, 6, 84, 84);
-    } else if (def.slot === 'weapon') {
+    } else if (def.slot === 'weapon' && def.pole==null) {
       g.save();
       g.translate(42, 54);
       g.rotate(-Math.PI * 0.25);
       if (def.weaponType === 'katana') drawKatanaVector(g, def, false, 0.84);
       else drawGreatswordVector(g, def, 0.82);
       g.restore();
-    } else {
+    } else if(def.pole==null) {
       g.save(); g.scale(1.5, 1.5); drawArmorIconVector(g, def); g.restore();
     }
 
@@ -738,6 +758,8 @@
   }
 
   function getItemIconHtml(itemId) {
+    const j=getItemDef(itemId)?.pole;
+    if(j!=null)return `<div style="width:100%;height:100%;image-rendering:pixelated;background:url('assets/ink/points.webp') ${j%7*100/6}% ${(j/7|0)*100}%/700% 200% no-repeat"></div>`;
     const i=itemCell(itemId);
     if (i<0) return '';
     return `<div style="width:100%;height:100%;image-rendering:pixelated;background:url('assets/ink/equipment.webp?v=${GAME_VERSION}') ${i%7*100/6}% ${Math.floor(i/7)*100/7}%/700% 800% no-repeat"></div>`;
@@ -906,6 +928,7 @@
   let executionState = null, bossIntroState = null, stealthKillState = null;
   let stealthTarget = null;
 
+  let nextArrow=0;
   let enemies = [], spawnTelegraphs = [], bullets = [], enemyBullets = [];
   let drops = [], particles = [], floatTexts = [], vfx = [], afterimages = [];
 
@@ -919,7 +942,7 @@
   const keys = {};
   const joyMove = { id: null, baseX: 96, baseY: 300, knobX: 96, knobY: 300, vx: 0, vy: 0, radius: 52, active: false };
 
-  const COOP_PREFIX = 'mfzc-v050-';
+  const COOP_PREFIX = 'mfzc-v060-';
   const COOP_MAX_PLAYERS = 4;
   const ALLY_COLORS = ['#38bdf8', '#4ade80', '#c084fc', '#fb923c'];
   const coop = { active: false, role: null, peer: null, conns: new Map(), hostConn: null, myId: 'P1', roomCode: '', myClassId: 'warrior', diff: 'normal', connected: false, stateTimer: 0, worldTimer: 0, roster: [] };
@@ -1008,7 +1031,7 @@
     const tb = p.runTempBuffs || { dmgPct: 0, hpPct: 0, critChance: 0, critMult: 0, moveSpeed: 0, atkSpd: 0, defAdd: 0, thornsAdd: 0 };
     p.level = lv;
     p.weaponTier = Math.max(0, (wDef.star || 1) - 1);
-    const baseMaxHp = cls.hp + lvGain * (cls.id === 'warrior' ? 6 : 4) + aSt.hp;
+    const baseMaxHp = cls.hp + lvGain * (cls.id === 'warrior' ? 6 : cls.id==='lancer'?5:4) + aSt.hp;
     p.maxHp = Math.round(baseMaxHp * (1 + afA.hpPct + (tb.hpPct || 0)));
     if (preserveHpRatio) p.hp = Math.min(p.maxHp, Math.max(1, Math.round(p.maxHp * ratio)));
     else p.hp = p.maxHp;
@@ -2389,7 +2412,7 @@
       SFX.shoot();
       if(!isCoopGuest()){
         const speed=365;
-        enemyBullets.push({x:hit.x,y:hit.y,vx:Math.cos(hit.angle)*speed,vy:Math.sin(hit.angle)*speed,
+        enemyBullets.push({arrow:++nextArrow,x:hit.x,y:hit.y,vx:Math.cos(hit.angle)*speed,vy:Math.sin(hit.angle)*speed,
           r:7,char:'矢',color:'#a5dbff',dmg:hit.damage,life:lordStrokes.bow[0]/speed,srcUid:e.uid});
       }
       return;
@@ -2820,7 +2843,7 @@ function revealLord(g,bi){
     SFX.execute(); addShake(10);
     const firstAlly = allies.values().next().value || null;
     const actor = (killerIsAlly && firstAlly) ? firstAlly : player;
-    executionState = { boss, bossX: boss.x, bossY: boss.y, timer: 0, duration: 1.95, stage: 0, title: actor.classId === 'warrior' ? '开 天 · 断 岳 斩' : '无 间 · 樱 雷 一 闪', classId: actor.classId, killerIsAlly };
+    executionState = { boss, bossX: boss.x, bossY: boss.y, timer: 0, duration: 1.95, stage: 0, title: actor.classId==='lancer'?'银 龙 · 破 九 霄':actor.classId === 'warrior' ? '开 天 · 断 岳 斩' : '无 间 · 樱 雷 一 闪', classId: actor.classId, killerIsAlly };
   }
   function updateBossExecution(dt) {
     const ex = executionState; if (!ex) { state = 'playing'; return; }
@@ -2831,7 +2854,13 @@ function revealLord(g,bi){
     const beat = Math.floor(ex.timer / 0.26);
     if (beat > ex.stage && beat <= 5) {
       ex.stage = beat;
-      if (ex.classId === 'warrior') {
+      if(ex.classId==='lancer'){
+        const a=beat===5?0:beat*1.55;
+        actor.x=ex.bossX-119*Math.cos(a);actor.y=ex.bossY-119*Math.sin(a);actor.aimAngle=a;
+        markPose(actor,26,a,.3);actor.artPose.left=.18;
+        SFX.parry();addShake(beat===5?12:4);
+        vfx.push({type:'dimLine',x:ex.bossX,y:ex.bossY,angle:a,len:beat===5?370:230,color:beat===5?'#fff3ae':'#a5efff',life:.35,maxLife:.35});
+      }else if (ex.classId === 'warrior') {
         if (beat <= 2) { actor.x = ex.bossX; actor.y = ex.bossY - 85 - beat * 16; actor.aimAngle = Math.PI * 0.5; vfx.push({ type: 'ring', x: actor.x, y: actor.y, r: 58, maxR: 12, color: '#d97706', life: 0.28, maxLife: 0.28, lineW: 3 }); }
         else if (beat === 3 || beat === 4) { actor.x = ex.bossX; actor.y = ex.bossY + 60; actor.aimAngle = Math.PI * 0.5; SFX.heavySwing(); addShake(12); vfx.push({ type: 'dimLine', x: ex.bossX, y: ex.bossY, angle: Math.PI * 0.5, len: 380, color: '#b45309', life: 0.8, maxLife: 0.8 }); vfx.push({ type: 'slash', x: ex.bossX, y: ex.bossY, angle: Math.PI * 0.5, radius: 155, arc: 2.3, life: 0.4, maxLife: 0.4, color: '#d97706' }); }
       } else {
@@ -3524,12 +3553,14 @@ function revealLord(g,bi){
   function getWarriorSpinRadius(p=player){return 10+(20+getWeaponVisualTier(p.weaponTier)*2)*PX_PER_UNIT*p.reachMult;}
 
   function startWarriorAtkPress() {
+    if(player?.classId==='lancer')return startSpear();
     if (!player || actionLocked() || player.downed || player.classId !== 'warrior' || state !== 'playing') return;
     initAudio();
     if(player.isBlocking)releaseWarriorDefPress();
     warriorAtkHold = true; warriorAtkHoldTime = 0;
   }
   function releaseWarriorAtkPress() {
+    if(player?.classId==='lancer')return releaseSpear();
     if (!warriorAtkHold || !player || player.classId !== 'warrior' || state !== 'playing') {
       warriorAtkHold = false; warriorAtkHoldTime = 0;
       if (player) { player.isWarriorCharging = false; player.warriorChargeTime = 0; player.warriorChargeNotified = false; }
@@ -3606,6 +3637,7 @@ function revealLord(g,bi){
   }
 
   function startWarriorDefPress() {
+    if(player?.classId==='lancer')return recoilSpear();
     if (!player || actionLocked() || player.downed || player.classId !== 'warrior' || state !== 'playing') return;
     initAudio(); if (player.blockCd > 0 || player.warriorSpinTimer > 0) return;
     warriorAtkHold = false; warriorAtkHoldTime = 0; player.isWarriorCharging = false; player.warriorChargeTime = 0;
@@ -3625,13 +3657,13 @@ function revealLord(g,bi){
 
   function shieldRiposte() {
     const origin = castPoint(player);
-    const zone = sector(origin, player.aimAngle, 98, getWarriorDefHalfArc());
+    const zone = sector(origin, player.aimAngle, 150, getWarriorDefHalfArc());
     const fx = { type: 'shieldRiposte', x: zone.x, y: zone.y, angle: zone.a,
       radius: zone.r, arc: zone.half * 2, life: 0.32, maxLife: 0.32 };
     vfx.push(fx);
     sendCoopVfx(fx);
     const targets = arcFoes(origin, zone.a, zone.r, zone.half);
-    const damage = player.dmgBase * 1.25;
+    const damage = player.dmgBase * 1.55;
     hitBoxes(zone);
     for (const e of targets) {
       weightedHit(e,42);dealDamage(e, damage, 0, 0, true, '#bf792b', false, origin.x, origin.y);
@@ -3640,6 +3672,8 @@ function revealLord(g,bi){
   }
 
   function hurtPlayer(rawDmg, srcX = null, srcY = null, attacker = null, sourceId = null) {
+    if(player.kit?.retreat&&state==='playing'&&!player.downed){player.kit.retreat.evaded=true;return false}
+    if(player.kit?.flight&&/_(court|slam)$/.test(sourceId))return false;
     if (player.downed || player.invuln > 0 || state !== 'playing') return false;
     const srcKey = sourceId !== null ? sourceId : (attacker && attacker.uid ? attacker.uid : null);
     if (srcKey !== null && player.hitInvulnByEnemy[srcKey] > 0) return false;
@@ -3721,6 +3755,7 @@ function revealLord(g,bi){
   }
 
   function resetAllWeaponHolds() {
+    if(player?.kit){player.kit.gather=null;player.kit.manualAim=false}
     assassinHold = false; assassinHoldTime = 0; warriorAtkHold = false; warriorAtkHoldTime = 0; warriorDefHold = false;
     warriorDefDrag.pointerId = null; warriorDefDrag.active = false; warriorAtkDrag.pointerId = null; warriorAtkDrag.active = false; assassinAtkDrag.pointerId = null; assassinAtkDrag.active = false;
     btnWarriorDef.classList.remove('dragging'); btnWarriorDef.style.transform = ''; btnWarriorAtk.style.transform = ''; btnAssassinAtk.style.transform = '';
@@ -3785,7 +3820,14 @@ function revealLord(g,bi){
     if (playing) updatePotionBtnUI();
     stealthVignette.classList.toggle('active', !!(playing && player && player.isStealth));
     assassinControls.classList.toggle('hidden', !(playing && player.classId === 'assassin'));
-    warriorControls.classList.toggle('hidden', !(playing && player.classId === 'warrior'));
+    warriorControls.classList.toggle('hidden', !(playing && player.classId !== 'assassin'));
+    if(playing&&player.classId!=='assassin'){
+      const spear=player.classId==='lancer';
+      for(const [b,id] of [[btnWarriorAtk,spear?26:18],[btnWarriorDef,spear?24:19]]){
+        if(b.emblem!==id){b.emblem=id;b.querySelector('img')?.remove();b.insertAdjacentHTML('afterbegin',icon(id))}
+      }
+      updateWarriorBtnsUI();
+    }
     if (!playing) btnInteract.classList.add('hidden');
     if (playing && dungeon && dungeon.stageCompleted) btnLeaveStage.classList.remove('hidden');
     else btnLeaveStage.classList.add('hidden');
@@ -3794,6 +3836,7 @@ function revealLord(g,bi){
   }
 
   function updateWarriorBtnsUI() {
+    if(player?.classId==='lancer')return spearButtons();
     if (!player || player.classId !== 'warrior') return;
     const isChg = player.isWarriorCharging, readySpin = isChg && player.warriorChargeTime >= spinNeed(), shieldAtkReady = false;
     btnWarriorAtk.classList.toggle('charging', isChg && !readySpin); btnWarriorAtk.classList.toggle('ready-spin', readySpin);
@@ -3828,6 +3871,7 @@ function revealLord(g,bi){
       weaponId: player.equippedWeaponId,
       isStealth: !!player.isStealth, isBlocking: !!player.isBlocking, isSheathed: !!player.isSheathed,
       isWarriorCharging: !!player.isWarriorCharging, warriorChargeTime: player.warriorChargeTime||0,
+      spear:player.classId==='lancer'?spearState(player):null,
       warriorSpinTimer: +(player.warriorSpinTimer || 0).toFixed(2),
       weaponSwingAnim: +(player.weaponSwingAnim || 0).toFixed(2),
       downed: !!player.downed,
@@ -3875,7 +3919,7 @@ function revealLord(g,bi){
         dashTimer: +(e.dashTimer || 0).toFixed(2), spawnGrace: +(e.spawnGrace || 0).toFixed(2),
         tg:packWarning(e.telegraph)
       })),
-      eBullets: enemyBullets.map(b => ({ x: Math.round(b.x), y: Math.round(b.y), vx: Math.round(b.vx), vy: Math.round(b.vy), r: b.r, char: b.char, color: b.color, dmg: b.dmg, life: +b.life.toFixed(2), srcUid: b.srcUid }))
+      eBullets: enemyBullets.map(b => ({ arrow:b.arrow,x: Math.round(b.x), y: Math.round(b.y), vx: Math.round(b.vx), vy: Math.round(b.vy), r: b.r, char: b.char, color: b.color, dmg: b.dmg, life: +b.life.toFixed(2), srcUid: b.srcUid }))
     });
   }
 
@@ -3936,7 +3980,7 @@ function revealLord(g,bi){
       enemies = nextEnemies;
     }
     if (Array.isArray(msg.eBullets)) {
-      enemyBullets = msg.eBullets.map(b => ({ ...b }));
+      enemyBullets = msg.eBullets.filter(b=>!player.kit.blocked?.has(b.arrow)).map(b => ({ ...b }));
     }
   }
 
@@ -4077,6 +4121,7 @@ function revealLord(g,bi){
         spd = 0;
       }
       if(player.kit.fury)spd*=1.15;
+      if(player.kit.flurry||player.kit.gather>.1)spd*=.46;
       if(player.kit.peak!=null)spd*=.36;
       player.curActualSpeed = mLen > 0.08 ? spd : 0;
       const fromX=player.x,fromY=player.y;
@@ -4125,7 +4170,7 @@ function revealLord(g,bi){
       }
     }
 
-    if (!player.downed && !player.kit.travel && player.kit.peak==null && !(player.kit.strongSpin&&player.warriorSpinTimer>0) && !(player.kit.guard>0&&player.shieldHp>0)) separateFighters(player, player.x, player.y, null);
+    if (!player.downed && !player.kit.travel && !player.kit.shift && player.kit.peak==null && !(player.kit.strongSpin&&player.warriorSpinTimer>0) && !(player.kit.guard>0&&player.shieldHp>0)) separateFighters(player, player.x, player.y, null);
     const curRoom = findRoomContaining(player.x, player.y);
     if (curRoom) { dungeon.currentRoomId = curRoom.id; if (!curRoom.visited) { curRoom.visited = true; curRoom.peeked = true; } }
 
@@ -4421,7 +4466,7 @@ function revealLord(g,bi){
             continue;
           }
           if (tg.kind === 'aimLine') {
-            enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(tg.angle) * 340, vy: Math.sin(tg.angle) * 340, r: 7, char: '矢', color: '#0284c7', dmg: e.dmg, life: tg.range/340, srcUid: e.uid });
+            enemyBullets.push({arrow:++nextArrow, x: e.x, y: e.y, vx: Math.cos(tg.angle) * 340, vy: Math.sin(tg.angle) * 340, r: 7, char: '矢', color: '#0284c7', dmg: e.dmg, life: tg.range/340, srcUid: e.uid });
             SFX.shoot(); e.specialCd = 1.65 + Math.random() * 0.55;
           } else if (tg.kind === 'meleeArc' || tg.kind === 'shieldBash') {
             const isShield = tg.kind === 'shieldBash';
@@ -4443,7 +4488,7 @@ function revealLord(g,bi){
             const count = tg.count || 3;
             for (let k = 0; k < count; k++) {
               const a = tg.angle + (k - (count - 1) / 2) * 0.22;
-              enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 305, vy: Math.sin(a) * 305, r: 9, char: e.type === 'demon' ? '煞' : '刃', color: e.color, dmg: Math.round(e.dmg * 0.72), life: tg.range/305, srcUid: e.uid });
+              enemyBullets.push({arrow:++nextArrow, x: e.x, y: e.y, vx: Math.cos(a) * 305, vy: Math.sin(a) * 305, r: 9, char: e.type === 'demon' ? '煞' : '刃', color: e.color, dmg: Math.round(e.dmg * 0.72), life: tg.range/305, srcUid: e.uid });
             }
             SFX.heavySwing(); addShake(5);
             e.specialCd = e.type === 'demon' ? 1.55 : 1.95;
@@ -4547,6 +4592,9 @@ function revealLord(g,bi){
     for (let i = enemyBullets.length - 1; i >= 0; i--) {
       const b = enemyBullets[i]; b.x += b.vx * sdt; b.y += b.vy * sdt; b.life -= sdt;
       if (b.life <= 0 || !isPointWalkable(b.x, b.y, 3)) { enemyBullets.splice(i, 1); continue; }
+      if(player.kit?.wheel>0&&distance(player,b)<82+b.r){
+        enemyBullets.splice(i,1);deflectArrow(b);continue;
+      }
       if (dist2(b.x, b.y, player.x, player.y) <= (b.r + player.r) ** 2) {
 
         enemyBullets.splice(i, 1);
@@ -5510,6 +5558,7 @@ function revealLord(g,bi){
     return ['unit4',offset+(hurt?5:strike?4:tg?charge>.16?3:0:moving?1+gait%2:0)];
   }
   function fighter(unit,kind,r,forced) {
+    if(kind==='lancer')return drawLancer(unit,r,forced);
     if(!(kind in spriteRows))return false;
     const row=spriteRows[kind],hero=row<2,{x,y}=unit;
     const pose=lastPose.get(unit)||{x,y,walk:-1,step:0,dir:1};
@@ -5868,6 +5917,7 @@ function revealLord(g,bi){
   function stanceMeter(hidden){
     const p=player,guard=p.isBlocking,sheath=p.isSheathed;
     ctx.save();ctx.translate(Math.round(p.x),Math.round(p.y));ctx.scale(1/aspectX(),1);
+    if(p.classId==='lancer')spearMeter(p.kit);
     if(p.classId==='warrior'){
       const k=p.kit,pct=k.peak!=null?(k.crush?1:k.peak/1.5):k.will/100;
       if(pct>0){ctx.fillStyle='#2b1c18';ctx.fillRect(-29,24,58,6);ctx.fillStyle=pct>=1?'#fff2b0':k.peak!=null?'#ff8847':'#deb362';
@@ -6566,7 +6616,7 @@ function revealLord(g,bi){
       const slot = saveSlots[i], div = document.createElement('div');
       div.className = 'save-slot' + (slot ? '' : ' empty');
       if (!slot) {
-        div.innerHTML = `<div class="save-slot-idx">档位 ${i + 1}</div><div style="font-size:20px;color:#fde047;">空 档</div><div class="save-meta">点击新建江湖角色</div>`;
+        div.innerHTML = `<div class="save-slot-idx">卷 ${'一二三四五六'[i]}</div><strong>＋</strong><div class="save-meta">新建角色</div>`;
         div.addEventListener('click', () => { initAudio(); activeSlotIdx = i; openClassSelect(); });
       } else {
         const cls = CLASSES[slot.classId] || CLASSES.warrior, clearedCnt = (slot.clearedMountains || []).length;
@@ -6574,8 +6624,8 @@ function revealLord(g,bi){
         const wDef = getItemDef(slot.equippedWeaponId) || getItemDef(DEFAULT_WEAPON_ID[cls.id]);
         const copperVal = slot.copper || 0;
         div.innerHTML = `
-          <div class="save-slot-head"><span class="save-slot-idx">档位 ${i + 1} · Lv.${lv}</span><button class="save-slot-del">删档</button></div>
-          <div class="save-slot-main"><div class="save-glyph" style="color:${cls.color}">${cls.char}</div><div><div style="font-size:17px;">${cls.name}</div><div class="save-meta" style="color:${STAR_META[wDef.star].color}">${STAR_META[wDef.star].label} ${wDef.name} · 铜币 ${copperVal}</div><div class="save-meta">已破 ${clearedCnt}/5 山 · 斩 ${slot.kills || 0}</div></div></div>`;
+          <div class="save-slot-head"><span class="save-slot-idx">卷 ${'一二三四五六'[i]}　${cls.name} · Lv.${lv}</span><button class="save-slot-del">删档</button></div>
+          <div class="save-slot-main"><i class="save-art ${cls.id}"></i><div class="save-meta">${STAR_META[wDef.star].label} ${wDef.name}${slot.equippedWeaponEnhance?' +'+slot.equippedWeaponEnhance:''}<br>铜币 ${copperVal}<br>破山 ${clearedCnt}/5 · 斩 ${slot.kills||0}</div></div>`;
         div.querySelector('.save-slot-del').addEventListener('click', (ev) => {
           ev.stopPropagation();
           if (confirm(`确定删除档位 ${i + 1}（${cls.name}）吗？`)) { saveSlots[i] = null; saveStorage(SAVE_SLOTS_KEY, saveSlots); renderSaveSlots(); }
@@ -6607,7 +6657,14 @@ function revealLord(g,bi){
     Object.values(CLASSES).forEach((cls) => {
       const card = document.createElement('button');
       card.className = 'class-card';
-      card.innerHTML = `<div class="class-top"><div class="class-badge"><span class="class-glyph" style="color:${cls.color}">${cls.char}</span><span>${cls.name}</span></div><span class="weapon-badge" style="color:${cls.color}">${cls.weapons[0]}</span></div><div class="class-desc">${cls.desc}</div>`;
+      const [job,action]={
+        warrior:['重剑','正面完美格挡触发盾反，积满战意强化旋斩。'],
+        assassin:['太刀','三段连斩刻下刀痕，蓄满两秒，一闪引爆。'],
+        lancer:['长枪','枪尖积势，五势惊龙破。蓄力贯虹，后撤反刺。']
+      }[cls.id];
+      card.innerHTML=`<div class="identity">${cls.name}<small>${job}</small></div><canvas width="344" height="384"></canvas>
+        <div class="stats">气血 ${cls.hp}　攻击 ${cls.dmgBase}　身法 ${cls.moveSpeed}</div>
+        <div class="class-desc">${action}</div>`;
       card.addEventListener('click', () => {
         initAudio();
         const newSlot = {
@@ -6615,7 +6672,7 @@ function revealLord(g,bi){
           level: 1, xp: 0, copper: 0,
           equippedWeaponId: DEFAULT_WEAPON_ID[cls.id], equippedWeaponEnhance: 0,
           equippedArmorId: null, equippedArmorEnhance: 0, equipStash: [],
-          weaponTier: 0, arts:[],slots:[null,null,null],secrets:[], clearedMountains: [], kills: 0, updatedAt: Date.now()
+          artsVersion:2,weaponTier: 0, arts:[],slots:[null,null,null],secrets:[], clearedMountains: [], kills: 0, updatedAt: Date.now()
         };
         saveSlots[activeSlotIdx] = newSlot; saveStorage(SAVE_SLOTS_KEY, saveSlots);
         if (saveSelectPurpose === 'coop') openCoopLobbyForSlot(newSlot, coopReturnState);
@@ -7175,7 +7232,7 @@ function revealLord(g,bi){
       const canEquip = classOk && lvOk;
       const equipLbl = !classOk ? '职业不符' : (!lvOk ? `需Lv.${def.reqLv}` : '装 备');
       const canDrop = equipReturnState === 'playing' && !!dungeon && !selEntry.locked;
-      const roleTag = def.slot === 'armor' ? '全职业护甲' : (def.classId === 'warrior' ? '战士大剑' : '刺客太刀');
+      const roleTag = def.slot === 'armor' ? '全职业护甲' : (def.classId === 'warrior' ? '战士大剑' : def.classId==='lancer'?'惊鸿长枪':'刺客太刀');
 
       equipDetailBox.className = 'equip-detail-box';
       equipDetailBox.style.borderColor = sm.border;
@@ -7288,7 +7345,7 @@ function revealLord(g,bi){
     rotatePrompt.classList.add('dismissed');
   });
   document.getElementById('btnDismissRotate').addEventListener('click', () => rotatePrompt.classList.add('dismissed'));
-  document.getElementById('btnPlaySaves').addEventListener('click', () => { initAudio(); openSaveSelect('solo'); });
+  document.getElementById('btnPlaySaves').addEventListener('click',enterScroll);
   document.getElementById('btnBackFromSaves').addEventListener('click', () => {
     if (saveSelectPurpose === 'coop' && coopReturnState === 'map' && activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) {
       loadSlotIntoWorldMap(saveSlots[activeSlotIdx]);
@@ -7424,7 +7481,7 @@ function revealLord(g,bi){
   btnAssassinAtk.addEventListener('pointerup', endAssassinPtr); btnAssassinAtk.addEventListener('pointercancel', endAssassinPtr);
 
   btnWarriorAtk.addEventListener('pointerdown', (e) => { e.preventDefault(); btnWarriorAtk.setPointerCapture(e.pointerId); warriorAtkDrag.pointerId = e.pointerId; warriorAtkDrag.originX = e.clientX; warriorAtkDrag.originY = e.clientY; warriorAtkDrag.active = true; startWarriorAtkPress(); });
-  btnWarriorAtk.addEventListener('pointermove', (e) => { if (e.pointerId !== warriorAtkDrag.pointerId || !warriorAtkDrag.active || !player) return; const dx = e.clientX - warriorAtkDrag.originX, dy = e.clientY - warriorAtkDrag.originY; if (Math.hypot(dx, dy) > 12) { player.aimAngle = dragAngle(dx,dy); const c = Math.min(26, Math.hypot(dx, dy)); btnWarriorAtk.style.transform = `translate(${Math.cos(player.aimAngle) * c}px, ${Math.sin(player.aimAngle) * c}px)`; } });
+  btnWarriorAtk.addEventListener('pointermove', (e) => { if (e.pointerId !== warriorAtkDrag.pointerId || !warriorAtkDrag.active || !player) return; const dx = e.clientX - warriorAtkDrag.originX, dy = e.clientY - warriorAtkDrag.originY; if (Math.hypot(dx, dy) > 12) { if(player.classId==='lancer')player.kit.manualAim=true;player.aimAngle = dragAngle(dx,dy); const c = Math.min(26, Math.hypot(dx, dy)); btnWarriorAtk.style.transform = `translate(${Math.cos(player.aimAngle) * c}px, ${Math.sin(player.aimAngle) * c}px)`; } });
   function endWarriorAtkPtr(e) { if (e.pointerId !== warriorAtkDrag.pointerId) return; warriorAtkDrag.pointerId = null; warriorAtkDrag.active = false; btnWarriorAtk.style.transform = ''; releaseWarriorAtkPress(); }
   btnWarriorAtk.addEventListener('pointerup', endWarriorAtkPtr); btnWarriorAtk.addEventListener('pointercancel', endWarriorAtkPtr);
 
@@ -7452,11 +7509,11 @@ function revealLord(g,bi){
     if (e.button === 0) {
       mouse.leftDown = true;
       if (stealthTarget) { startStealthAssassination(stealthTarget); return; }
-      if (player.classId === 'warrior') startWarriorAtkPress();
+      if (player.classId !== 'assassin') startWarriorAtkPress();
       else startAssassinPress();
     } else if (e.button === 2) {
       mouse.rightDown = true;
-      if (player.classId === 'warrior') startWarriorDefPress();
+      if (player.classId !== 'assassin') startWarriorDefPress();
       else toggleStealth();
     }
   });
@@ -7464,12 +7521,12 @@ function revealLord(g,bi){
     if (e.button === 0 && mouse.leftDown) {
       mouse.leftDown = false;
       if (state === 'playing' && player) {
-        if (player.classId === 'warrior') releaseWarriorAtkPress();
+        if (player.classId !== 'assassin') releaseWarriorAtkPress();
         else releaseAssassinPress();
       }
     } else if (e.button === 2 && mouse.rightDown) {
       mouse.rightDown = false;
-      if (state === 'playing' && player && player.classId === 'warrior') releaseWarriorDefPress();
+      if (state === 'playing' && player && player.classId !== 'assassin') releaseWarriorDefPress();
     }
   });
 
@@ -7496,14 +7553,14 @@ function revealLord(g,bi){
     if(e.code==='KeyG')triggerInteract();
     if (e.code === 'KeyJ') {
       if (stealthTarget) { startStealthAssassination(stealthTarget); return; }
-      if (player.classId === 'warrior') startWarriorAtkPress(); else startAssassinPress();
+      if (player.classId !== 'assassin') startWarriorAtkPress(); else startAssassinPress();
     }
-    if (e.code === 'KeyK' && player.classId === 'warrior') startWarriorDefPress();
+    if (e.code === 'KeyK' && player.classId !== 'assassin') startWarriorDefPress();
   });
   window.addEventListener('keyup', (e) => {
     keys[e.code] = false; if (state !== 'playing' || !player) return;
-    if (e.code === 'KeyJ') { if (player.classId === 'warrior') releaseWarriorAtkPress(); else releaseAssassinPress(); }
-    if (e.code === 'KeyK' && player.classId === 'warrior') releaseWarriorDefPress();
+    if (e.code === 'KeyJ') { if (player.classId !== 'assassin') releaseWarriorAtkPress(); else releaseAssassinPress(); }
+    if (e.code === 'KeyK' && player.classId !== 'assassin') releaseWarriorDefPress();
   });
 
   // --- Co-op P2P Lobby (Save-Slot First + World Map Selection) ---
@@ -7720,6 +7777,7 @@ function revealLord(g,bi){
       a.level = msg.level || 1; a.weaponId = msg.weaponId || a.weaponId;
       a.isStealth = !!msg.isStealth; a.isBlocking = !!msg.isBlocking; a.isSheathed = !!msg.isSheathed;
       a.isWarriorCharging=!!msg.isWarriorCharging; a.warriorChargeTime=msg.warriorChargeTime||0;
+      a.spear=msg.spear;
       a.warriorSpinTimer = msg.warriorSpinTimer || 0; a.weaponSwingAnim = msg.weaponSwingAnim || 0;
       a.downed = !!msg.downed; a.revivingAlly = !!msg.revivingAlly; a.reviveTargetId = msg.reviveTargetId || null; a.reviveProg = msg.reviveProg || 0;
       a.roomId = msg.roomId || 0; a.curActualSpeed = msg.curActualSpeed || 0;
@@ -7913,7 +7971,86 @@ function revealLord(g,bi){
     if (activeSlotIdx >= 0 && saveSlots[activeSlotIdx]) loadSlotIntoWorldMap(saveSlots[activeSlotIdx]);
   });
 
+
+// 暮色山门
+const gateButtons=[...startOverlay.querySelectorAll('.menu-action-btn')];
+function pickGate(b){for(const item of gateButtons)item.classList.toggle('lit',item===b)}
+for(const b of gateButtons){
+ b.textContent=b.textContent.replaceAll(' ','');
+ for(const evt of ['focus','pointerenter'])b.addEventListener(evt,()=>pickGate(b));
+}
+pickGate(gateButtons[0]);
+startOverlay.addEventListener('keydown',e=>{
+ const i=gateButtons.indexOf(document.activeElement);
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+  e.preventDefault();gateButtons[(i+(e.key==='ArrowUp'?4:1))%5].focus();
+ }
+});
+function enterScroll(){
+ initAudio();openSaveSelect('solo');
+ saveOverlay.animate([{clipPath:'polygon(0 0,0 0,0 50%,0 80%,0 100%,0 100%)'},
+  {clipPath:'polygon(0 0,65% 0,35% 50%,55% 80%,33% 100%,0 100%)',backgroundColor:'#100f14'},
+  {clipPath:'polygon(0 0,100% 0,100% 50%,100% 80%,100% 100%,0 100%)'}],{duration:420,easing:'ease-out'});
+}
+let lastGate=0;
+function drawGate(now){
+ if(now-lastGate<40)return;
+ lastGate=now;
+ const t=now/1000;
+ if(state==='class'){
+  document.querySelectorAll('.class-card canvas').forEach((cv,i)=>{
+   const g=cv.getContext('2d'),q=(t*.37+i*.3)%1;
+   g.clearRect(0,0,344,384);g.imageSmoothingEnabled=false;
+   const attack=(cv.parentNode.matches(':hover,:focus-visible')||matchMedia('(pointer:coarse)').matches&&Math.floor(t/4)%3===i)&&q<.43;
+   if(attack&&i===2){
+    g.save();g.translate(-18,96);g.scale(1.75,1.75);
+    spearSprite(g,q<.12?3:q<.25?4:5,0,-.22,186,null);g.restore();
+   }else if(attack&&isAssetReady(ASSET_IMGS.unit1)&&isAssetReady(ASSET_IMGS.unit2)){
+    const index=[6,7,9,11,12,13,15,17][Math.min(7,Math.floor(q*8/.43))];
+    g.drawImage(ASSET_IMGS[i?'unit1':'unit2'],index%6*224,(index/6|0)*144,224,144,-60,66,468,308);
+    g.save();g.translate(127,235);g.rotate(-.4);motif(g,i?3:11,181,q/.43);g.restore();
+   }else if(isAssetReady(ASSET_IMGS.legends)){
+    const bob=Math.floor(Math.sin(t*3+i)*3);
+    g.drawImage(ASSET_IMGS.legends,i*344,0,344,384,0,bob,344,384-bob);
+    if(i===2)poleImage(g,0,253,212+bob*.4,-1.32+.018*Math.sin(t*2),306);
+   }
+  });return;
+ }
+ if(state!=='start')return;
+ const g=document.getElementById('wind').getContext('2d');
+ g.clearRect(0,0,1360,766);g.save();g.scale(2,2);
+ const {line:L}=inkBrush(g,1);
+ // 雾带穿过远峰，在崖边消散。
+ for(let j=0;j<10;j++){
+  const u=(j*.629+t*.019)%1,x=309-320*u,y=146+10*j+Math.sin(t*.36+j)*4;
+  g.globalAlpha=.031*Math.sin(u*Math.PI);
+  for(let z=0;z<15;z++){
+   const a=Math.sin(z*.7+2*j);
+   L(x+z*4-16,y+a*3,x+z*4+20,y+a*3,'#fff0dd',3);
+  }
+ }
+ g.globalAlpha=1;
+ for(let i=0;i<9;i++){
+  const x=668-(t*13+50*Math.sin(9*i)+138)%710,y=77+Math.sin(t*.87+i*8)*6+i*4;
+  const d=3*Math.sin(i+t*6);
+  L(x-4,y-d,x,y,'#492e38');L(x,y,x+4,y-d,'#492e38');
+ }
+ for(const [x,y,dx,dy,c] of [[519,130,37,16,'#ab1322'],[516,135,33,16,'#ea4026'],[487,197,50,43,'#ae1829'],[494,154,37,28,'#e8cabe'],[405,182,-49,12,'#99162a'],[624,150,51,53,'#791a25']]){
+  for(let j=1;j<39;j++){
+   const u=j/38,yy=y+dy*u+u*4*Math.sin(u*6-t*4);
+   L(x+dx*u,yy,x+dx*u,yy+3*(1-u),c);
+  }
+ }
+ for(let j=0;j<24;j++){
+  const u=(j*.617+t*.05)%1,x=715-u*820,y=(j*83+t*17)%397-8;
+  L(x,y,x+4*Math.cos(t*4+j),y+2,j%3?'#d26232':'#ffbd63',j%2+1);
+ }
+ g.restore();
+}
+
+
   function loop(now) {
+    drawGate(now);
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000)); lastTime = now;
     if (state === 'map' || state === 'forge' || (state === 'equip' && equipReturnState === 'map') || (state === 'coop_lobby' && coopReturnState === 'map')) renderWorldMap(dt);
     else { if(!panelMode||isCoopLive())update(dt); render(); }
@@ -7955,7 +8092,16 @@ const arts=[
  ['力劈华山',1500,20,244,.5,'按住蓄力，松手劈斩。点按240%，0.8秒400%，1.5秒620%并追加150%地裂。蓄力霸体减伤40%。','#fff291'],
  ['百战不退',800,15,96,.24,'6秒攻速+25%、移速+15%，普攻命中回1点血，至多8点。完美格挡延长1秒，最多两次。','#ff8256'],
  ['闪避',0,1,115,.22,'向移动方向闪避，前0.16秒无敌。','#ebdfc7']
-].map(([name,price,cd,r,dur,desc,color],id)=>({id,name,price,cd,r,dur,desc,color}));
+ ,...Array(7).fill(null),
+ ['游龙步',150,5,260,.22,'绕至敌侧，留出枪尖距离，回身刺出130%伤害。无目标时向前穿行。','#9be9dc'],
+ ['破阵',250,7,190,.26,'冲锋贯穿，造成150%伤害，将沿途小敌推至枪锋。','#ffa361'],
+ ['百鸟朝凤',500,9,165,1.2,'随瞄准方向连刺12枪，每枪38%。可缓慢移动。','#ff7856'],
+ ['横扫千军',350,8,155,.42,'旋身横扫周围，造成180%伤害，将近处小敌推至枪锋。','#f7d581'],
+ ['寒星点月',600,10,300,.24,'掷枪贯穿造成210%伤害，离手时以拳脚近战。再按飞身取枪横扫，3秒后自动召回。','#9adfff'],
+ ['盘龙守',800,12,82,.32,'舞枪2秒，击落近身箭矢，每半秒横扫周围造成50%伤害。','#7ee8ca'],
+ ['踏云',1000,15,220,.78,'撑枪跃向选定落点，避开地面机制与重砸，落地造成260%范围伤害。','#eef6ff'],
+ ['龙战于野',1500,22,148,.32,'6秒内普攻加速为连续三刺，每刺48%，枪锋区扩大至80～148。','#ffb351']
+].map((v,id)=>{if(!v)return null;const [name,price,cd,r,dur,desc,color]=v;return {id,name,price,cd,r,dur,desc,color}});
 const links2=[
  [0,2,'双燕归巢','每段穿行后，从落脚点飞出一道返程刀气。'],
  [3,5,'移形换影','背刺时，在场的残影从正面夹击。'],
@@ -7965,16 +8111,22 @@ const links2=[
  [9,13,'不动明王','金钟罩吸收伤害时也能储存剑劲。'],
  [11,14,'一剑开天','满蓄地裂结束时追加远程剑气。'],
  [15,12,'背水一战','阵内击杀延长百战不退，每次1秒，最多3秒。']
+ ,[24,26,'游龙戏凤','游龙步后3秒内施放百鸟朝凤，绕目标连刺。'],
+ [25,27,'一骑当千','破阵冲锋结束时追加一次横扫。'],
+ [28,30,'天外飞仙','踏云腾空时投枪，追至落枪处俯冲。'],
+ [29,26,'借力打力','盘龙守每挡一箭，下次百鸟朝凤多刺一枪，最多六枪。']
 ];
 const links3=[
  [[0,5,6],'浮生万影','镜花期间踏雪留影，斩尽春风时至多三影同步出刀。'],
  [[3,2,7],'十步杀一人','听风反击触发追刀与影缚。'],
  [[8,10,14],'山河尽碎','锁龙接撼山靠撞墙后，3秒内力劈华山瞬间满蓄。'],
  [[9,13,12],'万夫莫开','镇山河内以金钟蓄满三劲反击，全阵震击并庇护队友。']
+ ,[[24,25,31],'七进七出','龙战期间枪尖命中，使游龙步和破阵冷却各缩短0.6秒。'],
+ [[30,28,27],'银龙落九天','踏云时投枪俯冲，落地追加三段旋转枪击。']
 ];
 
 
-const ownIds=()=>Array.from({length:8},(_,i)=>i+(player.classId==='warrior'?8:0));
+const ownIds=()=>Array.from({length:8},(_,i)=>i+(player.classId==='warrior'?8:player.classId==='lancer'?24:0));
 function restoreBook(slot){
  const ids=ownIds();
  player.arts=ids.filter(id=>slot.arts?.includes(id));
@@ -7985,7 +8137,8 @@ function restoreBook(slot){
  player.secrets=links3.map((_,i)=>i).filter(i=>slot.secrets?.includes(i)&&ids.includes(links3[i][0][0]));
 }
 function newKit(){return {
- cd:Array(17).fill(0),tasks:[],shots:[],fields:[],shadows:[],root:0,busy:0,hard:0,
+ cd:Array(arts.length).fill(0),tasks:[],shots:[],fields:[],shadows:[],root:0,busy:0,hard:0,
+ momentum:0,returnCD:0,power:0,wheel:0,reserve:0,
  will:0,echo:0,guard:0,counter:0,peak:null,ward:0
 }}
 let strokes=[],aimDrag=null;
@@ -8046,6 +8199,11 @@ function stroke(id,o,a=0,r=arts[id].r,t=arts[id].dur,variant=0,remote=''){
 }
 function receiveArt(m,sender){
  if(!m||!isCoopLive())return false;
+ if(m.type==='spear_deflect'&&isCoopHost()){
+  const u=allies.get(sender);
+  if(u?.classId==='lancer')enemyBullets=enemyBullets.filter(b=>b.arrow!==m.arrow||distance(b,u)>180);
+  return true;
+ }
  if(m.type==='art_status'&&isCoopHost()){
   const e=enemies.find(e=>e.uid===m.uid);
   if(!e||!Number.isFinite(m.amount))return true;
@@ -8271,7 +8429,7 @@ function cleavePeak(a,time){
  });
 }
 function secondUse(id,k){
- return !!(id===0&&k.again||id===3&&k.bind&&k.bound?.hp>0&&enemies.includes(k.bound)||id===5&&k.copy?.swap||id===13&&k.echo);
+ return !!(id===28&&k.lodged||id===0&&k.again||id===3&&k.bind&&k.bound?.hp>0&&enemies.includes(k.bound)||id===5&&k.copy?.swap||id===13&&k.echo);
 }
 function beginPeak(id){
  if(id!==14||!player||state!=='playing'||player.downed||!wears(14))return;
@@ -8285,7 +8443,11 @@ function cast(id,angle=null,range=null){
  const k=p.kit,s=arts[id],dodge=id===16,again=secondUse(id,k),hold=k.peak||0;
  if(id===14)k.peak=null;
  if(!dodge&&(!wears(id)||!p.arts.includes(id)))return false;
- if(k.cd[id]>1e-6&&!again||k.travel||k.hard>0||p.warriorSpinTimer>0||(!dodge&&actionLocked()))return false;
+ const sky=id===28&&k.flight&&!k.dive&&wears(28,30);
+ if(p.classId==='lancer'){
+  if(k.shift&&!sky||k.lodged&&!(again||dodge)||k.wheel&&!dodge||k.flurry&&!dodge)return false;
+ }
+ if(k.cd[id]>1e-6&&!again||k.travel||k.hard>0||p.warriorSpinTimer>0||(!sky&&!dodge&&actionLocked()))return false;
  const manual=angle!==null||!control.auto;
  let a=angle??(dodge?moveInputAngle:null)??p.aimAngle;
  const target=targetFor(a,s.r,manual);
@@ -8294,11 +8456,12 @@ function cast(id,angle=null,range=null){
  if(!manual&&[0,10].includes(id))a=moveInputAngle??(target?direction(p,target):a);
  const warrior=p.classId==='warrior',t=dodge&&warrior?.26:s.dur;
  resetAllWeaponHolds();toggleStealth(false);p.activeCut=null;p.aimAngle=a;
- if(dodge){k.counter=0;k.peak=null;k.busy=0}
+ if(dodge){k.flurry=null;k.counter=0;k.peak=null;k.busy=0}
  if(!again)k.cd[id]=s.cd;
  k.busy=t;markPose(p,id,a,t);
  if(isCoopLive())coopSend({type:'art_pose',id,a,t,fromId:coop.myId});
  initAudio();if(warrior)SFX.heavySwing();else SFX.slash();
+ if(id>=24){castSpear(id,a,range,target,again,sky);return true}
  switch(id){
  case 16:p.invuln=Math.max(p.invuln,.16);stride(id,a,warrior?95:115,t);break;
  case 0:{
@@ -8379,11 +8542,353 @@ function cast(id,angle=null,range=null){
  return true;
 }
 
+
+// 惊鸿 · 枪尖、连招、离手与位移共用本局的 kit，换层时随之清理。
+function spearState(p){
+ const k=p.kit;
+ return {gather:k.gather,lodged:k.lodged,wheel:k.wheel,power:k.power,flight:k.flight,
+  shift:k.shift?.kind,move:k.spearMove};
+}
+function spearButtons(){
+ const k=player.kit,t=k.gather||0;
+ const stamp=[t.toFixed(1),k.returnCD.toFixed(1),k.momentum===5,!!k.power,!!k.lodged,t===1.5].join('/');
+ if(k.buttonStamp===stamp)return;
+ k.buttonStamp=stamp;
+ btnWarriorAtk.classList.toggle('charging',t>.15&&t<1.5);
+ btnWarriorAtk.classList.toggle('ready-spin',t>=1.5||k.momentum===5);
+ btnWarriorAtk.style.setProperty('--gather',Math.min(1,t/1.5)*360+'deg');
+ btnWarriorAtk.querySelector('.big-char').textContent=k.lodged?'拳脚':t>=.5?'贯虹':k.momentum===5?'惊龙破':k.power?'龙战':'六合';
+ btnWarriorAtk.querySelector('.sub-char').textContent=t>.15?t.toFixed(1)+'秒':'点按/蓄力';
+ btnWarriorDef.classList.remove('parrying','blocking');
+ btnWarriorDef.classList.toggle('cooldown',k.returnCD>0||!!k.lodged);
+ btnWarriorDef.querySelector('.big-char').textContent=k.returnCD>0?k.returnCD.toFixed(1):'回马枪';
+ btnWarriorDef.querySelector('.sub-char').textContent=k.lodged?'枪已离手':'后撤反刺';
+}
+function startSpear(){
+ const k=player.kit;
+ if(state!=='playing'||player.downed||actionLocked()||k.shift||k.wheel||k.flurry||k.travel)return;
+ initAudio();k.gather=0;k.manualAim=false;
+}
+function spearAim(a){
+ const e=!player.kit.manualAim&&control.auto&&targetFor(a,340,false);
+ return e?direction(player,e):a;
+}
+function gainSpear(n){
+ const k=player.kit;
+ k.momentum=Math.min(5,k.momentum+n);k.fade=8;
+}
+function spearPose(id,a,t,move){
+ const p=player;p.aimAngle=a;p.kit.spearMove=move;
+ markPose(p,id,a,t);
+ if(isCoopLive())coopSend({type:'art_pose',id,a,t,fromId:coop.myId});
+}
+function spearHit(a,r,m,mode=0,opts={}){
+ const p=player,k=p.kit,weapon=getEquippedWeapon(),o=castPoint(p),half=opts.half||0;
+ const z=half?sector(o,a,r,half):lane(o,at(o,a,Math.max(0,r-10)),10);
+ const id=opts.id??26,t=opts.t||.32;
+ spearPose(id,a,t,mode);
+ stroke(id,o,a,r,t,100*(weapon.pole||0)+mode);
+ hitBoxes(z);
+ let tip=null;
+ for(const e of liveFoes(o,r)){
+  if(state!=='playing'||!inZone(z,e,e.r))continue;
+  const d=distance(o,e),angle=direction(o,e);
+  const sharp=opts.edge&&d>=(k.power?80:110)*p.reachMult;
+  const mult=sharp?1.5:opts.edge&&d<45?.7:1;
+  hurtArt(e,m*mult,id,false,opts.kb||0,angle,o);
+  if(opts.push&&e.hp>0)slide(e,angle,Math.max(0,124*p.reachMult-d));
+  if(sharp)tip=e;
+ }
+ if(tip){
+  SFX.parry();stroke(26,tip,a,25,.22,8);
+  if(!opts.finisher)gainSpear(opts.precise?3:1);
+  if(k.power&&wears(24,25,31)){
+   if(!k.discovered){unlock(4);k.discovered=true}
+   for(const i of [24,25])k.cd[i]=Math.max(0,k.cd[i]-.6);
+  }
+ }
+}
+function releaseSpear(){
+ const p=player,k=p.kit,t=k.gather;k.gather=null;
+ if(t==null||state!=='playing'||p.downed||p.fireCd>0||actionLocked()||k.shift||k.wheel||k.flurry)return;
+ toggleStealth(false);
+ const a=spearAim(p.aimAngle),reach=148*p.reachMult;k.manualAim=false;
+ p.fireCd=1/(p.fireRate*p.atkSpdMult);SFX.slash();
+ if(k.lodged){p.fireCd*=.6;return spearHit(a,54,.62,7,{half:.92})}
+ if(t>=.5){
+  const lv=Math.min(3,Math.floor(t*2));
+  SFX.heavySwing();return spearHit(a,[0,182,222,260][lv]*p.reachMult,[0,1.6,2.4,3.4][lv],4,{edge:true,precise:lv===3,t:.44});
+ }
+ if(k.momentum===5){
+  k.momentum=0;k.flurry={n:5,delay:0,gap:.125,m:.55,a,finisher:true};return;
+ }
+ if(k.power){p.fireCd*=.64;k.flurry={n:3,delay:0,gap:.083,m:.48,a};return}
+ const i=k.chainTime?k.chain:0;
+ k.chain=(i+1)%4;k.chainTime=1.65;
+ const strike=()=>spearHit(a,reach,[1,.95,1.1,1.4][i],i,{half:i===1?1.52:i===2?.55:0,edge:true,kb:i===3?145:0});
+ if(i===3){spearPose(25,a,.13,3);spearShift('lunge',clampPoint(p,a,28),.12,strike)}
+ else strike();
+}
+function spearShift(kind,end,t,finish){
+ const p=player,k=p.kit;
+ k.shift={kind,start:castPoint(p),end,t,left:t,finish};k.root=k.busy=t;
+}
+function recoilSpear(){
+ const p=player,k=p.kit;
+ if(state!=='playing'||p.downed||k.returnCD||k.lodged||k.shift||k.travel||k.wheel||k.flurry||actionLocked())return;
+ initAudio();toggleStealth(false);k.gather=null;k.returnCD=3;
+ const a=spearAim(p.aimAngle);k.retreat={evaded:false};
+ spearPose(24,a,.22,5);
+ spearShift('back',clampPoint(p,a+Math.PI,90),.22,()=>{
+  const perfect=k.retreat.evaded;k.retreat=null;
+  if(perfect){gainSpear(2);SFX.parry();showStatus('回马枪 · 见隙')}else SFX.slash();
+  spearHit(a,148*p.reachMult,perfect?2.8:1.4,5,{id:24});
+ });
+}
+function spearSweep(m,r=155,push=true,id=27){
+ spearHit(player.aimAngle,r*player.reachMult,m,6,{id,half:Math.PI,push,t:.38});
+}
+function castSpear(id,a,range,target,again,sky){
+ const p=player,k=p.kit,s=arts[id];
+ const d=range??(target?Math.min(s.r,distance(p,target)):s.r);
+ switch(id){
+ case 24:{
+  const goal=target?at(target,direction(target,p)+1.02,124*p.reachMult):at(p,a,140);
+  const end=clampPoint(p,direction(p,goal),Math.min(260,distance(p,goal)));
+  p.invuln=Math.max(p.invuln,.15);
+  stroke(id,p,direction(p,end),distance(p,end),.28,9);
+  spearShift('side',end,s.dur,()=>{
+   k.orbitTime=3;
+   spearHit(target?.hp>0?direction(p,target):a,148*p.reachMult,1.3,3,{edge:true,id});
+  });break;
+ }
+ case 25:{
+  const end=clampPoint(p,a,range??190),dest=at(end,a,124*p.reachMult);
+  const row=liveFoes(p,240).filter(e=>pointSeg(p,end,e)<=26+e.r);
+  spearPose(id,a,s.dur,3);stroke(id,p,a,distance(p,end),s.dur,100*getEquippedWeapon().pole+3);
+  hitBoxes(lane(p,end,26));
+  for(const e of row){
+   hurtArt(e,1.5,id);
+   if(e.hp>0)slide(e,direction(e,dest),distance(e,dest));
+  }
+  spearShift('charge',end,s.dur,()=>{if(wears(27))spearSweep(1.15)});break;
+ }
+ case 26:{
+  const n=12+(wears(29)?k.reserve:0);k.reserve=0;
+  k.flurry={n,first:true,delay:0,gap:.1,m:.38,a,birds:true,orbit:wears(24)&&k.orbitTime?target:null};break;
+ }
+ case 27:spearSweep(1.8);break;
+ case 28:{
+  if(again){
+   const end=clampPoint(p,direction(p,k.lodged),distance(p,k.lodged));
+   spearShift('fetch',end,.23,()=>{k.lodged=null;spearSweep(1.5,148,false)});break;
+  }
+  const end=clampPoint(p,a,range??s.r);
+  spearHit(a,distance(p,end),2.1,10,{id});
+  k.lodged={...end,left:3};
+  if(sky){k.dive=true;spearShift('dive',end,.28,landSpear)}
+  break;
+ }
+ case 29:k.wheel=2;k.pulseIn=0;break;
+ case 30:{
+  const end=clampPoint(p,a,d);k.flight=.78;k.dive=false;
+  spearShift('jump',end,s.dur,landSpear);break;
+ }
+ case 31:k.power=6;k.discovered=false;stroke(31,p,a,100,.5,11);break;
+ }
+}
+function landSpear(){
+ const k=player.kit;k.flight=0;k.lodged=null;
+ addShake(5);SFX.heavySwing();spearSweep(k.dive?3.3:2.6,117,false,30);
+ if(k.dive&&unlock(5))for(let i=1;i<=3;i++)later(.16*i,()=>spearSweep(.95,158,false));
+ k.dive=false;
+}
+function deflectArrow(b){
+ const k=player.kit;
+ if(wears(26,29))k.reserve=Math.min(6,k.reserve+1);
+ stroke(29,b,0,24,.23,8);SFX.parry();
+ if(isCoopGuest()&&b.arrow){
+  k.blocked??=new Set();k.blocked.add(b.arrow);if(k.blocked.size>64)k.blocked.delete(k.blocked.values().next().value);
+  coopSend({type:'spear_deflect',arrow:b.arrow});
+ }
+}
+function stepSpear(p,k,dt){
+ for(const key of ['returnCD','fade','power','orbitTime','chainTime','flight'])if(k[key])k[key]=Math.max(0,k[key]-dt);
+ if(!k.fade)k.momentum=0;
+ if(k.gather!=null&&!k.lodged){
+  const old=k.gather;k.gather=Math.min(1.5,k.gather+dt);
+  if(old<1.5&&k.gather===1.5)SFX.sheathFull();
+ }
+ if(k.shift){
+  const b=k.shift,q=Math.min(1,1-(b.left-=dt)/b.t);
+  p.x=b.start.x+(b.end.x-b.start.x)*q;p.y=b.start.y+(b.end.y-b.start.y)*q;
+  if(q>=1-1e-6){k.shift=null;k.busy=k.root=0;b.finish()}
+ }
+ if(k.lodged&&(k.lodged.left-=dt)<=0&&!k.shift){
+  stroke(28,k.lodged,direction(k.lodged,p),distance(p,k.lodged),.28,10);k.lodged=null;
+ }
+ if(k.wheel>0){
+  k.wheel=Math.max(0,k.wheel-dt);
+  if((k.pulseIn-=dt)<=0){k.pulseIn+=.5;spearSweep(.5,82,false,29)}
+ }
+ const f=k.flurry;
+ if(f){
+  if(f.orbit?.hp>0){
+   const goal=at(f.orbit,direction(f.orbit,p)+dt*3.5,125*p.reachMult);
+   moveEntityWalkable(p,goal.x-p.x,goal.y-p.y);
+  }
+  if((f.delay-=dt)<=0){
+   const a=f.orbit?.hp>0?direction(p,f.orbit):f.first?f.a:
+    mouse.active||moveInputAngle!=null?p.aimAngle:spearAim(p.aimAngle);
+   f.first=false;
+   f.delay+=f.gap;
+   spearHit(a,(f.birds?165:148)*p.reachMult,f.m+(f.finisher&&f.n===1?1:0),f.birds?12:0,{t:.155,edge:true,finisher:f.finisher});
+   if(!--f.n)k.flurry=null;
+  }
+ }
+ spearButtons();
+}
+
+
+// 枪身随掌心转动。枪影和撞击火花单独绘在命中时的世界坐标。
+const grips=[[140,85],[149,70],[170,74],[100,98],[154,75],[157,77],[93,101],[112,93],[149,62]];
+function poleImage(g,i,x,y,a,len=209){
+ const sheet=ASSET_IMGS.poles;
+ if(!isAssetReady(sheet))return;
+ g.save();g.translate(x,y);g.rotate(a);
+ g.drawImage(sheet,0,i*32,640,32,-len*.31,-6,len,12);
+ g.restore();
+}
+function spearSprite(g,frame,i,a,len,unit,bare=false){
+ const img=ASSET_IMGS.lancer;
+ if(!isAssetReady(img))return;
+ const [x,y]=grips[frame];
+ if(unit)outline(img,'lancer',frame,unit);
+ g.drawImage(img,frame%6*224,(frame/6|0)*144,224,144,0,0,224,144);
+ if(!bare){
+  poleImage(g,i,x,y,a,len);
+  g.fillStyle='#392235';g.fillRect(x-5,y-5,10,10);
+  g.fillStyle='#ffd8bb';g.fillRect(x-3,y-4,6,6);
+  g.fillStyle='#ba7161';g.fillRect(x-3,y+2,6,2);
+ }
+}
+function drawLancer(u,r,forced){
+ const {x,y}=u,k=u===player?spearState(u):u.spear||{},pose=u.artPose;
+ const last=lastPose.get(u)||{x,y,step:0,walk:0};
+ const dist=Math.hypot(x-last.x,y-last.y);
+ if(dist>.04){last.walk=elapsedTime+.085;last.step+=Math.min(28,dist)/15}
+ last.x=x;last.y=y;lastPose.set(u,last);
+ const i=getItemDef(u.weaponId||u.equippedWeaponId)?.pole||0;
+ const dead=u.hp<=0||u.downed||forced===4,walking=last.walk>elapsedTime;
+ const q=pose?movePhase(pose):0,move=k.move||0,aim=pose?.a??u.aimAngle??0;
+ const side=pose||k.gather!=null?(Math.cos(aim)<0?-1:1):u.faceDir||1;
+ let frame=walking?1+(Math.floor(last.step)%2):0,a=walking?-.19:-.6+.025*Math.sin(elapsedTime*3);
+ let lift=walking?Math.abs(Math.sin(last.step*Math.PI))*4:Math.sin(elapsedTime*3)*1.45;
+ if(k.lodged?.left<=2.8){
+  ctx.save();ctx.translate(k.lodged.x,k.lodged.y);ctx.scale(1/aspectX(),1);
+  poleImage(ctx,i,-12,-87,1.43,132);ctx.restore();
+ }
+ if(pose||k.gather!=null){
+  a=side===1?aim:normalizeAngle(Math.PI-aim);
+  frame=k.gather>.11||q<.1?3:q<.23?4:q<.72?5:4;
+  if(move===1&&pose)a+=1.52*(2*q-1);
+  if(move===2&&pose){a+=.55-1.1*q;frame=q>.48?6:4}
+  if(move===6&&pose){a+=6.28*q;frame=q>.5?4:6}
+  if(k.gather!=null)frame=k.gather>.1?3:0;
+ }
+ if(k.wheel){frame=6;a=elapsedTime*11}
+ if(k.shift==='back'||pose?.id===16||forced===1)frame=8;
+ if(k.flight){lift+=Math.sin(k.flight/.78*Math.PI)*90;frame=7;a=1.2}
+ if(u.isStealth&&!pose)frame=3;
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(x),Math.round(y+r*.89));
+ if(bambooView()){standUpright(x,y+r*.89);ctx.scale(1.10,1.10)}
+ ctx.fillStyle='#1d161569';ctx.beginPath();ctx.ellipse(0,-2,r*1.32,r*.34,0,0,7);ctx.fill();
+ ctx.scale(side/aspectX(),1);ctx.translate(0,-lift);
+ if(dead){ctx.translate(34,-10);ctx.rotate(-1.48)}
+ if(u.hitFlash>0||u.hurtEnd>elapsedTime)ctx.filter='brightness(1.65)';
+ const size=r*.051;
+ ctx.scale(size,size);ctx.translate(-112,-144);
+ spearSprite(ctx,frame,i,a,pose?216:193,u,dead||!!k.lodged);
+ if(k.gather>.15){
+  const [gx,gy]=grips[frame],{line,dot}=inkBrush(ctx,2);
+  ctx.translate(gx,gy);ctx.rotate(a);
+  for(let j=0;j<8;j++){
+   const l=(j*37+elapsedTime*140)%145;
+   line(l,Math.sin(j*5)*(145-l)*.15,l+9,Math.sin(j*5)*(136-l)*.15,k.gather>=1.5?'#ffe990':'#bbf4ff');
+  }
+  dot(133,0,ivory,3);
+ }
+ ctx.restore();return true;
+}
+function spearMeter(k){
+ ctx.fillStyle=lacquer;ctx.fillRect(-30,23,60,9);
+ for(let i=0;i<5;i++){
+  ctx.fillStyle=k.momentum>i?k.momentum===5?'#ffce60':'#a4e2ea':'#604742';ctx.fillRect(-28+12*i,25,8,5);
+ }
+ const t=k.gather||0;
+ if(t>.1||k.power||k.fade){
+  ctx.fillStyle=t>0?'#fff0ad':k.power?'#ff5b37':brass;
+  ctx.fillRect(-29,33,58*(t?t/1.5:k.power?k.power/6:k.fade/8),2);
+ }
+ if(k.momentum===5||k.power)seal(ctx,40,27,k.power?'战':'破',brass,12);
+}
+function spearInk(g,id,r,q,v){
+ const {line:L,dot:D}=inkBrush(g,settings.vfxQuality==='low'?3:1.6);
+ const w=spears[Math.floor(v/100)]||spears[0],m=v%100;
+ const f=Math.min(23,Math.floor(q*24))/23,h=Math.sin(Math.PI*f),gold='#fff8cc';
+ const c=m>=6&&m!==7?arts[id].color:w.vfx;
+ if(m===10){
+  const d=r*Math.min(1,f*1.6);
+  poleImage(g,w.pole,d-65,0,0,96);
+  L(Math.max(0,d-100),1,d,1,c);
+  return;
+ }
+ if(m===8||m===11){
+  for(let j=0;j<(m===8?9:24);j++){
+   const a=j*2.4,d=(.3+.7*f)*r*(.8+.2*Math.cos(3*j));
+   L(Math.cos(a)*d,Math.sin(a)*d,Math.cos(a)*d*.52,Math.sin(a)*d*.52,j%2?gold:c);
+  }
+  return;
+ }
+ if(m===1||m===6||m===7){
+  const half=m===1?1.52:m===7?.92:Math.PI;
+  for(let j=0;j<=75;j++){
+   const u=j/75,b=half*(2*u-1),d=r*(.94+.06*Math.sin(u*3.14));
+   const thick=(m===6?12:8)*Math.sin(u*3.14)*(.4+h);
+   L(Math.cos(b)*d,Math.sin(b)*d,Math.cos(b)*(d-thick),Math.sin(b)*(d-thick),c);
+   D(Math.cos(b)*d,Math.sin(b)*d,gold,1);
+  }
+ }else{
+  const x=r*Math.min(1,.75+f*2),y=m===2?(1-2*f)*r*.44:0;
+  for(let j=-2;j<=2;j++)L(f*r,j*(m===4?5:2),x,y,j===0?gold:c,j===0?2:1);
+  if(m===4||m===12||m===10)for(let j=-1;j<=1;j+=2)L(x-r*.18,y+j*12*h,x,y,gold);
+ }
+ if(w.star<3)return;
+ const n=Math.ceil([0,0,0,4,9,18][w.star]*effectDensity());
+ for(let j=0;j<n;j++){
+  const u=(j/n+f*.43)%1,b=m===6?u*6.28:m===1?u*3-1.5:0;
+  const x=b?Math.cos(b)*r*.93:u*r,y=b?Math.sin(b)*r*.93:Math.sin(j*78)*h*17;
+  D(x,y,j%2?gold:c,1);
+  if(w.star>3){
+   const dy=w.pole===8?6*Math.sin(j*3):w.pole===9?-4:w.pole===10?8:w.pole===11?6*Math.cos(f*6+j):14*Math.sin(u*8+f*5);
+   L(x,y,x-10,y+dy,c);
+   if(w.star===5)L(x-10,y+dy,x-23,y+dy*(w.pole===12?2:-1),gold);
+  }
+ }
+}
+function spearDemo(g,id,q){
+ const sweep=[27,29,30].includes(id),x=sweep?0:-95+([24,25].includes(id)?q*100:0);
+ g.save();g.translate(x,32-(id===30?Math.sin(q*Math.PI)*62:0));g.scale(.85,.85);g.translate(-112,-144);
+ spearSprite(g,id===30?7:q<.2?3:q<.7?5:4,0,sweep?q*6.28:0,190,null,id===28&&q>.4);g.restore();
+ g.translate(x,-14);spearInk(g,id,sweep?92:165,q,sweep?6:id===31?11:id===28?10:12);
+}
+
+
 function stepMoves(dt){
  const p=player,k=p.kit;
  for(const u of [p,...allies.values()])if(u.artPose&&(u.artPose.left-=dt)<=0)u.artPose=null;
  strokes=strokes.filter(f=>(f.left-=dt)>0);
- for(let i=0;i<17;i++)k.cd[i]=Math.max(0,k.cd[i]-dt);
+ for(let i=0;i<arts.length;i++)k.cd[i]=Math.max(0,k.cd[i]-dt);
  for(const e of enemies){
   if(e.scar&&(e.scarLife-=dt)<=0)e.scar=0;
   if(e.needle>0)e.needle-=dt;
@@ -8407,6 +8912,7 @@ function stepMoves(dt){
  }
  if(k.ward===0&&!k.guard&&p.shieldHp>0)p.shieldHp=0;
  if(k.travel)stepTravel(k,dt);
+ if(p.classId==='lancer')stepSpear(p,k,dt);
  stepShots(k,dt);
  for(const c of shadows(k)){c.left-=dt;if(c.artPose&&(c.artPose.left-=dt)<=0)c.artPose=null}
  if(k.copy?.left<=0){k.copy=null;k.shadows=[]}
@@ -8459,6 +8965,7 @@ function inkBrush(g,grid=2){
  return {dot,line,ring};
 }
 function motif(g,id,r,q,v=0,tint=null){
+ if(id>=24)return spearInk(g,id,r,q,Number.isInteger(v)&&v>=0&&v<1400?v:0);
  const {line:L,dot:D,ring:R}=inkBrush(g,settings.vfxQuality==='low'?3:settings.vfxQuality==='medium'?2.3:r>110?1.9:1.5);
  const c=arts[id].color,w='#fff6cc',b=tint||(['#544170','#95394c','#315780','#571f74','#8c183f','#4e438b','#3c155f','#2c6c84'][id]||'#904527');
  const f=Math.max(0,Math.min(23,Math.floor(q*24)))/23,h=Math.sin(f*Math.PI),pi=Math.PI;
@@ -8564,6 +9071,10 @@ function paintMoves(){
   if(f.id===12&&!f.variant)continue;
   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.a);
   ctx.globalAlpha=Math.min(1,f.left/f.t*5)*(f.id===12?.66:1);
+  if(f.id>=24&&f.variant%100!==8){
+   // Align the stroke plane to the grip, retaining the cast origin and angle.
+   ctx.translate(-32*Math.sin(f.a),-32*Math.cos(f.a));
+  }
   motif(ctx,f.id,f.r,1-f.left/f.t,f.variant);ctx.restore();
  }
  for(const e of enemies)if(e.scar){
@@ -8718,7 +9229,7 @@ function book(){
  <div class="shelf">${ownIds().map(i=>`<button class="leaf ${i===id?'picked':''}" data-art="${i}">${icon(i)}<span>${arts[i].name}<small>${p.slots.includes(i)?'已装 '+('QEF'[p.slots.indexOf(i)]):p.arts.includes(i)?'已习':arts[i].price+' 铜'}</small></span></button>`).join('')}</div>
  <div class="study"><div class="illustration"><canvas width="380" height="206" id="showMove"></canvas><div><h3>${s.name} <small>${s.cd} 秒</small></h3><p>${s.desc}</p></div></div>
  <div class="tabs"><button id="learn" class="verm" ${bought?'disabled':''}>${bought?'已永久习得':'参悟 · '+s.price+' 铜'}</button><button id="flip" class="lineBtn">${readPage?'查看双招':'合招图鉴'}</button></div>
- <div class="lore">${readPage?secret:related}<small>${p.classId==='warrior'?'普攻、旋斩、格挡与击杀积累战意。满百时下次旋斩强化为霸王卸甲。':'第三刀刻痕，最多五道，持续6秒。一闪每引爆一道追加35%伤害。'}</small></div></div></div>
+ <div class="lore">${readPage?secret:related}<small>${p.classId==='lancer'?'枪距不足45伤害七成，110起枪尖伤害一倍半。五势触发惊龙破，8秒未续势则消散。':p.classId==='warrior'?'普攻、旋斩、格挡与击杀积累战意。满百时下次旋斩强化为霸王卸甲。':'第三刀刻痕，最多五道，持续6秒。一闪每引爆一道追加35%伤害。'}</small></div></div></div>
  <div class="belt">${p.slots.map((n,i)=>`<button data-socket="${i}" class="${n===id?'picked':''}"><b>${'QEF'[i]}</b> ${n==null?'空位':arts[n].name} ${n===id?'· 卸下':''}</button>`).join('')}</div>`);
  say(bought?'点击下方槽位装备或替换，同招再次点击可卸下。':'参悟后永久保存在当前档位。');
  shell.querySelectorAll('[data-art]').forEach(b=>b.onclick=()=>{selectedArt=+b.dataset.art;readPage=0;book()});
@@ -8742,6 +9253,7 @@ function demo(){
  const g=cv.getContext('2d'),s=arts[selectedArt],id=s.id,f=Math.floor(performance.now()/64)%32,q=Math.min(23,f)/24;
  g.clearRect(0,0,380,206);g.save();g.imageSmoothingEnabled=false;
  g.translate(190,124);g.fillStyle='#957550';g.fillRect(-190,31,380,2);
+ if(id>=24){spearDemo(g,id,q);g.restore();return}
  const row=player.classId==='warrior'?0:1;
  const move={id,left:1-q,dur:1},cell=moveCell(move);
  const sheet=ASSET_IMGS[row?'unit1':'unit2'];
@@ -8878,6 +9390,12 @@ function icon(id){
   if(id===20){R(12,14,6,r,1,3);D(10,12,r,6);L(10,4,10,9,a,2);L(14,4,14,9,a,2);L(9,4,16,4,w,2);L(8,12,8,15,w)}
   if(id===21){path([2,12,6,8,12,6,18,8,22,12,17,16,12,18,6,16,2,12],a);R(12,12,3,w);L(4,20,20,4,r,2)}
   if(id===22){path([4,7,19,7,19,19,4,19,4,7],a,2);path([8,7,9,3,15,3,16,7],w);L(4,12,19,12,w);D(11,11,r,4)}
+  if(id>=24){
+    if([24,27,29,31].includes(id))R(12,12,9,a,1,1,id*.9,4.5);
+    for(let j=0;j<(id===26?3:1);j++)blade(6+j*3,15+j*2,15+j*3,3+j*2);
+    if(id===28||id===30)path([3,10,8,6,8,12,16,12,16,18,21,14],a);
+    if(id===25||id===31)for(let i=0;i<3;i++)L(10+i*3,20,14+i*3,16,r);
+  }
   if(id===23){for(let i=0;i<3;i++)path([5+i*5,4,5+i*5,19],i?a:w,2);L(3,4,18,4,w);L(3,19,18,19,w);L(2,11,21,11,r,2)}
   if(id===null){L(6,12,18,12,s,2);L(12,6,12,18,s,2)}
   glyphs.set(id,c.toDataURL());
@@ -8970,7 +9488,7 @@ function tickDeck(){
  for(const key of ['s0','s1','s2','evade']){
   const b=pads[key][0],id=b.art;if(id==null)continue;
   const cd=secondUse(id,k)?0:k.cd[id];
-  const word=secondUse(id,k)?({0:'再踏',3:'背刺',5:'换位',13:'反斩'})[id]:
+  const word=secondUse(id,k)?({0:'再踏',3:'背刺',5:'换位',13:'反斩',28:'取枪'})[id]:
     id===14&&k.peak!=null?(k.peak>=1.5||k.crush?'满蓄':k.peak.toFixed(1)+'秒'):arts[id].name;
   const label=b.querySelector('.big-char');if(label&&label.textContent!==word)label.textContent=word;
   b.classList.toggle('ready',!cd&&!!litSkill(id,k));
