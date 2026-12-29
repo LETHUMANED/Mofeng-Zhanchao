@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.6.4';
+  const GAME_VERSION = '0.6.5';
   const ASSASSIN_SLASH_RADIUS = 101.78;
   const PX_PER_UNIT = 37.7952755906 / 10;
   const SAVE_SLOTS_KEY='mfzc_v040_saves';
@@ -988,8 +988,14 @@
   }
 
   function getMaxAliveCap() {
-    const caps = [5, 5, 8, 10, 12];
-    return caps[getCoopPlayerCount()] || 5;
+    return 5 + (getCoopPlayerCount() - 1);
+  }
+  const ARCHER_WEIGHT = 0.08;
+  function reinforcementType(roll, shields, archers) {
+    // Each class owns an independent interval. Filled slots go to infantry.
+    if (roll < 0.30) return shields < 2 ? 'shield' : 'soldier';
+    if (roll < 0.30 + ARCHER_WEIGHT && archers < 3) return 'archer';
+    return 'soldier';
   }
   function getHiddenRoomQuota() { return 15 + currentMountainIdx * 5; }
   function getWeaponVisualTier(tier = null) {
@@ -1583,27 +1589,17 @@
   }
 
   function populateInitialStealthEnemies(room) {
-    // Symmetrical, aesthetic martial guard formation:
-    // Normal rooms: 4-5 Soldiers (+2) + 4 Archers (+2); Boss rooms: 2-3 Soldiers + 2 Archers
     const cx = room.cx, cy = room.cy;
     const rx = room.w * 0.36, ry = room.h * 0.33;
-    const hasCenterSoldier = (room.id % 2 === 0);
-
     if (room.type === 'normal') {
-      const numSoldiers = hasCenterSoldier ? 5 : 4;
-      const numArchers = 2;
-      room.remainingToSpawn = Math.max(0, room.totalQuota - (numSoldiers + numArchers));
-
-      // 2 Symmetrical Diagonal Archers (weakened archer ratio)
-      const diagFlip = room.id % 2 === 0;
-      const archerSpots = diagFlip
-        ? [nudgeClearOfObstacle(room, cx - rx * 0.96, cy - ry * 0.94), nudgeClearOfObstacle(room, cx + rx * 0.96, cy + ry * 0.94)]
-        : [nudgeClearOfObstacle(room, cx + rx * 0.96, cy - ry * 0.94), nudgeClearOfObstacle(room, cx - rx * 0.96, cy + ry * 0.94)];
-      for (const ap of archerSpots) {
-        const arch = spawnEnemyInRoom(room, ap.x, ap.y, 'archer', false);
-        arch.facingAngle = Math.atan2(cy - ap.y, cx - ap.x);
-        arch.baseFacing = arch.facingAngle;
-      }
+      const count = Math.min(room.totalQuota, getMaxAliveCap());
+      room.remainingToSpawn = room.totalQuota - count;
+      if (!count) return;
+      // One watch post. Additional players add melee patrols, not bowmen.
+      const side = room.id % 2 === 0 ? -1 : 1;
+      const ap = nudgeClearOfObstacle(room, cx + side * rx * 0.96, cy - ry * 0.94);
+      const arch = spawnEnemyInRoom(room, ap.x, ap.y, 'archer', false);
+      arch.baseFacing = arch.facingAngle = Math.atan2(cy - ap.y, cx - ap.x);
 
       // 4 Symmetrical Counter-Marching Soldiers (2 outer vertical lanes + 2 inner vertical lanes)
       const outerX = room.w * 0.28, innerX = room.w * 0.11, pOy = room.h * 0.29;
@@ -1613,20 +1609,17 @@
         [nudgeClearOfObstacle(room, cx - innerX, cy + pOy * 0.88), nudgeClearOfObstacle(room, cx - innerX, cy - pOy * 0.88), -Math.PI * 0.5],
         [nudgeClearOfObstacle(room, cx + innerX, cy - pOy * 0.88), nudgeClearOfObstacle(room, cx + innerX, cy + pOy * 0.88), Math.PI * 0.5]
       ];
-      for (const [p0, p1, initAng] of lanes) {
+      for (const fraction of [0, 0.6, -0.6].slice(0, Math.max(0, count - 5))) {
+        const y = cy + pOy * fraction;
+        const dx = (fraction > 0 ? -1 : 1) * room.w * 0.22;
+        lanes.push([nudgeClearOfObstacle(room, cx - dx, y), nudgeClearOfObstacle(room, cx + dx, y), dx < 0 ? Math.PI : 0]);
+      }
+      for (const [p0, p1, initAng] of lanes.slice(0, count - 1)) {
         const s = spawnEnemyInRoom(room, p0.x, p0.y, 'soldier', false);
         s.patrolRoute = [p0, p1]; s.patrolIdx = 1; s.patrolX = p1.x; s.patrolY = p1.y; s.patrolWait = 0.25;
         s.facingAngle = initAng;
       }
 
-      // Optional 5th center soldier patrolling cleanly horizontally
-      if (hasCenterSoldier) {
-        const hx = room.w * 0.22;
-        const routeC = [nudgeClearOfObstacle(room, cx - hx, cy), nudgeClearOfObstacle(room, cx + hx, cy)];
-        const sC = spawnEnemyInRoom(room, routeC[0].x, routeC[0].y, 'soldier', false);
-        sC.patrolRoute = routeC; sC.patrolIdx = 1; sC.patrolX = routeC[1].x; sC.patrolY = routeC[1].y; sC.patrolWait = 0.35;
-        sC.facingAngle = 0;
-      }
       return;
     }
 
@@ -1771,10 +1764,9 @@
     let curArchers = enemies.filter(e => e.roomId === room.id && e.hp > 0 && e.type === 'archer').length
       + spawnTelegraphs.filter(t => t.roomId === room.id && t.type === 'archer').length;
     for (let i = 0; i < canSpawn; i++) {
-      let type = 'soldier';
-      const r = Math.random();
-      if (r < 0.30 && curShields < 2) { type = 'shield'; curShields++; }
-      else if (r < 0.42 && curArchers < 3) { type = 'archer'; curArchers++; }
+      const type = reinforcementType(Math.random(), curShields, curArchers);
+      if (type === 'shield') curShields++;
+      if (type === 'archer') curArchers++;
       const pt = findSafeRoomPoint(room, 18, 130);
       spawnTelegraphs.push({ roomId: room.id, x: pt.x, y: pt.y, type, life: 0.72, maxLife: 0.72 });
       room.remainingToSpawn--;
@@ -3024,7 +3016,7 @@ function revealLord(g,bi){
         const nextShift = Math.min(3, room.remainingToSpawn);
         for (let i = 0; i < nextShift; i++) {
           const pt = findSafeRoomPoint(room, 18, 140);
-          const type = i === 0 ? 'archer' : 'soldier';
+          const type = Math.random() < ARCHER_WEIGHT ? 'archer' : 'soldier';
           const ne = spawnEnemyInRoom(room, pt.x, pt.y, type, false);
           ne.facingAngle = Math.atan2(room.cy - pt.y, room.cx - pt.x);
           room.remainingToSpawn--;
@@ -4215,7 +4207,14 @@ function revealLord(g,bi){
       }
       for (let i = spawnTelegraphs.length - 1; i >= 0; i--) {
         const st = spawnTelegraphs[i]; st.life -= sdt;
-        if (st.life <= 0) { const rm = dungeon.rooms[st.roomId]; if (rm) spawnEnemyInRoom(rm, st.x, st.y, st.type, true); spawnTelegraphs.splice(i, 1); }
+        if (st.life <= 0) {
+          const rm = dungeon.rooms[st.roomId];
+          spawnTelegraphs.splice(i, 1);
+          if (!rm) continue;
+          // A disconnect can lower the cap during the warning animation.
+          if (getRoomEnemiesCount(rm.id) >= getMaxAliveCap()) rm.remainingToSpawn++;
+          else spawnEnemyInRoom(rm, st.x, st.y, st.type, true);
+        }
       }
       updateEnemies(sdt);
       if (state !== 'playing') return;
@@ -8002,8 +8001,8 @@ function drawGate(now){
    const attack=(cv.parentNode.matches(':hover,:focus-visible')||matchMedia('(pointer:coarse)').matches&&Math.floor(t/4)%3===i)&&q<.43;
    if(attack&&i===2&&isAssetReady(ASSET_IMGS.spearwork)){
     const [frame,dx,dy,angle]=sampleSpear(2,q/.43);
-    g.save();g.translate(109+dx,342-dy);g.scale(1.7,1.7);
-    drawPoleFighter(g,frame,0,angle,156,false);g.restore();
+    g.save();g.translate(107+dx,312-dy);g.scale(1.36,1.36);
+    drawPoleFighter(g,frame,0,angle,false);g.restore();
    }else if(attack&&i!==2&&isAssetReady(ASSET_IMGS.unit1)&&isAssetReady(ASSET_IMGS.unit2)){
     const index=[6,7,9,11,12,13,15,17][Math.min(7,Math.floor(q*8/.43))];
     g.drawImage(ASSET_IMGS[i?'unit1':'unit2'],index%6*224,(index/6|0)*144,224,144,-60,66,468,308);
@@ -8819,16 +8818,17 @@ function sweepContacts(p,pose){
  cut.passed=u;
  spearHit(a,cut.r,cut.move===1?.95:1.1,cut.move,{edge:true,posed:true,half,cut});
 }
-function alignSweep(unit,pose,world,frame,angle,len){
+function alignSweep(unit,pose,world,frame,angle){
  const cut=pose.cut,{phase,u}=sweepTime(pose);
  const tip=sweepPoint(unit,cut,u);
  const [gx,gy]=spearGrips[frame],local=ctx.getTransform().inverse().multiply(world);
  const dx=local.a*tip.x+local.c*tip.y+local.e-gx;
  const dy=local.b*tip.x+local.d*tip.y+local.f-gy;
  const k=Math.max(0,Math.min(1,phase/.17,(.81-phase)/.21));
- // Project the iron head to the target while the hand slides along the haft.
+ // Aim the rigid pole at the contact. Only the light travels beyond its tip.
  const aim=angle+normalizeAngle(Math.atan2(dy,dx)-angle)*k;
- const tail=poleTails[frame],end=(len-tail)*(1-k)+Math.hypot(dx,dy)*k;
+ const distance=Math.hypot(dx,dy);
+ const spark=phase>=.17&&phase<=.60?distance:0;
  if(phase>=.17&&phase<=.78){
   const history=cut.history,prior=history.at(-1);
   if(!prior||prior.u<u){
@@ -8841,7 +8841,7 @@ function alignSweep(unit,pose,world,frame,angle,len){
    }
   }
  }
- return [aim,end+tail];
+ return [aim,spark];
 }
 function paintSweep(unit){
  const pose=unit?.artPose,cut=pose?.cut;
@@ -8856,7 +8856,7 @@ function paintSweep(unit){
  ctx.save();
  // The outer edge ends at the exact sampled tip. Each past point keeps
  // its own world origin even as the player turns, runs or stops.
- const width=cut.move===1?27:21;
+ const width=cut.move===1?19:15;
  const density=effectDensity();
  function ribbon(offset,size,tint,alpha,from=0,to=1){
   const l=Math.floor((list.length-1)*from),end=Math.floor((list.length-1)*to);
@@ -8891,38 +8891,52 @@ function paintSweep(unit){
  ctx.restore();
 }
 
-function poleImage(g,i,x,y,a,len=209){
+// One pixel of the atlas is one local pixel, independent of aim, reach or combo.
+const POLE_LENGTH=151,POLE_HEIGHT=13;
+function poleImage(g,i,tail){
  const sheet=ASSET_IMGS.poles;
- if(!isAssetReady(sheet))return;
- g.save();g.translate(x,y);g.rotate(a);
- g.drawImage(sheet,0,i*32,640,32,-len*.31,-6,len,12);
- g.restore();
+ if(isAssetReady(sheet))g.drawImage(sheet,0,i*POLE_HEIGHT,POLE_LENGTH,POLE_HEIGHT,-tail,-6,POLE_LENGTH,POLE_HEIGHT);
 }
-// Six running cells and six combat poses. Palm coordinates are measured
-// from the foot anchor. The second hand guides the shaft at the neutral angle.
+function flyingPole(g,i,x,castAngle){
+ g.save();g.translate(x,0);
+ if(castAngle!=null){
+  const a=castAngle;
+  // Undo the ground plane's horizontal stretch in the rotated cast frame.
+  g.rotate(-a);g.scale(1/aspectX(),1);g.rotate(Math.atan2(Math.sin(a),Math.cos(a)*aspectX()));
+ }
+ poleImage(g,i,POLE_LENGTH);g.restore();
+}
+// Local forward and rear hand positions from the foot anchor.
 const spearGrips=[
  [-17,-38],[-12,-43],[-14,-38],[-5,-39],[-10,-35],[-10,-38],
  [25,-33,-16,-30],[30,-30,-12,-28],[21,-37,-16,-35],
- [62,-43,-12,-33],[47,-8,-12,-33],[46,-90,-25,-40]
+ [62,-43,-12,-33],[47,-8,-12,-33],[46,-90,-25,-40],
+ [18,-35,-8,-39],[39,-42,-8,-36],[44,-48,21,-43],
+ [71,-48,37,-37],[9,-91,1,-91],[53,-84,3,-49],
+ [68,-58,45,-55],[55,-9,-6,-41],[23,-4,-13,-36],
+ [33,-42,10,-44],[42,-92,-14,-51],[61,-61,-2,-41]
 ];
-const poleAngles=[3.007,3.032,3.032,3.022,3.007,2.992,-.073,-.048,-.054,-.134,.401,-.614];
-const poleTails=[45,45,45,45,45,45,77,79,79,89,86,118];
+const poleAngles=[3.007,3.032,3.032,3.022,3.007,2.992,-.073,-.048,-.054,-.134,.401,-.614,
+ .15,-.127,-.214,-.31,0,-.61,-.13,.483,.84,.087,-.632,-.307];
+const poleTails=[45,45,45,45,45,45,77,79,79,89,86,98,
+ 85,74,62,51,67,77,53,81,75,64,79,70];
 // Like bodyActions, hold each drawing for multiple slots on a 24-slot clock.
 // The first extension coincides with the contact time of each thrust.
 const spearKeys={
- 0:[[0,8,-4],[3,9,7],[6,9,10],[11,7,4],[16,8,0],[20,6,0]],
- 1:[[0,6,0],[2,11,-3],[7,9,5],[11,10,7],[16,7,3],[20,6,0]],
- 2:[[0,7,-3],[2,10,-2],[8,9,4],[11,11,7],[17,8,1],[21,6,0]],
- 3:[[0,7,-6],[3,8,-4],[5,9,11],[12,10,7],[16,7,2],[21,6,0]],
- 4:[[0,8,-6],[2,9,12],[10,10,5],[16,7,1],[20,6,0]],
- 5:[[0,8,-3],[4,9,7],[12,7,2],[19,6,0]],
+ // Draw and stab, descending sweep, rising cut, leaping finisher.
+ 0:[[0,12,-5],[2,13,-1],[3,14,3],[4,15,9],[9,14,5],[13,13,1],[17,8,-2],[21,6,0]],
+ 1:[[0,8,-2],[2,16,-5],[5,17,-1],[8,18,5],[10,19,7],[14,20,5],[17,21,1],[20,7,0],[22,6,0]],
+ 2:[[0,7,-1],[2,20,-4],[5,19,0],[8,21,2],[10,18,5],[12,17,6],[14,22,5],[17,13,1],[21,6,0]],
+ 3:[[0,12,-7],[2,21,-4],[4,23,8],[7,15,12],[12,19,6],[16,7,1],[20,6,0]],
+ 4:[[0,12,-6],[2,15,12],[9,18,7],[13,19,4],[16,21,1],[20,6,0]],
+ 5:[[0,12,-3],[3,13,0],[4,15,7],[12,14,3],[16,7,0],[20,6,0]],
  6:[[0,11,-2,-1.1],[3,9,5,0],[6,10,6,.9],[9,7,3,1.9],[12,8,0,2.85],
     [15,11,-3,3.85],[18,11,1,4.8],[21,9,4,5.9],[23,6,0]],
  7:[[0,7,0],[4,9,5],[12,8,0],[20,6,0]],
- 10:[[0,11,-4],[5,9,9],[13,10,6],[20,6,0]],
- 12:[[0,8,-3],[5,9,7],[14,7,2],[20,8,0]],
- 13:[[0,7,-5],[4,9,12],[15,10,5],[20,6,0]],
- 14:[[0,8,-2],[6,9,7],[16,7,1]],
+ 10:[[0,16,-4],[3,17,1],[5,18,9],[13,19,6],[20,6,0]],
+ 12:[[0,13,-3],[5,15,7],[14,14,2],[20,8,0]],
+ 13:[[0,12,-5],[4,23,12],[9,15,10],[15,19,5],[20,6,0]],
+ 14:[[0,21,-2],[6,18,7],[16,13,1]],
  15:[[0,10,3,1.2],[7,7,0,.5],[14,8,-3],[21,6,0]]
 };
 function sampleSpear(move,q){
@@ -8930,32 +8944,34 @@ function sampleSpear(move,q){
  let n=keys.length-1;
  while(n&&tick<keys[n][0])n--;
  const [,frame,dx,a=poleAngles[frame]]=keys[n];
- return [frame,dx,0,a];
+ return [frame,dx,frame===23?8:0,a];
 }
-function drawPoleFighter(g,frame,i,a,len,bare,charge=0,boost=false,sneak=false,returning=false){
+function drawPoleFighter(g,frame,i,a,bare,charge=0,boost=false,sneak=false,returning=false,spark=0){
  const running=frame<6,img=running?ASSET_IMGS.stride:ASSET_IMGS.spearwork;
  if(!isAssetReady(img))return;
- const sx=frame%6*224,sy=running&&sneak?144:0;
+ const sx=frame%6*224,sy=running?(sneak?144:0):Math.floor((frame-6)/6)*144;
  const [fx,fy,rx,ry]=spearGrips[frame];
- const px=returning?rx:fx,py=returning?ry:fy+(sy?8:0);
- const tail=returning?45:poleTails[frame],end=len-tail;
+ const px=returning?rx:fx,py=returning?ry:fy+(running&&sneak?8:0);
+ // Slide the grip when a foreshortened strike ends close to the hand.
+ const rest=POLE_LENGTH-(returning?45:poleTails[frame]);
+ const end=spark?Math.min(rest,spark):rest,tail=POLE_LENGTH-end;
  const armed=!bare&&isAssetReady(ASSET_IMGS.poles);
  // Show the shaft behind the shoulder when the forward hand swings off-axis.
  const behind=armed&&!running&&!returning&&Math.abs(normalizeAngle(a-poleAngles[frame]))>.1;
  if(behind){
   g.save();g.translate(px,py);g.rotate(a);
-  g.drawImage(ASSET_IMGS.poles,0,i*32,640,32,-tail,-5,len,10);
+  poleImage(g,i,tail);
   g.restore();
  }
  g.drawImage(img,sx,sy,224,144,-112,-144,224,144);
  if(!armed)return;
  g.save();g.translate(px,py);g.rotate(a);
- if(behind){g.save();g.beginPath();g.rect(0,-6,end,12);g.clip()}
- g.drawImage(ASSET_IMGS.poles,0,i*32,640,32,-tail,-5,len,10);
+ if(behind){g.save();g.beginPath();g.rect(0,-7,end,14);g.clip()}
+ poleImage(g,i,tail);
  if(behind)g.restore();
  // The tassel is tied to the ferrule, and follows the pose rather than a timer.
  const flip=Math.cos(a)<0?-1:1;
- g.save();g.translate(end-len*(i ? .296 : .19),0);g.scale(1,flip);
+ g.save();g.translate(end-33,0);g.scale(1,flip);
  const tuft=(color,points)=>{
   g.fillStyle=color;g.beginPath();
   for(let j=0;j<points.length;j+=2)g.lineTo(points[j],points[j+1]);
@@ -8965,6 +8981,20 @@ function drawPoleFighter(g,frame,i,a,len,bare,charge=0,boost=false,sneak=false,r
  tuft('#b52229',[2,-1,0,2,-7,8,-5,5,-15,10,-12,5,-20,7,-13,3,-17,1,-8,2,-3,-2]);
  tuft('#f04537',[1,0,-9,6,-6,3,-15,5,-10,3,-3,0]);
  g.fillStyle='#ce8e50';g.fillRect(0,-2,2,4);g.restore();
+ // The leading streak meets the same point used to sweep damage.
+ if(spark>end+1){
+  const tint=i<2?'#a5ecff':spears[i].vfx;
+  const gap=spark-end;
+  const {line}=inkBrush(g,1.5);
+  g.save();g.translate(end,0);
+  for(const side of [-1,1]){
+   line(0,0,gap*.32,side*4,'#315979');
+   line(gap*.32,side*4,gap,0,tint);
+   line(gap*.14,side*2,gap*.74,0,tint);
+  }
+  line(0,0,gap,0,'#fffbe5');
+  g.restore();
+ }
  if(charge>.1||boost){
   const f=boost?1:charge/1.5,c=charge>=1.5?'#ffe887':boost?'#ff8032':'#77e8f2';
   const {line:L}=inkBrush(g,1.4),tm=Math.floor(elapsedTime*24);
@@ -9008,10 +9038,10 @@ function drawLancer(u,r,forced){
  const last=lancerStride(u,free),walking=last.walk>elapsedTime;
  const canRun=walking&&isAssetReady(ASSET_IMGS.stride);
  let frame=u.isStealth?7:6,offset=0,lift=Math.round(Math.sin(elapsedTime*3.2));
- let angle=poleAngles[frame],len=151,returning=false;
+ let angle=poleAngles[frame],spark=0,returning=false;
  if(k.lodged?.left<=2.8){
   ctx.save();ctx.translate(k.lodged.x,k.lodged.y);ctx.scale(1/aspectX(),1);
-  poleImage(ctx,i,-12,-87,1.43,132);ctx.restore();
+  ctx.rotate(1.43);poleImage(ctx,i,POLE_LENGTH);ctx.restore();
  }
  if(free){
   // The hand draws back, tips the point over the shoulder, then trails it.
@@ -9027,11 +9057,9 @@ function drawLancer(u,r,forced){
  if(pose&&pose.id!==16){
   [frame,offset,lift,angle]=sampleSpear(move,q);
   angle+=Math.atan2(Math.sin(local),Math.cos(local)*aspectX());
-  if(frame===9)len=184;
-  if(frame===11)len=165;
  }
  if(holding){
-  frame=k.gather<.12?7:8;angle=Math.atan2(Math.sin(local),Math.cos(local)*aspectX());
+  frame=k.gather<.12?7:12;angle=Math.atan2(Math.sin(local),Math.cos(local)*aspectX());
   offset=k.gather<.12?-3:-7;lift=0;
  }
  if(k.wheel)[frame,offset,lift,angle]=sampleSpear(6,(2-k.wheel)*2%1);
@@ -9040,7 +9068,7 @@ function drawLancer(u,r,forced){
  }else if(k.shift==='side'||k.shift==='fetch'){frame=3;lift=7;angle=3.02}
  if(k.flight){
   const f=1-k.flight/.78;
-  lift=Math.round(Math.sin(f*Math.PI)*85);frame=f<.51?11:10;angle=f<.51?-.85:.78;
+  lift=Math.round(Math.sin(f*Math.PI)*85);frame=f<.51?22:19;angle=f<.51?-.85:.78;
  }
  if(frame<6&&!isAssetReady(ASSET_IMGS.stride))frame=7;
  const sweep=pose?.cut&&!holding&&!k.shift&&!k.flight&&!dead&&!forced;
@@ -9055,14 +9083,14 @@ function drawLancer(u,r,forced){
  ctx.scale(side/aspectX(),1);ctx.translate(offset,-lift);
  if(dead){ctx.translate(34,-10);ctx.rotate(-1.48)}
  ctx.scale(size,size);
- if(pose&&frame===9&&!holding&&!k.flight&&!k.wheel&&!sweep){
+ if(pose&&[9,14,15,18,23].includes(frame)&&!holding&&!k.flight&&!k.wheel&&!sweep){
   const [gx,gy]=spearGrips[frame];
   const dx=148*aspectX()*Math.cos(local)/1.1-offset-gx*size;
   const dy=(148*Math.sin(local)-39-r*.89)/1.1+lift-gy*size;
   angle=Math.atan2(dy,dx);
  }
- if(sweep)[angle,len]=alignSweep(u,pose,world,frame,angle,len);
- drawPoleFighter(ctx,frame,i,angle,len,dead||!!k.lodged,holding?k.gather:0,k.power,free&&u.isStealth,returning);
+ if(sweep)[angle,spark]=alignSweep(u,pose,world,frame,angle);
+ drawPoleFighter(ctx,frame,i,angle,dead||!!k.lodged,holding?k.gather:0,k.power,free&&u.isStealth,returning,spark);
  ctx.restore();return true;
 }
 
@@ -9154,8 +9182,8 @@ function inkFrame(id,m,pole,frame){
    streak(Math.cos(a)*d*tail,Math.sin(a)*d*tail,d*Math.cos(a),d*Math.sin(a),j%2?4:7,j%3?col:white);
   }
  }else{
-  const lead=100*head,x=12+78*tail,big=m===4||m===13||m===3;
-  const width=big?9:m>=12?5:6;
+  const lead=100*head,x=50+40*tail,big=m===4||m===13||m===3;
+  const width=big?6:m>=12?3:4;
   const shift=m===12?Math.sin(frame*.47)*4:0;
   const blade=(b,h,c,alpha=1)=>{
    const mid=lead-(lead-x)*.32;
@@ -9208,7 +9236,7 @@ function inkFrame(id,m,pole,frame){
  if(lanceAtlas.size>=192)lanceAtlas.delete(lanceAtlas.keys().next().value);
  lanceAtlas.set(key,c);return c;
 }
-function spearInk(g,id,r,q,v){
+function spearInk(g,id,r,q,v,castAngle=null){
  const m=v%100,pole=Math.floor(v/100),frame=Math.max(0,Math.min(23,q*24|0)),f=frame/23;
  g.save();g.imageSmoothingEnabled=false;
  g.globalAlpha*=Math.min(1,(1-q)*3.4);
@@ -9222,7 +9250,7 @@ function spearInk(g,id,r,q,v){
  }else if(m===10){
   const d=r*Math.min(1,f*1.6);
   g.drawImage(inkFrame(id,0,pole,frame),-d*.12,-d*.68,d*1.12,d*1.36);
-  poleImage(g,pole,d-78,0,0,113);
+  if(f<.625||castAngle==null)flyingPole(g,pole,d,castAngle);
  }else{
   g.drawImage(inkFrame(id,m,pole,frame),-r*1.12,-r*1.12,r*2.24,r*2.24);
  }
@@ -9233,7 +9261,7 @@ function spearDemo(g,id,q){
  const m=({24:5,25:3,26:12,27:6,28:10,29:6,30:15,31:14})[id];
  const [frame,dx,dy,a]=sampleSpear(m,id===26?q*3%1:q);
  g.save();g.translate(x+dx,32-dy-(id===30?Math.sin(q*Math.PI)*62:0));g.scale(.8,.8);
- drawPoleFighter(g,frame,0,a,180,id===28&&q>.4);g.restore();
+ drawPoleFighter(g,frame,0,a,id===28&&q>.4);g.restore();
  g.translate(x,-14);spearInk(g,id,sweep?92:165,q,id===31?11:m);
 }
 
@@ -9430,7 +9458,9 @@ function paintMoves(){
    // Align the stroke plane to the grip, retaining the cast origin and angle.
    const lift=f.variant%100===8?19:39;ctx.translate(-lift*Math.sin(f.a),-lift*Math.cos(f.a));
   }
-  motif(ctx,f.id,f.r,1-f.left/f.t,f.variant);ctx.restore();
+  if(f.id===28&&f.variant%100===10)spearInk(ctx,f.id,f.r,1-f.left/f.t,f.variant,f.a);
+  else motif(ctx,f.id,f.r,1-f.left/f.t,f.variant);
+  ctx.restore();
  }
  for(const e of enemies)if(e.scar){
   const {line}=inkBrush(ctx,1.5);
