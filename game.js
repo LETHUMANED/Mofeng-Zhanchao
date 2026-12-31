@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.8.1';
+  const GAME_VERSION = '1.0';
   const ASSASSIN_SLASH_RADIUS = 101.78;
   const PX_PER_UNIT = 37.7952755906 / 10;
 const SAVE_SLOTS_KEY='mfzc_v040_saves',SETTINGS_KEY='mofeng_dungeon_settings_v1';
