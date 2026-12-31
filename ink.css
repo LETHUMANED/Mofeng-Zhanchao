@@ -341,3 +341,21 @@ body button.medal[data-key] .hotkey{inset:11% auto auto 10%;font-size:calc(var(-
 #score{font-size:1.5em}
 @media(max-height:520px){#record{max-height:34vh;gap:2px;padding:.22em}#record button{padding:.19em}#record #score{font-size:1.2em}}
 @media(pointer:coarse){body button.medal[data-key] .hotkey{display:none}}
+
+/* Custom mobile button sizing, per-button layout editor & keyboard keybind sheet */
+.setting-btn-row{display:flex;gap:8px;width:100%}
+.setting-btn-row .primary-btn{flex:1;margin:0;padding:10px 8px;font-size:14px}
+.btn-size-ctrl{display:flex;align-items:center;gap:8px}
+.btn-size-ctrl input[type=range]{width:112px;accent-color:#d18955}
+.btn-size-ctrl span{min-width:44px;text-align:right;color:#ffe6ad;font-size:13px}
+#scrollPane .knobs{flex-wrap:wrap;row-gap:6px}
+#scrollPane #mock button.picked{border:2px solid #ffdf82;background:#743222;box-shadow:0 0 0 2px #ffdf8266;z-index:4}
+#scrollPane #mock button.joy-mock{background:#232825cc;border:2px dashed #d6b174;color:#ffe7b5}
+#btnInteract.custom-pad{position:fixed!important;left:var(--x)!important;top:var(--y)!important;right:auto!important;bottom:auto!important;transform:none!important;min-width:var(--d)!important;height:auto!important;padding:calc(var(--d)*.16) calc(var(--d)*.24)!important;font-size:clamp(12px,calc(var(--d)*.22),20px)!important;opacity:var(--op)!important}
+#scrollPane .bind-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:auto;max-height:58vh;padding:4px 2px;touch-action:pan-y}
+#scrollPane .bind-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:#221c17;border:1px solid #6b5336}
+#scrollPane .bind-row span{color:#f3dec0;font-size:.95em;white-space:nowrap}
+#scrollPane .bind-key{min-width:86px;text-align:center;padding:5px 8px;background:#31261d;border:1px solid #b58d55;color:#ffe9b5}
+#scrollPane .bind-key.listening{background:#8b3122;border-color:#ffdf82;color:#fff7d6}
+@media(max-width:640px){#scrollPane .bind-grid{grid-template-columns:1fr}}
+

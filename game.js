@@ -1,12 +1,12 @@
 (() => {
   'use strict';
 
-  const GAME_VERSION = '0.8.0';
+  const GAME_VERSION = '0.8.1';
   const ASSASSIN_SLASH_RADIUS = 101.78;
   const PX_PER_UNIT = 37.7952755906 / 10;
 const SAVE_SLOTS_KEY='mfzc_v040_saves',SETTINGS_KEY='mofeng_dungeon_settings_v1';
   const MAX_PLAYER_LEVEL = 50;
-  const MAX_STASH_SLOTS = 36;
+  const MAX_STASH_SLOTS = 64;
   const FONT_JH = 'JianghuPixel, KaiTi, serif';
 
   const canvas = document.getElementById('gameCanvas');
@@ -689,6 +689,8 @@ desc:'枪尖命中积势，游身后普攻变招。六势精准蓄力触发惊�
 
   function initExternalAssets() {
     for(const name of ['terrace','banks','summit'])loadAssetImage(name,'assets/ink/'+name+'.webp');
+    for(const m of [1,2,3,4])for(const k of ['terrace','bridge','banks','grove'])loadAssetImage(`${k}_${m}`,`assets/ink/${k}_${m}.webp`);
+loadAssetImage('bossGate','assets/ink/boss_gate.webp');
 loadAssetImage('tingfeng','assets/ink/garden.webp');
 loadAssetImage('canopy','assets/ink/canopy.webp');
 loadAssetImage('footwork','assets/ink/footwork.webp');
@@ -796,6 +798,40 @@ loadAssetImage('footwork','assets/ink/footwork.webp');
 
   function loadStorage(key, fallback) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch (_) { return fallback; } }
   function saveStorage(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {} }
+  function buildMaxAssassinSlot() {
+    const wDef = getItemDef('kt_5_yanmo');
+    const aDef = getItemDef('ar_5_qilin');
+    const stash = ALL_ITEMS_LIST.map((def, idx) => ({
+      uid: `eq_seed_${idx + 1}_${def.id}`,
+      itemId: def.id,
+      locked: def.star >= 5,
+      enhance: def.star >= 5 ? getMaxEnhanceLv(def.star) : 0,
+      affixes: def.star >= 5 ? rollItemAffixes(def) : []
+    }));
+    return {
+      classId: 'assassin',
+      level: MAX_PLAYER_LEVEL,
+      xp: 0,
+      copper: 99999,
+      equippedWeaponId: wDef.id,
+      equippedWeaponEnhance: getMaxEnhanceLv(wDef.star),
+      equippedWeaponAffixes: rollItemAffixes(wDef),
+      equippedArmorId: aDef.id,
+      equippedArmorEnhance: getMaxEnhanceLv(aDef.star),
+      equippedArmorAffixes: rollItemAffixes(aDef),
+      equipStash: stash,
+      weaponTier: 4,
+      artsVersion: 3,
+      arts: [...schools.assassin],
+      slots: [0, 2, 4, 6],
+      clearedMountains: [0, 1, 2, 3, 4],
+      kills: 0,
+      lessonSeen: true,
+      trained: true,
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    };
+  }
   function loadAllPersistent() {
     // Retire the old skill-tree slots only. Settings and preview saves are independent.
 
@@ -1129,17 +1165,18 @@ slot.artsVersion=3;slot.arts=[...player.arts];slot.slots=[...(lesson?.original||
   }
 
   function getJoyRadius() {
-    const base = Math.max(42, Math.min(56, Math.min(viewW, viewH) * 0.13));
-    if (settings.joySize === 'sm') return Math.round(base * 0.82);
-    if (settings.joySize === 'lg') return Math.round(base * 1.18);
-    return Math.round(base);
+    const base = Math.max(42, Math.min(58, Math.min(viewW, viewH) * 0.135));
+    const preset = settings.joySize === 'sm' ? 0.82 : settings.joySize === 'lg' ? 1.18 : 1;
+    const custom = (typeof control !== 'undefined' && control?.sizes?.joy) ? control.sizes.joy : 1;
+    return Math.round(base * preset * custom);
   }
   function layoutJoysticks() {
     const r = getJoyRadius();
     joyMove.radius = r;
     if (!joyMove.active) {
-      joyMove.baseX = Math.max(r + 28, viewW * 0.11);
-      joyMove.baseY = viewH - Math.max(r + 24, viewH * 0.18);
+      const jp = typeof control !== 'undefined' ? control?.positions?.joy : null;
+      joyMove.baseX = jp ? Math.max(r + 8, Math.min(viewW - r - 8, jp[0] * viewW)) : Math.max(r + 28, viewW * 0.11);
+      joyMove.baseY = jp ? Math.max(r + 8, Math.min(viewH - r - 8, jp[1] * viewH)) : viewH - Math.max(r + 24, viewH * 0.18);
       joyMove.knobX = joyMove.baseX; joyMove.knobY = joyMove.baseY;
     }
   }
@@ -3485,15 +3522,19 @@ if(player.kit.twin){player.kit.twin=0;later(.13,()=>area(2,player,angle+Math.PI,
   }
 
   function executeAssassinPartialDraw(angle, chargeSec) {
+    if (player.fireCd > 0) return;
+    player.fireCd = 1 / (player.fireRate * player.atkSpdMult * (player.kit.fury ? 1.25 : 1));
     SFX.katanaDraw(); addShake(4); player.weaponSwingAnim = 0.28; player.swingDir *= -1;
     const wDef = getEquippedWeapon(player);
     const radius = ASSASSIN_SLASH_RADIUS * player.reachMult;
-    const zone=sector(player,angle,radius,1.15);hitBoxes(zone);
+    const zone=sector(player,angle,radius,1.02);hitBoxes(zone);
     spawnWeaponActionVfx('combo1', player.x, player.y, angle, radius, 0.28, player.swingDir < 0,{half:zone.half});
+    const ratio = Math.min(1, Math.max(0, chargeSec / Math.max(.01, flashNeed())));
+    const mult = 0.90 + ratio * 0.25;
     for (let j = enemies.length - 1; j >= 0; j--) {
       const e=enemies[j];
       if(inZone(zone,e,e.r)){
-        dealDamage(e, player.dmgBase * (1.0 + (chargeSec / .8) * 0.5), Math.cos(angle) * 180, Math.sin(angle) * 180, true, wDef.vfx || '#7e22ce', false, player.x, player.y);
+        dealDamage(e, player.dmgBase * mult, Math.cos(angle) * 180, Math.sin(angle) * 180, true, wDef.vfx || '#7e22ce', false, player.x, player.y);
         if (state === 'execute') return;
       }
     }
@@ -3502,8 +3543,12 @@ if(player.kit.twin){player.kit.twin=0;later(.13,()=>area(2,player,angle+Math.PI,
   function executeAssassinIaidoFlash(angle, chargeSec, opts = {}) {
     SFX.katanaDraw(); SFX.slash();
 const k=player.kit;
-if(k.breath<20){showStatus('影息不足 · 需20');return executeAssassinPartialDraw(angle,.79)}
-k.breath-=20;const extraSec=Math.min(2,Math.max(0,chargeSec-.8)),baseFlashDmg=player.dmgBase*(2.2+extraSec*1.3);
+if(k.breath<25){showStatus('影息不足 · 需25');return executeAssassinPartialDraw(angle,.79)}
+k.breath-=25;
+const extraSec=Math.min(2,Math.max(0,chargeSec-.8));
+const lvBonus=Math.min(.35,Math.max(0,((player.level||1)-1)/39)*.35);
+const baseFlashDmg=player.dmgBase*(1.55+lvBonus+extraSec*(.75+lvBonus*.6));
+player.fireCd = Math.max(player.fireCd, 0.45 / Math.max(0.5, player.atkSpdMult));
 signalLesson('charge');
     const rawDist = opts.trackDist ? Math.max(205 + extraSec * 115, opts.trackDist) : (205 + extraSec * 115);
     const ox = player.x, oy = player.y;
@@ -3667,7 +3712,7 @@ player.kit.stance='守';
     if(atHome()&&!(attacker?.dummy&&sourceId==='training'&&practicing()))return false;
 const dodge=player.kit;
 if(!player.downed&&state==='playing'){
- if(dodge.evade&&player.classId==='assassin'){dodge.evade=0;leaveEcho();refill(25);SFX.parry()}
+ if(dodge.evade&&player.classId==='assassin'){dodge.evade=0;leaveEcho();refill(16);SFX.parry()}
  if(dodge.glide||dodge.wheel>1.3){preciseStep();return false}
 }
     if(player.kit?.flight&&/_(court|slam)$/.test(sourceId))return false;
@@ -4078,21 +4123,23 @@ else if(player.warriorSpinHitsDone===2&&prog>=.86){player.warriorSpinHitsDone=3;
     }
 
     if (player.classId === 'assassin' && assassinHold) {
-      assassinHoldTime += sdt;
-      if (assassinHoldTime >= .15) {
-        if (!player.isSheathed) { player.isSheathed = true; SFX.sheathClick(); }
-player.sheathTime=assassinHoldTime;
-        if (player.sheathTime >= flashNeed() && !player.sheathMaxNotified) { player.sheathMaxNotified = true; SFX.sheathFull(); vfx.push({ type: 'ring', x: player.x, y: player.y, r: 12, maxR: 60, color: '#d4adff', life: 0.3, maxLife: 0.3, lineW: 3 }); }
-        if (player.sheathTime >= 3.5 && !player.sheathRootNotified) { player.sheathRootNotified = true; showStatus('凝势定身'); }
-        updateAssassinBtnUI();
+      if (player.fireCd <= 0) {
+        assassinHoldTime += sdt;
+        if (assassinHoldTime >= .15) {
+          if (!player.isSheathed) { player.isSheathed = true; SFX.sheathClick(); }
+          player.sheathTime=assassinHoldTime;
+          if (player.sheathTime >= flashNeed() && !player.sheathMaxNotified) { player.sheathMaxNotified = true; SFX.sheathFull(); vfx.push({ type: 'ring', x: player.x, y: player.y, r: 12, maxR: 60, color: '#d4adff', life: 0.3, maxLife: 0.3, lineW: 3 }); }
+          if (player.sheathTime >= 3.5 && !player.sheathRootNotified) { player.sheathRootNotified = true; showStatus('凝势定身'); }
+          updateAssassinBtnUI();
+        }
       }
     }
 
     let mx = 0, my = 0;
-    if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
-    if (keys['KeyS'] || keys['ArrowDown']) my += 1;
-    if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
-    if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+    if (isActionDown('up')) my -= 1;
+    if (isActionDown('down')) my += 1;
+    if (isActionDown('left')) mx -= 1;
+    if (isActionDown('right')) mx += 1;
     if (joyMove.active) { mx += joyMove.vx; my += joyMove.vy; }
     if(teamBag){mx=my=0}
     const mLen = Math.hypot(mx, my);
@@ -4834,14 +4881,33 @@ soundCheck(e,room,liveTargets);
 // Recolour once per mountain, keeping the original pixel values on ink outlines and lamps.
 const landscapeSheets=new Map();
 function seasonAtlas(key){
- const source=ASSET_IMGS[key],i=currentMountainIdx;
+ const i=currentMountainIdx;
+ if(!atHome()&&i>0){
+  const dedicated=ASSET_IMGS[`${key}_${i}`];
+  if(isAssetReady(dedicated)){
+   if(key!=='banks')return dedicated;
+   const entry=landscapeSheets.get(key);if(entry?.i===i&&entry.custom)return entry.img;
+   const img=document.createElement('canvas'),w=img.width=dedicated.naturalWidth,h=img.height=dedicated.naturalHeight;
+   const g=img.getContext('2d');g.drawImage(dedicated,0,0);
+   try{
+    const pic=g.getImageData(0,0,w,h),d=pic.data;
+    for(let y=857;y<h;y++)for(let x=0,j=y*w*4;x<w;x++,j+=4){
+     if(!d[j+3])continue;
+     const q=Math.min(1,x/100,(1560-x)/100,(y-857)/75,(1537-y)/86);
+     d[j+3]*=Math.max(0,q*q*(3-2*q));
+    }
+    g.putImageData(pic,0,0);landscapeSheets.set(key,{i,custom:true,img});return img;
+   }catch{landscapeSheets.set(key,{i,custom:true,img:dedicated});return dedicated}
+  }
+ }
+ const source=ASSET_IMGS[key];
  if(!isAssetReady(source)||atHome()||(!i&&key!=='banks'))return source;
- const entry=landscapeSheets.get(key);if(entry?.i===i)return entry.img;
+ const entry=landscapeSheets.get(key);if(entry?.i===i&&!entry.custom)return entry.img;
  const img=document.createElement('canvas'),w=img.width=source.naturalWidth,h=img.height=source.naturalHeight;
  const g=img.getContext('2d');g.drawImage(source,0,0);
  let pic;
  try{pic=g.getImageData(0,0,w,h)}catch{landscapeSheets.set(key,{i,img:source});return source}
- const d=pic.data,palette=[[1,1,1],[.87,1.04,1.16],[1.23,.97,.69],[.77,.89,1.1],[1.33,.79,.64]][i];
+ const d=pic.data,palette=[[1,1,1],[.86,1.02,1.16],[1.04,.90,1.12],[1.14,.98,.78],[1.26,.78,.64]][i];
  const banks=key==='banks';
  for(let y=0;y<h;y++)for(let x=0,j=y*w*4;x<w;x++,j+=4){
   if(!d[j+3])continue;
@@ -4876,7 +4942,7 @@ function seasonAtlas(key){
       ctx.save();ctx.translate(i*406+203,j*174+87);
       ctx.scale(i%2?-1:1,j%2?-1:1);
       terrainArt('water',-203.5,-87.5,407,175);
-      ctx.fillStyle='#10282155';ctx.fillRect(-203,-87,406,174);
+      ctx.fillStyle=['#10282155','#10243836','#1e132d3c','#2a1d1334','#2d0d0b3a'][currentMountainIdx]||'#10282155';ctx.fillRect(-203,-87,406,174);
       ctx.restore();
     }
   }
@@ -5161,6 +5227,13 @@ b.line(x,y,x+l*.75*Math.cos(a),y+4*Math.sin(a),bright)}
     if(layout%2&&!entrance){ctx.translate(cx*2,0);ctx.scale(-1,1)}
     fragment('paving',x,y,w,h);
     if(grand&&currentFloor===3)arenaFloor(currentMountainIdx,x,y,w,h);
+    else if(isAssetReady(ASSET_IMGS.summit)&&!entrance){
+      const m=currentMountainIdx,sx=m%2*768+246,sy=Math.floor(m/2)*341+32;
+      const ms=Math.min(w*.56,h*.72);
+      ctx.save();ctx.globalAlpha=grand?.52:.26;
+      ctx.drawImage(ASSET_IMGS.summit,sx,sy,276,276,cx-ms/2,cy-ms/2,ms,ms);
+      ctx.restore();
+    }
     if(isAssetReady(ASSET_IMGS.banks))terrainArt('shade',x,y,w,h);
     ctx.restore();
     weatheredEdge(r,links);
@@ -5232,7 +5305,11 @@ embroider(r);
         };
         check(player);for(const unit of allies.values())check(unit);
         ctx.globalAlpha=1-.65*obscured;
-        uprightArt('gate',cx,y+9,gateW,gateH);ctx.restore();
+        if(grand&&isAssetReady(ASSET_IMGS.bossGate)){
+          ctx.translate(cx,y+9);standUpright(cx,y+9);
+          ctx.drawImage(ASSET_IMGS.bossGate,-gateW/2,-gateH,gateW,gateH);
+        }else uprightArt('gate',cx,y+9,gateW,gateH);
+        ctx.restore();
       });
     }
     if(grand||!north&&layout===2){
@@ -5346,7 +5423,7 @@ embroider(r);
     }
   }
   function grove(o){
-    const img=ASSET_IMGS.grove;
+    const img=(currentMountainIdx>0&&isAssetReady(ASSET_IMGS[`grove_${currentMountainIdx}`]))?ASSET_IMGS[`grove_${currentMountainIdx}`]:ASSET_IMGS.grove;
     atDepth(o.y+21,()=>{
       const hidden=(a)=>a&&Math.hypot(a.x-o.x,a.y-o.y)<o.r+13;
       ctx.save();ctx.globalAlpha=hidden(player) ? .42:1;ctx.imageSmoothingEnabled=false;
@@ -5549,7 +5626,7 @@ for(const e of enemies)if(r.id===e.roomId&&!major(e)&&!e.alerted&&distance(o,e)<
         terraceGround(r);
       }
     }
-if(bambooView()&&currentMountainIdx){
+if(bambooView()&&currentMountainIdx&&!isAssetReady(ASSET_IMGS[`terrace_${currentMountainIdx}`])){
  const [depth,color]=seasons[currentMountainIdx];
  ctx.save();ctx.fillStyle=currentMountainIdx===1?'#9ccff947':depth+'40';
  ctx.fillRect(camera.x-halfW,camera.y-halfH,halfW*2,halfH*2);ctx.restore();
@@ -6945,6 +7022,7 @@ lancer:['长枪','游身变招，枪尖积势。六势精准蓄力惊龙破。']
       mapBottomHint.textContent = `「${mt.name}」尚未解锁 · 请先通关「${prevMt ? prevMt.name : '上一关'}」`;
       return;
     }
+    pruneStaleCoopPeers();
     if(atHome()&&coop.role==='host'&&[...coop.conns.values()].some(c=>!c.open)){mapBottomHint.textContent='有队友正在连接，请稍后出征';return}
     if(atHome()){
       if(!syncedPayload&&isCoopHost()&&!confirmed)return askParty(mountainIdx);
@@ -7526,7 +7604,14 @@ endLesson();
     [startOverlay, saveOverlay, classOverlay, mapOverlay, tutorialOverlay, changelogOverlay, settingsOverlay, equipOverlay, equipUpgradeOverlay, charStatsOverlay, pauseOverlay, gameOverOverlay, coopOverlay].forEach(el => { if (el) el.classList.add('hidden'); });
   }
   function openClassSelect() { hideAllOverlays(); state = 'class'; classOverlay.classList.remove('hidden'); }
-  function syncSettingsUI() { document.querySelectorAll('.seg-group[data-setting]').forEach(grp => { const k = grp.dataset.setting; grp.querySelectorAll('.seg-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.val === settings[k])); }); }
+  function syncSettingsUI() {
+    document.querySelectorAll('.seg-group[data-setting]').forEach(grp => { const k = grp.dataset.setting; grp.querySelectorAll('.seg-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.val === settings[k])); });
+    const sBtn = document.getElementById('settingBtnSize'), sVal = document.getElementById('settingBtnSizeVal');
+    if (sBtn && typeof control !== 'undefined') {
+      sBtn.value = String(control.size || 1.12);
+      if (sVal) sVal.textContent = Math.round((control.size || 1.12) * 100) + '%';
+    }
+  }
   function syncHUDToggles() { btnSpeed.textContent = `${gameSpeed}x`; btnSpeed.classList.toggle('speed-fast', gameSpeed > 1); btnMute.classList.toggle('active', !muted);  }
 
   // --- Navigation & Button Bindings ---
@@ -7717,9 +7802,11 @@ endLesson();
   });
 
   window.addEventListener('keydown', (e) => {
+    if (panelMode === 'binds') return;
     if(teamBag)return;
     if (e.repeat) return; keys[e.code] = true;
-    if (e.code === 'Escape') {
+    const isPauseKey = isBind(e.code, 'pause') || e.code === 'Escape';
+    if (isPauseKey) {
       if(state==='map'&&atHome()&&!panelMode&&!rally&&settingsOverlay.classList.contains('hidden'))return returnHome();
       if (changelogOverlay && !changelogOverlay.classList.contains('hidden')) { changelogOverlay.classList.add('hidden'); return; }
 
@@ -7730,24 +7817,24 @@ endLesson();
       if (state === 'coop_lobby') { btnCoopBack.click(); return; }
       if (state === 'char_stats') { charStatsOverlay.classList.add('hidden'); state = 'playing'; lastTime = performance.now(); return; }
     }
-    if (e.code === 'KeyI' && player) {
+    if (isBind(e.code, 'bag') && player) {
       if (state === 'playing' || state === 'map') { openEquipModal(state); return; }
       if (state === 'equip') { closeEquipModal(); return; }
     }
     if (state !== 'playing' || !player) return;
-    if (e.code === 'KeyR') useBloodPotion();
-    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') toggleStealth();
-    if(e.code==='KeyG')triggerInteract();
-    if (e.code === 'KeyJ') {
+    if (isBind(e.code, 'potion')) useBloodPotion();
+    if (isBind(e.code, 'stealth')) toggleStealth();
+    if (isBind(e.code, 'interact')) triggerInteract();
+    if (isBind(e.code, 'attack')) {
       if (stealthTarget) { startStealthAssassination(stealthTarget); return; }
       if (player.classId !== 'assassin') startWarriorAtkPress(); else startAssassinPress();
     }
-    if (e.code === 'KeyK' && player.classId !== 'assassin') startWarriorDefPress();
+    if (isBind(e.code, 'guard') && player.classId !== 'assassin') startWarriorDefPress();
   });
   window.addEventListener('keyup', (e) => {
-    keys[e.code] = false; if (state !== 'playing' || !player) return;
-    if (e.code === 'KeyJ') { if (player.classId !== 'assassin') releaseWarriorAtkPress(); else releaseAssassinPress(); }
-    if (e.code === 'KeyK' && player.classId !== 'assassin') releaseWarriorDefPress();
+    keys[e.code] = false; if (panelMode === 'binds' || state !== 'playing' || !player) return;
+    if (isBind(e.code, 'attack')) { if (player.classId !== 'assassin') releaseWarriorAtkPress(); else releaseAssassinPress(); }
+    if (isBind(e.code, 'guard') && player.classId !== 'assassin') releaseWarriorDefPress();
   });
 
   // --- Co-op P2P Lobby (Save-Slot First + World Map Selection) ---
@@ -7761,9 +7848,81 @@ endLesson();
   const btnCoopCopy=document.getElementById('btnCoopCopy');
   const coopJoinInput = document.getElementById('coopJoinInput'), btnCoopJoin = document.getElementById('btnCoopJoin'), coopStatusText = document.getElementById('coopStatusText');
 
+  const coopLastSeen = new Map(), coopConnStart = new Map();
+
+  function notifyCoopLeave() {
+    try {
+      const msg = { type: 'coop_leave', fromId: coop.myId };
+      if (coop.role === 'host') {
+        for (const c of coop.conns.values()) if (c && c.open) c.send(msg);
+      } else if (coop.hostConn && coop.hostConn.open) {
+        coop.hostConn.send(msg);
+      }
+    } catch (_) {}
+  }
+  window.addEventListener('pagehide', notifyCoopLeave);
+  window.addEventListener('beforeunload', notifyCoopLeave);
+
+  function dropCoopPeer(pid, silent = false) {
+    const conn = coop.conns.get(pid);
+    if (!conn && !allies.has(pid)) return;
+    coop.conns.delete(pid);
+    allies.delete(pid);
+    coopLastSeen.delete(pid);
+    coopConnStart.delete(pid);
+    try { conn?.close(); } catch (_) {}
+    if (rally) {
+      rally.votes.delete(pid);
+      if (coop.conns.size === 0) {
+        clearRally();
+      } else {
+        rally.size = 1 + coop.conns.size;
+        rally.count = 1 + rally.votes.size;
+        showRally();
+        coopSend({ type: 'yard_count', token: rally.token, count: rally.count });
+        if (rally.votes.size >= coop.conns.size) enterMountainStage(rally.idx, null, true);
+      }
+    }
+    if (!silent) showBanner(`队友 ${pid} 已离开联机`, 1.8);
+    if (coop.conns.size === 0) {
+      coop.connected = false; coop.active = false;
+      coopStatusText.textContent = coop.roomCode ? `房间 ${coop.roomCode} 等待队友加入（1/4）` : '支持最多 4 人联机同游，可重复职业';
+    } else {
+      broadcastHostRoster();
+    }
+    refreshMapTopBar();
+  }
+
+  function pruneStaleCoopPeers() {
+    if (coop.role !== 'host' || coop.conns.size === 0) return;
+    const now = Date.now();
+    for (const [pid, conn] of Array.from(coop.conns.entries())) {
+      const pc = conn?.peerConnection;
+      const ice = pc?.iceConnectionState;
+      const st = pc?.connectionState;
+      const started = coopConnStart.get(pid) || 0;
+      const seen = coopLastSeen.get(pid) || started;
+      const deadIce = ice === 'failed' || ice === 'closed' || st === 'failed' || st === 'closed';
+      const staleOpen = conn?.open && (now - seen > 6500);
+      const stalePending = !conn?.open && (now - started > 4500);
+      if (!conn || deadIce || staleOpen || stalePending) dropCoopPeer(pid);
+    }
+  }
+
+  setInterval(() => {
+    if (coop.role === 'host') {
+      pruneStaleCoopPeers();
+      if (coop.conns.size > 0) coopSend({ type: 'coop_ping', fromId: 'P1' });
+    } else if (coop.role === 'guest' && coop.hostConn && coop.hostConn.open) {
+      try { coop.hostConn.send({ type: 'coop_ping', fromId: coop.myId }); } catch (_) {}
+    }
+  }, 2000);
+
   function teardownCoop() {
+    notifyCoopLeave();
     clearRally();coop.roomCode='';
     const links=[...coop.conns.values(),coop.hostConn];coop.conns.clear();coop.hostConn=null;
+    coopLastSeen.clear(); coopConnStart.clear();
     for(const c of links)try{c?.close()}catch(_){}
     if (coop.peer) { try { coop.peer.destroy(); } catch (_) {} coop.peer = null; }
     coop.active = false; coop.connected = false; coop.role = null; coop.myId = 'P1'; coop.roster = [];
@@ -7840,6 +7999,18 @@ endLesson();
     returnHome();
   };
   function handleCoopDataMessage(msg, senderPeerId = null) {
+    if (senderPeerId) coopLastSeen.set(senderPeerId, Date.now());
+    if (msg?.type === 'coop_ping') return;
+    if (msg?.type === 'coop_leave') {
+      if (coop.role === 'host' && senderPeerId) dropCoopPeer(senderPeerId);
+      else if (coop.role === 'guest') {
+        teardownCoop();
+        if (state === 'coop_lobby') { resetCoopLobbyUI(); coopStatusText.textContent = '房主已关闭房间'; return; }
+        if (dungeon && !atHome()) stageCommand('map', true);
+        showBanner('房主已离开联机，返回自己的别院', 2);
+      }
+      return;
+    }
     if(yardMessage(msg,senderPeerId))return;
     if(atHome()&&['ally_hit','enemy_killed','art_status','team_wipe','paid_return','sync_floor','entrance','supply_drop','supply_hit'].includes(msg?.type))return;
     if(msg?.type==='p_state'&&!!msg.yard!==atHome())return;
@@ -8080,11 +8251,15 @@ a.isQinggong=msg.isQinggong;a.loud=msg.loud;
         return;
       }
       // Assign first free slot P2 / P3 / P4
+      pruneStaleCoopPeers();
       let assignedId = 'P2';
       for (const cand of ['P2', 'P3', 'P4']) { if (!coop.conns.has(cand)) { assignedId = cand; break; } }
       coop.conns.set(assignedId, conn);
+      coopConnStart.set(assignedId, Date.now());
+      coopLastSeen.set(assignedId, Date.now());
       conn.on('open', () => {
         if(!atHome()||departing||coop.conns.get(assignedId)!==conn){conn.close();return}
+        coopLastSeen.set(assignedId, Date.now());
         coop.connected = true; coop.active = true;
         btnCoopDisconnect.classList.remove('hidden');
 
@@ -8095,20 +8270,24 @@ a.isQinggong=msg.isQinggong;a.loud=msg.loud;
       conn.on('data', (data) => coop.conns.get(assignedId)===conn&&handleCoopDataMessage(data, assignedId));
       conn.on('close', () => {
         if(coop.conns.get(assignedId)!==conn)return;
-        coop.conns.delete(assignedId);
-        allies.delete(assignedId);
-        if(rally)quitRally();if(dungeon&&!atHome())stageCommand('map');
-        showBanner(`队友 ${assignedId} 已离开联机`, 1.8);
-        if (coop.conns.size === 0) {
-          coop.connected = false; coop.active = false;
-
-          coopStatusText.textContent = `房间 ${coop.roomCode} 等待队友加入（1/4）`;
-        } else {
-
-          broadcastHostRoster();
-        }
-        refreshMapTopBar();
+        dropCoopPeer(assignedId);
       });
+      conn.on('error', () => {
+        if(coop.conns.get(assignedId)!==conn)return;
+        dropCoopPeer(assignedId);
+      });
+      if (conn.peerConnection && conn.peerConnection.addEventListener) {
+        conn.peerConnection.addEventListener('iceconnectionstatechange', () => {
+          const st = conn.peerConnection?.iceConnectionState;
+          if (st === 'failed' || st === 'closed') {
+            if (coop.conns.get(assignedId) === conn) dropCoopPeer(assignedId);
+          } else if (st === 'disconnected') {
+            setTimeout(() => {
+              if (coop.conns.get(assignedId) === conn && ['disconnected', 'failed', 'closed'].includes(conn.peerConnection?.iceConnectionState)) dropCoopPeer(assignedId);
+            }, 2200);
+          }
+        });
+      }
     });
     coop.peer.on('error',()=>{if(coop.roomCode===code&&!coop.connected){teardownCoop();resetCoopLobbyUI();coopStatusText.textContent='房间创建失败，请重试'}});
   });
@@ -8248,14 +8427,14 @@ function drawGate(now){
 // 武学编号固定，存档只保存本角色已购、已装备和已发现的招式。
 // Numeric ids stay distinct from dodge (16) and the HUD glyphs (17–23).
 const arts=[
- ['踏雪无痕',200,.6,180,.22,15,'穿行125%，前0.16秒无敌，原地留影。下次普攻回身双斩。'],
- ['燕返',300,1.2,275,.25,20,'飞刃去程140%，悬停0.8秒。再按瞬移接刀斩175%，否则飞回120%。'],
- ['碎星',250,.8,109,.35,20,'三斩各70%，连续第三次改为五斩各65%。可随刃转向。'],
- ['移形换影',350,1,240,.2,10,'与所指残影换位，路径150%，1秒内下次攻击必暴。无影时向前置影。'],
- ['千叶落',600,3,230,.38,30,'目标处落刃2秒，半径155，八段各48%，减速30%。'],
- ['暗香',500,3,120,.29,25,'隐匿1.8秒，移速提高45%，留影引开小兵，破隐额外160%。'],
- ['万影归宗',1500,14,230,.48,65,'立刻生三影。6秒内容纳六影，模仿伤害55%，身法少耗30%。结束时群影穿敌。'],
- ['听风',450,2.5,150,.28,15,'0.55秒内遇袭，绕背反斩280%，回30影息，留下两影。'],
+ ['踏雪无痕',200,2.4,180,.22,22,'穿行125%，前0.16秒无敌，原地留影。下次普攻回身双斩。'],
+ ['燕返',300,3.5,275,.25,28,'飞刃去程140%，悬停0.8秒。再按瞬移接刀斩175%，否则飞回120%。'],
+ ['碎星',250,2.8,109,.35,26,'三斩各70%，连续第三次改为五斩各65%。可随刃转向。'],
+ ['移形换影',350,3.2,240,.2,20,'与所指残影换位，路径150%，1秒内下次攻击必暴。无影时向前置影。'],
+ ['千叶落',600,6.0,230,.38,38,'目标处落刃2秒，半径155，八段各48%，减速30%。'],
+ ['暗香',500,5.5,120,.29,32,'隐匿1.8秒，移速提高45%，留影引开小兵，破隐额外160%。'],
+ ['万影归宗',1500,18,230,.48,75,'立刻生三影。6秒内容纳六影，模仿伤害55%，身法少耗30%。结束时群影穿敌。'],
+ ['听风',450,4.5,150,.28,22,'0.55秒内遇袭，绕背反斩280%，回20影息，留下两影。'],
  ['锁龙',300,3,285,.36,0,'攻势飞身斩165%，守势拉敌140%。首领不可拉动，改为飞身接近。','钩三敌，再接重斩。'],
  ['金钟罩',500,5,110,.32,30,'获25%生命护盾4秒，吸伤化为下次攻击的额外伤害。再按震碎护盾。','提升至40%，同伴获得15%护盾。'],
  ['撼山靠',200,2,165,.29,0,'冲锋。攻势击退180%，守势挡击130%。撞墙追加100%。','落点追加250%盾震。'],
@@ -8273,8 +8452,8 @@ const arts=[
  ['盘龙守',450,3,82,.32,0,'旋枪1.5秒，挡箭，每0.3秒扫45%。前0.2秒反射箭矢，近战精准防御得势。变招 · 螺旋突刺。','移动防御，结束释放枪气。'],
  ['踏云',800,4,220,.78,2,'腾空避地面攻击，空中再按选择落点，落地260%。变招 · 落地挑枪。','空中再冲，落地震两次。'],
  ['龙战于野',1500,15,160,.34,4,'7秒普攻三刺各55%，枪锋80至160，游身恢复加快50%，变招+35%，枪尖命中减冷却。','每三次变招追加追击枪影。'],
- ['断魂',650,2,250,.27,30,'追斩220%，敌血低于30%时350%。斩杀刷新并返20影息。'],
- ['一念无生',1500,14,335,.42,65,'隐匿蓄力至1.2秒，拔刀450%至850%。背刺额外25%，斩杀返一半消耗。'],
+ ['断魂',650,4.5,250,.27,36,'追斩220%，敌血低于30%时350%。斩杀刷新并返12影息。'],
+ ['一念无生',1500,18,335,.42,75,'隐匿蓄力至1.2秒，拔刀450%至850%。背刺额外25%，斩杀返一半消耗。'],
  ['震岳',350,2,150,.36,25,'攻势砸地220%，守势盾震160%，晕小兵1秒。','连续三次震击。'],
  ['万夫莫开',1500,16,195,.44,90,'7秒重盾，护盾35%，格挡变宽，完美窗口+0.12秒，盾反震击，同伴减伤15%。结束按格挡次数反斩。','完美格挡回复护盾。'],
  ['定海',550,3,155,.58,1,'撑枪旋踢130%，拔枪横扫170%。变招 · 低身扫枪。','追加腾空下刺。'],
@@ -8410,7 +8589,7 @@ function refill(n){
 function gainWill(n){if(player.classId==='warrior')refill(n)}
 function killWill(){
  if(player.classId==='warrior')gainWill(5);
- if(player.classId==='assassin')refill(10);
+ if(player.classId==='assassin')refill(6);
 }
 function gainSpear(n){refill(n);player.kit.fade=8}
 function rate(k,key,delay){
@@ -8422,9 +8601,9 @@ function masteryHit(e,srcX,srcY,opts){
  let m=1,bonus=0,crit=false;
  k.lastFight=elapsedTime;
  if(p.classId==='assassin'){
-  if(opts?.art==null&&rate(k,'plainGain',.22))refill(7);
+  if(opts?.art==null&&rate(k,'plainGain',.22))refill(6);
   const back=Math.abs(normalizeAngle(Math.atan2((srcY??p.y)-e.y,(srcX??p.x)-e.x)-(e.facingAngle||0)))>2*Math.PI/3;
-  if(back){m*=opts?.art===33?1.6:1.35;if(rate(k,'backGain',.24))refill(15)}
+  if(back){m*=opts?.art===33?1.6:1.35;if(rate(k,'backGain',.24))refill(10)}
   if(k.shroud&&opts?.source!=="残影"){bonus+=1.6*p.dmgBase;k.shroud=0}
   if(k.crit){crit=true;k.crit=0}
  }else if(p.classId==='warrior'){
@@ -8489,7 +8668,7 @@ function copySlash(a,r,w,flash=0,mult=1){
    stroke(flash?6:2,c,a,flash?distance(c,end):r,.3,1);hitBoxes(z);
    for(const e of liveFoes(c,r+(flash?w:0)))if(inZone(z,e,e.r)){
     hurtArt(e,ratio*mult,3,false,0,a,c,'残影');
-    if(rate(k,'echoGain',.25))refill(3);
+    if(rate(k,'echoGain',.25))refill(2);
    }
   });
  }
@@ -8501,7 +8680,7 @@ function counterStrike(x,y,attacker){
  k.counter=0;k.busy=.19;p.invuln=.45;
  leaveEcho();leaveEcho(clampPoint(p,direction(e,p)+1,52));behind(e);
  const a=direction(p,e);poseArt(7,a,.34);stroke(7,p,a,118,.32,3);SFX.parry();
- hurtArt(e,2.8,7);refill(30);return true;
+ hurtArt(e,2.8,7);refill(20);return true;
 }
 function inMountain(o=player){return player.kit.fields.some(f=>f.left>0&&distance(f,o)<=f.r)}
 function guardStrike(perfect){
@@ -8633,8 +8812,8 @@ function assassinArt(id,a,range,target,again,held){
  }
 }
 function finishReward(id){
- if(id===32){player.kit.cd[32]=0;refill(20)}
- if(id===33)refill(32.5);
+ if(id===32){player.kit.cd[32]=0;refill(12)}
+ if(id===33)refill(35);
 }
 
 
@@ -8769,7 +8948,7 @@ function tickSchool(p,k,dt){
   }
  }
  if(p.classId==='assassin'){
-  refill(12*dt);
+  refill(5*dt);
   if(k.army&&(k.army=Math.max(0,k.army-dt))===0){
    for(const c of shadows(k)){
     const target=liveFoes(c,440).sort((a,b)=>distance(c,a)-distance(c,b))[0];
@@ -9804,21 +9983,33 @@ function drawStove(x,y){
 }
 
 const el=id=>document.getElementById(id);
-// 听风别院. The painted ground, solids and facility anchors share one coordinate system.
+// 听风别院 (独立分区 + 走廊相连). The painted ground, solids and facility anchors share one coordinate system.
+const YARD_W=1680, YARD_H=945;
 const manor={scale:1.34,aspect:1.53};
 const yx=n=>n*manor.scale/manor.aspect, yy=n=>n*manor.scale;
 const houses=[
- ['gate','山门 · 出征',797,217,78,149],['book','藏经阁',1350,311,84,138],
- ['smith','铸剑坊',228,748,551,149],['inn','客栈 · 联机',1348,748,584,154],
- ['home','居所',800,715,781,94],['range','演武场',299,270,123,0]
+ ['gate','山门 · 出征',840,186,62,118],['book','藏经阁',1336,336,134,128],
+ ['smith','铸剑坊',286,696,566,122],['inn','客栈 · 联机',1372,742,560,132],
+ ['home','居所',840,728,868,96],['range','演武场',286,294,128,0]
 ];
+const yardZones=[
+ ['山门',670,128,1010,252],['演武场',98,210,476,392],['藏经阁',1228,258,1564,404],
+ ['铸剑坊',106,642,448,796],['客栈',1218,678,1588,852],['居所',758,690,922,756],
+ ['中庭',650,398,1030,602]
+];
+function currentYardZone(){
+ if(!atHome()||!player)return '';
+ const px=player.x/yx(1),py=player.y/yy(1);
+ const z=yardZones.find(([,x0,y0,x1,y1])=>px>=x0&&px<=x1&&py>=y0&&py<=y1);
+ return z?z[0]:'连廊';
+}
 const atHome=()=>!!dungeon?.yard;
-const practicing=()=>atHome()&&player.x<yx(554)&&player.y<=yy(349);
-const yardZoom=()=>Math.max(viewW/yy(1586),viewH/yy(992),Math.max(viewW/1100,viewH/734)/(settings.yardScale||1.25));
+const practicing=()=>atHome()&&player.x>=yx(98)&&player.x<=yx(476)&&player.y>=yy(210)&&player.y<=yy(392);
+const yardZoom=()=>Math.max(viewW/yy(YARD_W),viewH/yy(YARD_H),Math.max(viewW/1120,viewH/700)/(settings.yardScale||1.25));
 let practice=null,rally=null,fromSmith=false,departing=false;
 function yardFocus(){
  const z=yardZoom(),vw=viewW/(2*z*manor.aspect),vh=viewH/(2*z);
- return {x:Math.max(vw,Math.min(yx(1586)-vw,player.x)),y:Math.max(vh,Math.min(yy(992)-vh,player.y-24))};
+ return {x:Math.max(vw,Math.min(yx(YARD_W)-vw,player.x)),y:Math.max(vh,Math.min(yy(YARD_H)-vh,player.y-20))};
 }
 function enterYard(slot){
 endLesson();
@@ -9826,19 +10017,22 @@ endLesson();
  practice=null;departing=false;clearRally();
  elapsedTime=0;currentFloor=1;currentMountainIdx=0;camera.shake=0;
  const solids=[
- [0,0,1586,153],[0,0,675,225],[901,0,296,220],[1182,0,404,283],
- [0,0,55,992],[1518,0,68,992],[0,830,1586,162],[476,730,617,149],
- [0,495,188,245],[188,538,235,177],[1150,588,436,142],
- [0,330,146,205],[54,306,169,14],[379,306,164,14],
- [419,429,245,75],[510,412,67,40],[290,390,83,48],
- [940,257,132,53],[1128,365,458,169],[1036,421,129,60],
- [946,518,98,88],[1031,561,72,62],[444,617,199,48],[921,633,143,49]
+  [0,0,1680,132],[872,132,808,44],[0,132,808,44],[0,176,676,48],[1004,176,676,72],
+  [464,224,212,24],[876,248,804,16],[1344,264,336,68],[876,264,356,88],[0,224,104,160],
+  [464,248,340,136],[876,352,332,40],[1556,332,124,64],[304,384,500,20],[876,392,208,12],
+  [1260,396,420,48],[912,404,72,52],[1024,404,60,64],[304,404,352,64],[1148,444,532,36],
+  [0,384,252,136],[1144,480,536,40],[572,520,84,76],[1024,520,656,76],[0,520,524,128],
+  [876,596,804,88],[440,648,84,36],[572,596,232,100],[876,684,348,12],[916,696,308,8],
+  [1084,704,140,8],[0,648,260,68],[572,696,192,36],[1352,684,328,60],[440,732,324,16],
+  [440,748,636,12],[244,728,56,36],[0,716,112,72],[332,744,80,44],[440,760,784,28],
+  [1300,784,64,52],[1456,788,68,52],[1580,744,100,100],[0,788,1224,56],[0,844,1680,100]
  ];
  const room={id:0,type:'spawn',state:'safe',name:'听风别院',visited:true,peeked:true,cleared:true,
- x:0,y:0,w:yx(1586),h:yy(992),cx:yx(793),cy:yy(496),fogAlpha:0,remainingToSpawn:0,
+ x:0,y:0,w:yx(YARD_W),h:yy(YARD_H),cx:yx(YARD_W/2),cy:yy(YARD_H/2),fogAlpha:0,remainingToSpawn:0,
  obstacles:solids.map(([x,y,w,h])=>({shape:'rect',kind:'wall',x:yx(x),y:yy(y),w:yx(w),h:yy(h)}))};
  dungeon={yard:true,trip:'yard',mountainIdx:0,floorNum:1,rooms:[room],corridors:[],currentRoomId:0,lockedRoomId:null};
- player.x=yx(({P1:766,P2:838,P3:699,P4:901})[coop.myId]);player.y=yy(640);player.hp=player.maxHp;
+ const sp=({P1:[826,722],P2:[854,722],P3:[796,724],P4:[884,724]})[coop.myId]||[826,722];
+ player.x=yx(sp[0]);player.y=yy(sp[1]);player.hp=player.maxHp;
  Object.assign(camera,yardFocus());player.isQinggong=true;
  enemies=[];drops=[];bullets=[];enemyBullets=[];particles=[];spawnTelegraphs=[];floatTexts=[];vfx=[];afterimages=[];
  stealthTarget=activeInteractable=statusNote=bossIntroState=executionState=stealthKillState=null;
@@ -9874,15 +10068,15 @@ function nearHouse(){
  const h=houses.find(([,name,x,y,label,r])=>r&&distance(player,{x:yx(x),y:yy(y)})<r);
  activeInteractable=h?{house:h[0]}:null;
  btnInteract.classList.toggle('hidden',!h);
- if(h)setHudText(btnInteract,(h[0]==='home'?'整理行囊':h[1])+' [E]');
+ if(h)setHudText(btnInteract,(h[0]==='home'?'整理行囊':h[1])+` [${keyLabel(control.binds.interact)}]`);
 }
 function canopy(){
  if(!isAssetReady(ASSET_IMGS.canopy))return;
  ctx.save();ctx.imageSmoothingEnabled=false;
- ctx.drawImage(ASSET_IMGS.canopy,yx(370),yy(195),yx(440),yy(370));
- for(let i=0;i<17;i++){
-  const f=(elapsedTime*.22+i*.31)%1,x=yx(416+((i*113)%296)+34*Math.sin(i+5*f)),y=yy(270+f*236);
-  ctx.fillStyle=i%3?'#be4e27':'#f39936';ctx.globalAlpha=Math.min(1,(1-f)*6);
+ ctx.drawImage(ASSET_IMGS.canopy,yx(724),yy(54),yx(502),yy(346));
+ for(let i=0;i<18;i++){
+  const f=(elapsedTime*.18+i*.31)%1,x=yx(180+((i*211)%1320)+28*Math.sin(i+4*f)),y=yy(120+f*680);
+  ctx.fillStyle=i%3?'#7da468':'#d99a4a';ctx.globalAlpha=Math.min(.8,(1-f)*5)*Math.min(1,f*5);
   ctx.fillRect(x,y,4,3);ctx.fillRect(x+2,y-2,3,2);
  }
  ctx.restore();
@@ -9890,16 +10084,16 @@ function canopy(){
 function drawYard(){
  upright.length=0;
  ctx.save();ctx.imageSmoothingEnabled=false;
- if(isAssetReady(ASSET_IMGS.tingfeng))ctx.drawImage(ASSET_IMGS.tingfeng,0,0,yx(1586),yy(992));
+ if(isAssetReady(ASSET_IMGS.tingfeng))ctx.drawImage(ASSET_IMGS.tingfeng,0,0,yx(YARD_W),yy(YARD_H));
  ctx.scale(1/manor.aspect,1);
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='26px '+FONT_JH;
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='24px '+FONT_JH;
  for(const [id,name,x,y,label] of houses){
 if(id==='range'&&practice)continue;
-  const w=Math.ceil(ctx.measureText(name).width/2)+23,hot=activeInteractable?.house===id;
+  const w=Math.ceil(ctx.measureText(name).width/2)+22,hot=activeInteractable?.house===id;
   ctx.save();ctx.translate(yy(x),yy(label));
-  ctx.fillStyle='#1a130ffc';ctx.fillRect(-w-4,-27,w*2+8,54);
-  ctx.strokeStyle=hot?'#ffde85':'#b98b52';ctx.lineWidth=2;ctx.strokeRect(-w,-23,2*w,46);
-  if(hot||id==='gate'){ctx.fillStyle='#732e20';ctx.fillRect(-w+3,-20,w*2-6,40)}
+  ctx.fillStyle='#1a130ffc';ctx.fillRect(-w-4,-25,w*2+8,50);
+  ctx.strokeStyle=hot?'#ffde85':'#b98b52';ctx.lineWidth=2;ctx.strokeRect(-w,-21,2*w,42);
+  if(hot||id==='gate'){ctx.fillStyle='#732e20';ctx.fillRect(-w+3,-18,w*2-6,36)}
   ctx.fillStyle='#ffe4ab';for(const off of [-w+7,w-11])ctx.fillRect(off,-2,4,4);
   ctx.fillText(name,0,0);ctx.restore();
  }
@@ -9913,7 +10107,7 @@ function woodPractice(){
  if(!practice){
   practice={...newRecord(),free:false,full:false};
   practice.mode=0;
-  enemies=[211,305,394,478].map((x,i)=>({uid:'wood'+i,dummy:true,x:yx(x),y:yy(i===3?222:258),r:i===3?15:18,
+  enemies=[[176,238,18],[242,234,18],[134,324,18],[408,234,15]].map(([x,y,r],i)=>({uid:'wood'+i,dummy:true,x:yx(x),y:yy(y),r,
    roomId:0,type:'wood',hp:1e8,maxHp:1e8,alerted:true,vx:0,vy:0,hitFlash:0}));
  }else{
 endLesson();
@@ -9959,7 +10153,8 @@ function yardHUD(){
 el('train').hidden=!visible||!!lesson;
  if(!visible)return;
  const r=practice;
- setHudText(roomTitle,r?'听风别院 · 演武场':isCoopGuest()?'房主的听风别院':'听风别院');
+ const zName=currentYardZone();
+ setHudText(roomTitle,r?'听风别院 · 演武场':(isCoopGuest()?'房主的听风别院':'听风别院')+(zName?' · '+zName:''));
  setHudText(roomSub,coop.roomCode&&coop.role?'房号 '+coop.roomCode+' · '+coop.myId+' · '+getCoopPlayerCount()+'/4':r?'个人记录 · 近三秒秒伤':'靠近后按 E 或点交互 · M 导览');
  el('depart').hidden=isCoopGuest();
  if(!r)return;
@@ -9999,6 +10194,8 @@ function showRally(){
  el('ready').disabled=r.accepted;setHudText(el('ready'),r.accepted?'等候队友':'准备出征');
 }
 function askParty(idx){
+ pruneStaleCoopPeers();
+ if(coop.conns.size===0)return enterMountainStage(idx,null,true);
  if(rally||departing)return;
  rally={idx,token:++invitation,count:1,size:1+coop.conns.size,votes:new Set(),accepted:true};
  coopSend({type:'yard_call',idx,token:rally.token,size:rally.size});showRally();
@@ -10068,10 +10265,10 @@ function showTargets(){
  }
 }
 function yardPlan(g,w,h){
- const s=Math.min(w/1586,h/992)*zoom;
- g.translate(w/2+panX,h/2+panY);g.scale(s,s);g.translate(-793,-496);
+ const s=Math.min(w/YARD_W,h/YARD_H)*zoom;
+ g.translate(w/2+panX,h/2+panY);g.scale(s,s);g.translate(-YARD_W/2,-YARD_H/2);
  if(isAssetReady(ASSET_IMGS.tingfeng))g.drawImage(ASSET_IMGS.tingfeng,0,0);
-if(isAssetReady(ASSET_IMGS.canopy))g.drawImage(ASSET_IMGS.canopy,370,195);
+if(isAssetReady(ASSET_IMGS.canopy))g.drawImage(ASSET_IMGS.canopy,724,54);
  g.textBaseline='middle';g.textAlign='center';g.font='40px '+FONT_JH;
  for(const [,label,x,y,top] of houses){
   const pad=g.measureText(label).width/2+22;
@@ -10117,7 +10314,7 @@ function openBook(id=ownIds()[0]){
 let lesson=null;
 const starter=()=>ownIds()[0];
 const guides={
- assassin:'普攻回7影息，背刺增伤35%并回15。每秒回复12。蓄满0.8秒消耗20穿行，极限闪避留影并回25。残影模仿斩击，命中回3。',
+ assassin:'普攻回6影息，背刺增伤35%并回10。每秒回复5。蓄满0.8秒消耗25穿行，极限闪避留影并回16。残影模仿斩击，命中回2。',
  warrior:'普攻转攻势，举盾转守势。格挡回12战意，完美格挡回35、自动反击并刷新剩余冷却最长的普通技。满150时长按0.3秒强化，力劈需满蓄。',
  lancer:'距离不足45伤害八成，110起枪尖伤害一倍半。枪尖积势，技能后2秒内普攻变招。六势长按技能0.3秒强化，或精准蓄力打出惊龙破。'
 };
@@ -10346,20 +10543,66 @@ if(id===37){path([2,16,6,9,11,14,17,5,21,9],w,2);R(9,13,7,a,1,1,1,4);D(17,7,r)}
  return '<img alt="" draggable="false" src="'+glyphs.get(id)+'">';
 }
 const controlKey='mfzc_v040_controls';
-const fresh=()=>({auto:true,numbers:true,sensitivity:1,size:1,opacity:.96,positions:{}});
-let control={...fresh(),...loadStorage(controlKey,{})};
+const DEFAULT_BINDS={
+ up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',
+ attack:'KeyJ',guard:'KeyK',evade:'Space',stealth:'ShiftLeft',
+ potion:'KeyR',interact:'KeyE',
+ s0:'KeyZ',s1:'KeyX',s2:'KeyC',s3:'KeyV',
+ bag:'KeyI',book:'KeyB',map:'KeyM',pause:'Escape'
+};
+const BIND_LABELS={
+ up:'向上移动',down:'向下移动',left:'向左移动',right:'向右移动',
+ attack:'普攻 / 蓄力',guard:'格挡 / 收枪',evade:'闪避',stealth:'潜行',
+ potion:'使用血瓶',interact:'交互 / 拾取',
+ s0:'武学槽一',s1:'武学槽二',s2:'武学槽三',s3:'武学槽四',
+ bag:'装备 / 行囊',book:'藏经阁 / 武学',map:'地图 / 导览',pause:'暂停 / 返回'
+};
+const fresh=()=>({auto:true,numbers:true,sensitivity:1,size:1.12,opacity:.96,positions:{},sizes:{},binds:{...DEFAULT_BINDS}});
+const rawCtrl=loadStorage(controlKey,{});
+let control={...fresh(),...rawCtrl,positions:{...(rawCtrl.positions||{})},sizes:{...(rawCtrl.sizes||{})},binds:{...DEFAULT_BINDS,...(rawCtrl.binds||{})}};
+function keyLabel(code){
+ if(!code)return '未设';
+ if(code.startsWith('Key'))return code.slice(3);
+ if(code.startsWith('Digit'))return code.slice(5);
+ const map={Space:'Space',ShiftLeft:'LShift',ShiftRight:'RShift',ControlLeft:'LCtrl',ControlRight:'RCtrl',AltLeft:'LAlt',AltRight:'RAlt',Escape:'Esc',Tab:'Tab',Enter:'Enter',Backspace:'Bksp',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Backquote:'~',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/'};
+ return map[code]||code;
+}
+function isKeyBoundAnywhere(code){return Object.values(control.binds).includes(code)}
+function isBind(code,action){
+ if(!code)return false;
+ if(control.binds[action]===code)return true;
+ if(action==='stealth'&&control.binds.stealth==='ShiftLeft'&&code==='ShiftRight'&&!isKeyBoundAnywhere('ShiftRight'))return true;
+ if(action==='interact'&&control.binds.interact==='KeyE'&&code==='KeyG'&&!isKeyBoundAnywhere('KeyG'))return true;
+ const arr={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'}[action];
+ if(arr&&code===arr&&!isKeyBoundAnywhere(arr))return true;
+ return false;
+}
+function isActionDown(action){
+ if(keys[control.binds[action]])return true;
+ const arr={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'}[action];
+ if(arr&&keys[arr]&&!isKeyBoundAnywhere(arr))return true;
+ return false;
+}
 const padDefs={
  attack:[53,54,84],guard:[145,46,60],stealth:[219,44,54],potion:[290,43,52],
-evade:[48,151,62],s0:[246,110,61],s1:[190,159,61],s2:[134,209,61],s3:[63,232,61],
- bag:[0,0,52],book:[0,0,52]
+ evade:[48,151,62],s0:[246,110,61],s1:[190,159,61],s2:[134,209,61],s3:[63,232,61],
+ bag:[0,0,52],book:[0,0,52],interact:[0,0,64],joy:[0,0,104]
 };
-const padNames={attack:'普攻',guard:'格挡',stealth:'潜行',potion:'血瓶',evade:'闪避',s0:'招一',s1:'招二',s2:'招三',s3:'招四',bag:'装备',book:'武学'};
+const padNames={attack:'普攻',guard:'格挡',stealth:'潜行',potion:'血瓶',evade:'闪避',s0:'招一',s1:'招二',s2:'招三',s3:'招四',bag:'装备',book:'武学',interact:'交互',joy:'摇杆'};
 const pads={};
 function padPos(key,w,h,opts){
- const [x,y,d]=padDefs[key],u=Math.min(1.18,w/837,h/486),v=d*u*opts.size;
+ const [x,y,d]=padDefs[key];
+ const compact=Math.min(w,h)<520;
+ const u=compact?Math.max(.84,Math.min(1.22,w/780,h/450)):Math.min(1.18,w/837,h/486);
+ const ind=(opts.sizes&&opts.sizes[key])||1;
+ const v=key==='joy'?Math.max(58,Math.min(180,getJoyRadius()*2*ind/((control.sizes?.joy)||1))):d*u*opts.size*ind;
  const pos=opts.positions[key],left=key==='bag'||key==='book';
- let cx=pos?pos[0]*w:left?u*43:w-x*u*opts.size;
- let cy=pos?pos[1]*h:left?h*(key==='bag'?.40:.54):h-y*u*opts.size;
+ let cx,cy;
+ if(pos){cx=pos[0]*w;cy=pos[1]*h}
+ else if(key==='joy'){cx=Math.max(v/2+24,w*.11);cy=h-Math.max(v/2+20,h*.18)}
+ else if(key==='interact'){cx=w*.5;cy=h*.76}
+ else if(left){cx=u*46;cy=h*(key==='bag'?.40:.54)}
+ else{cx=w-x*u*Math.min(1.35,opts.size);cy=h-y*u*Math.min(1.35,opts.size)}
  return [Math.max(2,Math.min(w-v-2,cx-v/2)),Math.max(2,Math.min(h-v-2,cy-v/2)),v];
 }
 function setPads(){
@@ -10370,41 +10613,121 @@ function setPads(){
    b.style.setProperty('--op',control.opacity);
   }
  }
+ if(btnInteract){
+  const hasCustom=!!(control.positions.interact||control.sizes.interact);
+  btnInteract.classList.toggle('custom-pad',hasCustom);
+  if(hasCustom){
+   const [x,y,d]=padPos('interact',innerWidth,innerHeight,control);
+   btnInteract.style.setProperty('--x',x+'px');btnInteract.style.setProperty('--y',y+'px');
+   btnInteract.style.setProperty('--d',d+'px');btnInteract.style.setProperty('--op',control.opacity);
+  }
+ }
+ layoutJoysticks();
+ syncSettingsUI();
+}
+function refreshHotkeyLabels(){
+ if(!pads.s0)return;
+ for(let i=0;i<4;i++){
+  const b=pads['s'+i]?.[0];if(!b)continue;
+  const lbl=keyLabel(control.binds['s'+i]);
+  b.dataset.key=lbl;
+  const hk=b.querySelector('.hotkey');if(hk)hk.textContent=lbl;
+  const id=b.art;
+  b.title=lbl+' '+(arts[id]?.name||'装备武学');
+ }
+ if(pads.book?.[0])pads.book[0].title='藏经阁 '+keyLabel(control.binds.book);
+ if(pads.evade?.[0])pads.evade[0].title='闪避 '+keyLabel(control.binds.evade);
 }
 function arrange(){
  const cfg=JSON.parse(JSON.stringify(control));
- openPane('layout','操作布局','在下方场景中拖动按键',`<div class="knobs">
- <label>尺寸<input type="range" id="size" min=".75" max="1.25" step=".05" value="${cfg.size}"></label>
+ cfg.sizes=cfg.sizes||{};cfg.positions=cfg.positions||{};
+ let pickedKey='attack';
+ openPane('layout','自定义按键布局','拖动调整位置 · 点选按键可单独缩放',`<div class="knobs">
+ <label>整体尺寸<input type="range" id="size" min=".7" max="1.8" step=".05" value="${cfg.size}"><span id="sizeVal">${Math.round(cfg.size*100)}%</span></label>
+ <label>单独缩放(<span id="pickName">${padNames[pickedKey]}</span>)<input type="range" id="indSize" min=".7" max="1.8" step=".05" value="${cfg.sizes[pickedKey]||1}"><span id="indVal">${Math.round((cfg.sizes[pickedKey]||1)*100)}%</span></label>
  <label>透明度<input type="range" id="opacity" min=".3" max="1" step=".05" value="${cfg.opacity}"></label>
  <label>灵敏度<input type="range" id="sensitivity" min=".5" max="2" step=".1" value="${cfg.sensitivity}"></label>
  <label><input type="checkbox" id="auto" ${cfg.auto?'checked':''}>自动索敌</label><label><input id="numbers" type="checkbox" ${cfg.numbers?'checked':''}>冷却数字</label>
  </div><div id="mock"></div><div class="tabs"><button id="undo">恢复默认</button><button id="keep" class="verm">保存布局</button></div>`);
  const box=el('mock');
+ const allKeys=[...Object.keys(pads),'interact','joy'];
+ const syncPicked=()=>{
+  el('pickName').textContent=padNames[pickedKey]||pickedKey;
+  const v=cfg.sizes[pickedKey]||1;
+  el('indSize').value=v;el('indVal').textContent=Math.round(v*100)+'%';
+ };
  const draw=()=>{
   const k=Math.min(box.clientWidth/innerWidth,box.clientHeight/innerHeight);
   const dx=(box.clientWidth-innerWidth*k)/2,dy=(box.clientHeight-innerHeight*k)/2;
   box.innerHTML='<div class="bounds"></div>';
   box.firstChild.style.cssText=`left:${dx}px;top:${dy}px;width:${innerWidth*k}px;height:${innerHeight*k}px`;
-  for(const key in pads){
+  for(const key of allKeys){
    const b=document.createElement('button'),[x,y,v]=padPos(key,innerWidth,innerHeight,cfg);
-   b.textContent=padNames[key];b.style.cssText=`left:${dx+x*k}px;top:${dy+y*k}px;width:${v*k}px;height:${v*k}px;opacity:${cfg.opacity}`;
-   b.onpointerdown=e=>b.setPointerCapture(e.pointerId);
+   b.textContent=padNames[key];
+   if(key==='joy')b.classList.add('joy-mock');
+   if(key===pickedKey)b.classList.add('picked');
+   b.style.cssText=`left:${dx+x*k}px;top:${dy+y*k}px;width:${v*k}px;height:${v*k}px;opacity:${cfg.opacity}`;
+   b.onpointerdown=e=>{
+    pickedKey=key;syncPicked();
+    box.querySelectorAll('button').forEach(btn=>btn.classList.toggle('picked',btn===b));
+    b.setPointerCapture(e.pointerId);
+   };
    b.onpointermove=e=>{
     if(!b.hasPointerCapture(e.pointerId))return;
     const r=box.getBoundingClientRect();
-    cfg.positions[key]=[(e.x-r.left-dx)/k/innerWidth,(e.y-r.top-dy)/k/innerHeight];
+    cfg.positions[key]=[Math.max(.02,Math.min(.98,(e.x-r.left-dx)/k/innerWidth)),Math.max(.04,Math.min(.96,(e.y-r.top-dy)/k/innerHeight))];
     const [nx,ny]=padPos(key,innerWidth,innerHeight,cfg);
     b.style.left=dx+nx*k+'px';b.style.top=dy+ny*k+'px';
    };
    box.append(b);
   }
  };
- for(const key of ['size','opacity','sensitivity','auto','numbers'])el(key).oninput=e=>{
+ el('size').oninput=e=>{cfg.size=+e.target.value;el('sizeVal').textContent=Math.round(cfg.size*100)+'%';draw()};
+ el('indSize').oninput=e=>{cfg.sizes[pickedKey]=+e.target.value;el('indVal').textContent=Math.round(cfg.sizes[pickedKey]*100)+'%';draw()};
+ for(const key of ['opacity','sensitivity','auto','numbers'])el(key).oninput=e=>{
   cfg[key]=e.target.type==='checkbox'?e.target.checked:+e.target.value;draw()
  };
- el('undo').onclick=()=>{Object.assign(cfg,fresh());for(const key of ['size','opacity','sensitivity'])el(key).value=cfg[key];el('auto').checked=el('numbers').checked=true;draw()};
+ el('undo').onclick=()=>{
+  const savedBinds=cfg.binds;
+  Object.assign(cfg,fresh(),{binds:savedBinds});
+  el('size').value=cfg.size;el('sizeVal').textContent=Math.round(cfg.size*100)+'%';
+  el('opacity').value=cfg.opacity;el('sensitivity').value=cfg.sensitivity;
+  el('auto').checked=el('numbers').checked=true;syncPicked();draw();
+ };
  el('keep').onclick=()=>{control=cfg;saveStorage(controlKey,control);setPads();closePane()};
- draw();
+ syncPicked();draw();
+}
+function openKeybinds(){
+ const draft={...DEFAULT_BINDS,...control.binds};
+ let listening=null;
+ const renderList=()=>{
+  const grid=el('bindGrid');if(!grid)return;
+  grid.innerHTML=Object.keys(DEFAULT_BINDS).map(act=>`<div class="bind-row"><span>${BIND_LABELS[act]}</span><button class="bind-key${listening===act?' listening':''}" data-act="${act}">${listening===act?'请按键…':keyLabel(draft[act])}</button></div>`).join('');
+  grid.querySelectorAll('.bind-key').forEach(btn=>btn.onclick=()=>{
+   listening=listening===btn.dataset.act?null:btn.dataset.act;
+   say(listening?`正在为「${BIND_LABELS[listening]}」监听键盘按键（按 Esc 取消）`:'');
+   renderList();
+  });
+ };
+ openPane('binds','自定义按键绑定','点击右侧键位后按下任意键盘按键（含移动/普攻/武学/界面）',`<div id="bindGrid" class="bind-grid"></div><div class="tabs"><button id="bindReset">恢复默认键位</button><button id="bindSave" class="verm">保存键位</button></div>`);
+ const onCapture=e=>{
+  if(panelMode!=='binds'){window.removeEventListener('keydown',onCapture,true);return}
+  if(!listening)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(e.code==='Escape'&&listening!=='pause'){listening=null;say('已取消修改');renderList();return}
+  const conflict=Object.keys(draft).find(k=>k!==listening&&draft[k]===e.code);
+  if(conflict){draft[conflict]=draft[listening];say(`已将「${BIND_LABELS[listening]}」设为 ${keyLabel(e.code)}，并与「${BIND_LABELS[conflict]}」互换`)}
+  else say(`已将「${BIND_LABELS[listening]}」设为 ${keyLabel(e.code)}`);
+  draft[listening]=e.code;listening=null;renderList();
+ };
+ window.addEventListener('keydown',onCapture,true);
+ el('bindReset').onclick=()=>{Object.assign(draft,DEFAULT_BINDS);listening=null;say('已恢复默认键位（记得点保存）');renderList()};
+ el('bindSave').onclick=()=>{
+  control.binds={...draft};saveStorage(controlKey,control);
+  refreshHotkeyLabels();window.removeEventListener('keydown',onCapture,true);closePane();
+ };
+ el('shut').addEventListener('click',()=>window.removeEventListener('keydown',onCapture,true));
+ renderList();
 }
 function showDeck(vis){
  if(!vis){aimDrag=null;if(el("cancelArt"))el("cancelArt").hidden=true}
@@ -10413,11 +10736,15 @@ function showDeck(vis){
   const b=pads[key][0];b.classList.toggle('hidden',!vis);
   if(!vis)continue;
   const i=+key[1],id=key==='evade'?16:key==='book'?23:player.slots[i];
-if(key.startsWith('s'))b.dataset.key=skillKeys[i];
-  if(b.art===id)continue;
-  b.classList.toggle('empty-slot',id==null);b.art=id;b.innerHTML=icon(id)+'<span class="big-char">'+(id===23?'武学':arts[id]?.name||skillKeys[i])+'</span><em></em>';
-if(key[0]==='s'&&id!=null)b.insertAdjacentHTML('afterbegin','<b class="hotkey">'+skillKeys[i]+'</b>');
-  b.title=id===23?'藏经阁 B':id===16?'闪避 Space':skillKeys[i]+' '+(arts[id]?.name||'装备武学');
+  const kLbl=key.startsWith('s')?keyLabel(control.binds[key]):'';
+  if(key.startsWith('s'))b.dataset.key=kLbl;
+  if(b.art===id){
+   if(key.startsWith('s')){const hk=b.querySelector('.hotkey');if(hk&&hk.textContent!==kLbl)hk.textContent=kLbl}
+   continue;
+  }
+  b.classList.toggle('empty-slot',id==null);b.art=id;b.innerHTML=icon(id)+'<span class="big-char">'+(id===23?'武学':arts[id]?.name||kLbl)+'</span><em></em>';
+  if(key[0]==='s'&&id!=null)b.insertAdjacentHTML('afterbegin','<b class="hotkey">'+kLbl+'</b>');
+  b.title=id===23?'藏经阁 '+keyLabel(control.binds.book):id===16?'闪避 '+keyLabel(control.binds.evade):kLbl+' '+(arts[id]?.name||'装备武学');
  }
 }
 function litSkill(id,k){
@@ -10486,32 +10813,37 @@ function mountControls(){
   };
  }
  el('arrange').onclick=arrange;
+ if(el('btnKeybinds'))el('btnKeybinds').onclick=openKeybinds;
+ if(el('settingBtnSize'))el('settingBtnSize').oninput=e=>{
+  control.size=+e.target.value;saveStorage(controlKey,control);setPads();
+ };
  el('mapBook').onclick=()=>openBook();
- miniCanvas.onclick=floorPlan;miniCanvas.title='放大地图 M';
- window.addEventListener('resize',setPads);setPads();showDeck(state==='playing');
+ miniCanvas.onclick=floorPlan;miniCanvas.title='放大地图 '+keyLabel(control.binds.map);
+ window.addEventListener('resize',setPads);setPads();showDeck(state==='playing');refreshHotkeyLabels();
  window.addEventListener('keydown',e=>{
- if(rally){if(e.code==='Escape')quitRally();e.stopImmediatePropagation();return}
+  if(panelMode==='binds')return;
+  if(rally){if(e.code==='Escape'||isBind(e.code,'pause'))quitRally();e.stopImmediatePropagation();return}
   if(teamBag){
-   if(!e.repeat&&(e.code==='Escape'||e.code==='KeyI'))closeEquipModal();
+   if(!e.repeat&&(e.code==='Escape'||isBind(e.code,'pause')||isBind(e.code,'bag')))closeEquipModal();
    e.stopImmediatePropagation();return;
   }
   if(panelMode){
-   if(e.code==='Escape'||e.code==='KeyB'&&panelMode==='book'||e.code==='KeyM'&&panelMode==='plan')closePane();
+   if(e.code==='Escape'||isBind(e.code,'pause')||(isBind(e.code,'book')&&panelMode==='book')||(isBind(e.code,'map')&&panelMode==='plan'))closePane();
    e.stopImmediatePropagation();return
   }
   if(e.repeat)return;
   const c=e.code;
-
- if(c==='KeyE'&&atHome()&&state==='playing'&&activeInteractable?.house){triggerInteract();e.stopImmediatePropagation();return}
-  if(c==='KeyB'&&player&&['playing','map'].includes(state))openBook();
+  if(isBind(c,'interact')&&atHome()&&state==='playing'&&activeInteractable?.house){triggerInteract();e.stopImmediatePropagation();return}
+  if(isBind(c,'book')&&player&&['playing','map'].includes(state)){openBook();return}
   if(state!=='playing'||!player)return;
-  if(c==='KeyM')floorPlan();
-  if(c==='Space'){e.preventDefault();cast(16)}
-const i=skillKeys.indexOf(c.slice(3));if(/^Key[ZXCV]$/.test(c))beginSkill(player.slots[i]);
+  if(isBind(c,'map')){floorPlan();return}
+  if(isBind(c,'evade')){e.preventDefault();cast(16);return}
+  for(let i=0;i<4;i++)if(isBind(c,'s'+i)){e.preventDefault();beginSkill(player.slots[i]);return}
  },true);
  window.addEventListener('blur',()=>{cancelHold();aimDrag=null;el('cancelArt').hidden=true});
  window.addEventListener('keyup',e=>{
-if(/^Key[ZXCV]$/.test(e.code)&&player)releaseSkill(player.slots[skillKeys.indexOf(e.code[3])]);
+  if(panelMode==='binds'||!player)return;
+  for(let i=0;i<4;i++)if(isBind(e.code,'s'+i)){releaseSkill(player.slots[i]);return}
  },true);
 }
 
